@@ -1,7 +1,7 @@
 [package]
 name = "jzd-shop"
-version = "2.9.2"
-description = "JZD Shop Manager — customers, vehicles, work orders"
+version = "2.10.0"
+description = "Werksform OS by JZD Inc. — customers, vehicles, work orders"
 authors = ["JZac Designs"]
 edition = "2021"
 rust-version = "1.77"

@@ -845,7 +845,7 @@ fn main() {
                 "main",
                 tauri::WebviewUrl::App("index.html".into()),
             )
-            .title("JZD Shop Manager")
+            .title("Werksform OS by JZD Inc.")
             .inner_size(1280.0, 860.0)
             .min_inner_size(900.0, 600.0)
             .visible(!background)
@@ -857,7 +857,7 @@ fn main() {
             // In the notification area: open the window, or quit (which stops
             // the Shop Hub on a host).
             use tauri::menu::{Menu, MenuItem};
-            let open = MenuItem::with_id(app, "open", "Open JZD Shop Manager", true, None::<&str>)?;
+            let open = MenuItem::with_id(app, "open", "Open Werksform OS", true, None::<&str>)?;
             let quit = MenuItem::with_id(app, "quit", "Quit (stops the Shop Hub on this computer)", true, None::<&str>)?;
             let menu = Menu::with_items(app, &[&open, &quit])?;
             let mut tray = tauri::tray::TrayIconBuilder::with_id("main")
