@@ -34,48 +34,70 @@ fn a_server_certificate_for_the_current_addresses() {
     assert!(!id.cert_der.is_empty() && !id.pfx.is_empty());
 }
 
+/// Both tests below put certificates in this Windows user's own store and take
+/// them out again. The installed program has one hub per user, so they run one
+/// at a time here too.
+#[cfg(windows)]
+static STORE: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+/// One hub with a new authority and certificate, and one client that trusts
+/// only that authority.
+#[cfg(windows)]
+fn one_conversation(n: usize) -> Result<(), String> {
+    use std::io::{Read, Write};
+    use std::net::{TcpListener, TcpStream};
+    let d = tmp(&format!("win{n}"));
+    let secrets = FileSecrets::new(d.join("secrets.json"));
+    let ca = tls::authority(&secrets, &d, "Shop")?;
+    let acceptor = tls::win::Acceptor::persistent(&ca, &["127.0.0.1".parse().unwrap()], &d)?;
+    let l = TcpListener::bind("127.0.0.1:0").unwrap();
+    let port = l.local_addr().unwrap().port();
+    let server = std::thread::spawn(move || -> Result<[u8; 5], String> {
+        let (s, _) = l.accept().map_err(|e| e.to_string())?;
+        let mut t = acceptor.accept(s)?;
+        let mut buf = [0u8; 5];
+        t.read_exact(&mut buf).map_err(|e| e.to_string())?;
+        t.write_all(b"hello back").map_err(|e| e.to_string())?;
+        t.flush().map_err(|e| e.to_string())?;
+        Ok(buf)
+    });
+    let client = || -> Result<[u8; 10], String> {
+        let mut store = schannel::cert_store::Memory::new().unwrap();
+        store.add_encoded_certificate(&ca.cert_der).unwrap();
+        let store = store.into_store();
+        let cred = schannel::schannel_cred::SchannelCred::builder().acquire(schannel::schannel_cred::Direction::Outbound).map_err(|e| e.to_string())?;
+        let tcp = TcpStream::connect(("127.0.0.1", port)).unwrap();
+        let mut c = schannel::tls_stream::Builder::new().domain("127.0.0.1").cert_store(store).connect(cred, tcp).map_err(|e| match e {
+            schannel::tls_stream::HandshakeError::Failure(e) => format!("client handshake: {e}"),
+            _ => "client handshake: interrupted".into(),
+        })?;
+        c.write_all(b"hello").map_err(|e| e.to_string())?;
+        let mut back = [0u8; 10];
+        c.read_exact(&mut back).map_err(|e| e.to_string())?;
+        Ok(back)
+    };
+    let (back, heard) = (client(), server.join().unwrap());
+    tls::win::Acceptor::forget(&d);
+    match (back, heard) {
+        (Ok(b), Ok(h)) if &b == b"hello back" && &h == b"hello" => Ok(()),
+        (b, h) => Err(format!("client {b:?}, hub {h:?}")),
+    }
+}
+
+/// Twenty times over, because a certificate that only sometimes works would
+/// leave a phone that only sometimes connects.
 #[cfg(windows)]
 #[test]
 fn windows_serves_tls_with_it() {
-    use std::io::{Read, Write};
-    use std::net::{TcpListener, TcpStream};
-    let d = tmp("win");
-    let secrets = FileSecrets::new(d.join("secrets.json"));
-    let ca = tls::authority(&secrets, &d, "Shop").unwrap();
-    let acceptor = tls::win::Acceptor::persistent(&ca, &["127.0.0.1".parse().unwrap()], &d).unwrap();
-    let l = TcpListener::bind("127.0.0.1:0").unwrap();
-    let port = l.local_addr().unwrap().port();
-    let server = std::thread::spawn(move || {
-        let (s, _) = l.accept().unwrap();
-        let mut t = acceptor.accept(s).unwrap();
-        let mut buf = [0u8; 5];
-        t.read_exact(&mut buf).unwrap();
-        t.write_all(b"hello back").unwrap();
-        t.flush().unwrap();
-        buf
-    });
-    // a client that trusts only the shop's authority
-    let mut store = schannel::cert_store::Memory::new().unwrap();
-    store.add_encoded_certificate(&ca.cert_der).unwrap();
-    let store = store.into_store();
-    let cred = schannel::schannel_cred::SchannelCred::builder().acquire(schannel::schannel_cred::Direction::Outbound).unwrap();
-    let tcp = TcpStream::connect(("127.0.0.1", port)).unwrap();
-    let mut c = schannel::tls_stream::Builder::new()
-        .domain("127.0.0.1")
-        .cert_store(store)
-        .connect(cred, tcp)
-        .unwrap_or_else(|e| panic!("client handshake: {:?}", match e { schannel::tls_stream::HandshakeError::Failure(e) => e.to_string(), _ => "interrupted".into() }));
-    c.write_all(b"hello").unwrap();
-    let mut back = [0u8; 10];
-    c.read_exact(&mut back).unwrap();
-    assert_eq!(&back, b"hello back");
-    assert_eq!(&server.join().unwrap(), b"hello");
-    tls::win::Acceptor::forget(&d);
+    let _one = STORE.lock().unwrap_or_else(|p| p.into_inner());
+    let bad: Vec<String> = (0..20).filter_map(|n| one_conversation(n).err().map(|e| format!("round {n}: {e}"))).collect();
+    assert!(bad.is_empty(), "{} of 20 failed: {}", bad.len(), bad.join(" | "));
 }
 
 #[cfg(windows)]
 #[test]
 fn the_same_certificate_is_used_again_while_it_fits() {
+    let _one = STORE.lock().unwrap_or_else(|p| p.into_inner());
     let d = tmp("keep");
     let secrets = FileSecrets::new(d.join("secrets.json"));
     let ca = tls::authority(&secrets, &d, "Shop").unwrap();
