@@ -446,6 +446,22 @@
   .inv .wf-foot b{font-family:var(--disp);font-weight:400;font-style:italic;font-synthesis:style;font-size:12px;letter-spacing:.06em}
   .inv .wf-foot b i{color:var(--wf-red);font-style:normal}
   .inv .wf-legal{font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;color:#666;margin-top:5px;text-align:right}
+  /* ---------- telling and asking ---------- */
+  #toasts{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:90;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+  .toast{pointer-events:auto;background:#0D0D0F;color:#fff;border-left:4px solid var(--accent2);border-radius:4px;padding:10px 14px;font-size:13.5px;display:flex;gap:14px;align-items:center;box-shadow:0 6px 22px rgba(0,0,0,.28);max-width:min(560px,92vw)}
+  .toast.t-warn{border-left-color:var(--warn)}.toast.t-bad{border-left-color:var(--accent)}
+  .toast button{background:transparent;border:1px solid rgba(255,255,255,.45);color:#fff;padding:3px 10px;min-height:0}
+  .toast button:hover{background:rgba(255,255,255,.14)}
+  .askform{z-index:70;padding-top:9vh}
+  .afhint{font-size:11.5px;color:var(--muted);margin-top:3px}
+  .afcheck{display:flex;gap:8px;align-items:center;font-size:13.5px;color:var(--ink)}.afcheck input{width:auto}
+  .afpick{display:flex;flex-wrap:wrap;gap:6px}.afpick button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+  /* a status always has its colour, and a small select never cuts its own text */
+  .st-AwaitingApproval{background:#fdf0dc;color:#8a5200}.st-WaitingonParts{background:#fbe3e0;color:#a3291b}
+  .st-PaidClosed{background:#dff3e6;color:#0f6b3a}.st-Declined,.st-Cancelled{background:#eceff3;color:#4a5663}
+  .linemeta select,.linemeta input{padding:2px 7px!important;line-height:1.3;min-height:28px}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  @media print{#toasts,.askform{display:none!important}}
 </style>
 </head>
 <body>
@@ -800,7 +816,7 @@ if (/(^|\.)github\.io$/i.test(location.hostname) && !(window.__TAURI__ && window
 
 const $=s=>document.querySelector(s);
 const uid=(p)=>p+"_"+(Date.now().toString(36))+Math.floor(Math.random()*1e5).toString(36); // only at runtime
-const money=n=>"$"+(Number(n)||0).toFixed(2);
+const money=n=>{const v=Number(n)||0,c=Math.abs(v).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,",");return (v<0&&Number(c.replace(/,/g,""))?"-$":"$")+c;};
 const esc=s=>(s==null?"":String(s)).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
 /* ---------- data ---------- */
@@ -1008,10 +1024,10 @@ function markSaveState(state, detail){
   if(!el) return;
   if(typeof syncOn === "function" && syncOn() && (state === "saved" || state === "saving")){ syncIndicator(); return; }
   const M = {
-    saving: ["Saving…", "#6b7684"],
-    saved:  ["All changes saved", "#187a4b"],
-    blocked:["NOT SAVING — read the warning above", "#c0392b"],
-    failed: ["SAVE FAILED", "#c0392b"]
+    saving: ["Saving…", "#cdd6e0"],
+    saved:  ["All changes saved", "#7fd3a4"],
+    blocked:["NOT SAVING — read the warning above", "#ff8a80"],
+    failed: ["SAVE FAILED", "#ff8a80"]
   };
   const [txt, col] = M[state] || M.saved;
   el.textContent = txt;
@@ -1025,6 +1041,90 @@ function vals(o){return Object.values(o||{});}
 function custName(id){const c=db.customers[id];return c?(customerLabel(c)||c.name||"—"):"—";}
 function vehLabel(id){const v=db.vehicles[id];return v?`${v.year||""} ${v.make||""} ${v.model||""}`.trim()||"Vehicle":"—";}
 /* orderTotals now lives with the rest of the commercial engine below. */
+
+/* ---------- telling and asking ----------
+   toast() is for "that worked": it says so and gets out of the way, and can
+   carry one action (Undo). Something that went WRONG still stops and waits.
+   askForm() replaces a chain of prompt() boxes with one form where everything
+   is visible at once. Resolves to {key:value} or null when it is cancelled. */
+function toast(msg, opts){
+  opts = opts || {};
+  let box = document.getElementById("toasts");
+  if(!box){ box = document.createElement("div"); box.id = "toasts"; box.setAttribute("role","status"); box.setAttribute("aria-live","polite"); document.body.appendChild(box); }
+  const t = document.createElement("div");
+  t.className = "toast" + (opts.kind ? " t-" + opts.kind : "");
+  const span = document.createElement("span"); span.textContent = msg; t.appendChild(span);
+  const drop = () => t.remove();
+  if(opts.action){ const b = document.createElement("button"); b.type = "button"; b.textContent = opts.action; b.onclick = () => { drop(); opts.onAction && opts.onAction(); }; t.appendChild(b); }
+  box.appendChild(t);
+  while(box.children.length > 3) box.firstChild.remove();
+  setTimeout(drop, opts.ms || (opts.action ? 9000 : 3500));
+  return t;
+}
+/* fields: {key,label,type:"text|money|number|date|select|textarea|checkbox|pick",
+            value, options:[..|{value,label}], hint, required, placeholder, list}
+   "pick" is a row of big buttons, for a short list. validate(values) may return
+   a message, which is shown on the form without closing it. */
+function askForm(cfg){
+  return new Promise(resolve => {
+    const from = document.activeElement;
+    const ov = document.createElement("div"); ov.className = "overlay on askform";
+    const opt = x => (x && typeof x === "object") ? x : {value:x, label:x};
+    const row = (f, i) => {
+      const id = "af_" + f.key, v = f.value == null ? "" : f.value;
+      if(f.type === "checkbox") return `<label class="afcheck"><input type="checkbox" id="${id}" ${v?"checked":""}> ${esc(f.label)}</label>${f.hint?`<div class="afhint">${esc(f.hint)}</div>`:""}`;
+      const field =
+        f.type === "textarea" ? `<textarea id="${id}" placeholder="${esc(f.placeholder||"")}">${esc(v)}</textarea>` :
+        f.type === "select" ? `<select id="${id}">${(f.options||[]).map(opt).map(x=>`<option value="${esc(x.value)}" ${String(x.value)===String(v)?"selected":""}>${esc(x.label)}</option>`).join("")}</select>` :
+        f.type === "pick" ? `<div class="afpick" id="${id}" role="radiogroup" aria-label="${esc(f.label)}">${(f.options||[]).map(opt).map(x=>`<button type="button" role="radio" aria-checked="${String(x.value)===String(v)}" data-v="${esc(x.value)}" class="${String(x.value)===String(v)?"on":""}">${esc(x.label)}</button>`).join("")}</div>` :
+        `<input id="${id}" type="${f.type==="date"?"date":"text"}" ${f.type==="money"||f.type==="number"?'inputmode="decimal"':""} ${f.list?`list="${esc(f.list)}"`:""} value="${esc(v)}" placeholder="${esc(f.placeholder||"")}" autocomplete="off">`;
+      return `<label for="${id}">${esc(f.label)}${f.required?" *":""}</label>${field}${f.hint?`<div class="afhint">${esc(f.hint)}</div>`:""}`;
+    };
+    ov.innerHTML = `<form class="sheet" style="max-width:${cfg.width||460}px" role="dialog" aria-modal="true" aria-label="${esc(cfg.title||"")}">
+      <div class="sheet-head"><h2>${esc(cfg.title||"")}</h2></div>
+      ${cfg.intro?`<p class="muted" style="margin:0 0 8px">${esc(cfg.intro)}</p>`:""}
+      ${(cfg.fields||[]).map(row).join("")}
+      <div class="verifynote aferr" style="display:none" role="alert"></div>
+      <div class="toolbar" style="margin:16px 0 0"><div class="grow"></div><button type="button" class="afcancel">${esc(cfg.cancel||"Cancel")}</button>
+      <button type="submit" class="${cfg.danger?"danger":"primary"} afok">${esc(cfg.ok||"Save")}</button></div></form>`;
+    document.body.appendChild(ov);
+    const q = f => ov.querySelector("#af_" + f.key);
+    ov.querySelectorAll(".afpick").forEach(p => p.onclick = e => { const b = e.target.closest("button"); if(!b) return;
+      p.querySelectorAll("button").forEach(x => { x.classList.toggle("on", x===b); x.setAttribute("aria-checked", x===b); }); });
+    const done = v => { document.removeEventListener("keydown", key, true); ov.remove(); if(from && from.isConnected && from.focus) from.focus(); resolve(v); };
+    const fail = (m, f) => { const e = ov.querySelector(".aferr"); e.textContent = m; e.style.display = ""; const el = f && q(f); if(el && el.focus) el.focus(); };
+    const key = e => { if(ov !== [...document.querySelectorAll(".askform")].pop()) return;
+      if(e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); done(null); }
+      else if(e.key === "Tab"){ const els=[...ov.querySelectorAll("input,select,textarea,button")]; const a=els[0], z=els[els.length-1];
+        if(e.shiftKey && document.activeElement===a){ e.preventDefault(); z.focus(); } else if(!e.shiftKey && document.activeElement===z){ e.preventDefault(); a.focus(); } } };
+    document.addEventListener("keydown", key, true);
+    ov.querySelector(".afcancel").onclick = () => done(null);
+    ov.querySelector("form").onsubmit = e => {
+      e.preventDefault();
+      const out = {};
+      for(const f of cfg.fields||[]){
+        const el = q(f); let v;
+        if(f.type === "checkbox") v = el.checked;
+        else if(f.type === "pick"){ const on = el.querySelector(".on"); v = on ? on.dataset.v : ""; }
+        else v = el.value.trim();
+        if(f.type === "money" || f.type === "number"){
+          const raw = String(v).replace(/[$,\s]/g, "");
+          if(raw === "") v = null;
+          else { v = Number(raw); if(!isFinite(v)) return fail(`${f.label}: that is not a number.`, f); }
+        }
+        if(f.required && (v === "" || v == null || v === false)) return fail(`${f.label} is needed.`, f);
+        out[f.key] = v;
+      }
+      const bad = cfg.validate && cfg.validate(out);
+      if(bad) return fail(bad);
+      done(out);
+    };
+    const first = ov.querySelector("input,textarea,select,button.on") || ov.querySelector(".afok");
+    if(first){ first.focus(); if(first.select) first.select(); }
+  });
+}
+/* One yes/no question in the same clothes. Resolves true or false. */
+function askConfirm(title, intro, ok, danger){ return askForm({title, intro, ok:ok||"Continue", danger:!!danger, fields:[]}).then(v => !!v); }
 
 /* ---------- router ---------- */
 let view="dash",detailVeh=null;
@@ -1487,6 +1587,7 @@ function shapeOrder(o){
   o.history  = o.history  || [];
   o.auth = o.auth || {state:"Not Requested", entries:[], approvedTotal:0};
   if (!o.auth.entries) o.auth.entries = [];
+  if (Array.isArray(o.options)) o.options.forEach(p => { p.id = p.id || uid("opt"); p.labor = p.labor || []; p.parts = p.parts || []; });
   [["labor","labor"],["parts","part"],["extras","fee"]].forEach(([k, deflt]) => {
     o[k].forEach(l => {
       if (!l.id) l.id = uid("ln");
@@ -1659,6 +1760,20 @@ function recordAuthorization(o, decision, who, method, amount, note){
   if (decision === "Declined") setStatus(o, "Declined", "customer declined");
   return entry;
 }
+
+/* ---------- options: work offered beside the ticket ----------
+   "While we are in there" work the customer has not said yes to. It lives in
+   o.options, NOT among the ticket's own lines, so nothing that counts hours,
+   orders parts, bills or taxes can mistake an offer for agreed work. Accepting
+   one moves its lines onto the ticket; declining keeps it as a record.
+   {id, title, note, labor:[], parts:[], state:"Offered"|"Accepted"|"Declined", at} */
+function optionTotal(o, opt){
+  /* What the ticket would grow by, tax and percentage fees included: the honest
+     answer to "how much more if I say yes". */
+  const w = Object.assign({}, o, {labor:(o.labor || []).concat(opt.labor || []), parts:(o.parts || []).concat(opt.parts || [])});
+  return r2(orderTotals(w).total - orderTotals(o).total);
+}
+function openOptions(o){ return (o && o.options || []).filter(x => (x.state || "Offered") === "Offered"); }
 
 /* ---------- payments ---------- */
 const PAY_METHODS = ["Cash","Card","Check","Bank Transfer","Other"];
