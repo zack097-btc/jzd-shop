@@ -461,6 +461,39 @@
   .st-PaidClosed{background:#dff3e6;color:#0f6b3a}.st-Declined,.st-Cancelled{background:#eceff3;color:#4a5663}
   .linemeta select,.linemeta input{padding:2px 7px!important;line-height:1.3;min-height:28px}
   :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  /* ---------- dashboard, orders list, reports ---------- */
+  nav{min-width:0;overflow-x:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}
+  @media (max-width:1440px){header{gap:10px;padding:0 14px}nav{margin-left:0;gap:1px}nav button{padding:8px 7px;letter-spacing:.02em}#saveState{margin-right:4px!important}}
+  @media (max-width:1340px){header{gap:8px;padding:0 10px}#brandTop .os{display:none}#brandTop img{height:26px}nav button{padding:8px 5px;font-size:10px;letter-spacing:0}header .hbtn{padding:7px 9px;font-size:13px}#saveState{letter-spacing:0!important;font-size:10px!important}}
+  .dash-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+  .dash-tile{display:flex;flex-direction:column;align-items:flex-start;text-align:left;background:var(--card);border:1px solid var(--line);border-top:3px solid var(--ink);border-radius:6px;padding:10px 14px;min-width:0}
+  .dash-tile b{font-size:23px;line-height:1.25;font-weight:800;font-variant-numeric:tabular-nums}.dash-tile span{color:var(--muted);font-size:12.5px}
+  .dash-tile small{color:var(--muted);font-size:11.5px}.dash-tile small.up{color:var(--accent2)}.dash-tile small.down{color:var(--bad)}.dash-tile small span{font-size:11.5px}.dash-tile.bad b{color:var(--bad)}
+  button.dash-tile:hover{background:#fafaf9;border-color:var(--ink)}
+  .dash-att .toolbar,.dash-clear{margin-bottom:8px}.dash-clear{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 16px;margin-bottom:14px}
+  .dash-group{display:grid;grid-template-columns:190px minmax(0,1fr);gap:10px;border-top:1px solid var(--line);padding:5px 0}
+  .dash-kind{font-size:12.5px;font-weight:700;padding:5px 0 0 10px;border-left:4px solid #9a9aa0}.dash-kind.k-warn{border-left-color:var(--warn)}.dash-kind.k-bad{border-left-color:var(--accent)}.dash-kind b{color:var(--muted);font-weight:600}
+  .dash-item{display:grid;grid-template-columns:92px minmax(0,1fr) minmax(0,1fr);gap:10px;width:100%;text-align:left;background:transparent;border:0;padding:5px 8px;font-size:13.5px}
+  .dash-item:hover{background:#f3f3f1}.dash-no{font-weight:700;white-space:nowrap}.dash-who,.dash-why{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dash-why{color:var(--muted)}
+  .dash-more{border:0;background:transparent;color:var(--muted);text-decoration:underline;font-size:12.5px;padding:3px 8px}
+  .dash-start{max-width:680px;margin:24px auto}.dash-step{display:flex;gap:14px;align-items:center;border-top:1px solid var(--line);padding:14px 0}.dash-step>div{flex:1}
+  .dash-step .n{width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}.dash-step.done .n{background:var(--accent2)}
+  .ordchips,.rep-period{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}.rep-period{margin:10px 0 0}
+  .ordchip{padding:4px 11px;font-size:12.5px;border-radius:999px;background:#fff}.ordchip b{color:var(--muted);font-weight:600}.ordchip.on{background:var(--ink);border-color:var(--ink);color:#fff}.ordchip.on b{color:#fff}
+  .ordtable td{overflow-wrap:anywhere}.ordtable .veh{min-width:150px}.ordtable .nw{white-space:nowrap;overflow-wrap:normal}.ordtable .right,.ordtable .pill{white-space:nowrap;font-variant-numeric:tabular-nums}
+  .ordsort{all:unset;cursor:pointer;color:inherit}.ordsort i{font-style:normal;font-size:9px;display:inline-block;width:12px;padding-left:3px}.ordsort:hover{color:var(--ink)}.ordsort:focus-visible{outline:2px solid var(--accent)}
+  .ordsum{font-size:13px;color:var(--muted);margin-bottom:4px}.ordsum b{color:var(--ink)}
+  .orddate{margin:0}input.orddatein{width:138px;padding:6px 8px;font-size:12.5px}
+  .ordmorebar{display:flex;gap:12px;align-items:center;margin-top:10px;font-size:12.5px}button.ordmore{margin-top:0}.ordtable+button.ordmore{margin-top:10px}
+  .rep-note{font-size:12.5px;margin:-6px 0 8px;max-width:86ch}.rep-scroll{overflow-x:auto}.rep-foot td{font-weight:700;border-top:2px solid var(--ink)}
+  .rep-warn,.rep-say{background:#fff;border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:4px;padding:10px 14px;margin-bottom:14px;font-size:13px}.rep-say{border-left-color:var(--ink)}
+  .rep-chart{position:relative}.rep-chart svg{display:block;width:100%;height:auto}.rep-chart text{font:12px var(--body);fill:var(--muted)}.rep-chart text.cap{fill:var(--ink);font-weight:700}
+  .rep-chart .gr{stroke:#e9e9e6}.rep-chart .base{stroke:#9a9aa0}.rep-bar{cursor:pointer;outline-offset:-3px}.rep-bar .b{fill:#9a9aa0}.rep-bar.in .b{fill:#0D0D0F}.rep-bar:hover .b,.rep-bar:focus .b{fill:#55555b}
+  .rep-tip{position:absolute;top:0;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:4px;padding:5px 9px;font-size:12px;pointer-events:none;white-space:nowrap}.rep-tip b{display:block;font-size:14px}
+  .rep-det summary{cursor:pointer;color:var(--muted);font-size:12.5px;margin-top:6px}
+  .inv.rep-doc td,.inv.rep-doc th{padding:4px 6px;font-size:11px}.inv.rep-doc th{font-size:9px;letter-spacing:.06em}.inv.rep-doc .right{text-align:right}.inv.rep-doc .nw,.inv.rep-doc td.right{white-space:nowrap}
+  .inv.rep-doc tr{break-inside:avoid}.inv.rep-doc h4{margin-top:18px;break-after:avoid}.inv .rep-docnote{font-size:11px;color:#555;margin:4px 0}.inv.rep-doc .wf-band .doctype{font-size:24px}
+  @media (max-width:700px){.dash-group{grid-template-columns:1fr}.dash-item{grid-template-columns:1fr}.ordtable{font-size:12px}}
   @media print{#toasts,.askform{display:none!important}}
 </style>
 </head>
@@ -477,6 +510,7 @@
     <button data-view="parts">Parts</button>
     <button data-view="services">Services</button>
     <button data-view="catalog">Catalog</button>
+    <button data-view="reports">Reports</button>
     <button data-view="settings">Settings</button>
   </nav>
   <div class="grow"></div>
@@ -11257,87 +11291,590 @@ function render(){
   if(view==="shopsync")return renderShopSync();
   if(view==="techdata")return renderTechData();
   if(view==="techview")return renderTechView();
+  if(view==="reports")return renderReports();
   if(view==="dash")renderDash();else if(view==="orders")renderOrders();else if(view==="customers")renderCustomers();else if(view==="vehicles")renderVehicles();else if(view==="vehDetail")renderVehicleDetail(detailVeh);else if(view==="services")renderServices();else if(view==="catalog")renderCatalog();else renderSettings();}
 
-/* ---------- dashboard ---------- */
+/* ---------- dashboard ----------
+   One question: what needs doing now. Stat tiles, then the short list of things
+   that are stuck, then today, then every open ticket in one table. */
+
+/* The shop's own calendar day for a stored moment. Stored times are UTC, so
+   cutting the first ten letters off one puts everything after 4 or 5 in the
+   afternoon in Spokane on tomorrow's date - and an invoice in the wrong month. */
+function localDay(x){
+  const s=String(x||"");
+  if(!s||/^\d{4}-\d\d-\d\d$/.test(s)) return s;
+  const d=new Date(s); if(isNaN(d)) return s.slice(0,10);
+  const p=n=>String(n).padStart(2,"0");
+  return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate());
+}
+function ageBetween(a,b){ const n=Math.round((Date.parse(b+"T12:00:00")-Date.parse(a+"T12:00:00"))/86400000); return isFinite(n)?n:0; }
+function ageDays(day){ return day?Math.max(0,ageBetween(day,todayStr())):0; }
+function ordUpdated(o){ const h=(o.history||[]).slice(-1)[0]; return localDay(h&&h.at)||o.date||""; }
+
+/* In the shop: the car has been checked in or is on a bay, or the work is agreed
+   and not finished with. An estimate the customer is still thinking about is not
+   a car in the shop, and neither is one that has been paid for or handed back. */
+function carInShop(o){
+  if(isDead(o)||o.deliveredAt) return false;
+  const st=canonStatus(o.status);
+  if(st==="Paid / Closed") return false;
+  return !!((o.checkin&&o.checkin.at)||o.bay||["Approved","In Progress","Waiting on Parts","Completed"].indexOf(st)>=0);
+}
+/* Finished and still here. An invoiced car counts only if it was checked in:
+   otherwise nobody ever told the program where it was. */
+function readyForPickup(o){
+  if(isDead(o)||o.deliveredAt) return false;
+  const st=canonStatus(o.status);
+  return st==="Completed"||(st==="Invoiced"&&!!((o.checkin&&o.checkin.at)||o.bay));
+}
+/* Closed with no payment written down at all is how the oldest books said "paid",
+   so it is not chased as a debt. Closed with only PART of it paid still is. */
+function closedNoPayment(o){ return canonStatus(o.status)==="Paid / Closed"&&!(o.payments||[]).length; }
+function owesMoney(o,t){ return isFinal(o)&&!closedNoPayment(o)&&(t||orderTotals(o)).balance>0.004; }
+
+function dashAttention(){
+  const today=todayStr(), groups=[];
+  const os=vals(db.orders), car=o=>`${custName(o.customerId)} · ${vehLabel(o.vehicleId)}`;
+  const add=(tone,label,filter,items)=>{ if(items.length) groups.push({tone,label,filter,items}); };
+  const open=os.filter(o=>!isDead(o)&&!isFinal(o));
+  const auth=open.filter(needsAdditionalAuth);
+  add("bad","Needs the customer's OK","",auth.map(o=>({o,why:`Now ${money(orderTotals(o).total)}, approved ${money(authorizedTotal(o))}`})));
+  const now=new Date(), mins=now.getHours()*60+now.getMinutes();
+  add("bad","Not arrived","",apptsOn(today).filter(a=>["Scheduled","Confirmed"].indexOf(a.status)>=0&&apptMinutes(a)<=mins)
+    .map(a=>({appt:a.id,who:car(a),why:"Booked for "+prettyTime(a.time)})));
+  const late=[];
+  open.forEach(o=>partsOutstanding(o).forEach(x=>{ if(/^\d{4}-\d\d-\d\d$/.test(x.expected||"")&&x.expected<today)
+    late.push({o,day:x.expected,why:`${x.desc}, expected ${x.expected}`}); }));
+  vals(db.purchaseOrders).forEach(po=>{ if(["Ordered","Partially Received","Backordered"].indexOf(po.status)<0) return;
+    (po.lines||[]).forEach(l=>{ const exp=l.expected||po.expected||"";
+      if(!l.orderId&&/^\d{4}-\d\d-\d\d$/.test(exp)&&exp<today&&(Number(l.qtyReceived)||0)<(Number(l.qty)||0))
+        late.push({po:po.id,day:exp,who:poLabel(po)+" · "+(vendorName(po.vendorId)||"No vendor"),why:`${l.desc||"Part"}, expected ${exp}`}); }); });
+  add("warn","Part overdue","",late.sort((a,b)=>a.day.localeCompare(b.day)));
+  add("warn","Finished, not picked up","pickup",os.filter(readyForPickup).filter(o=>!(owesMoney(o)&&ageDays(invoiceDay(o))>30))
+    .map(o=>({o,day:finishedDay(o)})).sort((a,b)=>a.day.localeCompare(b.day)).map(x=>({o:x.o,why:ageDays(x.day)?`Finished ${ageDays(x.day)} day${ageDays(x.day)===1?"":"s"} ago`:"Finished today"})));
+  add("warn","Timer left running","",staleSessions().filter(s=>db.orders[s.orderId]).map(s=>({o:db.orders[s.orderId],why:`${s.tech||"Someone"} has been on the clock ${fmtDuration(sessionMs(s))}`})));
+  add("warn","Unpaid over 30 days","unpaid",os.filter(o=>isFinal(o)&&owesMoney(o)).map(o=>({o,day:invoiceDay(o)})).filter(x=>x.day&&ageDays(x.day)>30)
+    .sort((a,b)=>a.day.localeCompare(b.day)).map(x=>({o:x.o,why:`${money(orderTotals(x.o).balance)} owed, ${ageDays(x.day)} days`})));
+  add("","Estimate waiting","",open.filter(o=>auth.indexOf(o)<0&&estOutcome(o)==="Open").map(o=>({o,day:estSince(o)})).filter(x=>x.day&&ageDays(x.day)>3)
+    .sort((a,b)=>a.day.localeCompare(b.day)).map(x=>({o:x.o,why:`${money(orderTotals(x.o).total)}, ${ageDays(x.day)} days without an answer`})));
+  /* No date at all may only mean an older version did the export, so a brand-new
+     book is not nagged about it. */
+  const last=localDay(db.settings.lastBackupAt), oldest=os.reduce((m,o)=>o.date&&(!m||o.date<m)?o.date:m,"");
+  if(last?ageDays(last)>=14:(oldest&&ageDays(oldest)>=14))
+    add("","Backup","",[{view:"settings",who:last?`Last backup was ${ageDays(last)} days ago`:"No backup on record",why:"Export one in Settings and keep it off this computer"}]);
+  return groups;
+}
+/* When an estimate started waiting: the day it was sent, or the day it was written. */
+function estSince(o){
+  const sent=(o.history||[]).filter(h=>canonStatus(h.to)==="Awaiting Approval").slice(-1)[0];
+  return canonStatus(o.status)==="Awaiting Approval"&&sent?localDay(sent.at):(o.date||"");
+}
+function finishedDay(o){
+  const h=(o.history||[]).filter(x=>canonStatus(x.to)==="Completed"&&canonStatus(x.from)!=="Completed").slice(-1)[0];
+  return h?localDay(h.at):isFinal(o)?invoiceDay(o):ordUpdated(o);
+}
+let dashMore={}, dashChip="";
+function dashAttentionHtml(){
+  const groups=dashAttention(), n=groups.reduce((s,g)=>s+g.items.length,0);
+  if(!n) return `<div class="card dash-clear"><b>Nothing needs you right now.</b> <span class="muted">No overdue parts, stale estimates, late payments or missed arrivals.</span></div>`;
+  return `<div class="card dash-att"><div class="toolbar"><h2 style="margin:0">Needs attention</h2><span class="muted">${n}</span></div>
+  ${groups.map((g,gi)=>{ const all=dashMore[g.label], list=all?g.items:g.items.slice(0,3);
+    return `<div class="dash-group"><div class="dash-kind ${g.tone?"k-"+g.tone:""}">${esc(g.label)}${g.items.length>1?` <b>${g.items.length}</b>`:""}</div><div class="dash-items">
+      ${list.map(x=>`<button type="button" class="dash-item" onclick="${x.o?`editOrder('${x.o.id}')`:x.appt?`openAppointment('${x.appt}')`:x.po?`openPO('${x.po}')`:`go('${x.view}')`}">
+        <span class="dash-no">${x.o?esc(ticketNo(x.o)):""}</span><span class="dash-who">${esc(x.o?custName(x.o.customerId)+" · "+vehLabel(x.o.vehicleId):x.who)}</span><span class="dash-why">${esc(x.why)}</span></button>`).join("")}
+      ${g.items.length>3?`<button type="button" class="dash-more" data-group="${gi}" onclick="dashMore[this.dataset.k]=!dashMore[this.dataset.k];renderDash()" data-k="${esc(g.label)}">${all?"Show fewer":`Show ${g.items.length-3} more`}</button>`:""}
+    </div></div>`; }).join("")}</div>`;
+}
+function dashStart(){
+  const s=db.settings, shop=!!(s.addr||s.phone), cust=vals(db.customers).length>0;
+  const step=(done,n,title,text,btn,act)=>`<div class="dash-step ${done?"done":""}"><span class="n">${done?"✓":n}</span><div><b>${title}</b><div class="muted">${text}</div></div><button onclick="${act}">${btn}</button></div>`;
+  return `<div class="card dash-start"><h2>Welcome. Three steps and you are open</h2>
+    ${step(shop,1,"Set up your shop details","Address, phone, labor rate and sales tax. They print on every estimate and invoice.",shop?"Review":"Open settings","go('settings')")}
+    ${step(cust,2,"Add your first customer","Name and phone number, then their car.",cust?"Add another":"Add customer","editCustomer(null)")}
+    ${step(false,3,"Write your first ticket","It starts as an estimate and becomes the invoice.","New ticket","editOrder(null)")}
+    <p class="muted" style="margin:12px 0 0">Moving from another computer? Bring your backup in from Settings.</p></div>`;
+}
+const DASH_STATUSES=["Estimate","Awaiting Approval","Approved","In Progress","Waiting on Parts","Completed","Invoiced"];
+function dashOpenHtml(){
+  const live=vals(db.orders).filter(o=>!isDead(o)&&canonStatus(o.status)!=="Paid / Closed");
+  const n={}; live.forEach(o=>{ const s=canonStatus(o.status); n[s]=(n[s]||0)+1; });
+  if(dashChip&&!n[dashChip]) dashChip="";
+  const list=live.filter(o=>!dashChip||canonStatus(o.status)===dashChip).sort((a,b)=>ordUpdated(b).localeCompare(ordUpdated(a))||String(ticketNo(b)).localeCompare(String(ticketNo(a)),undefined,{numeric:true}));
+  const chip=(k,label,c)=>`<button type="button" class="ordchip ${dashChip===k?"on":""}" aria-pressed="${dashChip===k}" onclick="dashChip='${k}';$('#dashOpen').innerHTML=dashOpenHtml()">${esc(label)} <b>${c}</b></button>`;
+  return `<div class="toolbar"><h2 style="margin:0">Open tickets</h2><div class="grow"></div><button class="sm" onclick="openOrdersList('closed')">Closed tickets</button></div>
+    ${live.length?`<div class="ordchips">${chip("","All open",live.length)}${DASH_STATUSES.filter(s=>n[s]).map(s=>chip(s,s,n[s])).join("")}</div>
+    ${boardTable(list.slice(0,15))}
+    ${list.length>15?`<button class="ordmore" onclick="openOrdersList(dashChip||'open')">See all ${list.length} in Work Orders</button>`:""}`
+    :`<div class="empty">Nothing open. Click <b>+ New Work Order</b> to start a ticket.</div>`}`;
+}
 function renderDash(){
-  /* What is actually in the shop right now, grouped the way the day runs:
-     what is waiting on the customer, what is on a lift, what is stuck on a
-     part, and what has been done but not paid for. */
-  const os=vals(db.orders);
-  const live=os.filter(o=>!isDead(o)&&canonStatus(o.status)!=="Paid / Closed");
-  const groups=[
-    ["Awaiting Approval", o=>canonStatus(o.status)==="Awaiting Approval"||needsAdditionalAuth(o)],
-    ["Approved",          o=>canonStatus(o.status)==="Approved"],
-    ["In Progress",       o=>canonStatus(o.status)==="In Progress"],
-    ["Waiting on Parts",  o=>canonStatus(o.status)==="Waiting on Parts"],
-    ["Completed",         o=>canonStatus(o.status)==="Completed"],
-    ["Invoiced / Unpaid", o=>canonStatus(o.status)==="Invoiced"&&orderTotals(o).balance>0.004],
-    ["Estimates",         o=>canonStatus(o.status)==="Estimate"]
-  ];
-  const unpaid=os.filter(o=>orderTotals(o).balance>0.004&&isFinal(o));
-  const today=apptsOn(todayStr());
-  const todayOpen=today.filter(a=>APPT_OPEN.indexOf(a.status)>=0);
+  const os=vals(db.orders), today=apptsOn(todayStr());
   const cap=scheduledHours(todayStr());
-  const ready=live.filter(o=>canonStatus(o.status)==="Completed");
-  const cards=[
-    ["Booked today",todayOpen.length],
-    ["In the shop",live.length],
-    ["Ready for pickup",ready.length],
-    ["Unpaid balance",money(r2(unpaid.reduce((s,o)=>s+orderTotals(o).balance,0)))]
-  ];
-  const board=groups.map(([name,fn])=>{
-    const list=live.filter(fn).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
-    if(!list.length)return "";
-    return `<div class="card"><div class="toolbar"><h2 style="margin:0">${esc(name)}</h2><span class="muted">${list.length}</span></div>${boardTable(list)}</div>`;
-  }).join("");
-  $("#app").innerHTML=`
-  <div class="toolbar"><input class="search" id="dq" style="flex:1;max-width:520px" placeholder="Find a customer, phone number, plate, VIN, RO or invoice…">
+  const bar=`<div class="toolbar"><input class="search" id="dq" style="flex:1;max-width:520px" aria-label="Search everything" placeholder="Find a customer, phone number, plate, VIN, RO or invoice…">
     <div class="grow"></div>
     <button class="sm" onclick="newWalkIn()">Walk-in</button>
     <button class="sm" onclick="newAppointmentFor()">+ Appointment</button>
-    <button class="primary" onclick="editOrder(null)">+ New Work Order</button></div>
-  <div class="row" style="margin-bottom:6px">${cards.map(c=>`<div class="card" style="text-align:center"><div style="font-size:30px;font-weight:800">${c[1]}</div><div class="muted">${c[0]}</div></div>`).join("")}</div>
+    <button class="primary" onclick="editOrder(null)">+ New Work Order</button></div>`;
+  let owed=0, sales=0, inv=0; const month=todayStr().slice(0,7);
+  os.forEach(o=>{ if(!isFinal(o)) return; const t=orderTotals(o);
+    if(owesMoney(o,t)) owed+=t.balance;
+    if(invoiceDay(o).slice(0,7)===month){ sales+=t.subtotal; inv++; } });
+  const tile=(label,val,act,sub)=>`<button type="button" class="dash-tile" onclick="${act}"><b>${val}</b><span>${label}</span>${sub?`<small>${sub}</small>`:""}</button>`;
+  $("#app").innerHTML=`${bar}
+  ${!os.length?dashStart():""}
+  ${os.length||today.length?`<div class="dash-tiles">
+    ${tile("Booked today",today.filter(a=>APPT_OPEN.indexOf(a.status)>=0).length,"go('schedule')")}
+    ${tile("In the shop",os.filter(carInShop).length,"openOrdersList('shop')")}
+    ${tile("Ready for pickup",os.filter(readyForPickup).length,"openOrdersList('pickup')")}
+    ${tile("Unpaid balance",money(r2(owed)),"openOrdersList('unpaid')")}
+    ${tile("Sales this month",money(r2(sales)),"openReports('overview','month')",`${inv} invoice${inv===1?"":"s"}, before tax`)}
+  </div>`:""}
+  ${os.length?dashAttentionHtml():""}
   ${today.length?`<div class="card"><div class="toolbar"><h2 style="margin:0">Today</h2>
       <span class="caphint ${cap.total>capacityPerDay()?"over":""}"><b>${cap.total}</b> scheduled hours</span>
       <div class="grow"></div><button class="sm" onclick="go('schedule')">Full schedule</button></div>
     ${today.map(apptCard).join("")}</div>`:
-   `<div class="card"><div class="toolbar"><h2 style="margin:0">Today</h2><div class="grow"></div><button class="sm" onclick="go('schedule')">Full schedule</button></div>
-    <div class="empty">Nothing booked today.</div></div>`}
-  ${board||`<div class="card"><div class="empty">Nothing open. Click <b>+ New Work Order</b> to start a ticket.</div></div>`}
-  ${os.length?`<div class="card"><div class="toolbar"><h2 style="margin:0">Recently closed</h2></div>
-    ${tableOrders(os.filter(o=>canonStatus(o.status)==="Paid / Closed"||isDead(o)).sort((a,b)=>(b.date||"").localeCompare(a.date||"")).slice(0,10))}</div>`:""}`;
+   os.length?`<div class="card dash-clear"><b>Nothing booked today.</b><div class="grow"></div><button class="sm" onclick="go('schedule')">Full schedule</button></div>`:""}
+  ${os.length?`<div class="card" id="dashOpen">${dashOpenHtml()}</div>`:""}`;
   const dq=$("#dq");
   if(dq) dq.oninput=()=>{ if(dq.value.trim().length>=2) openSearch(dq.value); };
 }
+/* An estimate has a total, not a debt: only an invoice owes a balance. */
+function balanceCell(o,t){
+  if(isFinal(o)) return closedNoPayment(o)&&t.balance>0.004?`<span class="muted" title="This ticket was closed without a payment being recorded">not recorded</span>`
+    :t.balance>0.004?`<b>${money(t.balance)}</b>`:t.balance<-0.004?`<span class="muted">${money(-t.balance)} over</span>`:"—";
+  return t.paid>0.004?`<span class="muted">${money(t.paid)} held</span>`:"—";
+}
+const ROW_KEYS=`tabindex="0" onkeydown="if(event.key==='Enter')this.click()"`;
+function statusCell(o){ return `<span class="pill st-${statusClass(o.status)}">${esc(canonStatus(o.status))}</span>${needsAdditionalAuth(o)&&!isDead(o)?` <span class="badge b-verify">AUTH</span>`:""}`; }
 function boardTable(list){
-  return `<table><thead><tr><th>#</th><th>Customer</th><th>Vehicle</th><th>Status</th><th class="right">Total</th><th class="right">Balance</th><th>Updated</th></tr></thead><tbody>
-  ${list.map(o=>{const t=orderTotals(o);const need=needsAdditionalAuth(o);
-    const upd=(o.history||[]).slice(-1)[0];
-    return `<tr class="clk" onclick="editOrder('${o.id}')">
-      <td><b>${esc(ticketNo(o))}</b></td>
+  return `<table class="ordtable"><thead><tr><th>#</th><th>Customer</th><th>Vehicle</th><th>Status</th><th class="right">Total</th><th class="right">Balance</th><th>Updated</th></tr></thead><tbody>
+  ${list.map(o=>{const t=orderTotals(o);
+    return `<tr class="clk" ${ROW_KEYS} onclick="editOrder('${o.id}')">
+      <td class="nw"><b>${esc(ticketNo(o))}</b></td>
       <td>${esc(custName(o.customerId))}</td>
-      <td>${esc(vehLabel(o.vehicleId))}</td>
-      <td><span class="pill st-${statusClass(o.status)}">${esc(canonStatus(o.status))}</span>${need?` <span class="badge b-verify">AUTH</span>`:""}</td>
+      <td class="veh">${esc(vehLabel(o.vehicleId))}</td>
+      <td>${statusCell(o)}</td>
       <td class="right">${money(t.total)}</td>
-      <td class="right">${t.balance>0.004?`<b>${money(t.balance)}</b>`:"—"}</td>
-      <td class="muted">${esc(upd?String(upd.at).slice(0,10):(o.date||""))}</td></tr>`;}).join("")}
+      <td class="right">${balanceCell(o,t)}</td>
+      <td class="muted nw">${esc(ordUpdated(o))}</td></tr>`;}).join("")}
   </tbody></table>`;
 }
 
 function tableOrders(list){if(!list.length)return `<div class="empty">No work orders yet. Click <b>+ New Work Order</b> to start.</div>`;
-  return `<table><thead><tr><th>#</th><th>Date</th><th>Customer</th><th>Vehicle</th><th>Status</th><th class="right">Total</th><th class="right">Balance</th></tr></thead><tbody>
-  ${list.map(o=>{const t=orderTotals(o);return `<tr class="clk" onclick="editOrder('${o.id}')"><td><b>${esc(ticketNo(o))}</b></td><td>${esc(o.date||"")}</td><td>${esc(custName(o.customerId))}</td><td>${esc(vehLabel(o.vehicleId))}</td><td><span class="pill st-${statusClass(o.status)}">${esc(canonStatus(o.status))}</span>${needsAdditionalAuth(o)?` <span class="badge b-verify">AUTH</span>`:""}</td><td class="right">${money(t.total)}</td><td class="right">${t.balance>0.004?money(t.balance):"—"}</td></tr>`;}).join("")}
+  return `<table class="ordtable"><thead><tr><th>#</th><th>Date</th><th>Customer</th><th>Vehicle</th><th>Status</th><th class="right">Total</th><th class="right">Balance</th></tr></thead><tbody>
+  ${list.map(o=>orderRow(o,orderTotals(o))).join("")}
   </tbody></table>`;}
-
-/* ---------- orders list ---------- */
-let ordFilter="";
-function renderOrders(){const os=vals(db.orders).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
-  const f=ordFilter.toLowerCase();
-  const list=os.filter(o=>!f||(custName(o.customerId)+" "+vehLabel(o.vehicleId)+" "+ticketNo(o)+" "+(o.complaint||"")+" "+canonStatus(o.status)).toLowerCase().includes(f));
-  $("#app").innerHTML=`<div class="card"><div class="toolbar"><h2 style="margin:0">Work Orders</h2><input class="search" id="of" placeholder="Search customer, vehicle, #…" value="${esc(ordFilter)}"><div class="grow"></div><button class="primary" onclick="editOrder(null)">+ New</button></div>${tableOrders(list)}</div>`;
-  $("#of").oninput=e=>{ordFilter=e.target.value;const s=e.target.selectionStart;renderOrders();const el=$("#of");el.focus();el.setSelectionRange(s,s);};
+function orderRow(o,t){
+  return `<tr class="clk" ${ROW_KEYS} onclick="editOrder('${o.id}')"><td class="nw"><b>${esc(ticketNo(o))}</b></td><td class="nw">${esc(o.date||"")}</td><td>${esc(custName(o.customerId))}</td><td class="veh">${esc(vehLabel(o.vehicleId))}</td><td>${statusCell(o)}</td><td class="right">${money(t.total)}</td><td class="right">${balanceCell(o,t)}</td></tr>`;
 }
+
+/* ---------- orders list ----------
+   The filter lives here, outside the screen, so opening a ticket and coming back
+   does not lose your place. Typing redraws the results only, never the search
+   box, so the caret stays where it was put. */
+let ordFilter="";
+const ordView={chip:"open",sort:"date",dir:-1,from:"",to:"",show:50};
+const ORD_CHIPS=[["open","Open",o=>!isDead(o)&&canonStatus(o.status)!=="Paid / Closed"]]
+  .concat(STATUSES.filter(s=>["Paid / Closed","Declined","Cancelled"].indexOf(s)<0).map(s=>[s,s,o=>canonStatus(o.status)===s]))
+  .concat([["shop","In the shop",carInShop],["pickup","Ready for pickup",readyForPickup],
+           ["unpaid","Unpaid",(o,t)=>owesMoney(o,t)],["closed","Closed",o=>isDead(o)||canonStatus(o.status)==="Paid / Closed"],["all","All",()=>true]]);
+const ORD_SORTS={
+  no:(a,b)=>ticketNo(a.o).localeCompare(ticketNo(b.o),undefined,{numeric:true}),
+  date:(a,b)=>String(a.o.date||"").localeCompare(String(b.o.date||"")),
+  cust:(a,b)=>a.cust.localeCompare(b.cust,undefined,{sensitivity:"base"}),
+  veh:(a,b)=>a.veh.localeCompare(b.veh,undefined,{sensitivity:"base",numeric:true}),
+  status:(a,b)=>STATUSES.indexOf(canonStatus(a.o.status))-STATUSES.indexOf(canonStatus(b.o.status)),
+  total:(a,b)=>a.t.total-b.t.total,
+  bal:(a,b)=>(owesMoney(a.o,a.t)?a.t.balance:0)-(owesMoney(b.o,b.t)?b.t.balance:0)
+};
+let ordRows=[];
+function openOrdersList(chip){ ordView.chip=chip; ordView.show=50; ordView.from=ordView.to=""; ordFilter=""; go("orders"); }
+function ordHay(o){
+  const c=db.customers[o.customerId]||{}, v=db.vehicles[o.vehicleId]||{};
+  return [searchHay(o),customerLabel(c),c.company,c.phone2,digits(c.phone),digits(c.phone2),String(v.plate||"").replace(/[^a-z0-9]/gi,"")]
+    .concat((o.labor||[]).map(l=>l.desc),(o.parts||[]).map(p=>(p.desc||"")+" "+(p.partNo||"")),(o.extras||[]).map(x=>x.desc)).filter(Boolean).join(" ").toLowerCase();
+}
+function ordMatches(){
+  /* every word has to be there, in any order; a phone number or a plate is found
+     however it was punctuated */
+  const words=ordFilter.toLowerCase().split(/\s+/).filter(Boolean), whole=digits(ordFilter);
+  const phone=whole.length>=7&&!/[a-z]/i.test(ordFilter)?whole:"";
+  let a=ordView.from, b=ordView.to; if(a&&b&&a>b){ const x=a; a=b; b=x; }
+  return ordRows.filter(r=>(!a||(r.o.date||"")>=a)&&(!b||((r.o.date||"")&&r.o.date<=b))
+    &&(words.every(w=>r.hay.indexOf(w)>=0||(/[-.]/.test(w)&&r.hay.indexOf(w.replace(/[^a-z0-9]/g,"")||w)>=0))||(phone&&r.hay.indexOf(phone)>=0)));
+}
+function drawOrders(){
+  const box=$("#ordResults"); if(!box) return;
+  const hit=ordMatches(), n={};
+  ORD_CHIPS.forEach(c=>{ n[c[0]]=hit.filter(r=>c[2](r.o,r.t)).length; });
+  const chip=ORD_CHIPS.find(c=>c[0]===ordView.chip)||ORD_CHIPS[0];
+  const cmp=ORD_SORTS[ordView.sort]||ORD_SORTS.date;
+  const list=hit.filter(r=>chip[2](r.o,r.t)).sort((a,b)=>ordView.dir*cmp(a,b)||ORD_SORTS.date(b,a)||ORD_SORTS.no(b,a));
+  const total=r2(list.reduce((s,r)=>s+r.t.total,0)), owed=r2(list.reduce((s,r)=>s+(owesMoney(r.o,r.t)?r.t.balance:0),0));
+  const th=(k,label,cls)=>`<th class="${cls||""}" aria-sort="${ordView.sort===k?(ordView.dir>0?"ascending":"descending"):"none"}"><button type="button" class="ordsort" data-sort="${k}" onclick="ordSort('${k}')">${label}<i>${ordView.sort===k?(ordView.dir>0?"▲":"▼"):""}</i></button></th>`;
+  const filtered=ordFilter.trim()||ordView.from||ordView.to;
+  box.innerHTML=`<div class="ordchips">${ORD_CHIPS.filter(c=>["open","unpaid","closed","all",chip[0]].indexOf(c[0])>=0||(n[c[0]]&&c[0]!=="shop"&&c[0]!=="pickup"))
+      .map(c=>`<button type="button" class="ordchip ${c[0]===chip[0]?"on":""}" aria-pressed="${c[0]===chip[0]}" data-chip="${esc(c[0])}" onclick="ordView.chip=this.dataset.chip;ordView.show=50;drawOrders()">${esc(c[1])} <b>${n[c[0]]}</b></button>`).join("")}</div>
+  ${list.length?`<div class="ordsum"><b>${list.length}</b> ticket${list.length===1?"":"s"} · total <b id="ordTotal">${money(total)}</b>${owed>0?` · owed <b>${money(owed)}</b>`:""}</div>
+  <table class="ordtable"><thead><tr>${th("no","#")}${th("date","Date")}${th("cust","Customer")}${th("veh","Vehicle")}${th("status","Status")}${th("total","Total","right")}${th("bal","Balance","right")}</tr></thead><tbody>
+  ${list.slice(0,ordView.show).map(r=>orderRow(r.o,r.t)).join("")}</tbody></table>
+  ${list.length>ordView.show?`<div class="ordmorebar"><span class="muted">Showing ${ordView.show} of ${list.length}</span><button class="ordmore" onclick="ordView.show+=100;drawOrders()">Show more</button></div>`:""}`
+  :!ordRows.length?`<div class="empty">No work orders yet. Click <b>+ New</b> to start.</div>`
+  :`<div class="empty">No ${chip[0]==="all"?"":esc(chip[1].toLowerCase())+" "}tickets${filtered?" match that":""}.${filtered&&n.all&&chip[0]!=="all"?` <button class="sm" onclick="ordView.chip='all';drawOrders()">Look in all tickets (${n.all})</button>`:filtered?` <button class="sm" onclick="ordClear()">Clear search and dates</button>`:""}</div>`}`;
+}
+function ordSort(k){
+  if(ordView.sort===k) ordView.dir=-ordView.dir; else { ordView.sort=k; ordView.dir=(k==="cust"||k==="veh"||k==="status")?1:-1; }
+  drawOrders(); const b=document.querySelector(`#ordResults [data-sort="${k}"]`); if(b) b.focus();
+}
+function ordClear(){ ordFilter=""; ordView.from=ordView.to=""; ordView.show=50; renderOrders(); }
+function renderOrders(){
+  const was=document.activeElement&&document.activeElement.id==="of"?[document.activeElement.selectionStart,document.activeElement.selectionEnd]:null;
+  ordRows=vals(db.orders).map(o=>({o,t:orderTotals(o),cust:custName(o.customerId),veh:vehLabel(o.vehicleId),hay:ordHay(o)}));
+  $("#app").innerHTML=`<div class="card"><div class="toolbar"><h2 style="margin:0">Work Orders</h2>
+    <input class="search" id="of" style="flex:1;max-width:none;min-width:240px" aria-label="Search work orders" placeholder="Customer, phone, plate, VIN, job or number…" value="${esc(ordFilter)}">
+    <label class="orddate" for="ordFrom">From</label><input type="date" class="orddatein" id="ordFrom" value="${esc(ordView.from)}">
+    <label class="orddate" for="ordTo">to</label><input type="date" class="orddatein" id="ordTo" value="${esc(ordView.to)}">
+    <button class="sm" onclick="ordClear()">Clear</button>
+    <button class="primary" onclick="editOrder(null)">+ New</button></div><div id="ordResults"></div></div>`;
+  drawOrders();
+  const f=$("#of");
+  f.oninput=()=>{ ordFilter=f.value; ordView.show=50; drawOrders(); };
+  $("#ordFrom").onchange=e=>{ ordView.from=e.target.value; ordView.show=50; drawOrders(); };
+  $("#ordTo").onchange=e=>{ ordView.to=e.target.value; ordView.show=50; drawOrders(); };
+  if(was){ f.focus(); f.setSelectionRange(was[0],was[1]); }
+}
+
+/* ---------- reports ----------
+   Reads the book, changes nothing. Every figure on an invoice comes from
+   orderTotals, which prices it from its own frozen rates.
+
+   The date of an invoice is the day the ticket became one (finalized.at), on the
+   shop's own calendar - not o.date, which is the day the ticket was opened and
+   may be in another month or another tax quarter. */
+function invoiceDay(o){
+  const h=(o.history||[]).find(x=>isFinal({status:x.to}));
+  /* Books from before 2.3 recorded neither a history nor a finalized block. When
+     such a ticket is opened and saved today it is stamped as finalized TODAY,
+     years after the work. So with no history to say when it happened, the ticket
+     date is the honest one. */
+  if(h&&h.at&&!isFinal({status:h.from||"Estimate"})) return localDay(h.at);
+  if(h||!(o.history||[]).length) return o.date||localDay(o.finalized&&o.finalized.at);
+  return localDay(o.finalized&&o.finalized.at)||o.date||"";
+}
+function payDay(p,o){ return localDay(p.at)||(isFinal(o)?invoiceDay(o):o.date||""); }
+/* What became of an estimate. Work that has started was approved, whether or not
+   anybody stopped to record the yes. */
+function estOutcome(o){
+  const st=canonStatus(o.status), a=(o.auth&&o.auth.state)||"";
+  if(st==="Cancelled") return "Cancelled";
+  if(st==="Declined") return "Declined";
+  if(st!=="Estimate"&&st!=="Awaiting Approval") return "Approved";
+  return a==="Declined"?"Declined":(a==="Approved"||a==="Partially Approved")?"Approved":"Open";
+}
+function costMissing(v){ const n=Number(v); return v==null||String(v).trim()===""||!isFinite(n); }
+
+const REP_TABS=[["overview","Overview"],["tax","Sales tax"],["owed","Money owed"],["payments","Payments"],["estimates","Estimates"],["work","Work"]];
+const REP_PERIODS=[["month","This month"],["lastmonth","Last month"],["quarter","This quarter"],["lastquarter","Last quarter"],["ytd","Year to date"],["lastyear","Last year"],["custom","Custom"]];
+const rep={tab:"overview",period:"month",from:"",to:"",show:{}};
+let repTables={};
+function openReports(tab,period){ rep.tab=tab||rep.tab; if(period) rep.period=period; rep.show={}; go("reports"); }
+
+function repYmd(y,m,d){ return new Date(Date.UTC(y,m,d)).toISOString().slice(0,10); }   /* a calendar date built from its parts: no clock, no time zone */
+function repShift(day,n){ const [y,m,d]=day.split("-").map(Number); const last=new Date(Date.UTC(y,m+n,0)).getUTCDate(); return repYmd(y,m-1+n,Math.min(d,last)); }
+/* The period, and the one before it of the same length: this month so far is
+   compared with the same days of last month, not with all of it. */
+function repRange(){
+  const t=todayStr(), [y,m]=t.split("-").map(Number), q=Math.floor((m-1)/3)*3;
+  const back=(from,to,n)=>({from,to,pf:repShift(from,-n),pt:repShift(to,-n)});
+  const whole=(y0,m0,n)=>({from:repYmd(y0,m0,1),to:repYmd(y0,m0+n,0),pf:repYmd(y0,m0-n,1),pt:repYmd(y0,m0,0)});
+  if(rep.period==="lastmonth") return whole(y,m-2,1);
+  if(rep.period==="quarter") return back(repYmd(y,q,1),t,3);
+  if(rep.period==="lastquarter") return whole(y,q-3,3);
+  if(rep.period==="ytd") return back(repYmd(y,0,1),t,12);
+  if(rep.period==="lastyear") return whole(y-1,0,12);
+  if(rep.period==="custom"){
+    let a=rep.from||rep.to||t, b=rep.to||rep.from||t; if(a>b){ const x=a; a=b; b=x; }
+    const n=ageBetween(a,b)+1; return {from:a,to:b,pf:shiftDate(a,-n),pt:shiftDate(a,-1)};
+  }
+  return back(repYmd(y,m-1,1),t,1);
+}
+const REP_MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function repNice(d){ const p=String(d||"").split("-"); return p.length===3?`${REP_MONTHS[+p[1]-1]||p[1]} ${+p[2]}, ${p[0]}`:String(d||"—"); }
+function rangeText(a,b){ return a===b?repNice(a):repNice(a)+" to "+repNice(b); }
+
+/* One table: how it looks on screen, on paper and as a spreadsheet, from the same
+   rows. cols: [label, "text|code|money|num|hours|pct|date"]. A cell may be {v,t} when
+   one row is a count and the next is money. A row may carry the ticket or the
+   customer it opens. */
+function repTable(id,title,cols,rows,opt){
+  repTables[id]={title,cols,rows,foot:(opt&&opt.foot)||null,note:(opt&&opt.note)||"",asOf:!!(opt&&opt.asOf)};
+  const lim=rep.show[id]||(opt&&opt.limit)||25;
+  const click=r=>r.order?`class="clk" ${ROW_KEYS} onclick="editOrder('${r.order}')"`:r.cust?`class="clk" ${ROW_KEYS} onclick="openCustomer('${r.cust}')"`:"";
+  return `<div class="card rep-card" id="rep_${id}"><div class="toolbar"><h2 style="margin:0">${esc(title)}</h2><div class="grow"></div>
+    ${rows.length?`<button class="sm" onclick="repCsv('${id}')">Export CSV</button><button class="sm" onclick="repPrint(['${id}'])">Print</button>`:""}</div>
+  ${opt&&opt.note?`<p class="muted rep-note">${esc(opt.note)}</p>`:""}
+  ${rows.length?`<div class="rep-scroll"><table class="ordtable">${repHead(cols)}<tbody>
+    ${rows.slice(0,lim).map(r=>`<tr ${click(r)}>${repCells(cols,r.c)}</tr>`).join("")}
+    ${opt&&opt.foot?`<tr class="rep-foot">${repCells(cols,opt.foot)}</tr>`:""}</tbody></table></div>
+  ${rows.length>lim?`<div class="ordmorebar"><span class="muted">Showing ${lim} of ${rows.length}. Export and print include them all.</span><button class="ordmore" onclick="rep.show['${id}']=${lim+200};renderReports()">Show more</button></div>`:""}`
+  :`<div class="empty">${esc((opt&&opt.empty)||"Nothing in this period.")}</div>`}</div>`;
+}
+const repRight=t=>["text","code","date"].indexOf(t)<0;
+function repHead(cols){ return `<thead><tr>${cols.map(c=>`<th class="${repRight(c[1])?"right":""}">${esc(c[0])}</th>`).join("")}</tr></thead>`; }
+function repCells(cols,cells){ return cols.map((c,i)=>`<td class="${repRight(c[1])?"right":""} ${c[1]==="date"||c[1]==="code"?"nw":c[0]==="Vehicle"?"veh":""}">${esc(repText(cells[i],c[1]))}</td>`).join(""); }
+function repText(v,type){
+  if(v&&typeof v==="object"){ type=v.t; v=v.v; }
+  if(v==null||v==="") return type==="text"||type==="code"?"":"—";
+  return type==="money"?money(v):type==="hours"?fmtHrs(v):type==="pct"?(Math.round(v*10)/10)+"%":type==="num"?Number(v).toLocaleString("en-US"):String(v);
+}
+/* A spreadsheet runs a cell that starts with = + - or @ as a formula, and a
+   customer's name is typed by whoever typed it. Such TEXT gets a leading
+   apostrophe; numbers are written as plain numbers so they still add up. */
+function csvCell(v,type){
+  if(v&&typeof v==="object"){ type=v.t; v=v.v; }
+  if(v==null) return "";
+  if(typeof v==="number") return isFinite(v)?String(type==="money"?r2(v).toFixed(2):Math.round(v*10000)/10000):"";
+  let s=String(v);
+  if(/^\s*[=+\-@\uFF1D\uFF0B\uFF0D\uFF20]/.test(s)||/^[\t\r\n]/.test(s)) s="'"+s;
+  return /[",\r\n;]|^\s|\s$/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;
+}
+function repCsvText(id){
+  const T=repTables[id];
+  return [T.cols.map(c=>csvCell(c[0]))].concat(T.rows.map(r=>T.cols.map((c,i)=>csvCell(r.c[i],c[1])))).map(r=>r.join(",")).join("\r\n")+"\r\n";
+}
+function repFile(id){
+  const T=repTables[id], R=repRange(), slug=T.title.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+  return slug+(T.asOf?"_as-of_"+todayStr():"_"+R.from+"_to_"+R.to)+".csv";
+}
+function repCsv(id){
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob(["\uFEFF"+repCsvText(id)],{type:"text/csv;charset=utf-8"}));   /* the mark is what makes Excel read accents */
+  a.download=repFile(id); a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+  const n=repTables[id].rows.length; toast(`Exported ${n} row${n===1?"":"s"} to ${a.download}`);
+}
+function repPrint(ids){
+  const R=repRange(), list=(ids||Object.keys(repTables)).filter(id=>repTables[id]&&repTables[id].rows.length);
+  if(!list.length){ toast("There is nothing to print in this period.",{kind:"warn"}); return; }
+  const asOf=list.every(id=>repTables[id].asOf), title=ids?repTables[list[0]].title:REP_TABS.find(t=>t[0]===rep.tab)[1];
+  $("#printArea").innerHTML=brandDoc(`<div class="inv rep-doc"><div class="wf-band"><img src="${WF_LOGO.dark}" alt="Werksform by JZD Inc.">
+    <div><div class="doctype">${esc(title)}<i>.</i></div><div class="wf-docmeta"><span>${asOf?"As of":"Period"}</span>${esc(asOf?repNice(todayStr()):rangeText(R.from,R.to))}<br><span>Printed</span>${esc(repNice(todayStr()))}</div></div></div>
+    <div class="wf-stripe"></div>
+    ${list.map(id=>{const T=repTables[id];return `<h4>${esc(T.title)}</h4>${T.note?`<div class="rep-docnote">${esc(T.note)}</div>`:""}
+      <table>${repHead(T.cols)}<tbody>${T.rows.map(r=>`<tr>${repCells(T.cols,r.c)}</tr>`).join("")}${T.foot?`<tr class="rep-foot">${repCells(T.cols,T.foot)}</tr>`:""}</tbody></table>`;}).join("")}
+    <div class="foot">Shop copy. Not for customers.</div></div>`);
+  window.print();
+}
+
+/* Every ticket once, with its totals and its invoice date worked out. */
+function repData(){
+  return vals(db.orders).map(o=>{ const fin=isFinal(o);
+    return {o,fin,t:orderTotals(o),day:fin||o.finalized||o.invoiceNo?invoiceDay(o):""}; });
+}
+function repSum(rows,a,b){
+  const s={sub:0,labor:0,parts:0,sublet:0,fees:0,disc:0,tax:0,total:0,cost:0,subCost:0,n:0,paidFor:0,cars:0,collected:0,lines:0,missing:0};
+  const cars=new Set();
+  rows.forEach(r=>{
+    (r.o.payments||[]).forEach(p=>{ const d=payDay(p,r.o); if(d&&d>=a&&d<=b) s.collected+=Number(p.amount)||0; });
+    if(!r.fin||!r.day||r.day<a||r.day>b) return;
+    const t=r.t; s.n++; if(t.total>0.004) s.paidFor++;
+    s.sub+=t.subtotal; s.labor+=t.labor; s.parts+=t.parts; s.sublet+=t.sublet; s.fees+=t.fees; s.disc+=t.discounts; s.tax+=t.tax; s.total+=t.total; s.cost+=t.partsCost; s.subCost+=t.subletCost;
+    if(r.o.vehicleId) cars.add(r.o.vehicleId);
+    repCostLines(r.o).forEach(x=>{ s.lines++; if(costMissing(x.cost)) s.missing++; });
+  });
+  ["sub","labor","parts","sublet","fees","disc","tax","total","cost","subCost","collected"].forEach(k=>s[k]=r2(s[k]));
+  s.cars=cars.size; s.avg=s.paidFor?r2(s.sub/s.paidFor):null;
+  s.gp=r2(s.sub-s.cost-s.subCost); s.gpp=s.sub>0?s.gp/s.sub*100:null;
+  return s;
+}
+/* Lines the shop buys in, so lines that ought to have a cost. */
+function repCostLines(o){
+  return (o.parts||[]).filter(p=>p.desc||partSelling(p)).concat((o.extras||[]).filter(x=>x.type==="sublet"&&(x.desc||Number(x.price))));
+}
+
+function repOverview(rows,R){
+  const s=repSum(rows,R.from,R.to), p=repSum(rows,R.pf,R.pt);
+  const pctCh=(a,b)=>b?(a-b)/Math.abs(b)*100:null;
+  const vs=(a,b)=>{ const c=pctCh(a,b); return c==null?`<small>nothing to compare</small>`:`<small class="${a>=b?"up":"down"}">${a>=b?"▲":"▼"} ${Math.abs(Math.round(c))}% <span>was ${money(b)}</span></small>`; };
+  const tile=(l,v,x)=>`<div class="dash-tile"><b>${v}</b><span>${l}</span>${x||""}</div>`;
+  const M=(l,a,b,t)=>({c:[l,{v:a,t:t||"money"},{v:b,t:t||"money"},t==="pct"?null:pctCh(a,b)]});
+  const lines=[M("Labor",s.labor,p.labor),M("Parts and materials",s.parts,p.parts),M("Sublet",s.sublet,p.sublet),M("Fees",s.fees,p.fees),M("Discounts",s.disc,p.disc),
+    M("Sales before tax",s.sub,p.sub),M("Sales tax charged",s.tax,p.tax),M("Total invoiced",s.total,p.total),M("Money collected",s.collected,p.collected),
+    M("Invoices",s.n,p.n,"num"),M("Different cars",s.cars,p.cars,"num"),M("Average ticket",s.avg,p.avg),
+    M("Parts cost",s.cost,p.cost),M("Sublet cost",s.subCost,p.subCost),M(s.missing?"Gross profit (incomplete)":"Gross profit",s.gp,p.gp),M("Gross profit %",s.gpp,p.gpp,"pct")];
+  const miss=[]; if(s.missing) rows.forEach(r=>{ if(r.fin&&r.day&&r.day>=R.from&&r.day<=R.to) repCostLines(r.o).forEach(x=>{ if(costMissing(x.cost))
+    miss.push({order:r.o.id,c:[r.day,ticketNo(r.o),x.desc||"Part",x.type==="sublet"?r2((Number(x.qty)||1)*(Number(x.price)||0)):partSelling(x)]}); }); });
+  return `<div class="dash-tiles">
+    ${tile("Sales before tax",money(s.sub),vs(s.sub,p.sub))}
+    ${tile("Money collected",money(s.collected),vs(s.collected,p.collected))}
+    ${tile(s.missing?"Gross profit (incomplete)":"Gross profit",money(s.gp),`<small>${s.gpp==null?"":Math.round(s.gpp*10)/10+"% of sales"}</small>`)}
+    ${tile("Average ticket",s.avg==null?"—":money(s.avg),s.avg!=null&&p.avg!=null?vs(s.avg,p.avg):"")}
+    ${tile("Cars",s.cars,`<small>${s.n} invoice${s.n===1?"":"s"}</small>`)}</div>
+  ${s.missing?`<div class="rep-warn"><b>Gross profit is incomplete.</b> ${s.missing} of ${s.lines} part and sublet lines have no cost entered, so the real profit is lower than ${money(s.gp)}. They are listed at the bottom.</div>`:""}
+  ${repChart(rows,R)}
+  ${repTable("numbers","The numbers",[["","text"],[R.from+" to "+R.to,"money"],[R.pf+" to "+R.pt,"money"],["Change","pct"]],lines,
+    {note:"Invoices count on the day they were invoiced; money collected counts on the day it was paid and includes tax. Gross profit is sales less what parts and sublet work cost. Wages, rent and other overheads are not taken off."})}
+  ${miss.length?repTable("nocost","Lines with no cost",[["Invoice date","date"],["Ticket","code"],["Line","text"],["Charged","money"]],miss.sort((a,b)=>b.c[0].localeCompare(a.c[0])),{limit:10,note:"Open a ticket to see the line. Enter 0 if it really cost nothing."}):""}`;
+}
+/* Twelve months of sales, one series, one ink. The months inside the period are
+   solid and the rest are grey; a click opens that month. The figures are in the
+   table under it as well, so nothing is only on hover. */
+function repChart(rows,R){
+  const [y,m]=R.to.split("-").map(Number), keys=[];
+  for(let i=11;i>=0;i--) keys.push(repYmd(y,m-1-i,1).slice(0,7));
+  const sum={},cnt={}; rows.forEach(r=>{ if(r.fin&&r.day){ const k=r.day.slice(0,7); sum[k]=(sum[k]||0)+r.t.subtotal; cnt[k]=(cnt[k]||0)+1; } });
+  const v=keys.map(k=>r2(sum[k]||0)), max=Math.max(...v);
+  if(!(max>0)) return "";
+  const raw=max/3, mag=Math.pow(10,Math.floor(Math.log10(raw))), step=[1,2,2.5,5,10].map(x=>x*mag).find(x=>x>=raw), top=step*3;
+  const W=1000,H=210,L=62,B=182,T=20,slot=(W-L)/12, yy=n=>B-(B-T)*Math.max(0,n)/top;
+  const inP=k=>k>=R.from.slice(0,7)&&k<=R.to.slice(0,7), best=v.indexOf(max);
+  const axis=n=>top>=10000?"$"+(Math.round(n/100)/10).toLocaleString("en-US")+"K":"$"+(Math.round(n*100)/100).toLocaleString("en-US");
+  const name=k=>REP_MONTHS[+k.slice(5)-1]+" "+k.slice(0,4);
+  const bars=keys.map((k,i)=>{ const x=L+slot*i+slot/2-12, y0=yy(v[i]), h=B-y0, r=Math.min(4,h);
+    return `<g class="rep-bar ${inP(k)?"in":""}" tabindex="0" role="button" aria-label="${name(k)}: ${money(v[i])}, ${cnt[k]||0} invoices. Show this month" data-tip="${name(k)}" data-v="${money(v[i])}" data-n="${cnt[k]||0}" onclick="repMonth('${k}')" onkeydown="if(event.key==='Enter')repMonth('${k}')">
+      <rect x="${L+slot*i}" y="${T-14}" width="${slot}" height="${H-T+14}" fill="transparent"/>
+      ${h>0.5?`<path class="b" d="M${x} ${B}V${y0+r}q0 ${-r} ${r} ${-r}h${24-2*r}q${r} 0 ${r} ${r}V${B}z"/>`:""}
+      ${i===best||(i===11&&v[i]>0)?`<text class="cap" x="${x+12}" y="${y0-6}" text-anchor="middle">${money(v[i]).replace(/\.\d\d$/,"")}</text>`:""}
+      <text class="ax" x="${x+12}" y="${B+18}" text-anchor="middle">${REP_MONTHS[+k.slice(5)-1]}${i===0||k.slice(5)==="01"?" ’"+k.slice(2,4):""}</text></g>`; }).join("");
+  repTables.months={title:"Sales by month",cols:[["Month","text"],["Invoices","num"],["Sales before tax","money"]],rows:keys.map((k,i)=>({c:[k,cnt[k]||0,v[i]]})),foot:null,note:"Sales before tax, by invoice date.",asOf:false};
+  return `<div class="card rep-card"><div class="toolbar"><h2 style="margin:0">Sales by month</h2><span class="muted">before tax, dark bars are in this period</span><div class="grow"></div>
+    <button class="sm" onclick="repCsv('months')">Export CSV</button><button class="sm" onclick="repPrint(['months'])">Print</button></div>
+  <div class="rep-chart" onpointermove="repTip(event)" onpointerleave="repTip()" onfocusin="repTip(event)" onfocusout="repTip()"><svg viewBox="0 0 ${W} ${H}" role="group" aria-label="Sales by month, last 12 months">
+    ${[1,2,3].map(n=>`<line class="gr" x1="${L}" x2="${W}" y1="${yy(step*n)}" y2="${yy(step*n)}"/><text class="ax" x="${L-8}" y="${yy(step*n)+4}" text-anchor="end">${axis(step*n)}</text>`).join("")}
+    <line class="base" x1="${L}" x2="${W}" y1="${B}" y2="${B}"/><text class="ax" x="${L-8}" y="${B+4}" text-anchor="end">$0</text>${bars}</svg><div class="rep-tip" hidden></div></div>
+  <details class="rep-det"><summary>Show as a table</summary><table class="ordtable">${repHead(repTables.months.cols)}<tbody>${repTables.months.rows.map(r=>`<tr>${repCells(repTables.months.cols,r.c)}</tr>`).join("")}</tbody></table></details></div>`;
+}
+function repTip(e){
+  const tip=document.querySelector(".rep-tip"); if(!tip) return;
+  const g=e&&e.target.closest&&e.target.closest(".rep-bar"); tip.hidden=!g; if(!g) return;
+  tip.textContent=""; const b=document.createElement("b"); b.textContent=g.dataset.v; tip.append(b,g.dataset.tip+" · "+g.dataset.n+" invoice"+(g.dataset.n==="1"?"":"s"));
+  const box=tip.parentElement.getBoundingClientRect(), r=g.getBoundingClientRect();
+  tip.style.left=Math.min(box.width-80,Math.max(80,r.left-box.left+r.width/2))+"px";
+}
+function repMonth(k){ const [y,m]=k.split("-").map(Number); rep.period="custom"; rep.from=repYmd(y,m-1,1); rep.to=repYmd(y,m,0); rep.show={}; renderReports(); }
+
+function repTax(rows,R){
+  const inR=r=>r.day&&r.day>=R.from&&r.day<=R.to;
+  const inv=rows.filter(r=>r.fin&&inR(r)).sort((a,b)=>a.day.localeCompare(b.day)||ORD_SORTS.no(a,b));
+  const rates={}; let laborN=0,laborAmt=0; const loose=inv.filter(r=>!r.o.finalized);
+  inv.forEach(r=>{ const cfg=taxCfg(r.o), k=Math.round((Number(cfg.taxRate)||0)*10000)/10000, g=rates[k]=rates[k]||{k,n:0,gross:0,taxable:0,tax:0};
+    g.n++; g.gross+=r.t.subtotal; g.taxable+=r.t.taxable; g.tax+=r.t.tax;
+    if(!cfg.taxLabor&&r.t.labor>0){ laborN++; laborAmt+=r.t.labor; } });
+  const list=Object.values(rates).sort((a,b)=>b.k-a.k), sum=k=>r2(list.reduce((s,g)=>s+g[k],0));
+  const off=rows.filter(r=>!r.fin&&(r.o.invoiceNo||r.o.finalized)&&inR(r)).sort((a,b)=>a.day.localeCompare(b.day));
+  const cols=[["Tax rate","text"],["Invoices","num"],["Gross sales","money"],["Taxable","money"],["Not taxable","money"],["Tax charged","money"]];
+  return `<div class="rep-say"><b>How this is counted.</b> Every invoice counts on its invoice date, the day the ticket became an invoice, whether or not it has been paid. Gross sales are after discounts and before tax. Tax is what was charged at the rate locked on each invoice, so changing the rate in Settings does not change it.
+    This is a worksheet to help you fill in your Washington excise tax return, not tax advice. If you report on a cash basis, your figures go by payment date instead.</div>
+  ${loose.length?`<div class="rep-warn"><b>${loose.length} old invoice${loose.length===1?" has":"s have"} no locked tax rate.</b> ${loose.length===1?"It was":"They were"} written before the program kept one, so today's rate from Settings is used here. Check against the paper copy: ${esc(loose.slice(0,8).map(r=>ticketNo(r.o)).join(", "))}${loose.length>8?"…":""}</div>`:""}
+  ${laborN?`<div class="rep-warn"><b>Labor was not taxed on ${laborN} invoice${laborN===1?"":"s"} (${money(laborAmt)}).</b> Washington generally treats vehicle repair labor as a taxable retail sale, so check this with the Department of Revenue or your accountant before you file.</div>`:""}
+  ${repTable("taxrate","Sales tax by rate",cols,list.map(g=>({c:[g.k+"%",g.n,r2(g.gross),r2(g.taxable),r2(g.gross-g.taxable),r2(g.tax)]})),
+    {foot:["Total",sum("n"),sum("gross"),sum("taxable"),r2(sum("gross")-sum("taxable")),sum("tax")],note:"By invoice date, not payment date. A worksheet, not tax advice."+(loose.length?` ${loose.length} old invoice${loose.length===1?"":"s"} had no locked rate, so today's rate was used.`:""),empty:"No invoices in this period."})}
+  ${repTable("taxinv","Invoices behind these figures",[["Invoice date","date"],["Invoice","code"],["Customer","text"],["Gross sales","money"],["Taxable","money"],["Not taxable","money"],["Rate","code"],["Tax","money"],["Total","money"]],
+    inv.map(r=>({order:r.o.id,c:[r.day,ticketNo(r.o),custName(r.o.customerId),r.t.subtotal,r.t.taxable,r2(r.t.subtotal-r.t.taxable),(Number(taxCfg(r.o).taxRate)||0)+"%",r.t.tax,r.t.total]})),
+    {foot:["Total","","",sum("gross"),sum("taxable"),r2(sum("gross")-sum("taxable")),"",sum("tax"),r2(inv.reduce((s,r)=>s+r.t.total,0))],empty:"No invoices in this period."})}
+  ${off.length?repTable("taxoff","Invoice numbers not counted",[["Invoice date","date"],["Invoice","code"],["Customer","text"],["Now","text"],["Total","money"],["Paid","money"]],
+    off.map(r=>({order:r.o.id,c:[r.day,ticketNo(r.o),custName(r.o.customerId),canonStatus(r.o.status),r.t.total,r.t.paid]})),
+    {note:"Cancelled, declined or moved back to open work after getting an invoice number. If one was already in a return you filed, it may need correcting there."}):""}`;
+}
+
+const AGE_LABELS=["0 to 30 days","31 to 60","61 to 90","Over 90"];
+function ageBucket(n){ return n<=30?0:n<=60?1:n<=90?2:3; }
+function repOwed(rows){
+  const due=rows.filter(r=>r.fin&&owesMoney(r.o,r.t)).map(r=>({r,age:ageDays(r.day)}));
+  const by={}, tot=[0,0,0,0];
+  due.forEach(d=>{ const k=d.r.o.customerId||"", g=by[k]=by[k]||{k,b:[0,0,0,0],sum:0}; const i=ageBucket(d.age); g.b[i]+=d.r.t.balance; g.sum+=d.r.t.balance; tot[i]+=d.r.t.balance; });
+  const all=r2(tot.reduce((a,b)=>a+b,0));
+  const sorted=due.sort((a,b)=>by[b.r.o.customerId||""].sum-by[a.r.o.customerId||""].sum||String(a.r.o.customerId).localeCompare(String(b.r.o.customerId))||b.age-a.age);
+  const held=rows.filter(r=>!r.fin&&r.t.paid>0.004), over=rows.filter(r=>r.fin&&r.t.balance<-0.004), none=rows.filter(r=>r.fin&&closedNoPayment(r.o)&&r.t.balance>0.004);
+  const line=(r,amt)=>({order:r.o.id,c:[r.day||r.o.date||"",ticketNo(r.o),custName(r.o.customerId),vehLabel(r.o.vehicleId),canonStatus(r.o.status),amt]});
+  const cols=l=>[["Date","date"],["Ticket","code"],["Customer","text"],["Vehicle","text"],["Status","text"],[l,"money"]];
+  return `<div class="dash-tiles"><div class="dash-tile"><b>${money(all)}</b><span>Owed to you</span><small>as of ${esc(repNice(todayStr()))}</small></div>
+    ${tot.map((v,i)=>`<div class="dash-tile ${i===3&&v>0?"bad":""}"><b>${money(r2(v))}</b><span>${AGE_LABELS[i]}</span></div>`).join("")}</div>
+  ${repTable("owedcust","Owed by customer",[["Customer","text"],["Phone","code"]].concat(AGE_LABELS.map(l=>[l,"money"]),[["Total","money"]]),
+    Object.values(by).sort((a,b)=>b.sum-a.sum).map(g=>({cust:db.customers[g.k]?g.k:"",c:[custName(g.k),(db.customers[g.k]||{}).phone||""].concat(g.b.map(x=>r2(x)||null),[r2(g.sum)])})),
+    {asOf:true,foot:["Total",""].concat(tot.map(r2),[all]),empty:"Nobody owes you anything."})}
+  ${due.length?repTable("owedinv","Unpaid invoices",[["Invoice date","date"],["Invoice","code"],["Customer","text"],["Vehicle","text"],["Total","money"],["Paid","money"],["Owed","money"],["Days","num"]],
+    sorted.map(d=>({order:d.r.o.id,c:[d.r.day,ticketNo(d.r.o),custName(d.r.o.customerId),vehLabel(d.r.o.vehicleId),d.r.t.total,d.r.t.paid,d.r.t.balance,d.age]})),{asOf:true,foot:["Total","","","",r2(due.reduce((s,d)=>s+d.r.t.total,0)),r2(due.reduce((s,d)=>s+d.r.t.paid,0)),all,null],note:"Age is counted from the invoice date."}):""}
+  ${held.length?repTable("held","Deposits held",cols("Held"),held.map(r=>line(r,r.t.paid)),{asOf:true,foot:["Total","","","","",r2(held.reduce((s,r)=>s+r.t.paid,0))],note:"Money taken on tickets that are not invoices. It is the customer's until the work is invoiced; on a cancelled or declined ticket it may need to go back."}):""}
+  ${over.length?repTable("over","Overpaid",cols("Over by"),over.map(r=>line(r,-r.t.balance)),{asOf:true,note:"These customers have paid more than their invoice."}):""}
+  ${none.length?repTable("nopay","Closed with no payment recorded",cols("Total"),none.map(r=>line(r,r.t.total)),{asOf:true,limit:10,note:"Marked paid and closed, but no payment was written down. They are treated as paid, not as money owed."}):""}`;
+}
+
+function repPayments(rows,R){
+  const list=[]; let undated=0;
+  rows.forEach(r=>(r.o.payments||[]).forEach(p=>{ const d=payDay(p,r.o); if(!p.at) undated++; if(d&&d>=R.from&&d<=R.to) list.push({d,p,o:r.o,m:p.method||"Other",a:Number(p.amount)||0}); }));
+  list.sort((a,b)=>a.d.localeCompare(b.d)||String(a.p.at).localeCompare(String(b.p.at)));
+  const methods=PAY_METHODS.concat(Array.from(new Set(list.map(x=>x.m))).filter(m=>PAY_METHODS.indexOf(m)<0)).filter(m=>list.some(x=>x.m===m));
+  const days={}, tot={}; list.forEach(x=>{ (days[x.d]=days[x.d]||{})[x.m]=((days[x.d]||{})[x.m]||0)+x.a; tot[x.m]=(tot[x.m]||0)+x.a; });
+  const all=r2(list.reduce((s,x)=>s+x.a,0));
+  const row=(l,g)=>[l].concat(methods.map(m=>g[m]?r2(g[m]):null),[r2(methods.reduce((s,m)=>s+(g[m]||0),0))]);
+  return `${list.length?`<div class="dash-tiles"><div class="dash-tile"><b>${money(all)}</b><span>Received</span><small>${list.length} payment${list.length===1?"":"s"}</small></div>${methods.map(m=>`<div class="dash-tile"><b>${money(r2(tot[m]))}</b><span>${esc(m)}</span></div>`).join("")}</div>`:""}
+  ${undated?`<div class="rep-warn">${undated} payment${undated===1?" has":"s have"} no date recorded, so the ticket's own date is used.</div>`:""}
+  ${repTable("payday","Received by day",[["Day","date"]].concat(methods.map(m=>[m,"money"]),[["Total","money"]]),Object.keys(days).sort().map(d=>({c:row(d,days[d])})),
+    {foot:row("Total",tot),limit:35,note:"The day the money was recorded, tax included. Use the cash and check columns to fill in a deposit slip.",empty:"No payments in this period."})}
+  ${list.length?repTable("paylist","Every payment",[["Day","date"],["Ticket","code"],["Customer","text"],["Method","text"],["Note","text"],["Ticket is","text"],["Amount","money"]],
+    list.map(x=>({order:x.o.id,c:[x.d,ticketNo(x.o),custName(x.o.customerId),x.m,x.p.note||"",canonStatus(x.o.status),x.a]})),{foot:["Total","","","","","",all]}):""}`;
+}
+
+function repEstimates(rows,R){
+  const list=rows.filter(r=>r.o.date&&r.o.date>=R.from&&r.o.date<=R.to).map(r=>({r,s:estOutcome(r.o)}));
+  const g=k=>{ const x=list.filter(e=>e.s===k); return {n:x.length,v:r2(x.reduce((s,e)=>s+e.r.t.total,0)),x}; };
+  const O=g("Open"),A=g("Approved"),D=g("Declined"),C=g("Cancelled"), dec=A.n+D.n, win=dec?A.n/dec*100:null, winV=A.v+D.v>0?A.v/(A.v+D.v)*100:null;
+  const age=O.n?O.x.reduce((s,e)=>s+ageDays(estSince(e.r.o)),0)/O.n:null;
+  const row=(l,x,a)=>({c:[l,x.n,x.v,x.n?r2(x.v/x.n):null,a]});
+  return `<div class="dash-tiles"><div class="dash-tile"><b>${win==null?"—":Math.round(win)+"%"}</b><span>Win rate</span><small>${A.n} of ${dec} answered</small></div>
+    <div class="dash-tile"><b>${winV==null?"—":Math.round(winV)+"%"}</b><span>Win rate by value</span></div>
+    <div class="dash-tile"><b>${money(O.v)}</b><span>Still open</span><small>${O.n} estimate${O.n===1?"":"s"}</small></div>
+    <div class="dash-tile"><b>${age==null?"—":Math.round(age)}</b><span>Average days open</span></div></div>
+  ${repTable("est","What became of them",[["Outcome","text"],["Tickets","num"],["Value","money"],["Average","money"],["Average days open","num"]],
+    list.length?[row("Approved",A,null),row("Declined",D,null),row("Open",O,age==null?null:Math.round(age)),row("Cancelled",C,null)]:[],
+    {note:"Every ticket opened in this period, at its total today with tax. Work that has started counts as approved. The win rate leaves out open and cancelled tickets.",empty:"No tickets were opened in this period."})}
+  ${O.n?repTable("estopen","Open estimates",[["Written","date"],["Ticket","code"],["Customer","text"],["Phone","code"],["Vehicle","text"],["Value","money"],["Days waiting","num"]],
+    O.x.map(e=>({order:e.r.o.id,c:[e.r.o.date,ticketNo(e.r.o),custName(e.r.o.customerId),(db.customers[e.r.o.customerId]||{}).phone||"",vehLabel(e.r.o.vehicleId),e.r.t.total,ageDays(estSince(e.r.o))]})).sort((a,b)=>b.c[6]-a.c[6]),{foot:["Total","","","","",O.v,null]}):""}
+  ${D.n?repTable("estno","Declined",[["Written","date"],["Ticket","code"],["Customer","text"],["Phone","code"],["Vehicle","text"],["Value","money"]],
+    D.x.map(e=>({order:e.r.o.id,c:[e.r.o.date,ticketNo(e.r.o),custName(e.r.o.customerId),(db.customers[e.r.o.customerId]||{}).phone||"",vehLabel(e.r.o.vehicleId),e.r.t.total]})),{foot:["Total","","","","",D.v]}):""}`;
+}
+
+function repWork(rows,R){
+  const jobs={};
+  rows.forEach(r=>{ if(!r.fin||!r.day||r.day<R.from||r.day>R.to) return;
+    (r.o.labor||[]).forEach(l=>{ const d=String(l.desc||"").trim(); if(!d) return; const k=d.toLowerCase(), g=jobs[k]=jobs[k]||{d,n:0,h:0,v:0}; g.n++; g.h+=lineHours(l); g.v+=lineAmount(l,r.o); }); });
+  /* The same sums as Shop Floor > Production (soldHours over the clock on that
+     job), read through an index because a big book has thousands of sessions,
+     and by the shop's own calendar day. */
+  const idx={}, T={}, tech=n=>T[n]=T[n]||{n,jobs:0,sold:0,clock:0,all:0};
+  (db.timeSessions||[]).forEach(s=>{ const k=s.orderId+"|"+s.lineId; (idx[k]=idx[k]||[]).push(s);
+    const d=localDay(s.start); if(s.tech&&d>=R.from&&d<=R.to) tech(s.tech).all+=hrs(sessionMs(s)); });
+  rows.forEach(r=>{ if(isDead(r.o)) return; (r.o.labor||[]).forEach(l=>{ if(!l.tech||!l.completedAt) return;
+    const d=localDay(l.completedAt); if(d<R.from||d>R.to) return; const b=jobBucket(r.o,l); if(b!=="completed"&&b!=="qc") return;
+    const x=tech(l.tech); x.jobs++; x.sold+=soldHours(l); (idx[r.o.id+"|"+l.id]||[]).forEach(s=>{ if(s.tech===l.tech) x.clock+=hrs(sessionMs(s)); }); }); });
+  const list=Object.values(T).sort((a,b)=>b.sold-a.sold), S=k=>list.reduce((s,x)=>s+x[k],0), eff=(s,c)=>c>0?Math.round(s/c*1000)/10:null;
+  const top=Object.values(jobs).sort((a,b)=>b.v-a.v||b.n-a.n);
+  return `${repTable("jobs","Top jobs",[["Job","text"],["Times","num"],["Hours sold","hours"],["Labor sales","money"],["Average","money"]],top.map(g=>({c:[g.d,g.n,r2(g.h),r2(g.v),r2(g.v/g.n)]})),
+    {limit:15,note:"Labor lines on invoices in this period, by labor sales. Lines with the same wording are one job.",empty:"No invoiced labor in this period."})}
+  ${repTable("techs","Technician hours",[["Technician","text"],["Jobs finished","num"],["Sold hours","hours"],["Clock hours","hours"],["Efficiency","pct"],["All time on the clock","hours"]],
+    list.map(x=>({c:[x.n,x.jobs,r2(x.sold),r2(x.clock),eff(x.sold,x.clock),r2(x.all)]})),
+    {foot:["Total",S("jobs"),r2(S("sold")),r2(S("clock")),eff(S("sold"),S("clock")),r2(S("all"))],note:"Jobs finished in this period, invoiced or not. Efficiency is sold hours divided by the clock on those same jobs, as on Shop Floor.",empty:"No finished jobs or clock time in this period."})}`;
+}
+
+function renderReports(){
+  const R=repRange(), rows=repData();
+  repTables={};
+  const f={overview:repOverview,tax:repTax,owed:repOwed,payments:repPayments,estimates:repEstimates,work:repWork}[rep.tab]||repOverview;
+  const lost=rows.filter(r=>r.fin&&!r.day), owed=rep.tab==="owed";
+  $("#app").innerHTML=`<div class="card rep-top"><div class="toolbar" style="margin:0"><h2 style="margin:0">Reports</h2><span class="muted" id="repRange">${esc(owed?"As of "+repNice(todayStr()):rangeText(R.from,R.to))}</span>
+      <div class="grow"></div><button onclick="repPrint()">Print this report</button></div>
+    <div class="tabs" style="margin:10px 0 0">${REP_TABS.map(t=>`<button class="${t[0]===rep.tab?"on":""}" aria-pressed="${t[0]===rep.tab}" data-rep="${t[0]}" onclick="openReports('${t[0]}')">${t[1]}</button>`).join("")}</div>
+    ${owed?"":`<div class="rep-period">${REP_PERIODS.map(p=>`<button type="button" class="ordchip ${p[0]===rep.period?"on":""}" aria-pressed="${p[0]===rep.period}" data-period="${p[0]}" onclick="repPeriod('${p[0]}')">${p[1]}</button>`).join("")}
+      ${rep.period==="custom"?`<input type="date" class="orddatein" id="repFrom" aria-label="From" value="${esc(R.from)}"><span class="muted">to</span><input type="date" class="orddatein" id="repTo" aria-label="To" value="${esc(R.to)}">`:""}</div>`}</div>
+  ${lost.length?`<div class="rep-warn"><b>${lost.length} invoice${lost.length===1?" has":"s have"} no date</b> and cannot be put in any period: ${esc(lost.slice(0,8).map(r=>ticketNo(r.o)).join(", "))}${lost.length>8?"…":""}</div>`:""}
+  ${f(rows,R)}`;
+  ["repFrom","repTo"].forEach(id=>{ const el=$("#"+id); if(el) el.onchange=()=>{ if(!el.value){ el.value=id==="repFrom"?R.from:R.to; return; } rep.from=$("#repFrom").value; rep.to=$("#repTo").value; rep.show={}; renderReports(); const n=$("#"+id); if(n) n.focus(); }; });
+}
+/* Custom starts from whatever was on screen, so it is a nudge, not a blank form. */
+function repPeriod(p){ if(p==="custom"&&rep.period!=="custom"){ const R=repRange(); rep.from=R.from; rep.to=R.to; } rep.period=p; rep.show={}; renderReports(); }
 
 /* ---------- customers ---------- */
 let custFilter="";
