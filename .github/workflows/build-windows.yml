@@ -76,6 +76,10 @@ jobs:
         run: |
           npm install --no-save playwright
           npx playwright install chromium
+          # test211docs reads the printed PDFs back with pdftotext and pdfinfo
+          choco install poppler --yes --no-progress --limit-output
+          pdfinfo -v
+          if ($LASTEXITCODE -ne 0) { Write-Output "::error::poppler did not install"; exit 1 }
           $env:SHOPHUB_SIM = "$PWD/desktop/shophub/target/debug/shophub-sim.exe"
           # a new suite named test211<area>.cjs is picked up by itself
           $new = @(Get-ChildItem test211*.cjs | Sort-Object Name | ForEach-Object { $_.BaseName })
