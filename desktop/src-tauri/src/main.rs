@@ -789,10 +789,11 @@ fn secret_clear(provider: String, field: String) -> Result<bool, String> {
 }
 
 /// Open a subscription portal in the shop's normal browser, where the shop logs
-/// in itself. This program never sees or types a portal password.
+/// in itself. This program never sees or types a portal password. The same
+/// door opens a message to a customer in the shop's own mail or texting app.
 #[tauri::command]
 fn open_external(url: String) -> Result<(), String> {
-    if !hub::safe_external_url(&url) {
+    if !hub::safe_external_url(&url) && !hub::safe_message_url(&url) {
         return Err("that address cannot be opened".into());
     }
     #[cfg(windows)]
@@ -803,7 +804,7 @@ fn open_external(url: String) -> Result<(), String> {
             .arg(&url)
             .creation_flags(0x0800_0000)
             .spawn()
-            .map_err(|e| format!("could not open the browser: {e}"))?;
+            .map_err(|e| format!("could not open it: {e}"))?;
         Ok(())
     }
     #[cfg(not(windows))]
