@@ -171,8 +171,8 @@ const BOOK = {
   await page.keyboard.press('?'); await wait(); const sheet = await page.locator('#keysOverlay').count(); await page.keyboard.press('Escape'); await wait();
   check('47. "?" lists the shortcuts', sheet === 1 && await page.locator('#keysOverlay').count() === 0);
   await db(() => editOrder('o3')); await page.fill('#o_complaint', 'Changed my mind'); await page.keyboard.press('Control+k'); await page.fill('#qkIn', 'customers'); await page.keyboard.press('Enter'); await wait();
-  check('48. going elsewhere from a changed ticket asks about the ticket first', await page.locator('.askform >> text=/Save this ticket first/').count() === 1 && await db(() => !!cur));
-  await page.click('.askform >> text=Save and go'); await wait();
+  check('48. going elsewhere from a changed ticket asks about the ticket first', await page.locator('.askform >> text=/Save changes to/').count() === 1 && await db(() => !!cur));
+  await page.click('.askform .afok'); await wait();
   check('49. and saves it when told to', await db(() => db.orders.o3.complaint === 'Changed my mind' && !cur && view === 'customers'));
 
   /* ---- Escape and forms ---- */

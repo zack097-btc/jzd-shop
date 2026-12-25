@@ -1,6 +1,7 @@
-# JZD Inc. — Shop Manager
+# Werksform OS
 
-A Windows program for the mechanic side of JZD Inc. — separate from JZAK Cuts.
+The shop program for Werksform by JZD Inc. (it was called Shop Manager until
+2.10). Windows, one installer, separate from the diagnostic software.
 Customers, their vehicles, work orders, invoices, and a labor catalog that knows
 what the car in the bay actually is.
 
@@ -216,6 +217,34 @@ subscription. Settings ▸ **Where is my data?** shows the folder.
   backup…**: the app keeps the last 60 copies of your book automatically, one
   taken before every single change.
 
+## New in 2.11
+
+- **The ticket** — a heading that stays put with the total, Save and Close;
+  Ctrl+S; jump links; type-to-search customer and vehicle; duplicate, move and
+  undo a line. Closing asks Save / Discard / Keep editing, and typing that was
+  open when the app closed or crashed is offered back next time.
+- **Optional work** — offer extra work with its own price beside the estimate.
+  It is not in the total until the customer says yes.
+- **Money** — a deposit no longer turns an estimate into an invoice. Refunds
+  and removed payments keep their reason, cash works out the change, and the
+  Washington tire fee is offered on tire lines and never added silently.
+- **Estimates and authorization** — printouts in the Werksform style with page
+  numbers and receipts; the estimate can carry the customer choices from RCW
+  46.71.025 (Settings switches it off); going more than 10% over what was
+  approved is flagged. **Send…** opens a text or email with the wording ready.
+- **Dashboard and Reports** — what needs attention today; sales, sales tax,
+  money owed with its age, payments, estimates won and lost, and work done, each
+  with CSV and Print.
+- **Customers and schedule** — archive, merge (with undo), change a car's owner,
+  a month view, click a slot to book it, a warning when a day is too full.
+- **Find anything** — Ctrl+K or `/` from anywhere; `?` lists the keys.
+- **The floor** — pick from lists instead of typing into boxes, promised times,
+  corrections to a clock left running, and a **To order** list that will not let
+  an unchecked fitment go by quietly.
+- **Keeping the book safe** — a failed save shows a bar and retries by itself;
+  closing the window waits for the save; an optional daily second copy to a
+  folder you pick; a preview and a safety copy before any restore.
+
 ## Maintenance: the manufacturer's, or nothing
 
 Each vehicle has **MAINTENANCE — OEM schedule** and, separately, the shop's own
@@ -412,6 +441,13 @@ node testphone.cjs     # the shop phone: an emulated iPhone, the desktop and the
 node testvinscan.cjs   # the VIN scanner on generated photos: barcode, text, plate, QR, no VIN
 node testjobparts.cjs  # parts that come with each job: unpriced lines, never invoiced at $0
 cd desktop/shophub && cargo test      # sync engine, hub, crypto, and three computers over real sockets
+node test211ticket.cjs # 2.11: the ticket sheet, drafts, payments, options, approvals
+node test211docs.cjs   # 2.11: printed documents, receipts, sending
+node test211money.cjs  # 2.11: dashboard, reports, work order list, against hand-worked totals
+node test211front.cjs  # 2.11: archive, merge, booking, search, settings
+node test211floor.cjs  # 2.11: board, stock (random runs), promised times, phone job controls
+node test211sync.cjs   # 2.11: failed saves, closing, backups, restore, hostile ids
+node test211seams.cjs  # 2.11: where those meet, and two computers changing the same thing
 node testmotorlive.cjs # LIVE MOTOR sandbox through the page (needs MOTOR_SANDBOX_PUBLIC/PRIVATE)
 cd desktop/src-tauri && cargo test    # the storage layer and the provider hub's native side
 cargo test motor_sandbox_live -- --ignored --nocapture   # LIVE MOTOR sandbox through the shell

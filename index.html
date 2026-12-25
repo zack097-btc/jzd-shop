@@ -487,6 +487,9 @@
   .inv .signs>div{flex:1;padding-top:.27in}
   .inv .signs>div:first-child{flex:2.4}
   .inv .signs span{display:block;border-top:1.5px solid var(--wf-ink);padding-top:3px;font-family:var(--mono);font-size:6.8pt;letter-spacing:.1em;text-transform:uppercase;color:#55555a}
+  /* sits as close as it can still be signed, so a short estimate stays on one sheet */
+  .inv .choice{padding:5px 11px}.inv .choice .opt{margin:2px 0}.inv .choice .signs{margin-top:.03in}.inv .choice .signs>div{padding-top:.19in}
+  .inv .choice~.signs{margin-top:.05in}.inv .choice~.signs>div{padding-top:.22in}
   .inv .foot{margin-top:.12in;font-size:8.2pt;color:#444;white-space:pre-line}
   .inv .rphotos figure,.inv .sumgrid{break-inside:avoid}
   /* only where the browser cannot draw the page footer (iPhone) */
@@ -1101,7 +1104,7 @@ if (/(^|\.)github\.io$/i.test(location.hostname) && !(window.__TAURI__ && window
   if (window.caches) {
     caches.keys().then(ks => ks.forEach(k => caches.delete(k))).catch(() => {});
   }
-  throw new Error('JZD Shop Manager: the hosted copy is retired — use the installed desktop app.');
+  throw new Error('Werksform OS: the hosted copy is retired — use the installed desktop app.');
 }
 
 const $=s=>document.querySelector(s);
@@ -1394,12 +1397,27 @@ function drawSaveBar(){
   }
   b.querySelector(".why").textContent = saveFailed.why + " · since " + saveFailed.at.toLocaleTimeString([], {hour:"numeric", minute:"2-digit"});
 }
+/* What is on screen that only its own Save button would keep. */
+function typedNotSaved(){
+  if($("#recOverlay").classList.contains("on") && sheetChanged($("#recSheet"))) return "What you typed in the open form";
+  if(settingsDirty().length) return "What you changed in Settings";
+  if(apptDraft){ if(view === "appt" && apptDraft.id === apptId) pullAppt(); if(apptBody(apptDraft) !== apptDraftWas) return "The new appointment"; }
+  return "";
+}
 /* The window's close button and Quit ask here first (see keep.rs). */
 async function closeWhenSaved(quit){
   const answer = a => invoke("close_answer", {answer:a, quit:!!quit}).catch(() => {});
+  /* an open ticket is kept beside the book and offered back; other forms have nothing behind them */
+  if(cur && $("#woOverlay").classList.contains("on")) woDraftKeep();
+  const typed = storageLocked ? "" : typedNotSaved();
+  if(typed){
+    await answer("ask");
+    if(!await askConfirm("Close without saving?", typed + " has not been saved.", "Close without saving", true)) return answer("stay");
+  }
   if(storageLocked || (!dirty && !saving)) return answer("close");
   await answer("wait");
   if(await persistNowAsync()) return answer("close");
+  await answer("ask");
   const lose = await askConfirm("Your latest changes are not saved", "They could not be written: " + (saveFailed ? saveFailed.why : "the save is taking too long") + ". If you close now, they are lost. Export a backup first if you can.", "Close and lose them", true);
   answer(lose ? "close" : "stay");
 }
@@ -2271,7 +2289,8 @@ function recordAuthorization(o, decision, who, method, amount, note, extraOnly){
   o.auth.state = decision === "Declined" && extraOnly ? "Partially Approved" : decision;
   o.auth.approvedTotal = authorizedTotal(o);
   if (decision === "Approved" && canonStatus(o.status) === "Awaiting Approval") setStatus(o, "Approved", "customer approved");
-  if (decision === "Declined" && !extraOnly) setStatus(o, "Declined", "customer declined");
+  /* a finished invoice is still owed whatever is said about it afterwards; Cancel ticket is the way to undo one */
+  if (decision === "Declined" && !extraOnly && !isFinal(o)) setStatus(o, "Declined", "customer declined");
   return entry;
 }
 
@@ -2894,8 +2913,9 @@ function openInspection(orderId){
   const o = db.orders[orderId] || (cur && cur.id === orderId ? cur : null);
   if(!o) return;
   if(cur && cur.id === orderId){ pullWO();
-    if(!db.orders[o.id] && !woDirty()){ alert("Pick a customer and a vehicle for this ticket first."); return; }
-    if(!db.orders[o.id]) ensureNumber(cur, "estimate"); db.orders[o.id] = JSON.parse(JSON.stringify(cur)); closeWO(); }
+    if(!db.orders[o.id] && woNeedCustomer()) return;
+    if(!woStore()){ woCanSave(); return; }
+    closeWO(); }
   const ord = db.orders[orderId];
   let insp = inspectionFor(ord);
   if(!insp){
@@ -6345,20 +6365,22 @@ async function delBay(i){
   toast(b + " removed.", {action:"Undo", onAction:() => { db.settings.bays.splice(i, 0, b); save(); render(); }});
 }
 function readMaintItems(){
-  (db.settings.maintItems || []).forEach((m, i) => {
-    const g = k => ($("#mi_" + k + "_" + i) || {}).value;
-    if (g("name") === undefined) return;
-    m.name = g("name").trim() || m.name; m.miles = numOrNull(g("miles")); m.months = numOrNull(g("months")); m.match = g("match").trim();
+  document.querySelectorAll("#setBody [data-mi]").forEach(row => {
+    const m = (db.settings.maintItems || []).find((x, i) => String(x.id || i) === row.dataset.mi); if (!m) return;
+    row.querySelectorAll("input").forEach(el => { const k = (/^mi_(\w+?)_\d+$/.exec(el.id) || [])[1]; if (!k || !fieldChanged(el)) return;
+      const v = el.value.trim(); if (k === "name") m.name = v || m.name; else if (k === "match") m.match = v; else m[k] = numOrNull(v);
+    });
   });
 }
 function addMaintItem(){ readMaintItems(); db.settings.maintItems.push({id:uid("mt"), name:"New service", match:"", miles:null, months:null, active:true}); save(); render(); }
 function delMaintItem(i){ readMaintItems(); db.settings.maintItems.splice(i, 1); save(); render(); }
 function saveFloorSettings(quiet){
   readMaintItems();
-  db.settings.qcRequired = $("#fs_qc").checked;
-  db.settings.timerWarnHours = Number($("#fs_timer").value) || 10;
-  db.settings.dueSoonMiles = Number($("#fs_soonMi").value) || 1000;
-  db.settings.dueSoonDays = Number($("#fs_soonDays").value) || 30;
+  const s = db.settings, on = id => fieldChanged($("#" + id));
+  if (on("fs_qc")) s.qcRequired = $("#fs_qc").checked;
+  if (on("fs_timer")) s.timerWarnHours = Number($("#fs_timer").value) || 10;
+  if (on("fs_soonMi")) s.dueSoonMiles = Number($("#fs_soonMi").value) || 1000;
+  if (on("fs_soonDays")) s.dueSoonDays = Number($("#fs_soonDays").value) || 30;
   save(); settingsDrop = "fs_"; render(); if (quiet !== true) toast("Shop floor settings saved.");
 }
 
@@ -8239,8 +8261,11 @@ async function syncPull(){
     if (!patches || !patches.length) return;
     if (dirty || saving){ syncNeedPull = true; return; }   /* typed while we asked: save first */
     const applied = [], deferred = [];
-    for (const p of patches){ if (syncDefer(p)) deferred.push(p); else { syncApplyPatch(p); applied.push(p); } }
+    for (const p of patches){ if (syncDefer(p)) deferred.push(p); else applied.push(p); }
+    const gone = syncHalfGone(applied);
+    applied.forEach(syncApplyPatch);
     if (applied.length) await syncInvoke("sync_confirm_patches", {ids:applied.map(p => p.id)});
+    if (applied.length && (syncPutBack(gone) + followMerges())) save();
     if (deferred.length){ syncHeld = true; syncHeldBanner(deferred); }
     if (applied.length) syncRedraw(applied);
   } catch(e){
@@ -8249,6 +8274,26 @@ async function syncPull(){
     syncPatching = false;
     if (syncNeedPull) setTimeout(syncPull, 60);
   }
+}
+/* A record another computer deleted while it was being changed here. The hub
+   takes the whole record away field by field and is left with only what was
+   typed here, which would be half a record on every computer. So the work wins
+   and the whole record goes back. A customer that was merged away is not put
+   back: followMerges() passes what was typed on to the record it went into. */
+function syncHalfGone(patches){
+  return patches.filter(p => p.path.length === 3 && p.path[2] === "id" && (p.del || p.value === undefined))
+    .map(p => ({store:p.path[0], id:p.path[1], rec:((db[p.path[0]] || {})[p.path[1]] || {}).id ? JSON.stringify(db[p.path[0]][p.path[1]]) : ""}))
+    .filter(g => g.rec);
+}
+function syncPutBack(gone){
+  let n = 0;
+  gone.forEach(g => {
+    const left = db[g.store][g.id];
+    if (!left || left.id || (g.store === "customers" && db.mergedInto && db.mergedInto[g.id])) return;
+    const rec = db[g.store][g.id] = JSON.parse(g.rec); n++;
+    toast((g.store === "orders" ? ticketNo(rec) : g.store === "customers" ? customerLabel(rec) : g.store === "vehicles" ? vehLabel(g.id) : "A record") + " was deleted on another computer while it was being changed here. It has been kept.", {kind:"warn", ms:12000});
+  });
+  return n;
 }
 function syncTyping(){
   const a = document.activeElement;
@@ -8267,12 +8312,18 @@ function syncRedraw(patches){
     inspPatchCounters();
     return;
   }
-  if (syncTyping()){ syncRenderPending = true; return; }
+  if (syncTyping() || pointerDown){ syncRenderPending = true; return; }
   render();
 }
-document.addEventListener("focusout", () => {
-  setTimeout(() => { if (syncRenderPending && !syncTyping()){ syncRenderPending = false; render(); } }, 30);
-});
+/* Never between the press and the release of a click: the button would be
+   replaced under the pointer and the click lost. */
+let pointerDown = false;
+document.addEventListener("pointerdown", () => { pointerDown = true; }, true);
+["pointerup","pointercancel"].forEach(n => document.addEventListener(n, () => { pointerDown = false; if (syncRenderPending) syncDrawWaiting(); }, true));
+function syncDrawWaiting(){
+  setTimeout(() => { if (syncRenderPending && !syncTyping() && !pointerDown){ syncRenderPending = false; render(); } }, 30);
+}
+document.addEventListener("focusout", syncDrawWaiting);
 function inspPatchRow(key, quiet){
   const insp = db.inspections[inspId]; if (!insp) return;
   const done = insp.state === "Completed";
@@ -8366,7 +8417,7 @@ function syncShowConflict(c){
   /* the time a record was last touched is bookkeeping, not something to ask
      about: the later time is the true one. The field that was actually
      changed asks on its own. */
-  if (/^(at|updatedAt|lastEdit)$/.test(path[path.length - 1] || "") && typeof c.mine === "string" && typeof c.theirs === "string" && /^\d{4}-\d\d-\d\dT/.test(c.mine) && /^\d{4}-\d\d-\d\dT/.test(c.theirs)){
+  if (/^(at|updatedAt|lastEdit|lastBackupAt)$/.test(path[path.length - 1] || "") && typeof c.mine === "string" && typeof c.theirs === "string" && /^\d{4}-\d\d-\d\dT/.test(c.mine) && /^\d{4}-\d\d-\d\dT/.test(c.theirs)){
     syncInvoke("sync_resolve", {opId:c.op_id, keepMine:c.mine > c.theirs}).then(() => { if (!(c.mine > c.theirs)) setTimeout(syncPull, 50); syncRefresh(); });
     return;
   }
@@ -10792,8 +10843,12 @@ function mergeCustomers(keepId, dropId){
   const p = mergePlan(keepId, dropId);
   const undo = {keep:JSON.stringify(db.customers[keepId]), drop:JSON.stringify(db.customers[dropId]), ids:p.moves.map(x => x.rec.id)};
   p.moves.forEach(x => { x.rec.customerId = keepId; });
+  /* somebody still being worked with cannot disappear into an archived record */
+  if (!p.drop.archived) delete p.keep.archived;
   const c = saveCustomer(Object.assign(p.keep, p.fill));
   delete db.customers[dropId];
+  /* another computer may still be writing for the old record: this says where it went */
+  (db.mergedInto = db.mergedInto || {})[dropId] = keepId;
   audit("customer-merge", customerLabel(c), customerLabel(p.drop) + (p.drop.phone ? " · " + p.drop.phone : ""), customerLabel(c), db.settings.lastTech || "shop",
     "merged; moved " + (countWords(p.moves) || "nothing") + (p.lost.length ? "; not carried over: " + p.lost.map(x => x.label + " " + (typeof x.from === "object" ? JSON.stringify(x.from) : x.from)).join(", ") : ""));
   if (detailCust === dropId) detailCust = keepId;
@@ -10801,10 +10856,44 @@ function mergeCustomers(keepId, dropId){
   return Object.assign(undo, {keepId, dropId, plan:p});
 }
 function undoMerge(u){
-  db.customers[u.dropId] = JSON.parse(u.drop); db.customers[u.keepId] = JSON.parse(u.keep);
+  /* only what the merge itself wrote is taken back out: anything typed since stays */
+  const was = JSON.parse(u.keep), k = db.customers[u.keepId], same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  db.customers[u.dropId] = JSON.parse(u.drop);
+  if (db.mergedInto) delete db.mergedInto[u.dropId];
+  if (!k) db.customers[u.keepId] = was;
+  else {
+    Object.keys(u.plan.fill).forEach(f => { if (!same(k[f], u.plan.fill[f])) return; if (f in was) k[f] = was[f]; else delete k[f]; });
+    if (was.archived && !k.archived) k.archived = was.archived;
+    saveCustomer(k);
+  }
   recordsFor("customerId", u.keepId).forEach(x => { if (u.ids.indexOf(x.rec.id) >= 0) x.rec.customerId = u.dropId; });
   audit("customer-merge-undone", custName(u.keepId), "", custName(u.dropId), db.settings.lastTech || "shop", "the two records are separate again");
   save(); render();
+}
+/* Work another computer did for a customer record while it was being merged
+   away here. It belongs to the person the record went into. */
+function followMerges(){
+  const m = db.mergedInto; let n = 0;
+  if (!m) return 0;
+  const end = id => { const seen = {}; while (m[id] && !seen[id]){ seen[id] = 1; id = m[id]; } return id; };
+  Object.keys(m).forEach(id => {
+    const to = end(id), c = db.customers[id];
+    if (to === id || !db.customers[to] || (c && c.id)) return;         /* still there in full: the merge was undone */
+    if (c){ foldCustomer(to, c); delete db.customers[id]; n++; }       /* only the fields somebody typed after it went */
+    recordsFor("customerId", id).forEach(x => { x.rec.customerId = to; n++; });
+  });
+  return n;
+}
+function foldCustomer(to, typed){
+  const k = db.customers[to], lost = [];
+  Object.keys(typed).forEach(f => {
+    if (["id","name","updatedAt","createdAt","archived"].indexOf(f) >= 0 || typed[f] == null || typed[f] === "" || JSON.stringify(typed[f]) === JSON.stringify(k[f])) return;
+    if (k[f] == null || k[f] === "" || k[f] === "No preference") k[f] = typed[f];
+    else lost.push((MERGE_LABEL[f] || f) + " " + (typeof typed[f] === "object" ? JSON.stringify(typed[f]) : typed[f]));
+  });
+  const text = lost.join(", "), said = db.audit.some(a => a.action === "customer-merge-late" && a.ref === to && a.from === text);
+  if (text && !said) db.audit.push({at:new Date().toISOString(), action:"customer-merge-late", ref:to, from:text, to:"", who:"shop", reason:"typed on another computer into the record that was merged into " + custName(to) + "; not carried over"});
+  saveCustomer(k);
 }
 function mergeDialog(id, otherId){
   const st = {a:id, b:otherId || "", keep:""};
@@ -10816,7 +10905,7 @@ function mergeDialog(id, otherId){
     const p = st.b ? mergePlan(st.keep, st.keep === st.a ? st.b : st.a) : null;
     const card = cid => { const c = db.customers[cid], r = recordsFor("customerId", cid);
       return `<label class="fr-keep ${st.keep === cid ? "on" : ""}"><input type="radio" name="fr_keep" value="${cid}" ${st.keep === cid ? "checked" : ""}> <b>${esc(customerLabel(c))}</b>
-        <span>${esc([c.phone, c.email].filter(Boolean).join(" · ") || "no phone or email")}</span><span>${esc(countWords(r) || "nothing attached")}</span></label>`; };
+        <span>${esc([c.phone, c.email].filter(Boolean).join(" · ") || "no phone or email")}</span><span>${esc(countWords(r) || "nothing attached")}${c.archived ? " · archived" : ""}</span></label>`; };
     $("#recSheet").innerHTML = `<div class="sheet-head"><h2>Merge customers</h2><div class="grow"></div><button onclick="closeRec()">Close</button></div>
       <p class="muted" style="margin-top:0">For one person who is in the book twice. Pick the other record, then the one to keep.</p>
       <label for="fr_other">The other record</label><select id="fr_other"><option value="">— select —</option>
@@ -11180,13 +11269,7 @@ async function quickLeave(){
   if ($("#vinOverlay").classList.contains("on")) closeVin();
   if (!await closeRecSafe()) return false;
   if (!$("#woOverlay").classList.contains("on") || !cur) return true;
-  pullWO();
-  if (JSON.stringify(cur) !== JSON.stringify(db.orders[cur.id])){
-    const c = await askWhich("Save this ticket first?", ticketNo(cur) === "—" ? "The new ticket has not been saved." : ticketNo(cur) + " has changes that are not saved.", [{value:"save", label:"Save and go", primary:true}, {value:"drop", label:"Go without saving"}], "Stay here");
-    if (!c) return false;
-    if (c === "save"){ await saveOrder(); return !$("#woOverlay").classList.contains("on"); }
-  }
-  closeWO(); return !$("#woOverlay").classList.contains("on");
+  return await askCloseWO() === true && !$("#woOverlay").classList.contains("on");
 }
 /* opt.pick: choose a customer or a vehicle for something, instead of opening it */
 function openQuick(opt){
@@ -11414,6 +11497,7 @@ function monthView(date){
    Customer, vehicle, when, and what they asked for. Deliberately not an
    estimate: nothing here is priced into anything until the car arrives. */
 function newAppointmentFor(customerId, vehicleId, date, time){
+  if (askKeepAppt(() => newAppointmentFor(customerId, vehicleId, date, time))) return;
   const cars = customerId && !vehicleId ? vehiclesOf(customerId).filter(v => !v.archived) : [];
   const a = newAppointment({customerId:customerId||"", vehicleId:vehicleId || (cars.length === 1 ? cars[0].id : ""), date:date||schedToday()});
   if (time) a.time = time;
@@ -11422,7 +11506,10 @@ function newAppointmentFor(customerId, vehicleId, date, time){
   apptDraft = a; apptDraftWas = apptBody(a);
   openAppointment(a.id);
 }
-function openAppointment(id){ apptId = id; go("appt"); }
+function openAppointment(id){
+  if (apptDraft && apptDraft.id !== id && askKeepAppt(() => openAppointment(id))) return;
+  apptId = id; go("appt");
+}
 function renderAppointment(){
   const a = shapeAppointment(apptNow()), draft = a === apptDraft;
   if (!a){ go("schedule"); return; }
@@ -11512,15 +11599,19 @@ function renderAppointment(){
   ["a_date","a_time","a_hours","a_tech","a_bay","a_concern","a_notes","a_status"].forEach(id => { const el = $("#"+id); el.addEventListener("change", () => {
     pullAppt(); const x = apptNow(); if (!x) return; if (x !== apptDraft) save(); $("#a_warn").innerHTML = apptWarnHtml(x); }); });
 }
+/* Only what was changed on this screen is written. The rest of it may be older
+   than the book: another computer can have moved the appointment meanwhile. */
 function pullAppt(){
-  const a = apptNow(); if (!a) return;
-  const g = id => { const el = $("#"+id); return el ? el.value : undefined; };
+  const a = apptNow(); if (!a || !$("#a_date")) return;
   const map = {a_cust:"customerId", a_veh:"vehicleId", a_date:"date", a_time:"time",
-               a_hours:"hours", a_tech:"tech", a_bay:"bay", a_concern:"concern", a_notes:"notes"};
-  Object.keys(map).forEach(id => { const v = g(id); if (v !== undefined && !(id === "a_date" && !v)) a[map[id]] = v; });
-  const st = g("a_status");
-  if (st !== undefined && st !== a.status) setApptStatus(a, st);
-  a.updatedAt = new Date().toISOString();
+               a_hours:"hours", a_tech:"tech", a_bay:"bay", a_concern:"concern", a_notes:"notes", a_status:"status"};
+  let any = false;
+  Object.keys(map).forEach(id => {
+    const el = $("#" + id); if (!el || !fieldChanged(el) || (id === "a_date" && !el.value)) return;
+    if (id === "a_status"){ if (el.value !== a.status) setApptStatus(a, el.value); } else a[map[id]] = el.value;
+    fieldTaken(el); any = true;
+  });
+  if (any) a.updatedAt = new Date().toISOString();
 }
 /* A name typed for a technician is remembered once, when the form is saved,
    not letter by letter while it is typed. */
@@ -12542,7 +12633,7 @@ function editPart(id, then, preset){
   <div class="row"><div><label>Default vendor</label><select id="p_defaultVendorId"><option value="">—</option>${venOpts}</select></div>
     <div><label>Vendor part number</label><input id="p_vendorSku" value="${esc(p.vendorSku)}"></div>
     <div><label>Bin / location</label><input id="p_bin" value="${esc(p.bin)}"></div>
-    <div><label>Unit</label><select id="p_unit">${(db.settings.inventoryUnits||["each"]).map(u=>`<option value="${u}" ${p.unit===u?"selected":""}>${u}</option>`).join("")}</select></div></div>
+    <div><label>Unit</label><select id="p_unit">${(db.settings.inventoryUnits||["each"]).map(u=>`<option value="${esc(u)}" ${p.unit===u?"selected":""}>${esc(u)}</option>`).join("")}</select></div></div>
   <div class="row"><div><label>Cost</label><input id="p_cost" inputmode="decimal" value="${esc(p.cost)}"></div>
     <div><label>Sell price <span class="muted" style="font-weight:400">— blank to use markup</span></label><input id="p_price" inputmode="decimal" value="${esc(p.price==null?"":p.price)}"></div>
     <div><label>Markup % <span class="muted" style="font-weight:400">— blank to use the tiers</span></label><input id="p_markup" inputmode="decimal" value="${esc(p.markup==null?"":p.markup)}"></div>
@@ -12916,10 +13007,19 @@ function commitPart(o, inSheet){
   if (!inSheet){ save(); render(); return; }
   if (!db.orders[cur.id]) ensureNumber(cur, "estimate");
   db.orders[cur.id] = JSON.parse(JSON.stringify(cur));
-  save(); renderLines(); updateTotals();
+  save(); renderLines(); updateTotals(); woTouched();
+}
+/* A part ordered, fitted or sent back is written at once, so the ticket has to
+   be somebody's first. Asked before anything has moved. */
+function sheetIsNobodys(id){
+  if (!cur || cur.id !== id || !$("#woOverlay").classList.contains("on") || db.orders[cur.id]) return false;
+  pullWO();
+  if (!woNeedCustomer()) return false;
+  renderLines(); return true;
 }
 async function orderPartDialog(orderId, lineId, venId){ return once("order" + lineId, async () => {
   const oid = orderId || (cur && cur.id);
+  if (sheetIsNobodys(oid)) return;
   const a = partTarget(oid, lineId);
   if (!a.x){ alert("That part line is gone."); return; }
   const again = ven => orderPartDialog(oid, lineId, ven);
@@ -12982,6 +13082,7 @@ async function coreDialog(i){ return once("core", async () => {
   commitPart(o, inSheet);
 }); }
 async function returnDialog(i){ return once("return", async () => {
+  if (cur && sheetIsNobodys(cur.id)) return;
   pullWO();
   const x0 = cur.parts[i]; if (!x0) return;
   const oid = cur.id, max = partStillOn(x0), fitted = partState(x0) === "Installed";
@@ -13007,6 +13108,7 @@ async function returnDialog(i){ return once("return", async () => {
 }); }
 /* Fitting a part is what takes it off the shelf. */
 async function installPart(i){ return once("fit", async () => {
+  if (cur && sheetIsNobodys(cur.id)) return;
   pullWO();
   const x0 = cur.parts[i]; if (!x0) return;
   const oid = cur.id, short = stockShortfall(x0);
@@ -13860,7 +13962,7 @@ async function editCatItem(kind,id){
 function delCatItem(kind,id){const it=db.catalog[kind][id];if(!it)return;delete db.catalog[kind][id];save();render();
   toast((it.desc||it.name)+" deleted.",{action:"Undo",onAction:()=>{db.catalog[kind][id]=it;save();render();}});}
 function catSelect(kind){const items=vals(db.catalog[kind]);if(!items.length)return "";const opts=items.map(it=>`<option value="${it.id}">${esc(kind==="labor"?it.desc:it.name)}</option>`).join("");return `<select class="sm" style="max-width:230px" onchange="insertCat('${kind}',this.value);this.selectedIndex=0"><option value="">Insert saved ${kind}…</option>${opts}</select>`;}
-function insertCat(kind,id){if(!id)return;pullWO();const it=db.catalog[kind][id];if(!it)return;if(kind==="labor")cur.labor.push({id:uid("ln"),type:"manual-labor",desc:it.desc,hours:it.hours||"",rate:it.rate||shopRate(),bill:"H",rateSource:"manual",source:SRC_MANUAL});else cur.parts.push({id:uid("ln"),type:"part",desc:it.name,qty:"1",cost:"",markup:db.settings.partsMarkup,price:it.price||""});renderLines();updateTotals();}
+function insertCat(kind,id){if(!id)return;pullWO();const it=db.catalog[kind][id];if(!it)return;if(kind==="labor")cur.labor.push({id:uid("ln"),type:"manual-labor",desc:it.desc,hours:it.hours||"",rate:it.rate||shopRate(),bill:"H",rateSource:"manual",source:SRC_MANUAL});else cur.parts.push({id:uid("ln"),type:"part",desc:it.name,qty:"1",cost:"",markup:db.settings.partsMarkup,price:it.price||""});renderLines();updateTotals();woTouched();}
 function saveLinesToCatalog(kind){pullWO();const store=db.catalog[kind];let n=0;if(kind==="labor"){cur.labor.forEach(l=>{if(!l.desc)return;const ex=vals(store).find(x=>(x.desc||"").toLowerCase()===l.desc.toLowerCase());if(ex){ex.hours=l.hours;ex.rate=l.rate;}else{const id=uid("cl");store[id]={id,desc:l.desc,hours:l.hours,rate:l.rate};}n++;});}else{cur.parts.forEach(p=>{if(!p.desc)return;const ex=vals(store).find(x=>(x.name||"").toLowerCase()===p.desc.toLowerCase());if(ex){ex.price=p.price;}else{const id=uid("cp");store[id]={id,name:p.desc,price:p.price};}n++;});}save();alert(n?`Saved ${n} ${kind} item(s) to the catalog.`:"Nothing to save — add a line first.");drawWO();}
 
 /* ---------- settings ---------- */
@@ -13980,6 +14082,7 @@ async function saveAllSettings(){
    Resolves to the number to use, or undefined to go back to the field. */
 async function settingsCheckRate(){
   const was = db.settings.laborRate, n = settingsNum("s_laborRate");
+  if (!fieldChanged($("#s_laborRate"))) return was;
   if (n == null || n < 0) return await askConfirm("The labor rate is not a number", "Keep " + money(was) + " an hour?", "Keep " + money(was)) ? was : undefined;
   if (n === Number(was)) return was;
   if (n === 0) return await askConfirm("Charge $0.00 an hour?", "Every hour on a draft ticket would be free.", "Use $0.00") ? 0 : undefined;
@@ -13989,6 +14092,7 @@ async function settingsCheckRate(){
 }
 async function settingsCheckTax(){
   const was = Number(db.settings.taxRate) || 0, n = settingsNum("s_taxRate");
+  if (!fieldChanged($("#s_taxRate"))) return was;
   if (n == null || n < 0){
     const c = await askWhich("The tax rate is not a number", "", [{value:"was", label:"Keep " + was + "%", primary:true}, {value:"0", label:"Charge no sales tax (0%)"}], "Go back");
     return c === "was" ? was : c === "0" ? 0 : undefined;
@@ -14007,8 +14111,10 @@ async function saveSettings(quiet){
   const rate = await settingsCheckRate(); if (rate === undefined){ $("#s_laborRate").focus(); return false; }
   const tax = await settingsCheckTax(); if (tax === undefined){ $("#s_taxRate").focus(); return false; }
   if (!$("#s_shopName")) return false;                 /* the page changed while a question was open */
-  s.shopName = g("s_shopName") || "Werksform"; s.legalLine = g("s_legalLine"); s.tagline = g("s_tagline");
-  s.addr = g("s_addr"); s.phone = g("s_phone"); s.email = g("s_email"); s.terms = g("s_terms");
+  /* Only what was changed on this screen: another computer may have changed the rest since it was drawn. */
+  const changed = id => { const el = $("#" + id); return !!el && fieldChanged(el); }, left = [];
+  ["shopName","legalLine","tagline","addr","phone","email","terms"].forEach(k => { if (changed("s_" + k)) s[k] = g("s_" + k); });
+  if (!s.shopName) s.shopName = "Werksform";
   if (fieldChanged($("#s_dayStart")) || fieldChanged($("#s_dayEnd"))){
     const a = Number(g("s_dayStart")), b = Number(g("s_dayEnd"));
     if (b > a){ s.dayStart = a; s.dayEnd = b; } else toast("Closing time has to be after opening time, so the hours were left as they were.", {kind:"warn", ms:7000});
@@ -14016,15 +14122,13 @@ async function saveSettings(quiet){
   const prevRate = s.laborRate;
   s.laborRate = rate;
   s.taxRate = tax;
-  const lo = settingsNum("s_rateMin"), hi = settingsNum("s_rateMax");
-  if (lo != null && hi != null && lo >= 0 && hi >= lo){ s.rateMin = lo; s.rateMax = hi; }
-  const mk = settingsNum("s_partsMarkup"); if (mk != null) s.partsMarkup = mk;
-  s.requireOverrideReason = $("#s_reqOv").checked;
-  s.taxLabor = $("#s_taxLabor").checked;
-  s.taxParts = $("#s_taxParts").checked;
-  s.taxFees = $("#s_taxFees").checked;
-  s.managerPin = g("s_pin").trim();
-  if ($("#s_waNotice")) s.waEstimateNotice = $("#s_waNotice").checked;
+  if (changed("s_rateMin") || changed("s_rateMax")){
+    const lo = changed("s_rateMin") ? settingsNum("s_rateMin") : Number(s.rateMin), hi = changed("s_rateMax") ? settingsNum("s_rateMax") : Number(s.rateMax);
+    if (lo != null && hi != null && lo >= 0 && hi >= lo){ s.rateMin = lo; s.rateMax = hi; } else left.push("the usual rate range (it stays " + money(s.rateMin) + " to " + money(s.rateMax) + ")");
+  }
+  if (changed("s_partsMarkup")){ const mk = settingsNum("s_partsMarkup"); if (mk != null) s.partsMarkup = mk; else left.push("the parts markup (it stays " + s.partsMarkup + "%)"); }
+  [["s_reqOv","requireOverrideReason"],["s_taxLabor","taxLabor"],["s_taxParts","taxParts"],["s_taxFees","taxFees"],["s_waNotice","waEstimateNotice"]].forEach(([id, k]) => { if (changed(id)) s[k] = $("#" + id).checked; });
+  if (changed("s_pin")) s.managerPin = g("s_pin").trim();
   /* Counters only ever go forward. Winding one back would hand out a number
      that is already on a document in somebody's glovebox. */
   const stuck = [];
@@ -14036,12 +14140,28 @@ async function saveSettings(quiet){
   if (rate !== prevRate) audit("shop-rate", "$/hr", prevRate, rate, s.lastTech || "shop", "shop rate changed in Settings");
   save(); settingsDrop = "s_"; render();
   if (!quiet) toast("Settings saved.");
+  if (left.length) toast("Not changed, because it did not make sense: " + left.join(" and ") + ".", {kind:"warn", ms:9000});
   if (stuck.length) toast("Numbers only go up: next " + stuck.join(", next ") + ".", {kind:"warn", ms:8000});
   return true;
 }
 /* Leaving with something typed asks once. go() stops here and is called again
    with the answer. */
 let leaveAnswered = false;
+/* A half-written new appointment about to be left or replaced. True when it had
+   to ask, and then next() runs once there is an answer. */
+function askKeepAppt(next){
+  if (!apptDraft) return false;
+  if (view === "appt" && apptDraft.id === apptId) pullAppt();
+  if (apptBody(apptDraft) === apptDraftWas){ apptDraft = null; return false; }
+  askWhich("Keep this appointment?", "It has not been saved yet.", [{value:"save", label:"Save it", primary:true}, {value:"drop", label:"Discard it"}], "Stay here").then(c => {
+    if (c === "drop"){ apptDraft = null; next(); }
+    else if (c === "save"){
+      if (!apptDraft.customerId) return saveAppointment();
+      const a = apptDraft; db.appointments[a.id] = a; apptDraft = null; rememberApptTech(a); save(); next(); toast("Appointment saved.");
+    }
+  });
+  return true;
+}
 function mayLeave(next){
   if (leaveAnswered) return true;
   const off = () => { leaveAnswered = true; try { go(next); } finally { leaveAnswered = false; } };
@@ -14050,13 +14170,7 @@ function mayLeave(next){
       .then(async c => { if (c === "drop" || (c === "save" && await saveAllSettings())) off(); });
     return false;
   }
-  if (view === "appt" && next !== "appt" && apptDraft){
-    if (apptDraft.id === apptId) pullAppt();
-    if (apptBody(apptDraft) === apptDraftWas){ apptDraft = null; return true; }
-    askWhich("Keep this appointment?", "It has not been saved yet.", [{value:"save", label:"Save it", primary:true}, {value:"drop", label:"Discard it"}], "Stay here")
-      .then(c => { if (c === "drop"){ apptDraft = null; off(); } else if (c === "save"){ if (!apptDraft.customerId) return saveAppointment(); const a = apptCommit(); rememberApptTech(a); save(); off(); toast("Appointment saved."); } });
-    return false;
-  }
+  if (view === "appt" && next !== "appt" && askKeepAppt(off)) return false;
   return true;
 }
 window.addEventListener("beforeunload", e => { if (settingsDirty().length){ e.preventDefault(); e.returnValue = ""; } });
@@ -14871,7 +14985,10 @@ async function askRefund(){
   recordRefund(o,v.amount,v.method,v.note); woStore(); drawWO();
   toast(money(v.amount)+" refund recorded.");
 }
-function closePaid(){ pullWO(); if(!isFinal(cur)&&invoiceBlockedByPrices(cur)) return; setStatus(cur,"Paid / Closed","balance cleared"); if(!woStore()) save(); drawWO(); }
+function closePaid(){ pullWO(); if(!isFinal(cur)&&invoiceBlockedByPrices(cur)) return;
+  const owed=orderTotals(cur).balance;                    /* a line can have been added since the button appeared */
+  if(owed>0.004&&!confirm(`${money(owed)} is still owed on this ticket.\n\nMark it Paid / Closed anyway?`)){ drawWO(); return; }
+  setStatus(cur,"Paid / Closed","balance cleared"); if(!woStore()) save(); drawWO(); }
 /* The fees the shop has configured, added to this ticket as real lines it can
    see and edit, rather than an invisible number folded into the total. */
 function applyShopFees(){
@@ -14880,7 +14997,7 @@ function applyShopFees(){
     if((cur.extras||[]).some(x=>x.feeId===f.id))return;
     cur.extras.push({id:uid("ln"),type:"fee",feeId:f.id,desc:f.name,mode:f.mode,value:f.value,base:f.base||"labor",taxable:f.taxable});
   });
-  renderLines(); updateTotals();
+  renderLines(); updateTotals(); woTouched();
 }
 function renderLines(){const o=cur;
   if(!o||!$("#laborRows")) return;        /* nothing on screen to draw on */
@@ -15144,19 +15261,23 @@ function addLine(k,kind){pullWO();
   cur[k].push(l);
   renderLines();updateTotals();woFocusLine(l.id);}
 function delLine(k,i){pullWO();
-  const gone=cur[k][i], o=cur, before={labor:o.labor.slice(),parts:o.parts.slice(),extras:o.extras.slice()};
+  const gone=cur[k][i], o=cur, wasFinal=isFinal(cur), out=[[k,i,gone]];
   if(!gone) return;
   cur[k].splice(i,1);
   if(k==="labor"&&gone){
     const mine=(cur.parts||[]).filter(p=>p.jobLine===gone.id&&(p.price===""||p.price==null||p.included)&&partState(p)==="Needed");
-    if(mine.length&&confirm("Also remove the "+mine.length+" part"+(mine.length===1?"":"s")+" that came with this job (none priced or ordered yet)?"))
+    if(mine.length&&confirm("Also remove the "+mine.length+" part"+(mine.length===1?"":"s")+" that came with this job (none priced or ordered yet)?")){
+      mine.forEach(p=>out.push(["parts",cur.parts.indexOf(p),p]));
       cur.parts=cur.parts.filter(p=>mine.indexOf(p)<0);
+    }
   }
   renderLines();updateTotals();woTouched();
   /* a slip on a filled-in line should cost one click, not the line */
   if(gone.desc||gone.price||gone.value) toast(`Removed ${gone.desc||"the line"}.`,{action:"Undo",onAction:()=>{
     if(cur!==o) return;
-    ["labor","parts","extras"].forEach(x=>{ o[x]=before[x].concat(o[x].filter(l=>before[x].indexOf(l)<0)); });
+    if(isFinal(o)&&!wasFinal) return toast("This ticket has been invoiced since, so the line was not put back.",{kind:"warn"});
+    pullWO();
+    out.forEach(([x,at,l])=>{ if(!o[x].some(y=>y===l||(l.id&&y.id===l.id))) o[x].splice(Math.min(at,o[x].length),0,l); });
     renderLines(); updateTotals(); woTouched(); }});
 }
 function pullWO(){if(!cur)return;const g=id=>{const el=$("#"+id);return el?el.value:undefined;};
@@ -15173,7 +15294,7 @@ function saveOrder(){if(!cur) return; pullWO();
   if(woStore()){ closeWO(); render(); }}
 /* Puts the sheet away as it is. Anything a person presses goes through
    askCloseWO(), which asks first when there is something to lose. */
-function closeWO(){$("#woOverlay").classList.remove("on");cur=null;woDraftClear();
+function closeWO(){$("#woOverlay").classList.remove("on");if(cur) woDraftClear(cur.id);cur=null;
   if(typeof syncPresence==="function"){ syncPresence(view==="insp"&&inspId?"inspection:"+inspId:null); if(syncDeferredOrder){ syncDeferredOrder=null; setTimeout(syncPull,50); } }}
 
 /* ---------- the ticket sheet ----------
@@ -15211,7 +15332,7 @@ function woStore(){
   if(!cur.estimateNo&&!cur.roNo&&!cur.invoiceNo) ensureNumber(cur,"estimate");
   freezeIfFinal(cur);
   db.orders[cur.id]=JSON.parse(JSON.stringify(cur));
-  woDraftClear(); save();
+  woDraftClear(cur.id); save();
   return true;
 }
 function woCanSave(){
@@ -15265,7 +15386,12 @@ function askChoice(title,intro,choices,cancel){
    book in this browser only and offered back the next time the app opens. */
 const WO_DRAFT_KEY="jzd.shop.draft";
 let woTick=null;
-function woDraftClear(){ clearTimeout(woTick); try{ localStorage.removeItem(WO_DRAFT_KEY); }catch(e){} }
+const WO_KEPT_KEY="jzd.shop.draft.kept";     /* the ones answered "Not now", offered again next time */
+function woKept(){ try{ const l=JSON.parse(localStorage.getItem(WO_KEPT_KEY)||"[]"); return Array.isArray(l)?l:[]; }catch(e){ return []; } }
+function woKeep(list){ try{ if(list.length) localStorage.setItem(WO_KEPT_KEY,JSON.stringify(list)); else localStorage.removeItem(WO_KEPT_KEY); }catch(e){} }
+function woDraftNow(){ try{ return JSON.parse(localStorage.getItem(WO_DRAFT_KEY)||"null"); }catch(e){ return null; } }
+/* Only this ticket's own draft: another one waiting for an answer is left alone. */
+function woDraftClear(id){ clearTimeout(woTick); const d=woDraftNow(); if(d&&d.order&&id&&d.order.id!==id) return; try{ localStorage.removeItem(WO_DRAFT_KEY); }catch(e){} }
 function woDraftKeep(){
   if(!cur) return;
   pullWO();
@@ -15273,23 +15399,43 @@ function woDraftKeep(){
   const tag=$("#woState"); if(tag){ tag.textContent=d?"Not saved":db.orders[cur.id]?"Saved":""; tag.className="wo-state"+(d?" on":""); }
   try{
     if(d) localStorage.setItem(WO_DRAFT_KEY,JSON.stringify({at:new Date().toISOString(),order:cur,base:db.orders[cur.id]?woPrint(db.orders[cur.id]):""}));
-    else localStorage.removeItem(WO_DRAFT_KEY);
+    else woDraftClear(cur.id);
   }catch(e){ /* a full browser store must not stop anybody typing */ }
 }
 function woTouched(){ clearTimeout(woTick); woTick=setTimeout(woDraftKeep,300); }
 window.addEventListener("pagehide",()=>{ if(cur&&$("#woOverlay").classList.contains("on")) woDraftKeep(); });
 async function woDraftOffer(){
-  let d=null; try{ d=JSON.parse(localStorage.getItem(WO_DRAFT_KEY)||"null"); }catch(e){}
-  if(!d||!d.order||!d.order.id||storageLocked||cur) return;
-  const now=db.orders[d.order.id];
-  if(now&&woPrint(now)===woPrint(d.order)) return woDraftClear();
-  const moved=(now?woPrint(now):"")!==(d.base||"");
-  const v=await askChoice("Unsaved work was kept",
-    `${now?ticketNo(now):"A new ticket"}${d.order.customerId?" for "+custName(d.order.customerId):""} was still open on ${new Date(d.at).toLocaleString()} when the app closed.`+
-    (moved?" The saved ticket has changed since then, so check it before you save this version over it.":""),
-    [["drop","Throw it away","danger"],["open","Open it","primary"]],"Not now");
-  if(v==="drop") return woDraftClear();
-  if(v==="open"){ editOrder(now?d.order.id:null); cur=shapeOrder(d.order); drawWO(); woDraftKeep(); }
+  if(storageLocked||cur) return;
+  const last=woDraftNow(), all=(last?[last]:[]).concat(woKept()).filter(d=>d&&d.order&&d.order.id);
+  /* parked first, so a ticket opened meanwhile cannot write over one still waiting */
+  woKeep(all); try{ localStorage.removeItem(WO_DRAFT_KEY); }catch(e){}
+  const done=d=>woKeep(woKept().filter(x=>!(x.at===d.at&&x.order.id===d.order.id)));
+  for(const d of all){
+    if(cur) return;
+    const now=db.orders[d.order.id];
+    if(now&&woPrint(now)===woPrint(d.order)){ done(d); continue; }
+    const moved=(now?woPrint(now):"")!==(d.base||""), billed=moved&&now&&isFinal(now);
+    const v=await askChoice("Unsaved work was kept",
+      `${now?ticketNo(now):"A new ticket"}${d.order.customerId?" for "+custName(d.order.customerId):""} was still open on ${new Date(d.at).toLocaleString()} when the app closed.`+
+      (billed?" It has been invoiced since then, so only what you wrote in the notes is brought back. Lines and prices stay as invoiced."
+        :moved?" The saved ticket has changed since then, so check it before you save this version over it.":""),
+      [["drop","Throw it away","danger"],["open","Open it","primary"]],"Not now");
+    if(v==="drop") done(d);
+    if(v==="open"){
+      if(cur) return;
+      editOrder(now?d.order.id:null);
+      cur=shapeOrder(moved&&now?woDraftOnto(now,d.order,billed):d.order);
+      drawWO(); woDraftKeep(); done(d); return;
+    }
+  }
+}
+/* Typing kept from before the saved ticket moved on. What HAPPENED to the
+   ticket since (numbers, status, money, approvals) always comes from the book. */
+function woDraftOnto(now,typed,billed){
+  const a=JSON.parse(JSON.stringify(now)), t=JSON.parse(JSON.stringify(typed));
+  if(billed){ ["complaint","notes","recommendation","custNotes","internalNotes"].forEach(k=>{ if(t[k]) a[k]=t[k]; }); return a; }
+  ["estimateNo","roNo","invoiceNo","status","finalized","payments","voidedPayments","auth","estChoice","history"].forEach(k=>{ if(k in a) t[k]=a[k]; else delete t[k]; });
+  return t;
 }
 
 /* ---- keeping the place ---- */
@@ -16204,6 +16350,7 @@ function thresholdCard(){
 function saveThresholds(quiet){
   const t=db.settings.thresholds;
   ["treadMonitor","treadUrgent","padMonitor","padUrgent","moistureMonitor","moistureUrgent"].forEach(k=>{
+    if(!fieldChanged($("#th_"+k))) return;
     const v=settingsNum("th_"+k); if(v!=null&&v>=0) t[k]=v;       /* blank is not zero: it leaves the number alone */
   });
   save(); settingsDrop="th_"; render(); if(quiet!==true) toast("Thresholds saved.");
@@ -16417,6 +16564,12 @@ function fieldChanged(el){
   if (el.type === "checkbox" || el.type === "radio") return el.checked !== el.defaultChecked;
   if (el.tagName === "SELECT"){ const d = [...el.options].findIndex(o => o.defaultSelected); return el.selectedIndex !== (d < 0 ? (el.options.length ? 0 : -1) : d); }
   return el.type !== "file" && el.value !== el.defaultValue;
+}
+/* What is in the field now is what is stored now, so changing it back counts as a change. */
+function fieldTaken(el){
+  if (el.type === "checkbox" || el.type === "radio") el.defaultChecked = el.checked;
+  else if (el.tagName === "SELECT") [...el.options].forEach((o, i) => { const v = i === el.selectedIndex; if (o.defaultSelected !== v) o.defaultSelected = v; });
+  else el.defaultValue = el.value;
 }
 function sheetChanged(sheet){ return [...sheet.querySelectorAll("input,select,textarea")].some(el => (el.id || el.name) && el.name !== "fr_keep" && el.id !== "fr_other" && fieldChanged(el)); }
 /* Escape, or a click outside, never throws away what somebody typed. */

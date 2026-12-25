@@ -415,8 +415,8 @@ fn finish(app: &tauri::AppHandle, quit: bool) {
     }
 }
 
-/// The page's answers to "closing": "wait" (it is saving, or asking the
-/// person), "stay" (the person chose not to close), "close".
+/// The page's answers to "closing": "wait" (it is saving), "ask" (it is
+/// asking the person, so the window is shown), "stay" (the person chose not to close), "close".
 #[tauri::command(async)]
 pub fn close_answer(app: tauri::AppHandle, keep: tauri::State<'_, Keep>, answer: String, quit: bool) {
     keep.page_answered.store(true, Ordering::SeqCst);
@@ -426,6 +426,8 @@ pub fn close_answer(app: tauri::AppHandle, keep: tauri::State<'_, Keep>, answer:
             keep.closing.store(false, Ordering::SeqCst);
             crate::show_main_window(&app);
         }
+        // the window may be hidden, and a question nobody can see is never answered
+        "ask" => crate::show_main_window(&app),
         _ => {}
     }
 }

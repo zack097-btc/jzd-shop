@@ -89,7 +89,7 @@ const STUB = book => {
     await p.waitForSelector('.askform'); const ask = await text(p, '.askform');
     await p.click('.askform .afcancel'); await p.evaluate(() => window.__c);
     const c2 = await p.evaluate(() => __S.answers.splice(0));
-    check('2b. when it cannot be written, closing asks first, and Cancel keeps the window', /not saved/i.test(ask) && /drive gone/.test(ask) && c2.join() === 'wait,stay', ask + c2);
+    check('2b. when it cannot be written, closing asks first, and Cancel keeps the window', /not saved/i.test(ask) && /drive gone/.test(ask) && c2.join() === 'wait,ask,stay', ask + c2);
     await p.evaluate(async () => { __S.fail = ''; await persist(); });
     check('2c. nothing waiting closes at once', (await p.evaluate(async () => { await __S.on.closing({ payload: {} }); return __S.answers.splice(0).join(); })) === 'close');
 
