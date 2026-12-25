@@ -108,6 +108,10 @@ jobs:
         run: |
           npm install --no-save playwright
           npx playwright install chromium
+          # test211docs reads the printed PDFs back with pdftotext and pdfinfo
+          choco install poppler --yes --no-progress --limit-output
+          pdfinfo -v
+          if ($LASTEXITCODE -ne 0) { Write-Output "::error::poppler did not install"; exit 1 }
           foreach ($t in 'testsave','testvin','testflow','testshop','testphoto','testfront','testparts','testfloor') {
             node "$t.cjs" 2>&1 | Out-File -FilePath "$t.log"
             if ($LASTEXITCODE -ne 0) { Get-Content "$t.log" | Where-Object { $_ -match 'FAIL' } | Select-Object -First 8 | ForEach-Object { Write-Output ("::error title=$t::" + ($_.Trim() -replace '::', ': :')) }; exit $LASTEXITCODE }
