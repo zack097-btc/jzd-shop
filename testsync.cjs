@@ -170,6 +170,7 @@ function shim(port){
     await host.fill('#ss_shop', 'JZAC Designs');
     await host.fill('#ss_hostname', 'Office Desktop');
     await host.click('text=HOST THIS SHOP');
+    await host.click('.askform .afok');
     const hosted = await until(async () => (await ctl(HOST_CTL, 'sync_status')).mode === 'host', 20000, 100);
     if (!hosted) throw new Error('hosting did not finish: ' + await host.evaluate(() => shopSyncMsg + ' | ' + ((document.getElementById('shopSyncBody') || {}).textContent || '')).catch(e => String(e)));
     await until(() => host.evaluate(() => typeof syncMode === 'string' && syncMode === 'host'), 10000);
@@ -465,6 +466,7 @@ function shim(port){
     await host.evaluate(() => go('shopsync'));
     await host.waitForSelector('text=REVOKE DEVICE');
     await host.click('text=REVOKE DEVICE');
+    await host.click('.askform .afok');
     const revoked = await until(async () => { const s = await ctl(LAPTOP_CTL, 'sync_status'); return !s.client.online && /revoked|not paired|refused/i.test(s.client.lastError) ? s.client.lastError : null; }, 10000, 100);
     check('11. REVOKE DEVICE disconnects the laptop and it cannot reconnect', !!revoked && (await ctl(HOST_CTL, 'sync_status')).hub.devices.find(d => d.id === lapId).revoked, revoked);
 
