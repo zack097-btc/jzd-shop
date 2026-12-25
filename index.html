@@ -462,6 +462,69 @@
   .linemeta select,.linemeta input{padding:2px 7px!important;line-height:1.3;min-height:28px}
   :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   @media print{#toasts,.askform{display:none!important}}
+  /* ---------- floor, parts and phone ---------- */
+  .afcopy{display:flex;gap:8px;align-items:center;background:#f3f4f6;border:1px solid var(--line);border-radius:4px;padding:6px 10px}
+  .afcopy span{flex:1;font-family:var(--mono);font-size:14px;letter-spacing:.04em;word-break:break-all}
+  .aplist{margin-top:8px;max-height:52vh;overflow:auto}
+  .aprow{display:flex;width:100%;justify-content:space-between;gap:12px;align-items:center;text-align:left;margin:0 0 4px;padding:9px 11px;background:#fff}
+  .aprow small{display:block;color:var(--muted);font-size:12px}.aprow em{font-style:normal;font-weight:700;white-space:nowrap}
+  .aprow.on{border-color:var(--ink);background:#f3f4f6}
+  .kanban{align-items:start}
+  .kcol{display:flex;flex-direction:column;max-height:max(420px,calc(100vh - 76px));min-width:0}
+  .kbody{overflow-y:auto;min-height:0;flex:1;scrollbar-width:thin}
+  .khead{align-items:flex-start;gap:4px;letter-spacing:.04em}.khead span{align-self:flex-start}
+  .ktop b{white-space:nowrap}.ktop .muted{white-space:nowrap}
+  .kprom{font-size:12px;font-weight:700;margin:2px 0}.kprom.late{color:var(--bad)}
+  .kact{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+  .wstrip .wcell{padding:5px 8px}.wstrip .wcell b{font-size:18px}.wstrip .wcell span{line-height:1.25;display:block}
+  .flfit{color:#8a5200;border-color:#efd3a6;background:#fdf0dc}.flfit.ok{color:#146c41;border-color:#bfe0cc;background:#e3f3ea}
+  .flvin{font-family:var(--mono);font-size:11.5px;margin-top:2px}.flvin button{padding:1px 7px;font-size:11px}
+  .flgone td{color:var(--muted);text-decoration:line-through}
+  .flbtn{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);background:#f2f4f7;color:var(--ink);border-radius:4px;padding:8px 13px;text-decoration:none}
+  .phonejob{border-top:1px solid var(--line);margin-top:10px;padding-top:8px}
+  .phonejob .bigbtn{flex:1;min-height:50px;margin:0}.phonejob .pj{display:flex;gap:8px;margin-top:6px}
+  .phonenow{border:2px solid var(--ink)}
+  .phoneme{display:flex;align-items:center;gap:8px;font-size:13px}.phoneme select{flex:1}
+  .phonemore{width:100%;margin-top:8px;background:transparent}
+  .phonerow{display:flex;gap:8px;margin-top:8px}.phonerow>*{flex:1;min-height:48px;font-weight:700;border-radius:10px;font-size:15px}
+  body.phone .askform{padding:0}body.phone .askform .afpick button{min-height:48px;flex:1 1 44%}
+  body.phone .askform .toolbar button{min-height:50px;flex:1}
+  body.phone .aprow{min-height:52px}body.phone .aplist{max-height:none}
+  body.phone input[type=checkbox]{width:22px;height:22px;flex:none}
+  body.phone .afcheck{min-height:44px;font-size:15px}
+  /* the count and the filters stay in reach on one line that slides sideways */
+  body.phone .iprogress{position:sticky !important;top:54px;flex-wrap:nowrap;overflow-x:auto;padding:6px 8px;scrollbar-width:none}
+  body.phone .iprogress>*{flex:none}body.phone .icount{min-height:40px;display:flex;align-items:center}
+  body.phone .iprogress>.grow{display:none}
+  body.phone .sbtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(48px,1fr));width:100%;gap:6px}
+  body.phone .sbtn{height:auto;min-height:48px;padding:0 6px;font-size:15px}
+  body.phone .irow,body.phone table.imatrix tr{scroll-margin-top:120px}
+  body.phone .iname{width:100%;font-size:16px;font-weight:700}
+  body.phone .isel{flex:1 1 44%;margin-right:0;font-size:12.5px}
+  body.phone .isel select,body.phone .imp select,body.phone .iobs .iadd,body.phone .imeas,body.phone .icustom{min-height:44px;height:auto;max-width:none;width:100%;font-size:16px}
+  body.phone .iobs{width:100%}body.phone .imp{display:flex}
+  body.phone .iline button{min-height:44px}body.phone .flag{min-height:40px}
+  body.phone .imatrix td button.sm,body.phone .nc{min-height:44px;min-width:52px}
+  body.phone h2{font-size:17px}
+  body.phone .sbtns.words{grid-template-columns:1fr 1fr}
+  /* a ticket on the phone: the sheet is the screen, and a line stacks instead of running off it */
+  body.phone .overlay{padding:0}body.phone .overlay .sheet{padding:14px 12px 90px}
+  body.phone .secthead+.linerow{display:none}
+  body.phone .lineblk>.linerow{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 8px}
+  body.phone .lineblk>.linerow>*{min-width:0;order:3}
+  body.phone .lineblk>.linerow>:first-child{grid-column:1/4;order:0}
+  body.phone .lineblk>.linerow>.x{order:1;min-height:44px;justify-self:end;width:48px}
+  body.phone .lineblk>.linerow>.right{grid-column:3/5;font-weight:700}
+  body.phone .lineblk>.linerow::before{content:"Hours\9 Rate or price";order:2;grid-column:1/-1;white-space:pre;tab-size:calc(25vw - 4px);font-size:11.5px;color:var(--muted);margin-bottom:-4px}
+  body.phone .lineblk>.linerow.parts::before{content:"Qty\9 Cost\9 Markup %\9 Price"}
+  body.phone .lineblk>.linerow.parts>:nth-child(2){grid-column:1/3;order:1}
+  body.phone .lineblk>.linerow.parts>.right{order:1}
+  body.phone .lineblk>.linerow.parts>.x{order:0}
+  body.phone .lineblk>.linerow.extra::before{content:none}
+  body.phone .lineblk>.linerow.extra>:nth-child(2){grid-column:1/-1}
+  body.phone .lineblk>.linerow.extra>.right{grid-column:4}
+  body.phone .lineblk>.linerow.extra>:nth-child(3){grid-column:1/3}
+  body.phone .linemeta{flex-wrap:wrap}body.phone .linemeta select{min-height:40px}
 </style>
 </head>
 <body>
@@ -968,6 +1031,7 @@ async function loadDb(){
    and means a burst of edits costs one write, not twenty. */
 let saveTimer = null, saving = false, dirty = false;
 function save(){
+  settleFloor();
   dirty = true;
   markSaveState("saving");
   clearTimeout(saveTimer);
@@ -1063,6 +1127,8 @@ function toast(msg, opts){
 }
 /* fields: {key,label,type:"text|money|number|date|select|textarea|checkbox|pick",
             value, options:[..|{value,label}], hint, required, placeholder, list}
+   Also: "password" (hidden while typed), "datetime" (value "YYYY-MM-DDTHH:MM"),
+   "copy" (shows value with a Copy button) and "warn" (a warning, no answer).
    "pick" is a row of big buttons, for a short list. validate(values) may return
    a message, which is shown on the form without closing it. */
 function askForm(cfg){
@@ -1073,11 +1139,13 @@ function askForm(cfg){
     const row = (f, i) => {
       const id = "af_" + f.key, v = f.value == null ? "" : f.value;
       if(f.type === "checkbox") return `<label class="afcheck"><input type="checkbox" id="${id}" ${v?"checked":""}> ${esc(f.label)}</label>${f.hint?`<div class="afhint">${esc(f.hint)}</div>`:""}`;
+      if(f.type === "warn") return `<div class="verifynote" id="${id}">${esc(f.label)}</div>`;
+      if(f.type === "copy") return `<label>${esc(f.label)}</label><div class="afcopy" id="${id}"><span>${esc(v)}</span><button type="button" class="sm" data-copy="${esc(v)}">Copy</button></div>${f.hint?`<div class="afhint">${esc(f.hint)}</div>`:""}`;
       const field =
         f.type === "textarea" ? `<textarea id="${id}" placeholder="${esc(f.placeholder||"")}">${esc(v)}</textarea>` :
         f.type === "select" ? `<select id="${id}">${(f.options||[]).map(opt).map(x=>`<option value="${esc(x.value)}" ${String(x.value)===String(v)?"selected":""}>${esc(x.label)}</option>`).join("")}</select>` :
         f.type === "pick" ? `<div class="afpick" id="${id}" role="radiogroup" aria-label="${esc(f.label)}">${(f.options||[]).map(opt).map(x=>`<button type="button" role="radio" aria-checked="${String(x.value)===String(v)}" data-v="${esc(x.value)}" class="${String(x.value)===String(v)?"on":""}">${esc(x.label)}</button>`).join("")}</div>` :
-        `<input id="${id}" type="${f.type==="date"?"date":"text"}" ${f.type==="money"||f.type==="number"?'inputmode="decimal"':""} ${f.list?`list="${esc(f.list)}"`:""} value="${esc(v)}" placeholder="${esc(f.placeholder||"")}" autocomplete="off">`;
+        `<input id="${id}" type="${({date:"date",datetime:"datetime-local",password:"password"})[f.type]||"text"}" ${f.type==="money"||f.type==="number"?'inputmode="decimal"':""} ${f.list?`list="${esc(f.list)}"`:""} value="${esc(v)}" placeholder="${esc(f.placeholder||"")}" autocomplete="off">`;
       return `<label for="${id}">${esc(f.label)}${f.required?" *":""}</label>${field}${f.hint?`<div class="afhint">${esc(f.hint)}</div>`:""}`;
     };
     ov.innerHTML = `<form class="sheet" style="max-width:${cfg.width||460}px" role="dialog" aria-modal="true" aria-label="${esc(cfg.title||"")}">
@@ -1091,7 +1159,9 @@ function askForm(cfg){
     const q = f => ov.querySelector("#af_" + f.key);
     ov.querySelectorAll(".afpick").forEach(p => p.onclick = e => { const b = e.target.closest("button"); if(!b) return;
       p.querySelectorAll("button").forEach(x => { x.classList.toggle("on", x===b); x.setAttribute("aria-checked", x===b); }); });
-    const done = v => { document.removeEventListener("keydown", key, true); ov.remove(); if(from && from.isConnected && from.focus) from.focus(); resolve(v); };
+    ov.querySelectorAll("[data-copy]").forEach(b => b.onclick = async () => { b.textContent = await copyText(b.dataset.copy) ? "Copied" : "Copy failed"; });
+    /* the class goes first so that whatever Shop Sync held back while this was open is told it closed */
+    const done = v => { document.removeEventListener("keydown", key, true); ov.classList.remove("on"); ov.remove(); if(from && from.isConnected && from.focus) from.focus(); resolve(v); };
     const fail = (m, f) => { const e = ov.querySelector(".aferr"); e.textContent = m; e.style.display = ""; const el = f && q(f); if(el && el.focus) el.focus(); };
     const key = e => { if(ov !== [...document.querySelectorAll(".askform")].pop()) return;
       if(e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); done(null); }
@@ -1103,6 +1173,7 @@ function askForm(cfg){
       e.preventDefault();
       const out = {};
       for(const f of cfg.fields||[]){
+        if(f.type === "copy" || f.type === "warn") continue;
         const el = q(f); let v;
         if(f.type === "checkbox") v = el.checked;
         else if(f.type === "pick"){ const on = el.querySelector(".on"); v = on ? on.dataset.v : ""; }
@@ -1125,6 +1196,70 @@ function askForm(cfg){
 }
 /* One yes/no question in the same clothes. Resolves true or false. */
 function askConfirm(title, intro, ok, danger){ return askForm({title, intro, ok:ok||"Continue", danger:!!danger, fields:[]}).then(v => !!v); }
+/* A list too long for a select: type to narrow it, then tap one or press Enter.
+   search(q) returns [{value,label,sub,right}]; free(q) names the "use what I
+   typed" row, or returns "" for none; extra are fixed rows at the bottom.
+   Resolves {value}, {text} or null. */
+function askPick(cfg){
+  return new Promise(resolve => {
+    const from = document.activeElement;
+    const ov = document.createElement("div"); ov.className = "overlay on askform";
+    ov.innerHTML = `<div class="sheet" style="max-width:560px" role="dialog" aria-modal="true" aria-label="${esc(cfg.title||"")}">
+      <div class="sheet-head"><h2>${esc(cfg.title||"")}</h2><div class="grow"></div><button type="button" class="afcancel">Cancel</button></div>
+      ${cfg.intro?`<p class="muted" style="margin:0 0 8px">${esc(cfg.intro)}</p>`:""}
+      <input class="apq" placeholder="${esc(cfg.placeholder||"Search…")}" value="${esc(cfg.q||"")}" autocomplete="off" aria-label="Search">
+      <div class="aplist" role="listbox"></div></div>`;
+    document.body.appendChild(ov);
+    const inp = ov.querySelector(".apq"), box = ov.querySelector(".aplist");
+    let rows = [], at = 0;
+    const draw = () => {
+      const q = inp.value.trim();
+      rows = cfg.search(q).slice(0, cfg.max || 40).map(x => ({pick:{value:x.value}, x}));
+      const none = !rows.length;
+      const free = cfg.free ? cfg.free(q) : "";
+      if(free) rows.push({pick:{text:q}, x:{label:free}});
+      (cfg.extra||[]).forEach(x => rows.push({pick:{value:x.value, text:q}, x}));
+      at = 0;
+      box.innerHTML = (none ? `<div class="empty">${esc(q ? (cfg.none || "Nothing matches that.") : (cfg.empty || "Nothing here yet."))}</div>` : "") +
+        rows.map((r, i) => `<button type="button" role="option" class="aprow${i===at?" on":""}" data-i="${i}"><span><b>${esc(r.x.label)}</b>${r.x.sub?`<small>${esc(r.x.sub)}</small>`:""}</span>${r.x.right?`<em>${esc(r.x.right)}</em>`:""}</button>`).join("");
+    };
+    const mark = n => { if(!rows.length) return; at = (n + rows.length) % rows.length;
+      box.querySelectorAll(".aprow").forEach((b, i) => { b.classList.toggle("on", i===at); if(i===at) b.scrollIntoView({block:"nearest"}); }); };
+    const done = v => { document.removeEventListener("keydown", key, true); ov.classList.remove("on"); ov.remove(); if(from && from.isConnected && from.focus) from.focus(); resolve(v); };
+    const key = e => { if(ov !== [...document.querySelectorAll(".askform")].pop()) return;
+      if(e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); done(null); }
+      else if(e.key === "ArrowDown"){ e.preventDefault(); mark(at+1); }
+      else if(e.key === "ArrowUp"){ e.preventDefault(); mark(at-1); }
+      else if(e.key === "Enter" && document.activeElement === inp){ e.preventDefault(); if(rows[at]) done(rows[at].pick); } };
+    document.addEventListener("keydown", key, true);
+    ov.querySelector(".afcancel").onclick = () => done(null);
+    box.onclick = e => { const b = e.target.closest(".aprow"); if(b) done(rows[+b.dataset.i].pick); };
+    inp.oninput = draw; draw(); inp.focus(); inp.select();
+  });
+}
+/* A form is open a while, and a second click must not start the same thing
+   twice: while one is running for this key, another is ignored. */
+const onceBusy = {};
+async function once(key, fn){
+  if(onceBusy[key]) return;
+  onceBusy[key] = true;
+  try { return await fn(); } finally { delete onceBusy[key]; }
+}
+/* Times are kept in UTC and read by people in Spokane. */
+function whenLocal(iso){
+  const t = Date.parse(iso); if(!isFinite(t)) return String(iso || "").slice(0, 16).replace("T", " ");
+  const d = new Date(t), p = n => String(n).padStart(2, "0");
+  return d.getFullYear() + "-" + p(d.getMonth()+1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+}
+function dtInput(iso){ return iso && isFinite(Date.parse(iso)) ? whenLocal(iso).replace(" ", "T") : ""; }
+function dtFromInput(v){ const t = Date.parse(v || ""); return isFinite(t) ? new Date(t).toISOString() : ""; }
+function friendlyWhen(iso){
+  const t = Date.parse(iso); if(!isFinite(t)) return "";
+  const d = new Date(t), time = d.toLocaleTimeString("en-US", {hour:"numeric", minute:"2-digit"});
+  const gap = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate())) / 86400000);
+  const day = gap === 0 ? "today" : gap === 1 ? "tomorrow" : gap === -1 ? "yesterday" : d.toLocaleDateString("en-US", {month:"short", day:"numeric"});
+  return day + " " + time;
+}
 
 /* ---------- router ---------- */
 let view="dash",detailVeh=null;
@@ -1716,6 +1851,7 @@ function setStatus(o, next, note){
   if (to === "Estimate" || to === "Awaiting Approval") ensureNumber(o, "estimate");
   if (to === "Approved" || to === "In Progress" || to === "Waiting on Parts" || to === "Completed") ensureNumber(o, "ro");
   if (to === "Invoiced" || to === "Paid / Closed") finalizeOrder(o);
+  if (isDead(o) || isFinal(o)) stopClocks(o, "ticket " + to.toLowerCase());
 }
 /* The moment the commercial snapshot is taken. After this the ticket prices
    itself from its own copy of the rules and stops listening to Settings. */
@@ -2322,6 +2458,8 @@ function proposeFromChoice(insp, key, opt, item, g){
    key; a standard observation is a choice from a list; a measurement is a
    preset or a number; typing is for what no list can say. */
 let inspId = null, inspFilter = "", inspSessionId = null;
+const inspPlace = {};                   /* how far down each inspection was left, this session */
+window.addEventListener("scroll", () => { if (view === "insp" && inspId && $("#inspProgress")) inspPlace[inspId] = window.scrollY; }, {passive:true});
 let inspLastState = "";                 /* this inspection only, never the next car */
 const inspOpenCustom = {};              /* which Other / Custom boxes are open */
 function openInspection(orderId){
@@ -2451,7 +2589,9 @@ function renderInspection(){
   const insp = db.inspections[inspId];
   if(!insp){ go("dash"); return; }
   const focusKey = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.f : "";
-  const y = window.scrollY;
+  /* coming in from another screen: where this inspection was left, or its top -
+     never however far down the screen before happened to be */
+  const y = $("#inspProgress") && $("#inspProgress").dataset.insp === insp.id ? window.scrollY : (inspPlace[insp.id] || 0);
   const o = db.orders[insp.orderId] || {};
   const v = db.vehicles[insp.vehicleId] || {};
   const pr = inspProgress(insp), sum = pr.sum;
@@ -2460,9 +2600,9 @@ function renderInspection(){
     ["Needs Attention","Needs Attention",sum["Needs Attention"]],["Urgent","Urgent",sum.Urgent],["notes","With Notes",null],["photos","With Photos",null]];
   $("#app").innerHTML = `
   <div class="toolbar">
-    <button onclick="backToOrder('${insp.orderId}')">← Work order</button>
+    <button onclick="backToOrder('${insp.orderId}')">← ${PHONE?"Vehicles":"Work order"}</button>
     <h2 style="margin:0">Multipoint Inspection</h2>
-    <span class="pill st-${done?"Completed":"InProgress"}">${esc(insp.state)}</span>
+    <span id="inspState" class="pill st-${done?"Completed":"InProgress"}">${esc(insp.state)}</span>
     ${syncPresenceHtml("inspection:"+insp.id)}
     ${oemMpiIndicatorHtml(insp)}
     <div class="grow"></div>
@@ -2482,13 +2622,13 @@ function renderInspection(){
     ${techDatalist()}
   </div>
   <div class="ibar iprogress">
-    <div class="iprog"><b id="inspProgress">${pr.done} / ${pr.total} completed</b>
+    <div class="iprog"><b id="inspProgress" data-insp="${insp.id}">${pr.done} / ${pr.total} completed</b>
       <span class="${pr.uninspected?"iunins":"muted"}" id="inspUninspected">UNINSPECTED: ${pr.uninspected}</span></div>
     ${filters.map(([k,label,n])=>`<div class="icount ${inspFilter===k?"on":""}" data-filter="${k}" onclick="filterInsp('${k}')">${n==null?"":`<b>${n}</b>`}${esc(label)}</div>`).join("")}
     <div class="grow"></div>
     <button class="sm" onclick="markRestGood()" ${done?"disabled":""} title="Condition items only. Measured items stay as they are.">Mark remaining condition items Good</button>
   </div>
-  ${done?"":`<div class="muted ikeys">Keys on a status: <b>G</b> Good · <b>M</b> Monitor · <b>A</b> Needs Attention · <b>U</b> Urgent · <b>X</b> N/A · <b>1–9</b> nth choice · <b>0</b> clear · <b>.</b> repeat last${inspLastState?" ("+esc(inspLastState)+")":""} · <b>↑ ↓</b> item · <b>← →</b> choice · <b>Enter</b> in a box moves on</div>`}
+  ${done?"":`<div class="muted ikeys">Keys on a status: <b>G</b> Good · <b>M</b> Monitor · <b>A</b> Needs Attention · <b>U</b> Urgent · <b>X</b> N/A · <b>1–9</b> nth choice · <b>0</b> clear · <b>.</b> repeat last<span id="inspLast">${inspLastState?" ("+esc(inspLastState)+")":""}</span> · <b>↑ ↓</b> item · <b>← →</b> choice · <b>Enter</b> in a box moves on</div>`}
   ${(insp.template.groups||[]).map(g=>inspGroupHtml(insp,g,done)).join("")}
   <div class="card"><div class="toolbar"><div class="grow"></div>
     ${done?`<span class="muted">Completed by ${esc(insp.tech||"—")} on ${esc(String(insp.completedAt).slice(0,16).replace("T"," "))}${insp.uninspectedAtCompletion?` · completed with ${insp.uninspectedAtCompletion} item(s) not inspected`:""}</span>`
@@ -2549,7 +2689,15 @@ function inspGroupHtml(insp,g,done){
   if(!rows.trim()) return "";
   const eligible=done?[]:groupGoodKeys(insp,g);
   return `<div class="card igroup" data-group="${g.id}"><div class="toolbar" style="margin:0 0 6px"><h3 style="margin:0">${esc(g.name)}</h3><div class="grow"></div>
-    ${eligible.length?`<button class="sm" data-f="gg|${g.id}" onclick="markGroupGood('${g.id}')" title="Sets only items still Not Inspected. Measured items are never included.">Mark group Good (${eligible.length})</button>`:""}</div>${rows}</div>`;
+    <span data-gg="${g.id}">${groupGoodBtn(g,eligible.length)}</span></div>${rows}</div>`;
+}
+function groupGoodBtn(g,n){ return n?`<button class="sm" data-f="gg|${g.id}" onclick="markGroupGood('${g.id}')" title="Sets only items still Not Inspected. Measured items are never included.">Mark group Good (${n})</button>`:""; }
+/* One answer changes one row. Redrawing all 129 on every tap is what made a
+   phone lag and lose the place; under a filter the list itself can change, so
+   that still draws the whole sheet. */
+function inspRedraw(key){
+  if(inspFilter||!document.querySelector('[data-rowkey="'+CSS.escape(key)+'"]')) return renderInspection();
+  inspPatchRow(key,true); inspPatchCounters();
 }
 /* ---- controls ---- */
 const fk = s => esc(s);
@@ -2614,7 +2762,7 @@ function stateBtns(insp,key,item,g,done){
   const it=peekItem(insp,key);
   const states=statusStates(item,g);
   const onIdx=states.indexOf(it.state);
-  return `<div class="sbtns" data-row="${key}">${states.map((st,i)=>{
+  return `<div class="sbtns${states===INSP_STATES?"":" words"}" data-row="${key}">${states.map((st,i)=>{
     const b=summaryBucket(st);
     const cl=INSP_CLASS[st]||(b==="Urgent"?"is-urg":b==="Needs Attention"?"is-att":b==="Monitor"?"is-mon":b==="Good"?"is-good":"is-na");
     const label=states===INSP_STATES?INSP_SHORT[st]:(STATE_LABEL[st]||st);
@@ -2698,7 +2846,7 @@ function noteRow(insp,key,done){
   </div>`;
 }
 function openNote(key){
-  inspOpenCustom[key+"|note"]=true; renderInspection();
+  inspOpenCustom[key+"|note"]=true; inspRedraw(key);
   const el=document.querySelector('[data-f="'+CSS.escape("n|"+key+"|note")+'"]'); if(el) el.focus();
 }
 function openItemDetail(key){
@@ -2726,7 +2874,7 @@ function saveItemDetail(key){
   it.note=$("#d_note").value; it.custNote=$("#d_cust").value;
   it.photos=attsFor("insp",insp.id+"|"+key).map(a=>a.id);
   window.__itemDetailKey=null;
-  save(); closeRec(); renderInspection();
+  save(); closeRec(); inspRedraw(key);
 }
 function itemAndGroup(insp,key){
   let item=null,group=null;
@@ -2739,7 +2887,7 @@ function tapState(key,state){
   setInspState(insp,key,it.state===state?"Not Inspected":state);
   it.auto=false;
   if(it.state!=="Not Inspected") inspLastState=it.state;
-  save(); renderInspection();
+  save(); inspRedraw(key);
 }
 function tapFlag(key,flag){
   const insp=db.inspections[inspId]; if(!insp||insp.state==="Completed") return;
@@ -2747,7 +2895,7 @@ function tapFlag(key,flag){
   const i=it.flags.indexOf(flag);
   if(i>=0) it.flags.splice(i,1); else it.flags.push(flag);
   if(it.state==="Not Inspected"&&it.flags.length) setInspState(insp,key,"Needs Attention");
-  save(); renderInspection();
+  save(); inspRedraw(key);
 }
 function addObs(key,value){
   const insp=db.inspections[inspId]; if(!insp||insp.state==="Completed") return;
@@ -2764,7 +2912,7 @@ function removeObs(key,i){
   const insp=db.inspections[inspId]; if(!insp||insp.state==="Completed") return;
   const it=inspItem(insp,key);
   it.flags.splice(i,1);
-  save(); renderInspection();
+  save(); inspRedraw(key);
   const nxt=document.querySelector('[data-f="'+CSS.escape("multi|"+key)+'"]'); if(nxt) nxt.focus();
 }
 function setSel(key,k,store,value){
@@ -2785,7 +2933,7 @@ function setMeas(key,k,value){
   if(sug&&(it.state==="Not Inspected")){ setInspState(insp,key,sug); it.auto=true; }
   it.at=new Date().toISOString();
   if(insp.state==="Not Started"){ insp.state="In Progress"; insp.startedAt=it.at; }
-  save(); renderInspection();
+  save(); inspRedraw(key);
 }
 /* Copying only ever happens on a press, and only fills in the numbers named. */
 function copyMeas(gid,iid,ks,from,to){
@@ -2881,19 +3029,19 @@ document.addEventListener("change",e=>{
   const insp=db.inspections[inspId]; if(!insp||insp.state==="Completed") return;
   const key=t.dataset.ik;
   if(t.dataset.multi){
-    if(t.value===OTHER){ inspOpenCustom[key+"|multi"]=true; renderInspection(); focusF("multic|"+key); return; }
-    if(t.value){ addObs(key,t.value); renderInspection(); focusF("multi|"+key); }
+    if(t.value===OTHER){ inspOpenCustom[key+"|multi"]=true; inspRedraw(key); focusF("multic|"+key); return; }
+    if(t.value){ addObs(key,t.value); inspRedraw(key); focusF("multi|"+key); }
     return;
   }
   if(t.dataset.sel){
     const ck=key+"|sel|"+t.dataset.sel;
-    if(t.value===OTHER){ inspOpenCustom[ck]=true; setSel(key,t.dataset.sel,t.dataset.store,""); renderInspection(); focusF("selc|"+key+"|"+t.dataset.sel); return; }
+    if(t.value===OTHER){ inspOpenCustom[ck]=true; setSel(key,t.dataset.sel,t.dataset.store,""); inspRedraw(key); focusF("selc|"+key+"|"+t.dataset.sel); return; }
     delete inspOpenCustom[ck];
-    setSel(key,t.dataset.sel,t.dataset.store,t.value); renderInspection(); return;
+    setSel(key,t.dataset.sel,t.dataset.store,t.value); inspRedraw(key); return;
   }
   if(t.dataset.mp){
     const ck=key+"|mp|"+t.dataset.mp;
-    if(t.value==="__custom"){ inspOpenCustom[ck]=true; renderInspection(); focusF("m|"+key+"|"+t.dataset.mp); return; }
+    if(t.value==="__custom"){ inspOpenCustom[ck]=true; inspRedraw(key); focusF("m|"+key+"|"+t.dataset.mp); return; }
     delete inspOpenCustom[ck];
     setMeas(key,t.dataset.mp,t.value); return;
   }
@@ -2941,7 +3089,7 @@ document.addEventListener("keydown",e=>{
     else if(k===".") st=inspLastState&&states.indexOf(inspLastState)>=0?inspLastState:null;
     if(k==="0"||e.key==="Delete"||e.key==="Backspace"){
       const insp=db.inspections[inspId]; if(!insp||insp.state==="Completed") return;
-      const it=inspItem(insp,key); setInspState(insp,key,"Not Inspected"); it.auto=false; save(); renderInspection();
+      const it=inspItem(insp,key); setInspState(insp,key,"Not Inspected"); it.auto=false; save(); inspRedraw(key);
       focusF("s|"+key+"|0"); e.preventDefault(); return;
     }
     if(st){
@@ -2951,7 +3099,7 @@ document.addEventListener("keydown",e=>{
       const nextKey=nextRow?nextRow.dataset.row:"";
       const it=inspItem(insp,key);
       setInspState(insp,key,st); it.auto=false; inspLastState=st;
-      save(); renderInspection();
+      save(); inspRedraw(key);
       /* on to the next item - which, under a filter, may be the one that
          now sits where this one was */
       const target=nextKey&&document.querySelector('.sbtns[data-row="'+CSS.escape(nextKey)+'"]');
@@ -2963,7 +3111,7 @@ document.addEventListener("keydown",e=>{
   if(e.key==="Enter"&&t.dataset&&t.dataset.ik){
     if(t.dataset.multic){
       const key=t.dataset.ik; const v=t.value.trim();
-      if(v){ addObs(key,v); delete inspOpenCustom[key+"|multi"]; renderInspection(); focusF("multi|"+key); }
+      if(v){ addObs(key,v); delete inspOpenCustom[key+"|multi"]; inspRedraw(key); focusF("multi|"+key); }
       e.preventDefault(); return;
     }
     /* a number in the tyre or brake table moves down the column: LF, RF, LR, RR */
@@ -3095,7 +3243,7 @@ function checkinPanel(o){
      arriving, so the check-in panel is open; once the car is checked in and the
      ticket has moved past being an estimate it folds away again. */
   const open=!ci.at||canonStatus(o.status)==="Estimate"||((ci.damage||[]).length>0);
-  return `<details class="card" style="margin-top:12px" ${open?"open":""}><summary style="cursor:pointer;font-weight:700">Vehicle check-in${ci.at?` <span class="muted" style="font-weight:400">— ${esc(String(ci.at).slice(0,16).replace("T"," "))} by ${esc(ci.by||"—")}</span>`:""}${(ci.damage||[]).length?` <span class="badge b-override">${(ci.damage||[]).length} pre-existing</span>`:""}</summary>
+  return `<details class="card" style="margin-top:12px" ${open?"open":""}><summary style="cursor:pointer;font-weight:700">Vehicle check-in${ci.at?` <span class="muted" style="font-weight:400">— ${esc(whenLocal(ci.at))} by ${esc(ci.by||"—")}</span>`:""}${(ci.damage||[]).length?` <span class="badge b-override">${(ci.damage||[]).length} pre-existing</span>`:""}</summary>
     <div class="row" style="margin-top:10px">
       <div><label>Fuel level</label><select id="ci_fuel">${["",...FUEL_LEVELS].map(f=>`<option value="${f}" ${ci.fuel===f?"selected":""}>${f||"—"}</option>`).join("")}</select></div>
       <div><label>Keys received</label><input id="ci_keys" value="${esc(ci.keys)}" inputmode="numeric"></div>
@@ -3122,7 +3270,7 @@ function checkinPanel(o){
       ${ci.damage.map((d,i)=>{const ph=attsFor("damage",d.id);
         return `<tr><td><b>${esc(d.area)}</b></td><td>${esc(d.type)}</td><td>${esc(d.severity)}</td>
         <td>${esc(d.note||"")}${ph.length?`<div class="muted" style="font-size:11px">${ph.length} photo${ph.length===1?"":"s"}</div>`:""}</td>
-        <td class="muted">${esc(String(d.at).slice(0,16).replace("T"," "))} ${esc(d.by||"")}</td>
+        <td class="muted">${esc(whenLocal(d.at))} ${esc(d.by||"")}</td>
         <td class="right">${photoStrip("damage",d.id)}<button class="sm" onclick="delDamage(${i})">Remove</button></td></tr>`;}).join("")}
       </tbody></table>`:`<div class="empty">No pre-existing damage recorded.</div>`}
     <div class="toolbar" style="margin-top:8px"><button class="sm primary" onclick="addDamageDialog()">+ Record damage</button></div>
@@ -3134,16 +3282,21 @@ function pullCheckin(){
   ["fuel","keys","keyTag","location","warningsReported","drivability","noises","leaks","wheelLockLoc","valuables","condition"]
     .forEach(k=>{ const el=$("#ci_"+k); if(el) ci[k]=el.value; });
 }
-function stampCheckin(){
-  pullWO(); pullCheckin();
+async function stampCheckin(){ return once("checkin", async () => {
+  pullWO();
+  const id=cur.id, c0=shapeCheckin(cur);
+  const v=await askForm({title:c0.at?"Update check-in":"Check vehicle in", ok:c0.at?"Update":"Check in", fields:[
+    {key:"by",label:"Checked in by",value:c0.by||db.settings.lastTech||"",list:"techlist",required:true},
+    {key:"promised",label:"Promised back by",type:"datetime",value:dtInput(cur.promisedAt),hint:"Optional. The board flags it when it is late."}]});
+  if(!v||!cur||cur.id!==id) return;
+  pullWO();
   const ci=shapeCheckin(cur);
-  const by=prompt("Checked in by:",ci.by||db.settings.lastTech||"");
-  if(by==null||!by.trim()) return;
-  ci.by=by.trim(); ci.at=new Date().toISOString();
+  ci.by=v.by; ci.at=new Date().toISOString();
+  setPromise(cur,v.promised);
   db.settings.lastTech=ci.by;
   if(db.settings.techs.indexOf(ci.by)<0) db.settings.techs.push(ci.by);
   save(); drawWO();
-}
+}); }
 function addDamageDialog(){
   pullWO(); pullCheckin();
   const opt=(list,first)=>`<option value="">${first}</option>`+list.map(a=>`<option value="${esc(a)}">${esc(a)}</option>`).join("");
@@ -3223,33 +3376,35 @@ function recPanel(o){
     </td></tr>`).join("")}
   </tbody></table>`;
 }
-function addRecToTicket(id){
+async function addRecToTicket(id){ return once("rec"+id, async () => {
   pullWO();
-  const rec=db.recommendations[id]; if(!rec) return;
-  if(!rec.serviceId){
-    const q=prompt("Search the labor catalog for this job, or leave blank to add it as a manual line:",rec.desc.split(" — ")[0]);
-    if(q===null) return;
-    if(q.trim()){
-      const hits=searchCatalog(vehicleProfile(db.vehicles[cur.vehicleId]),q);
-      if(hits.length){
-        const pick=prompt("Which job?\n"+hits.slice(0,5).map((h,i)=>(i+1)+". "+h.row.svc+"  "+money(seedCharge(h.row))).join("\n")+"\n\nNumber, or blank for a manual line:","1");
-        if(pick===null) return;
-        const n=parseInt(pick,10);
-        if(isFinite(n)&&hits[n-1]) rec.serviceId=hits[n-1].row.id;
-      }
-    }
+  const oid=cur.id, r0=db.recommendations[id]; if(!r0) return;
+  let svc=r0.serviceId||"";
+  if(!svc){
+    const profile=vehicleProfile(db.vehicles[cur.vehicleId]);
+    const p=await askPick({title:"Add to the estimate", intro:r0.desc, placeholder:"Search the labor catalog", q:r0.desc.split(" — ")[0],
+      search:q=>q?searchCatalog(profile,q).slice(0,20).map(h=>({value:h.row.id,label:h.row.svc,right:money(seedCharge(h.row))})):[],
+      none:"No catalog job matches. Try fewer words, or add it as a manual line.",
+      extra:[{value:"",label:"Add as a manual line",sub:"You put in the hours"}]});
+    if(!p) return;
+    svc=p.value||"";
   }
-  recToOrder(cur,rec);
-  db.orders[cur.id]=JSON.parse(JSON.stringify(cur));
-  save(); drawWO();
-}
-function decideRec(id,decision){
-  const rec=db.recommendations[id]; if(!rec) return;
-  const who=prompt("Who did the customer speak to, or who recorded this?",db.settings.lastTech||"");
-  if(who==null) return;
-  rec.status=decision; rec.decidedAt=new Date().toISOString(); rec.decidedBy=who.trim();
+  const {o,inSheet}=floorTarget(oid), rec=db.recommendations[id];
+  if(!o||!rec||rec.lineId) return;
+  if(svc) rec.serviceId=svc;
+  recToOrder(o,rec);
+  commitFloor(o,inSheet);
+}); }
+async function decideRec(id,decision){ return once("rec"+id, async () => {
+  if(!db.recommendations[id]) return;
+  const v=await askForm({title:decision==="Declined"?"Customer declined":"Put off for later", intro:db.recommendations[id].desc, ok:decision==="Declined"?"Record the decline":"Record it", fields:[
+    {key:"who",label:"Who spoke to the customer?",value:db.settings.lastTech||"",list:"techlist",required:true}]});
+  const rec=db.recommendations[id];
+  if(!v||!rec) return;
+  rec.status=decision; rec.decidedAt=new Date().toISOString(); rec.decidedBy=v.who;
+  if(cur) pullWO();
   save(); if(cur) drawWO(); else render();
-}
+}); }
 /* Work this vehicle was told about on an earlier visit and did not have done.
    Surfacing it is the single most useful thing the shop knows about the car. */
 function priorDeclinedPanel(o){
@@ -3337,7 +3492,8 @@ function floorNow(){ return new Date().toISOString(); }
 function findLine(o, lineId){ return ((o && o.labor) || []).find(l => l.id === lineId) || null; }
 function hrs(ms){ return (Number(ms) || 0) / 3600000; }
 function fmtHrs(h){ return (Math.round((Number(h) || 0) * 10) / 10).toFixed(1); }
-function dayOf(iso){ return String(iso || "").slice(0, 10); }
+/* The shop's day, not UTC's: a job finished at 5 pm in Spokane belongs to today. */
+function dayOf(iso){ const s = String(iso || ""); return /T.*(Z|[+-]\d\d:?\d\d)$/.test(s) && isFinite(Date.parse(s)) ? whenLocal(s).slice(0, 10) : s.slice(0, 10); }
 function numOrNull(v){ const n = Number(String(v == null ? "" : v).replace(/[^0-9.\-]/g, "")); return (String(v == null ? "" : v).trim() === "" || !isFinite(n)) ? null : n; }
 
 /* ---------- job state, with a memory ---------- */
@@ -3410,6 +3566,8 @@ function jobStart(o, l, tech, opts){
 }
 function jobPause(o, l, opts){
   opts = opts || {};
+  /* a late second press must not turn a finished job back into a paused one */
+  if (JOB_DONE.indexOf(jobState(l)) >= 0 || JOB_CLOSED.indexOf(jobState(l)) >= 0 || jobState(l) === "QC Required"){ closeSessions(o, l, "pause", opts.at); return false; }
   const at = opts.at || floorNow();
   closeSessions(o, l, "pause", at);
   const st = jobState(l);
@@ -3437,12 +3595,109 @@ function assignJob(o, l, tech, by){
   const who = String(tech || "").trim();
   const was = l.tech || "";
   if (was === who) return false;
+  /* the clock belongs to the person who was working: it stops with them rather
+     than running on under a job that is now somebody else's */
+  const run = openSessionOn(o, l);
+  if (run && run.tech !== who) jobPause(o, l, {by:by || was, note:"paused — job handed " + (who ? "to " + who : "back")});
   l.tech = who;
   if (who && (db.settings.techs || []).indexOf(who) < 0) db.settings.techs.push(who);
   (l.stateHistory = l.stateHistory || []).push({at:floorNow(), from:jobState(l), to:jobState(l), by:by || "",
     note:who ? ("assigned to " + who + (was ? " (was " + was + ")" : "")) : ("unassigned from " + was)});
   return true;
 }
+
+/* ---------- when the clock is wrong ----------
+   A timer forgotten overnight, a job started on two devices, a computer whose
+   clock jumped: the hours can always be put right, by a named person with a
+   reason, and what the clock said first is kept in s.was. */
+function stopClocks(o, why, at){ (db.timeSessions || []).forEach(s => { if (!s.end && s.orderId === o.id){ s.end = at || floorNow(); s.endReason = why || ""; } }); }
+/* Hours a technician was on the clock inside a stretch of days. A session that
+   runs past midnight is split between the days, and two sessions running at
+   the same moment count that moment once. */
+function techClockBetween(tech, from, to){
+  const a = new Date(from + "T00:00").getTime(), last = new Date(to + "T00:00");
+  const b = new Date(last.getFullYear(), last.getMonth(), last.getDate() + 1).getTime();
+  const spans = (db.timeSessions || []).filter(s => s.tech === tech && sessionMs(s) > 0)
+    .map(s => [Math.max(a, Date.parse(s.start)), Math.min(b, s.end ? Date.parse(s.end) : Date.now())])
+    .filter(x => x[1] > x[0]).sort((x, y) => x[0] - y[0]);
+  let ms = 0, edge = 0;
+  spans.forEach(([s, e]) => { if (e > edge){ ms += e - Math.max(s, edge); edge = e; } });
+  return hrs(ms);
+}
+function timerProblems(){
+  const lim = (Number(db.settings.timerWarnHours) || 10) * 3600000, out = [], seen = {};
+  (db.timeSessions || []).filter(s => !s.end).forEach(s => {
+    const o = db.orders[s.orderId] || (cur && cur.id === s.orderId ? cur : null), l = o && findLine(o, s.lineId);
+    let why = "";
+    if (!o || !l) why = "its job is no longer on a ticket";
+    else if (Date.parse(s.start) > Date.now() + 120000) why = "it starts in the future — check this computer's clock";
+    else if (sessionMs(s) > lim) why = "running " + fmtDuration(sessionMs(s));
+    else if (seen[s.tech]) why = s.tech + " has another timer running";
+    seen[s.tech] = 1;
+    if (why) out.push({s, o, l, why});
+  });
+  return out;
+}
+function dropSession(id){
+  const s = (db.timeSessions || []).find(x => x.id === id); if (!s || s.end) return;
+  s.end = floorNow(); s.endReason = "stopped by hand"; save(); render();
+}
+function openTimes(orderId, lineId){
+  const {o} = floorTarget(orderId);
+  const l = o && findLine(o, lineId); if (!l) return;
+  const list = sessionsFor(o, l).slice().sort((a, b) => String(a.start).localeCompare(String(b.start)));
+  $("#recSheet").innerHTML = `<div class="sheet-head"><h2>Clock time — ${esc(l.desc || "job")}</h2><div class="grow"></div><button onclick="closeRec()">Close</button></div>
+    <p class="muted" style="margin-top:0">${fmtHrs(clockHours(o, l))} hours on the clock. This never changes the hours the customer is charged.</p>
+    ${list.length ? `<table><thead><tr><th>Technician</th><th>Started</th><th>Stopped</th><th class="right">Hours</th><th></th></tr></thead><tbody>
+    ${list.map(s => `<tr><td><b>${esc(s.tech)}</b></td><td>${esc(whenLocal(s.start))}</td><td>${s.end ? esc(whenLocal(s.end)) : `<span class="running">RUNNING</span>`}
+      ${(s.was || []).map(w => `<div class="muted" style="font-size:11.5px">${w.start ? `was ${esc(whenLocal(w.start))} to ${w.end ? esc(whenLocal(w.end)) : "running"}` : "added by hand"} — ${esc(w.reason)} (${esc(w.by || "—")})</div>`).join("")}</td>
+      <td class="right">${(hrs(sessionMs(s))).toFixed(2)}</td><td class="right"><button class="sm" onclick="fixSession('${s.id}')">Fix…</button></td></tr>`).join("")}</tbody></table>` : `<div class="empty">No time recorded on this job yet.</div>`}
+    <div class="toolbar" style="margin-top:14px"><button onclick="fixSession('','${o.id}','${l.id}')">+ Add time that was not clocked</button></div>`;
+  $("#recOverlay").classList.add("on");
+}
+/* Correct one session, or add one nobody started (no id, with the job). */
+async function fixSession(id, orderId, lineId){ return once("fix" + (id || lineId), async () => {
+  let s = (db.timeSessions || []).find(x => x.id === id);
+  if (id && !s) return;
+  const o0 = db.orders[s ? s.orderId : orderId] || cur, l0 = o0 && findLine(o0, s ? s.lineId : lineId);
+  const f = await askForm({title:s ? "Fix this time" : "Add time", ok:"Save the correction",
+    intro:(l0 ? (l0.desc || "job") + ". " : "") + (s ? "What the clock recorded is kept beside the correction." : ""),
+    fields:[{key:"tech", label:"Technician", value:s ? s.tech : (l0 && l0.tech) || db.settings.lastTech || "", list:"techlist", required:true},
+      {key:"start", label:"Started", type:"datetime", value:dtInput(s ? s.start : ""), required:true},
+      {key:"end", label:"Stopped", type:"datetime", value:dtInput(s ? s.end : ""), required:!s || !!s.end, hint:s && !s.end ? "When they actually stopped. Leave blank if they are still working." : ""},
+      {key:"reason", label:"Why", required:true, placeholder:"e.g. forgot to stop it at closing"}],
+    validate:v => {
+      const a = Date.parse(v.start), b = v.end ? Date.parse(v.end) : Date.now();
+      if (!isFinite(a)) return "Enter when it started.";
+      if (a > Date.now() + 60000 || b > Date.now() + 60000) return "That is in the future.";
+      if (b < a) return "It cannot stop before it started.";
+      const clash = (db.timeSessions || []).find(x => x.id !== id && x.tech === v.tech && Date.parse(x.start) < b && (x.end ? Date.parse(x.end) : Date.now()) > a && sessionMs(x) > 60000);
+      if (clash && b - a > 60000){ const co = db.orders[clash.orderId], cl = co && findLine(co, clash.lineId);
+        return v.tech + " was already on the clock then: " + (cl ? cl.desc : "another job") + ", " + whenLocal(clash.start) + " to " + (clash.end ? whenLocal(clash.end) : "now") + ". Fix that one first, or change these times."; }
+      return ""; }});
+  if (!f) return;
+  if (id && !(s = (db.timeSessions || []).find(x => x.id === id))) return;      /* re-read: the form was open a while */
+  const by = db.settings.lastTech || "", oid = s ? s.orderId : orderId, lid = s ? s.lineId : lineId;
+  const start = s && f.start === dtInput(s.start) ? s.start : dtFromInput(f.start);
+  const end = s && s.end && f.end === dtInput(s.end) ? s.end : f.end ? dtFromInput(f.end) : null;
+  const before = s ? whenLocal(s.start) + " to " + (s.end ? whenLocal(s.end) : "running") : "";
+  const stopped = !!(s && !s.end && end);
+  if (s){
+    (s.was = s.was || []).push({start:s.start, end:s.end || null, tech:s.tech, at:floorNow(), by, reason:f.reason});
+    s.start = start; s.end = end; s.tech = f.tech;
+    if (stopped) s.endReason = "corrected";
+  } else {
+    db.timeSessions.push({id:uid("ts"), orderId:oid, lineId:lid, tech:f.tech, start, end, endReason:"added by hand",
+      was:[{start:"", end:"", at:floorNow(), by, reason:f.reason}]});
+  }
+  const {o, inSheet} = floorTarget(oid);
+  const l = o && findLine(o, lid);
+  audit("time-corrected", (o ? ticketNo(o) + " " : "") + (l ? l.desc : ""), before, whenLocal(start) + " to " + (end ? whenLocal(end) : "running"), by, f.reason);
+  if (l && stopped && (jobState(l) === "In Progress" || jobState(l) === "Diagnosing")){ l.pausedFrom = jobState(l); moveJob(o, l, "Paused", {by, at:end, note:"timer corrected — " + f.reason}); }
+  if (o) commitFloor(o, inSheet); else { save(); render(); }
+  if ($("#recOverlay").classList.contains("on") && l) openTimes(oid, lid);
+  toast("Time corrected.");
+}); }
 
 /* ---------- holds ---------- */
 function setHold(o, l, reason, note, by, at){
@@ -3531,8 +3786,8 @@ function boardColumn(o){
   return "CHECKED IN";
 }
 function timeInShopMs(o, nowMs){
-  const start = (o.checkin && o.checkin.at) || ((o.history || [])[0] || {}).at || o.date;
-  const a = Date.parse(start);
+  const start = String((o.checkin && o.checkin.at) || ((o.history || [])[0] || {}).at || o.date || "");
+  const a = Date.parse(start.length === 10 ? start + "T00:00" : start);   /* a bare date is the shop's midnight, not Greenwich's */
   const end = o.deliveredAt ? Date.parse(o.deliveredAt) : (nowMs || Date.now());
   return isFinite(a) && end > a ? end - a : 0;
 }
@@ -3889,7 +4144,7 @@ function maintStatus(vehicleId, item, opts){
     const due = addMonthsIso(last.date, iv.months);
     if (due){
       known = true;
-      res.dueDate = dayOf(due.toISOString()); res.daysLeft = Math.round((due - today) / 86400000);
+      res.dueDate = due.toISOString().slice(0, 10); res.daysLeft = Math.round((due - today) / 86400000);
       if (res.daysLeft <= 0) now = true; else if (res.daysLeft <= soonDays) soon = true;
     }
   }
@@ -4249,7 +4504,7 @@ function oemDue(vehicleId, op, opts){
   if (repeatMonths != null || r.initialMonths != null){
     if (last && last.date && repeatMonths != null){
       const due = addMonthsIso(last.date, repeatMonths);
-      if (due){ res.dueDate = dayOf(due.toISOString()); res.daysLeft = Math.round((due - today) / 86400000); legs.push(oemLegStatus(res.daysLeft, soonDays)); }
+      if (due){ res.dueDate = due.toISOString().slice(0, 10); res.daysLeft = Math.round((due - today) / 86400000); legs.push(oemLegStatus(res.daysLeft, soonDays)); }
       else incomplete = true;
     } else if (!indicatorOnly) incomplete = true;
   }
@@ -4565,10 +4820,7 @@ function techProduction(tech, from, to){
     r.sold += soldHours(l);
     r.clock += clockHours(o, l, tech);
   }));
-  (db.timeSessions || []).filter(s => s.tech === tech).forEach(s => {
-    const d = dayOf(s.start);
-    if (d >= from && d <= to) r.clockAllJobs += hrs(sessionMs(s));
-  });
+  r.clockAllJobs = techClockBetween(tech, from, to);
   r.sold = r2(r.sold);
   r.efficiency = r.clock > 0 ? Math.round(r.sold / r.clock * 1000) / 10 : null;
   r.avgClock = r.jobsCompleted ? r.clock / r.jobsCompleted : null;
@@ -4652,7 +4904,8 @@ function searchOtherResults(q,seen){
    boundary: it hides what a technician does not need in order to work, and it
    does not pretend to be security. */
 let techViewOrder=null;
-function openTechView(orderId){ techViewOrder=orderId; go("techview"); }
+/* the ticket closes first, or the shop copy would be drawn behind it */
+function openTechView(orderId){ leaveSheetFor(()=>{ if(!db.orders[orderId]) return; techViewOrder=orderId; go("techview"); }); }
 function renderTechView(){
   const o=db.orders[techViewOrder];
   if(!o){ go("board"); return; }
@@ -4691,15 +4944,8 @@ function renderTechView(){
   ${o.notes?`<div class="card"><h2 style="margin-top:0">Technician findings</h2><div style="white-space:pre-wrap">${esc(o.notes)}</div></div>`:""}`;
 }
 function techJob(orderId,i,which){
-  const o=db.orders[orderId]; if(!o) return;
-  if(which==="start") startJob(o,i);
-  else {
-    const done=prompt("Work performed on this job:",o.labor[i].workPerformed||"");
-    if(done===null) return;
-    o.labor[i].workPerformed=done.trim();
-    completeJob(o,i);
-  }
-  save(); renderTechView();
+  const o=db.orders[orderId], l=o&&o.labor[i]; if(!l) return;
+  return floorAct(orderId,l.id,which==="start"?"start":"complete");
 }
 
 
@@ -4723,44 +4969,57 @@ function commitFloor(o, inSheet){
     save(); drawWO();
   } else { save(); render(); }
 }
-function askTech(current){
+/* Whoever it was last time first. A shop with one technician is never asked. */
+async function askTech(current, title){
   const list = allTechs();
-  const t = prompt("Which technician?" + (list.length ? "\n" + list.join(", ") : ""), current || db.settings.lastTech || "");
-  return (t == null || !t.trim()) ? null : t.trim();
+  if (!current && PHONE && phoneMe()) return phoneMe();
+  if (!current && list.length === 1) return list[0];
+  const v = await askForm({title:title || "Which technician?", ok:"Use this technician", fields:[
+      ...(list.length ? [{key:"who", label:"Technician", type:"pick", options:list, value:current || db.settings.lastTech || ""}] : []),
+      {key:"other", label:list.length ? "Someone else" : "Technician's name"}],
+    validate:v => (v.other || v.who) ? "" : "Pick a technician, or type a name."});
+  return v ? (v.other || v.who) : null;
 }
-function floorAct(orderId, lineId, act){
-  const {o, inSheet} = floorTarget(orderId);
+const HOLD_PICK = HOLD_REASONS.map(h => ({value:h, label:h}));
+async function floorAct(orderId, lineId, act){ return once("job" + lineId, async () => {
+  let {o, inSheet} = floorTarget(orderId);
   if (!o) return;
   if (inSheet && !cur.customerId){ alert("Pick a customer for this ticket first."); return; }
-  const l = findLine(o, lineId);
+  let l = findLine(o, lineId);
   if (!l) return;
+  /* After any form the ticket is read again: it may have been closed, redrawn
+     or changed on another computer while the form was open. */
+  const again = () => { const t = floorTarget(orderId); o = t.o; inSheet = t.inSheet; l = o && findLine(o, lineId); return !!l; };
+  const finished = () => JOB_DONE.indexOf(jobState(l)) >= 0 || jobState(l) === "QC Required";
   if (act === "start" || act === "diagnose" || act === "resume"){
-    const tech = l.tech || askTech("");
-    if (!tech) return;
+    const tech = l.tech || await askTech("", "Who is doing this job?");
+    if (!tech || !again()) return;
     const r = act === "resume" ? jobResume(o, l, tech) : jobStart(o, l, tech, {diagnosing:act === "diagnose"});
     if (!r.ok){ alert(r.reason); return; }
+    if (r.paused.length) toast(tech + "'s other job was paused. One clock at a time.");
   } else if (act === "pause"){
-    const pick = prompt("Pausing " + (l.desc || "this job") + ".\nOn hold for a reason? Enter a number, or leave blank for a plain pause.\n\n" +
-      HOLD_REASONS.map((h, i) => (i + 1) + ". " + h).join("\n"), "");
-    if (pick == null) return;
-    const n = parseInt(pick, 10);
-    jobPause(o, l, {by:l.tech, reason:(isFinite(n) && HOLD_REASONS[n - 1]) ? HOLD_REASONS[n - 1] : ""});
+    const v = await askForm({title:"Pause " + (l.desc || "this job"), ok:"Pause", fields:[
+      {key:"why", label:"Waiting on something?", type:"pick", value:"", options:[{value:"", label:"No, just a break"}].concat(HOLD_PICK)},
+      {key:"note", label:"Note (optional)"}]});
+    if (!v || !again() || finished()) return;
+    jobPause(o, l, {by:l.tech, reason:v.why, holdNote:v.note, note:v.why ? "" : v.note});
   } else if (act === "complete"){
-    const work = prompt("Work performed on this job (prints on the invoice):", l.workPerformed || "");
-    if (work == null) return;
-    jobFinish(o, l, {by:l.tech, work});
+    const v = await askForm({title:"Job done", intro:l.desc || "", ok:"Job done", fields:[
+      {key:"work", label:"Work performed", type:"textarea", value:l.workPerformed || "", hint:"Prints on the invoice. You can leave it blank."}]});
+    if (!v || !again() || finished()) return;
+    const to = jobFinish(o, l, {by:l.tech, work:v.work});
+    toast(to === "QC Required" ? "Done. It is waiting for quality control." : "Done.");
   } else if (act === "hold"){
-    const pick = prompt("Hold reason — enter a number:\n\n" + HOLD_REASONS.map((h, i) => (i + 1) + ". " + h).join("\n"), "2");
-    if (pick == null) return;
-    const n = parseInt(pick, 10);
-    if (!(isFinite(n) && HOLD_REASONS[n - 1])) return;
-    const note = prompt("Note (optional):", "") || "";
-    setHold(o, l, HOLD_REASONS[n - 1], note, db.settings.lastTech || "");
+    const v = await askForm({title:"Put on hold", intro:l.desc || "", ok:"Put on hold", fields:[
+      {key:"why", label:"What is it waiting for?", type:"pick", value:"Waiting Parts", options:HOLD_PICK},
+      {key:"note", label:"Note (optional)"}]});
+    if (!v || !again() || finished()) return;
+    setHold(o, l, v.why, v.note, db.settings.lastTech || "");
   } else if (act === "release"){
     releaseHold(l);
   } else if (act === "assign"){
-    const t = askTech(l.tech);
-    if (t == null) return;
+    const t = await askTech(l.tech);
+    if (t == null || !again()) return;
     assignJob(o, l, t, db.settings.lastTech || "");
   } else if (act === "qc"){
     commitFloor(o, inSheet);
@@ -4768,42 +5027,59 @@ function floorAct(orderId, lineId, act){
     return;
   }
   commitFloor(o, inSheet);
-}
+}); }
 function floorAssign(orderId, lineId, tech){
   const {o, inSheet} = floorTarget(orderId);
   const l = o && findLine(o, lineId); if (!l) return;
   assignJob(o, l, tech, db.settings.lastTech || "");
   commitFloor(o, inSheet);
 }
-function floorSetBay(orderId, bay){
-  const {o, inSheet} = floorTarget(orderId);
+async function floorSetBay(orderId, bay){ return once("bay" + orderId, async () => {
+  let {o, inSheet} = floorTarget(orderId);
   if (!o) return;
   if (inSheet && !cur.customerId){ alert("Pick a customer for this ticket first."); drawWO(); return; }
   const by = db.settings.lastTech || "";
   let r = assignBay(o, bay, {by});
   if (!r.ok){
     const who = r.conflict.map(x => ticketNo(x) + " " + vehLabel(x.vehicleId)).join(", ");
-    if (!confirm(bay + " already has " + who + " in it.\n\nPut this vehicle in " + bay + " as well?")){ if (inSheet) drawWO(); else render(); return; }
+    const yes = await askConfirm(bay + " is taken", who + " is in it. Put this vehicle there as well?", "Put it there too");
+    ({o, inSheet} = floorTarget(orderId));
+    if (!o) return;
+    if (!yes){ if (inSheet) drawWO(); else render(); return; }
     r = assignBay(o, bay, {by, override:true});
   }
   commitFloor(o, inSheet);
-}
+}); }
 function floorSetOrderField(orderId, field, value){
   const {o, inSheet} = floorTarget(orderId);
   if (!o) return;
   o[field] = value;
   commitFloor(o, inSheet);
 }
-function floorDeliver(orderId){
-  const {o, inSheet} = floorTarget(orderId);
+async function floorDeliver(orderId){ return once("deliver" + orderId, async () => {
+  let {o, inSheet} = floorTarget(orderId);
   if (!o) return;
   const open = (o.labor || []).filter(l => ["completed","closed"].indexOf(jobBucket(o, l)) < 0);
-  if (open.length && !confirm(open.length + " job(s) on this ticket are not finished.\n\nMark the vehicle delivered anyway?")) return;
-  const by = prompt("Delivered by:", db.settings.lastTech || "");
-  if (by == null) return;
-  markDelivered(o, by.trim());
+  const loose = unfittedStock(o), bal = orderTotals(o).balance;
+  const v = await askForm({title:"Deliver " + vehLabel(o.vehicleId), ok:"Mark delivered", fields:[
+    ...(open.length ? [{key:"w1", type:"warn", label:open.length + (open.length === 1 ? " job is" : " jobs are") + " not finished: " + open.map(l => l.desc || "job").slice(0, 4).join(", ") + "."}] : []),
+    ...(isFinal(o) && bal > 0.004 ? [{key:"w2", type:"warn", label:"Balance still due: " + money(bal) + "."}] : []),
+    {key:"by", label:"Delivered by", value:db.settings.lastTech || "", list:"techlist", required:true},
+    ...(loose.length ? [{key:"take", label:"Take the parts it used off the shelf", type:"checkbox", value:true, hint:loose.map(x => x.qty + " × " + x.desc).join(", ") + " — on this ticket but never marked fitted."}] : [])]});
+  if (!v) return;
+  ({o, inSheet} = floorTarget(orderId));
+  if (!o || o.deliveredAt) return;
+  if (v.take) unfittedStock(o).forEach(x => installROPart(o, x, v.by));
+  markDelivered(o, v.by);
   commitFloor(o, inSheet);
   if (inSheet) closeWO();
+  toast(vehLabel(o.vehicleId) + " delivered.");
+}); }
+/* Shelf parts on this ticket that are here but were never marked fitted. Left
+   alone they stay counted on the shelf for ever after the car has gone. */
+function unfittedStock(o){
+  return (o.parts || []).filter(x => x.partId && db.parts[x.partId] && db.parts[x.partId].tracked &&
+    ["Installed","Returned","Cancelled"].indexOf(partState(x)) < 0 && partReady(x));
 }
 
 /* ---------- small pieces used everywhere ---------- */
@@ -4824,7 +5100,7 @@ function jobControls(o, l){
 }
 function clockLine(o, l){
   const run = openSessionOn(o, l);
-  return `<span class="clk-hrs"><b>${fmtHrs(soldHours(l))}</b> sold · <b>${fmtHrs(clockHours(o, l))}</b> clock${run ? ` · <span class="running">RUNNING since ${esc(String(run.start).slice(11, 16))}${run.tech ? " (" + esc(run.tech) + ")" : ""}</span>` : ""}</span>`;
+  return `<span class="clk-hrs"><b>${fmtHrs(soldHours(l))}</b> sold · <b>${fmtHrs(clockHours(o, l))}</b> clock${run ? ` · <span class="running">RUNNING since ${esc(whenLocal(run.start).slice(11))}${run.tech ? " (" + esc(run.tech) + ")" : ""}</span>` : ""}</span>${sessionsFor(o, l).length ? `<button class="sm" title="See or correct the clock time" onclick="event.stopPropagation();openTimes('${o.id}','${l.id}')">Time…</button>` : ""}`;
 }
 function workloadStrip(w){
   const cell = (n, label, cls) => `<div class="wcell ${cls || ""}"><b>${n}</b><span>${label}</span></div>`;
@@ -4836,12 +5112,11 @@ function workloadStrip(w){
     ${cell(fmtHrs(w.soldCompletedToday), "sold hr completed today", "h")}</div>`;
 }
 function staleBanner(){
-  const st = staleSessions();
+  const st = timerProblems();
   if (!st.length) return "";
   return `<div class="authbox warn" style="margin-top:0;margin-bottom:12px"><b>TIMER LEFT RUNNING</b>
-    ${st.map(s => { const o = db.orders[s.orderId]; const l = o && findLine(o, s.lineId);
-      return `<div class="authline">${esc(s.tech)} — ${o ? esc(ticketNo(o) + " " + vehLabel(o.vehicleId)) : "?"}${l ? " · " + esc(l.desc) : ""} · running since ${esc(String(s.start).slice(0, 16).replace("T", " "))}
-        ${o && l ? `<button class="sm" onclick="floorAct('${o.id}','${l.id}','pause')">Pause it</button>` : ""}</div>`; }).join("")}</div>`;
+    ${st.map(({s, o, l, why}) => `<div class="authline">${esc(s.tech)} — ${o ? esc(ticketNo(o) + " " + vehLabel(o.vehicleId)) : "deleted ticket"}${l ? " · " + esc(l.desc) : ""} · since ${esc(whenLocal(s.start))} · ${esc(why)}
+        ${o && l ? `<button class="sm" onclick="fixSession('${s.id}')">Fix the time…</button> <button class="sm" onclick="floorAct('${o.id}','${l.id}','pause')">Pause it</button>` : `<button class="sm" onclick="dropSession('${s.id}')">Stop it</button>`}</div>`).join("")}</div>`;
 }
 
 /* ---------- the shop floor screen ---------- */
@@ -4854,16 +5129,22 @@ function renderBoard(){
   else if (floorTab === "queue") body = queueTab();
   else if (floorTab === "production") body = productionTab();
   else body = boardTab();
+  /* a redraw keeps each column where the person had scrolled it */
+  const kept = {}, kb = document.querySelector(".kanban"), left = kb ? kb.scrollLeft : 0;
+  document.querySelectorAll(".kcol[data-col]").forEach(c => { kept[c.dataset.col] = c.querySelector(".kbody").scrollTop; });
   $("#app").innerHTML = `
   <div class="toolbar"><h2 style="margin:0">Shop Floor</h2>
     <div class="tabs" style="margin:0">${tabs.map(([k, t]) => `<button class="${k === floorTab ? "on" : ""}" onclick="floorTab='${k}';renderBoard()">${t}</button>`).join("")}</div>
-    ${floorTab === "board" ? `<input class="search" id="bq" placeholder="Customer, VIN, plate, RO #…" value="${esc(boardQuery)}">` : ""}
-    <div class="grow"></div><button class="primary" onclick="editOrder(null)">+ New Work Order</button></div>
+    ${floorTab === "board" ? `<input class="search" id="bq" placeholder="Customer, VIN, plate, RO #…" value="${esc(boardQuery)}">` : ""}</div>
   ${staleBanner()}
   ${body}`;
+  const kn = document.querySelector(".kanban"); if (kn) kn.scrollLeft = left;
+  document.querySelectorAll(".kcol[data-col]").forEach(c => { if (kept[c.dataset.col]) c.querySelector(".kbody").scrollTop = kept[c.dataset.col]; });
   const el = $("#bq");
   if (el) el.oninput = () => { const at = el.selectionStart; boardQuery = el.value; renderBoard(); const n = $("#bq"); n.focus(); n.setSelectionRange(at, at); };
 }
+/* Left up on the wall, the hours on the cards still have to be true. */
+setInterval(() => { if (view === "board" && !document.hidden && !syncEditorOpen() && !syncTyping()) renderBoard(); }, 60000);
 function boardTab(){
   const q = boardQuery.toLowerCase().trim();
   const match = o => !q || searchHay(o).indexOf(q) >= 0;
@@ -4873,10 +5154,12 @@ function boardTab(){
   const pri = {Urgent:0, High:1, Normal:2};
   floorOrders().filter(match).forEach(o => { seen[o.id] = 1; cols[boardColumn(o)].push(o); });
   const w = shopWorkload();
+  const due = o => o.promisedAt ? Date.parse(o.promisedAt) : Infinity;
+  if (!w.vehicles && !q) return `<div class="card"><div class="empty">No vehicles in the shop.<br>A car shows here once it is checked in or its work is approved.</div></div>`;
   return `${workloadStrip(w)}
-  <div class="kanban">${BOARD_COLUMNS.map(c => `<div class="kcol">
+  <div class="kanban" style="grid-template-columns:${BOARD_COLUMNS.map(c => cols[c].length ? "minmax(188px,1fr)" : "104px").join(" ")}">${BOARD_COLUMNS.map(c => `<div class="kcol" data-col="${esc(c)}">
     <div class="khead">${esc(c)} <span>${cols[c].length}</span></div>
-    ${cols[c].sort((a, b) => (pri[a.priority || "Normal"] - pri[b.priority || "Normal"]) || (timeInShopMs(b) - timeInShopMs(a))).map(o => floorCard(o, c)).join("") || `<div class="kempty">—</div>`}
+    <div class="kbody">${cols[c].sort((a, b) => (pri[a.priority || "Normal"] - pri[b.priority || "Normal"]) || (promiseLate(b) - promiseLate(a)) || (due(a) === due(b) ? 0 : due(a) - due(b)) || (timeInShopMs(b) - timeInShopMs(a))).map(o => floorCard(o, c)).join("") || `<div class="kempty">—</div>`}</div>
   </div>`).join("")}</div>
   ${q ? searchOtherResults(q, seen) : ""}`;
 }
@@ -4891,15 +5174,17 @@ function floorCard(o, col){
   const warn = orderWarnings(o);
   return `<div class="kcard pri-${esc(o.priority || "Normal")}" onclick="editOrder('${o.id}')">
     <div class="ktop"><b>${esc(ticketNo(o))}</b>${o.priority && o.priority !== "Normal" ? ` <span class="badge b-verify">${esc(o.priority.toUpperCase())}</span>` : ""}
-      <span class="grow"></span><span class="muted" title="time in shop">${fmtDuration(timeInShopMs(o))}</span></div>
+      <span class="grow"></span><span class="muted" title="How long this car has been here">${fmtDuration(timeInShopMs(o))}</span></div>
+    ${promiseHtml(o)}
     <div class="kveh">${esc(vehLabel(o.vehicleId))}</div>
     <div class="ksub">${esc(custName(o.customerId))}${v.vin ? " · …" + esc(String(v.vin).slice(-8)) : ""}${o.mileageIn ? " · " + esc(o.mileageIn) + " mi" : ""}</div>
     <div class="kline"><span>Tech <b>${esc(techs.join(", ") || "—")}</b></span><span>Bay <b>${esc(o.bay || "—")}</b></span></div>
     ${cj ? `<div class="kjob">${esc(cj.desc || "job")} · ${esc(jobState(cj))}</div>` : ""}
     <div class="kline"><span><b>${fmtHrs(sold)}</b> sold hr</span><span><b>${done}/${jobs.length}</b> jobs</span></div>
-    <div class="kline">${psBadge(orderPartsSummary(o))}${insp ? `<span class="psb ${insp.state === "Completed" ? "ps-ok" : "ps-part"}">MPI ${esc(insp.state.toUpperCase())}</span>` : ""}</div>
+    <div class="kline">${orderPartsSummary(o) === "NO PARTS REQUIRED" ? "" : psBadge(orderPartsSummary(o))}${insp ? `<span class="psb ${insp.state === "Completed" ? "ps-ok" : "ps-part"}">MPI ${esc(insp.state.toUpperCase())}</span>` : ""}</div>
     ${warn.length ? `<div class="kwarn">${warn.map(x => `<span class="badge b-verify">${esc(x)}</span>`).join(" ")}</div>` : ""}
-    ${col === "READY FOR PICKUP" ? `<button class="sm green" style="margin-top:6px" onclick="event.stopPropagation();floorDeliver('${o.id}')">Mark delivered</button>` : ""}
+    <div class="kact"><button class="sm" onclick="event.stopPropagation();quickFloor('${o.id}')">Move / assign…</button>
+    ${col === "READY FOR PICKUP" ? `<button class="sm green" onclick="event.stopPropagation();floorDeliver('${o.id}')">Mark delivered</button>` : ""}</div>
   </div>`;
 }
 function baysTab(){
@@ -4915,7 +5200,7 @@ function baysTab(){
       ${occ.map(o => `<div class="bayocc" onclick="editOrder('${o.id}')">
         <b>${esc(ticketNo(o))}</b> ${esc(vehLabel(o.vehicleId))}
         <div class="muted" style="font-size:12px">${esc(custName(o.customerId))} · tech ${esc(o.bayTech || Array.from(new Set((o.labor || []).map(l => l.tech).filter(Boolean))).join(", ") || "—")}
-          · since ${esc(String(o.bayAt || "").slice(0, 16).replace("T", " ") || "—")}${o.bayNote ? " · " + esc(o.bayNote) : ""}</div>
+          · since ${esc(whenLocal(o.bayAt || "") || "—")}${o.bayNote ? " · " + esc(o.bayNote) : ""}</div>
         <div class="muted" style="font-size:12px">${esc(boardColumn(o))}</div>
         <button class="sm" onclick="event.stopPropagation();floorSetBay('${o.id}','')">Release bay</button>
         <button class="sm" onclick="event.stopPropagation();bayNoteDialog('${o.id}')">Tech / note…</button></div>`).join("")}
@@ -4927,14 +5212,14 @@ function baysTab(){
       ${bays.map(b => `<option value="${esc(b)}">${esc(b)}${bayOccupants(b).length ? " (occupied)" : ""}</option>`).join("")}</select></td></tr>`).join("")}</tbody></table></div>` : ""}
   <p class="muted" style="font-size:12px">Bays are set up in Settings. A bay already holding a vehicle asks before a second one goes in.</p>`;
 }
-function bayNoteDialog(orderId){
-  const {o, inSheet} = floorTarget(orderId);
+async function bayNoteDialog(orderId){
+  let {o, inSheet} = floorTarget(orderId);
   if (!o) return;
-  const t = prompt("Technician in this bay:", o.bayTech || "");
-  if (t == null) return;
-  const n = prompt("Bay note (optional):", o.bayNote || "");
-  if (n == null) return;
-  o.bayTech = t.trim(); o.bayNote = n.trim();
+  const v = await askForm({title:o.bay || "Bay", fields:[{key:"tech", label:"Technician in this bay", value:o.bayTech || "", list:"techlist"},
+    {key:"note", label:"Note", value:o.bayNote || "", placeholder:"e.g. leave on the lift overnight"}]});
+  ({o, inSheet} = floorTarget(orderId));
+  if (!v || !o) return;
+  o.bayTech = v.tech; o.bayNote = v.note;
   commitFloor(o, inSheet);
 }
 function techSelect(orderId, lineId, current){
@@ -5059,6 +5344,60 @@ function productionTab(){
   </div>`;
 }
 
+/* ---------- promised time, and moving a car from its card ----------
+   o.promisedAt is when the customer was told the car would be back. It is late
+   only while the car is still being worked on: a car that is ready is waiting
+   for its owner, not the other way round. */
+function setPromise(o, v){ const iso = dtFromInput(v); if (iso) o.promisedAt = iso; else delete o.promisedAt; }
+function promiseLate(o){ return !!(o.promisedAt && !o.deliveredAt && !isDead(o) && Date.parse(o.promisedAt) < Date.now() && boardColumn(o) !== "READY FOR PICKUP"); }
+function promiseHtml(o){
+  if (!o.promisedAt || o.deliveredAt || isDead(o)) return "";
+  const late = promiseLate(o);
+  return `<div class="kprom ${late ? "late" : ""}">${late ? "OVERDUE — promised " : "Promised "}${esc(friendlyWhen(o.promisedAt))}</div>`;
+}
+/* Saved without redrawing the ticket: a date box reports every part of the date
+   as it is typed, and a redraw would take the cursor away half way through. */
+function floorSetPromise(orderId, v){
+  const {o, inSheet} = floorTarget(orderId); if (!o) return;
+  setPromise(o, v);
+  if (inSheet && db.orders[o.id]) db.orders[o.id] = JSON.parse(JSON.stringify(o));
+  save();
+  const el = $("#fl_prom"); if (el) el.innerHTML = promiseHtml(o);
+}
+async function quickFloor(orderId){ return once("quick" + orderId, async () => {
+  let {o, inSheet} = floorTarget(orderId); if (!o) return;
+  const cj0 = currentJob(o), jobId = cj0 && cj0.id, st = cj0 ? jobState(cj0) : "", running = cj0 && isRunning(o, cj0);
+  const live = (o.labor || []).filter(l => ["completed","closed","qc"].indexOf(jobBucket(o, l)) < 0);
+  const techs = Array.from(new Set(live.map(l => l.tech || ""))), one = techs.length === 1 ? techs[0] : "";
+  const moves = [{value:"", label:"Leave it"}];
+  if (cj0 && ["completed","closed","qc"].indexOf(jobBucket(o, cj0)) < 0){
+    if (!running) moves.push({value:"start", label:st === "Paused" ? "Resume" : "Start"});
+    else moves.push({value:"pause", label:"Pause"});
+    HOLD_REASONS.slice(0, 3).forEach(h => { if (!cj0.hold || cj0.hold.reason !== h) moves.push({value:h, label:h}); });
+    if (cj0.hold) moves.push({value:"release", label:"Off hold"});
+    moves.push({value:"done", label:"Job done"});
+  }
+  const v = await askForm({title:vehLabel(o.vehicleId), intro:ticketNo(o) + " · " + custName(o.customerId), width:560, fields:[
+    ...(moves.length > 1 ? [{key:"move", label:(cj0.desc || "Job") + " — " + st, type:"pick", options:moves, value:""}] : []),
+    ...(live.length ? [{key:"tech", label:live.length > 1 ? "Technician for the " + live.length + " open jobs" : "Technician", type:"select", value:techs.length > 1 ? "*" : one,
+      options:[...(techs.length > 1 ? [{value:"*", label:"More than one: leave as is"}] : []), {value:"", label:"— unassigned —"}, ...allTechs()]}] : []),
+    {key:"bay", label:"Bay", type:"select", value:o.bay || "", options:[{value:"", label:"— no bay —"}, ...Array.from(new Set((db.settings.bays || []).concat(o.bay || []))).map(b => ({value:b, label:b + (bayOccupants(b).some(x => x.id !== o.id) ? " — occupied" : "")}))]},
+    {key:"pri", label:"Priority", type:"pick", options:PRIORITIES, value:o.priority || "Normal"},
+    {key:"promised", label:"Promised back by", type:"datetime", value:dtInput(o.promisedAt)}]});
+  if (!v) return;
+  ({o, inSheet} = floorTarget(orderId)); if (!o) return;
+  const by = db.settings.lastTech || "";
+  if (v.tech != null && v.tech !== "*") o.labor.filter(l => ["completed","closed","qc"].indexOf(jobBucket(o, l)) < 0).forEach(l => assignJob(o, l, v.tech, by));
+  o.priority = v.pri; setPromise(o, v.promised);
+  const act = v.move, l = findLine(o, jobId);
+  commitFloor(o, inSheet);
+  if ((o.bay || "") !== v.bay) await floorSetBay(orderId, v.bay);
+  if (act === "start" || act === "pause" || act === "done" || act === "release"){
+    if (act === "pause"){ const t = floorTarget(orderId), tl = t.o && findLine(t.o, jobId); if (tl){ jobPause(t.o, tl, {by}); commitFloor(t.o, t.inSheet); } }
+    else await floorAct(orderId, jobId, act === "start" ? (st === "Paused" ? "resume" : "start") : act === "done" ? "complete" : "release");
+  } else if (act && l){ const t = floorTarget(orderId), tl = t.o && findLine(t.o, jobId); if (tl){ setHold(t.o, tl, act, "", by); commitFloor(t.o, t.inSheet); } }
+}); }
+
 /* ---------- on the ticket: the floor ---------- */
 function floorPanel(o){
   const col = (o.customerId && (o.labor || []).length) || o.bay || (o.checkin && o.checkin.at) ? boardColumn(o) : "";
@@ -5069,11 +5408,12 @@ function floorPanel(o){
   return `<div class="card floorbox" style="margin-top:12px">
     <div class="toolbar" style="margin-bottom:6px"><b>On the floor</b>${col ? `<span class="pill st-InProgress">${esc(col)}</span>` : ""}
       ${o.checkin && o.checkin.at ? `<span class="muted">in shop ${fmtDuration(timeInShopMs(o))}</span>` : ""}
-      ${o.deliveredAt ? `<span class="badge b-vehicle">DELIVERED ${esc(String(o.deliveredAt).slice(0, 10))}</span>` : ""}</div>
+      ${o.deliveredAt ? `<span class="badge b-vehicle">DELIVERED ${esc(dayOf(o.deliveredAt))}</span>` : ""}</div>
     <div class="row">
       <div><label>Bay</label><select id="fl_bay" onchange="floorSetBay('${o.id}',this.value)"><option value="">— no bay —</option>
         ${bays.map(b => { const occ = bayOccupants(b).filter(x => x.id !== o.id); return `<option value="${esc(b)}" ${o.bay === b ? "selected" : ""}>${esc(b)}${occ.length ? " — occupied" : ""}</option>`; }).join("")}</select></div>
       <div><label>Priority</label><select id="fl_pri" onchange="floorSetOrderField('${o.id}','priority',this.value)">${PRIORITIES.map(p => `<option ${(o.priority || "Normal") === p ? "selected" : ""}>${p}</option>`).join("")}</select></div>
+      <div><label>Promised back by</label><input type="datetime-local" id="fl_promised" value="${esc(dtInput(o.promisedAt))}" onchange="floorSetPromise('${o.id}',this.value)"><div id="fl_prom">${promiseHtml(o)}</div></div>
       <div><label>Bay technician / note</label><div class="muted" style="padding-top:8px">${esc(o.bayTech || "—")}${o.bayNote ? " · " + esc(o.bayNote) : ""} ${o.bay ? `<button class="sm" onclick="bayNoteDialog('${o.id}')">Edit</button>` : ""}</div></div>
     </div>
     <div class="toolbar" style="margin:10px 0 0">
@@ -5098,9 +5438,9 @@ function qcRoadList(o){
   const qcs = qcFor(o), rts = roadTestsFor(o);
   if (!qcs.length && !rts.length) return "";
   return `<table style="margin-top:10px"><thead><tr><th>When</th><th>Record</th><th>By</th><th>Result / detail</th></tr></thead><tbody>
-    ${qcs.map(q => ({at:q.at, html:`<tr><td class="muted">${esc(String(q.at).slice(0, 16).replace("T", " "))}</td><td><b>QC</b> ${q.lineIds.map(id => esc((findLine(o, id) || {}).desc || "")).join(", ")}</td><td>${esc(q.by)}</td>
+    ${qcs.map(q => ({at:q.at, html:`<tr><td class="muted">${esc(whenLocal(q.at))}</td><td><b>QC</b> ${q.lineIds.map(id => esc((findLine(o, id) || {}).desc || "")).join(", ")}</td><td>${esc(q.by)}</td>
       <td><span class="psb ${q.result === "Pass" ? "ps-ok" : "ps-wait"}">${q.result === "Pass" ? "PASSED" : "FAILED"}</span> ${esc((q.failedItems || []).join(", "))}${q.returnTo ? " → back to " + esc(q.returnTo) : ""}${q.roadTestResult ? " · road test: " + esc(q.roadTestResult) : ""}${q.notes ? " · " + esc(q.notes) : ""}</td></tr>`}))
-      .concat(rts.map(r => ({at:r.at, html:`<tr><td class="muted">${esc(String(r.at).slice(0, 16).replace("T", " "))}</td><td><b>${esc(r.kind)} road test</b></td><td>${esc(r.tech)}</td>
+      .concat(rts.map(r => ({at:r.at, html:`<tr><td class="muted">${esc(whenLocal(r.at))}</td><td><b>${esc(r.kind)} road test</b></td><td>${esc(r.tech)}</td>
       <td>${esc([r.mileageStart && r.mileageEnd ? r.mileageStart + "→" + r.mileageEnd + " mi" : "", r.symptoms, r.steering && "steering " + r.steering, r.braking && "braking " + r.braking, r.vibration && "vibration " + r.vibration, r.noise && "noise " + r.noise, r.powertrain && "powertrain " + r.powertrain, r.warningLights && "lights " + r.warningLights, r.result, r.notes].filter(Boolean).join(" · "))}</td></tr>`})))
       .sort((a, b) => String(a.at).localeCompare(String(b.at))).map(x => x.html).join("")}
   </tbody></table>`;
@@ -5140,7 +5480,7 @@ function drawQC(){
     <div style="display:flex;gap:6px;margin-top:6px"><input id="qc_extra" placeholder="Add a check for this job (e.g. DCT adaptation run)"><button class="sm" onclick="qcAddExtra()">Add</button></div>
     <div class="row">
       <div><label>QC performed by</label><input id="qc_by" value="${esc(qcDraft.by || db.settings.lastTech || "")}" list="techlist"></div>
-      <div><label>Road test</label><select id="qc_rt"><option value="">— none —</option>${posts.map(r => `<option value="${r.id}" ${qcDraft.roadTestId === r.id ? "selected" : ""}>${esc(r.kind)} · ${esc(String(r.at).slice(11, 16))} · ${esc(r.tech)}</option>`).join("")}</select></div>
+      <div><label>Road test</label><select id="qc_rt"><option value="">— none —</option>${posts.map(r => `<option value="${r.id}" ${qcDraft.roadTestId === r.id ? "selected" : ""}>${esc(r.kind)} · ${esc(whenLocal(r.at).slice(11))} · ${esc(r.tech)}</option>`).join("")}</select></div>
       <div><label>Road-test result</label><select id="qc_rtres">${["","Pass","Fail","Not road tested"].map(v => `<option ${qcDraft.roadTestResult === v ? "selected" : ""} value="${v}">${v || "—"}</option>`).join("")}</select></div>
     </div>
     <label>If anything fails, send the job back to</label>
@@ -5245,7 +5585,7 @@ function diagPanel(o){
     <h3 style="margin:12px 0 4px">Measurements</h3>
     ${d.measurements.length ? `<table><thead><tr><th>Measurement</th><th>Value</th><th>Expected</th><th>Spec source</th><th>Tech</th><th>When</th></tr></thead><tbody>
       ${d.measurements.map(m => `<tr><td><b>${esc(m.type)}</b>${m.label ? " — " + esc(m.label) : ""}${m.note ? `<div class="muted" style="font-size:11.5px">${esc(m.note)}</div>` : ""}</td>
-        <td><b>${esc(m.value)}</b> ${esc(m.unit)}</td><td>${esc(m.spec || "—")}</td><td class="muted">${esc(m.spec ? m.specSource : "no spec entered")}</td><td>${esc(m.tech)}</td><td class="muted">${esc(String(m.at).slice(11, 16))}</td></tr>`).join("")}</tbody></table>` : `<div class="muted">None recorded.</div>`}
+        <td><b>${esc(m.value)}</b> ${esc(m.unit)}</td><td>${esc(m.spec || "—")}</td><td class="muted">${esc(m.spec ? m.specSource : "no spec entered")}</td><td>${esc(m.tech)}</td><td class="muted">${esc(whenLocal(m.at).slice(11))}</td></tr>`).join("")}</tbody></table>` : `<div class="muted">None recorded.</div>`}
     <button class="sm" style="margin-top:6px" onclick="openMeasurement('${o.id}')">+ Measurement</button>
     <h3 style="margin:12px 0 4px">Trouble codes</h3>
     ${d.dtcs.length ? `<table><thead><tr><th>Code</th><th>Module</th><th>Description</th><th>Status</th><th>Phase</th><th>Freeze frame</th></tr></thead><tbody>
@@ -5435,7 +5775,7 @@ function openTorque(orderId, lineId){
   $("#recSheet").innerHTML = `<div class="sheet-head"><h2>Wheel torque — ${esc(l.desc || "job")}</h2><div class="grow"></div><button onclick="closeRec()">Close</button></div>
     ${(l.torque || []).length ? `<table><thead><tr><th>Position</th><th>Specification</th><th>Source</th><th>Actual</th><th>Confirmed</th><th>Tech</th><th>When</th></tr></thead><tbody>
       ${l.torque.map(t => `<tr><td>${esc(t.position)}</td><td>${t.specUnknown ? `<span class="badge b-verify">SPEC UNKNOWN / VERIFY</span>` : "<b>" + esc(t.spec) + "</b> " + esc(t.unit)}</td>
-        <td class="muted">${esc(t.specSource || "—")}</td><td>${esc(t.actual || "—")}</td><td>${t.confirmed ? "yes" : "no"}</td><td>${esc(t.tech)}</td><td class="muted">${esc(String(t.at).slice(0, 16).replace("T", " "))}</td></tr>`).join("")}</tbody></table>` : `<div class="muted">Nothing recorded yet.</div>`}
+        <td class="muted">${esc(t.specSource || "—")}</td><td>${esc(t.actual || "—")}</td><td>${t.confirmed ? "yes" : "no"}</td><td>${esc(t.tech)}</td><td class="muted">${esc(whenLocal(t.at))}</td></tr>`).join("")}</tbody></table>` : `<div class="muted">Nothing recorded yet.</div>`}
     <div class="verifynote">This program does not supply torque figures. Enter the specification from your service information, or leave it as SPEC UNKNOWN / VERIFY.</div>
     <div class="row">
       <div><label>Position</label><select id="tq_pos">${["All wheels","LF","RF","LR","RR","Front axle","Rear axle","Other"].map(p => `<option>${p}</option>`).join("")}</select></div>
@@ -5513,27 +5853,27 @@ function maintenancePanel(vehicleId){
     </tbody></table>
     <p class="muted" style="font-size:12px;margin-bottom:0">SHOP RECOMMENDATION: intervals are the shop's own, set in Settings or per vehicle — not a manufacturer schedule, and never shown as one. Only work recorded here or entered by hand with its source counts; with no record the status is UNKNOWN.</p></div>`;
 }
-function setVehInterval(vehicleId, itemId){
+async function setVehInterval(vehicleId, itemId){
   const item = (db.settings.maintItems || []).find(m => m.id === itemId); if (!item) return;
   const iv = maintInterval(vehicleId, item);
-  const miles = prompt(`Interval for ${item.name} on this vehicle — miles (blank for none):`, iv.miles == null ? "" : iv.miles);
-  if (miles == null) return;
-  const months = prompt(`…and months (blank for none):`, iv.months == null ? "" : iv.months);
-  if (months == null) return;
+  const whole = n => n == null || (n > 0 && Math.round(n) === n);
+  const v = await askForm({title:item.name + " interval", intro:"For this vehicle only. Leave both blank to go back to the shop's interval.", fields:[
+    {key:"miles", label:"Miles", type:"number", value:iv.miles == null ? "" : iv.miles}, {key:"months", label:"Months", type:"number", value:iv.months == null ? "" : iv.months}],
+    validate:v => whole(v.miles) && whole(v.months) ? "" : "Use whole numbers above zero, or leave it blank."});
+  if (!v) return;
   const ov = db.maintenance.overrides[vehicleId] = db.maintenance.overrides[vehicleId] || {};
-  if (!miles.trim() && !months.trim()) delete ov[itemId];
-  else ov[itemId] = {miles:numOrNull(miles), months:numOrNull(months), at:floorNow()};
+  if (v.miles == null && v.months == null) delete ov[itemId];
+  else ov[itemId] = {miles:v.miles, months:v.months, at:floorNow()};
   save(); render();
 }
-function recordPastService(vehicleId, itemId){
+async function recordPastService(vehicleId, itemId){
   const item = (db.settings.maintItems || []).find(m => m.id === itemId); if (!item) return;
-  const date = prompt(`${item.name} — date it was done (YYYY-MM-DD):`, "");
-  if (date == null || !date.trim()) return;
-  const mileage = prompt("Mileage when it was done (blank if not known):", "");
-  if (mileage == null) return;
-  const source = prompt("Where does this come from? (e.g. customer's receipt from another shop)", "");
-  if (source == null || !source.trim()){ alert("A source is required, so nobody later mistakes this for work the shop did or saw."); return; }
-  db.maintenance.records.push({id:uid("mr"), vehicleId, itemId, date:date.trim(), mileage:mileage.trim(), source:source.trim(), at:floorNow(), by:db.settings.lastTech || ""});
+  const v = await askForm({title:item.name + " done before", intro:"Work another shop or the owner did, from a record you have seen.", ok:"Record it", fields:[
+    {key:"date", label:"Date it was done", type:"date", required:true}, {key:"mileage", label:"Mileage then", type:"number", hint:"Leave blank if not known."},
+    {key:"source", label:"Where this comes from", required:true, placeholder:"e.g. customer's receipt from another shop", hint:"So nobody later mistakes this for work the shop did or saw."}],
+    validate:v => v.date > todayStr() ? "That date is in the future." : v.mileage != null && v.mileage < 0 ? "Mileage cannot be negative." : ""});
+  if (!v) return;
+  db.maintenance.records.push({id:uid("mr"), vehicleId, itemId, date:v.date, mileage:v.mileage == null ? "" : String(v.mileage), source:v.source, at:floorNow(), by:db.settings.lastTech || ""});
   save(); render();
 }
 
@@ -5558,7 +5898,12 @@ function floorSettingsCard(){
       <td><button class="x" onclick="delMaintItem(${i})">✕</button></td></tr>`).join("")}</tbody></table>
     <div class="toolbar" style="margin-top:10px"><button class="sm" onclick="addMaintItem()">+ Service</button><div class="grow"></div><button class="sm green" onclick="saveFloorSettings()">Save shop floor settings</button></div></div>`;
 }
-function addBay(){ const n = prompt("Bay or resource name:", ""); if (n == null || !n.trim()) return; if ((db.settings.bays || []).indexOf(n.trim()) < 0) db.settings.bays.push(n.trim()); save(); render(); }
+async function addBay(){
+  const v = await askForm({title:"Add a bay", ok:"Add bay", fields:[{key:"name", label:"Bay or resource name", required:true}],
+    validate:v => (db.settings.bays || []).some(b => b.toLowerCase() === v.name.toLowerCase()) ? "There is already a bay with that name." : ""});
+  if (!v) return;
+  (db.settings.bays = db.settings.bays || []).push(v.name); save(); render();
+}
 function delBay(i){
   const b = db.settings.bays[i];
   if (bayOccupants(b).length && !confirm(b + " has a vehicle in it. Remove the bay anyway? The vehicle keeps its record.")) return;
@@ -7488,7 +7833,7 @@ function syncRedraw(patches){
 document.addEventListener("focusout", () => {
   setTimeout(() => { if (syncRenderPending && !syncTyping()){ syncRenderPending = false; render(); } }, 30);
 });
-function inspPatchRow(key){
+function inspPatchRow(key, quiet){
   const insp = db.inspections[inspId]; if (!insp) return;
   const done = insp.state === "Completed";
   let group = null, item = null, pos = null;
@@ -7506,11 +7851,11 @@ function inspPatchRow(key){
   tmp.innerHTML = html.trim();
   const fresh = tmp.firstElementChild;
   if (!fresh){ el.remove(); return; }
-  fresh.classList.add("synced-flash");
+  if (!quiet) fresh.classList.add("synced-flash");
   el.replaceWith(fresh);
   if (focusF){
     const f = fresh.querySelector('[data-f="' + CSS.escape(focusF) + '"]');
-    if (f){ f.focus({preventScroll:true}); if (caret && f.setSelectionRange) try { f.setSelectionRange(caret[0], caret[1]); } catch(e){} }
+    if (f){ if (f.classList.contains("sbtn")) f.tabIndex = 0; f.focus({preventScroll:true}); if (caret && f.setSelectionRange) try { f.setSelectionRange(caret[0], caret[1]); } catch(e){} }
   }
   setTimeout(() => fresh.classList.remove("synced-flash"), 900);
 }
@@ -7520,6 +7865,15 @@ function inspPatchCounters(){
   const pe = $("#inspProgress"), ue = $("#inspUninspected");
   if (pe) pe.textContent = pr.done + " / " + pr.total + " completed";
   if (ue){ ue.textContent = "UNINSPECTED: " + pr.uninspected; ue.className = pr.uninspected ? "iunins" : "muted"; }
+  const counts = {"":pr.total, uninspected:pr.uninspected, Monitor:pr.sum.Monitor, "Needs Attention":pr.sum["Needs Attention"], Urgent:pr.sum.Urgent};
+  document.querySelectorAll(".icount[data-filter] b").forEach(b => { const n = counts[b.parentNode.dataset.filter]; if (n != null && b.textContent !== String(n)) b.textContent = n; });
+  const st = $("#inspState"); if (st && st.textContent !== insp.state){ st.textContent = insp.state; st.className = "pill st-" + (insp.state === "Completed" ? "Completed" : "InProgress"); }
+  const la = $("#inspLast"); if (la) la.textContent = inspLastState ? " (" + inspLastState + ")" : "";
+  if (insp.state !== "Completed") document.querySelectorAll("[data-gg]").forEach(el => {
+    const g = (insp.template.groups || []).find(x => x.id === el.dataset.gg), n = g ? groupGoodKeys(insp, g).length : 0;
+    const b = el.querySelector("button"), was = b ? Number((/\((\d+)\)/.exec(b.textContent) || [])[1]) : 0;
+    if (n !== was) el.innerHTML = g ? groupGoodBtn(g, n) : "";
+  });
 }
 
 /* ---------- conflicts ---------- */
@@ -7908,6 +8262,7 @@ function phoneInit(){
   if (hdr && !$("#phoneHome")){
     const b = document.createElement("button");
     b.id = "phoneHome"; b.className = "hbtn"; b.textContent = "⌂ Home";
+    b.title = "Vehicles in the shop";
     b.onclick = () => { if (typeof closeRec === "function") closeRec(); if ($("#woOverlay").classList.contains("on")) closeWO(); inspId = null; go("phone"); };
     hdr.insertBefore(b, hdr.firstChild);
   }
@@ -7943,20 +8298,57 @@ function phoneOfflineSetup(){
       <li><a class="phonebig" id="phoneSecureLink" style="display:block;text-align:center;text-decoration:none;padding:15px 8px;box-sizing:border-box;background:#2563eb;color:#fff" href="${esc(secure)}">4. OPEN THE SECURE APP</a> Pair it once more (PAIR DEVICE on the office computer), then Share → <b>Add to Home Screen</b> and use that icon from now on. Delete the old icon.</li></ol>
     <div class="muted" style="font-size:12.5px;margin-top:8px">Do this at the shop, on the shop's Wi-Fi. Anything this phone has not sent yet should go up first: it shows as waiting at the top of the screen.</div></details>`;
 }
+/* Whose phone this is. Kept on the phone, never in the book: it decides whose
+   jobs come first and whose clock START runs. */
+function phoneMe(){
+  let me = ""; try { me = localStorage.getItem("jzd.phone.tech") || ""; } catch(e){}
+  const list = allTechs();
+  return list.indexOf(me) >= 0 ? me : list.length === 1 ? list[0] : "";
+}
+function phoneSetMe(v){ try { localStorage.setItem("jzd.phone.tech", v); } catch(e){} renderPhoneHome(); }
+/* the jobs on a ticket this person can work: theirs, and ones nobody has */
+function phoneJobs(o, me){ return (o.labor || []).filter(l => l.desc && ["completed","closed","qc"].indexOf(jobBucket(o, l)) < 0 && (!l.tech || !me || l.tech === me)); }
+function phoneJobHtml(o, l){
+  const run = openSessionOn(o, l);
+  return `<div class="phonejob"><div><b>${esc(l.desc)}</b> ${stateChip(jobState(l))}${l.hold ? ` <span class="badge b-verify">${esc(l.hold.reason)}</span>` : ""}</div>
+    <div class="muted" style="font-size:13px">${run ? `<span class="running">On the clock since ${esc(friendlyWhen(run.start))}</span> · ` : ""}${fmtHrs(clockHours(o, l))} hr so far${l.tech ? " · " + esc(l.tech) : ""}</div>
+    <div class="pj">${jobControls(o, l)}</div></div>`;
+}
+async function phoneNote(orderId){ return once("note" + orderId, async () => {
+  const o0 = db.orders[orderId]; if (!o0) return;
+  const v = await askForm({title:"Add a note", intro:vehLabel(o0.vehicleId), ok:"Save the note", fields:[
+    {key:"text", label:"Note", type:"textarea", required:true},
+    {key:"where", label:"Who sees it", type:"pick", value:"in", options:[{value:"in", label:"Shop only"}, {value:"out", label:"Prints on the invoice"}]}]});
+  const o = db.orders[orderId]; if (!v || !o) return;
+  /* added after what is there, so nobody's earlier note is written over */
+  if (v.where === "out") o.notes = (o.notes ? o.notes + "\n" : "") + v.text;
+  else o.internalNotes = (o.internalNotes ? o.internalNotes + "\n" : "") + whenLocal(floorNow()) + (phoneMe() ? " " + phoneMe() : "") + ": " + v.text;
+  save(); render(); toast("Note saved on the ticket.");
+}); }
+let phoneY = 0;
+window.addEventListener("scroll", () => { if (view === "phone" && document.querySelector(".phonehome")) phoneY = window.scrollY; }, {passive:true});
 function renderPhoneHome(){
-  const list = phoneOrders();
+  const back = !document.querySelector(".phonehome"), backTo = phoneY;
+  const me = phoneMe(), techs = allTechs(), list = phoneOrders();
+  const mine = o => (o.labor || []).some(l => { const s = openSessionOn(o, l); return s && (!me || s.tech === me); });
+  const now = list.filter(mine);
   $("#app").innerHTML = `<div class="phonehome">
     ${phoneOfflineSetup()}
+    ${now.map(o => `<div class="phonecard phonenow"><div class="phonecard-head"><b>${esc(vehLabel(o.vehicleId))}</b><span class="running">ON THE CLOCK</span></div>
+      ${o.labor.filter(l => isRunning(o, l)).map(l => phoneJobHtml(o, l)).join("")}</div>`).join("")}
     <button class="phonebig primary" onclick="vinScanOpen({purpose:'new'})">📷 SCAN VIN — NEW VEHICLE</button>
     <input class="search" id="phq" placeholder="Search vehicle, plate, VIN, customer, ticket" value="${esc(phoneQ)}">
+    ${techs.length > 1 ? `<label class="phoneme">This phone is used by <select onchange="phoneSetMe(this.value)"><option value="">anyone</option>${techs.map(t => `<option value="${esc(t)}" ${t === me ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>` : ""}
     ${list.length ? list.map(o => {
-      const v = db.vehicles[o.vehicleId] || {};
+      const v = db.vehicles[o.vehicleId] || {}, c = db.customers[o.customerId] || {};
       const insp = inspectionFor(o);
       const pr = insp ? inspProgress(insp) : null;
-      const photos = attsForOrder(o).length;
+      const photos = attsForOrder(o).length, tel = String(c.phone || c.phone2 || "").replace(/[^\d+]/g, "");
+      const jobs = phoneJobs(o, me).filter(l => !isRunning(o, l)), left = (o.labor || []).filter(l => ["completed","closed"].indexOf(jobBucket(o, l)) < 0).length;
       return `<div class="phonecard" data-order="${esc(o.id)}">
-        <div class="phonecard-head"><b>${esc(vehLabel(o.vehicleId))}</b><span class="pill">${esc(canonStatus(o.status))}</span></div>
-        <div class="muted">${esc([custName(o.customerId), ticketNo(o), v.plate].filter(Boolean).join(" · "))}</div>
+        <div class="phonecard-head"><b>${esc(vehLabel(o.vehicleId))}</b><span class="pill st-${statusClass(o.status)}">${esc(canonStatus(o.status))}</span></div>
+        <div class="muted">${esc([custName(o.customerId), ticketNo(o), v.plate, o.bay].filter(Boolean).join(" · "))}</div>
+        ${promiseHtml(o)}
         ${o.complaint ? `<div class="phonecard-concern">${esc(o.complaint)}</div>` : ""}
         <div class="muted" style="font-size:13px">VIN ${v.vin ? esc(v.vin) : `<b style="color:#b45309">not recorded</b>`}</div>
         <div class="phonebtns">
@@ -7964,9 +8356,13 @@ function renderPhoneHome(){
           <button onclick="phonePhotos('${o.id}')">📷 PHOTOS${photos ? ` <span class="phonecount">${photos}</span>` : ""}</button>
           <button onclick="vinScanOpen({purpose:'vehicle', vehicleId:'${esc(o.vehicleId)}'})">${v.vin ? "CHECK VIN" : "SCAN VIN"}</button>
           <button onclick="editOrder('${o.id}')">TICKET</button>
-        </div></div>`;
+        </div>
+        <div class="phonerow">${tel ? `<a class="flbtn" href="tel:${esc(tel)}">CALL</a><a class="flbtn" href="sms:${esc(tel)}">TEXT</a>` : ""}<button onclick="phoneNote('${o.id}')">ADD NOTE</button></div>
+        ${jobs.slice(0, 2).map(l => phoneJobHtml(o, l)).join("")}
+        ${left > jobs.slice(0, 2).length ? `<button class="phonemore" onclick="editOrder('${o.id}')">All ${left} open jobs on the ticket</button>` : ""}</div>`;
     }).join("") : `<div class="empty">${phoneQ ? "Nothing matches." : "No open tickets. Check a vehicle in on the office computer, or scan a VIN above."}</div>`}
   </div>`;
+  if (back) window.scrollTo(0, backTo);         /* back where they were in the list, not at the top */
   const s = $("#phq");
   if (s) s.oninput = () => { phoneQ = s.value; const pos = s.selectionStart; renderPhoneHome(); const n = $("#phq"); n.focus(); try { n.setSelectionRange(pos, pos); } catch(e){} };
 }
@@ -10439,11 +10835,13 @@ function partCommitted(partId){
       if (x.partId !== partId) return;
       const st = partState(x);
       if (st === "Installed" || st === "Cancelled" || st === "Returned") return;
-      n += Number(x.qty) || 0;
+      n += partStillOn(x);
     });
   });
   return r2(n);
 }
+/* How many of a line are still on the job after any that went back. */
+function partStillOn(x){ return Math.max(0, r2((Number(x.qty) || 0) - (Number(x.returnedQty) || 0))); }
 function partOnHand(partId){ const p = db.parts[partId]; return p ? r2(Number(p.onHand) || 0) : 0; }
 function partAvailable(partId){ return r2(partOnHand(partId) - partCommitted(partId)); }
 function isLowStock(p){
@@ -10460,26 +10858,65 @@ function moveStock(partId, qty, type, opts){
   opts = opts || {};
   const p = db.parts[partId];
   if (!p) return null;
-  const n = Number(qty) || 0;
+  const n = Number(qty) || 0, had = r2(Number(p.onHand) || 0);
   const m = {id:uid("mv"), at:new Date().toISOString(), partId, qty:r2(n), type,
              poId:opts.poId || "", orderId:opts.orderId || "",
              who:opts.who || db.settings.lastTech || "", note:opts.note || ""};
-  db.movements.push(m);
   if (p.tracked){
-    const next = r2((Number(p.onHand) || 0) + n);
+    const next = r2(had + n);
     /* Stock cannot be negative. If the shelf disagrees with the book the book
-       is wrong, and it says so rather than inventing a negative. */
+       is wrong, and it says so rather than inventing a negative. The movement
+       records what the count really changed by, so the movements of a part
+       always add up to what is on hand. */
     p.onHand = next < 0 ? 0 : next;
-    if (next < 0) m.note = (m.note ? m.note + " · " : "") + "count would have gone below zero; held at zero";
+    if (next < 0){ m.qty = r2(-had); m.note = (m.note ? m.note + " · " : "") + "asked for " + r2(-n) + "; count would have gone below zero; held at zero"; }
     p.updatedAt = m.at;
-  }
+  } else m.offStock = true;            /* not a part we keep a count of */
+  /* which ticket line holds them: claim is what the line used, out is what the
+     count gave up for it. See settleStock. */
+  if (opts.lineId){ m.lineId = opts.lineId; m.claim = r2(opts.claim || 0); m.out = opts.out != null ? r2(opts.out) : p.tracked ? r2(-m.qty) : 0; }
+  db.movements.push(m);
   return m;
+}
+/* Stock already taken for a line has to follow that line: when its quantity is
+   changed after fitting, when it is unfitted, and when the line or its whole
+   ticket is deleted. Rather than catching every button that could do that, the
+   saved ticket is compared with what its movements say it took. */
+function settleStock(orderId){
+  const o = db.orders[orderId], held = {}, back = [];
+  db.movements.forEach(m => { if (m.orderId === orderId && m.lineId){ const h = held[m.lineId] = held[m.lineId] || {partId:m.partId, claim:0, out:0}; h.claim += m.claim || 0; h.out += m.out || 0; } });
+  Object.keys(held).forEach(lineId => {
+    const h = held[lineId], x = o && (o.parts || []).find(l => l.id === lineId);
+    if (x && partState(x) === "Returned") return;
+    const claim = r2(h.claim), want = x && partState(x) === "Installed" ? partStillOn(x) : 0;
+    if (claim === want) return;
+    const label = partLabel(db.parts[h.partId]), why = !o ? "ticket deleted" : !x ? "line removed from " + ticketNo(o) : want ? "quantity changed after fitting on " + ticketNo(o) : "not fitted after all on " + ticketNo(o);
+    if (want > claim){ moveStock(h.partId, -(want - claim), "Assigned/Consumed", {orderId, lineId, claim:want - claim, note:why}); return; }
+    const give = r2(Math.max(0, h.out - want));       /* never more than the count gave up */
+    moveStock(h.partId, give, "Return to Stock", {orderId, lineId, claim:want - claim, out:-give, note:why});
+    if (give) back.push(give + " × " + label);
+  });
+  if (back.length) toast("Back on the shelf: " + back.join(", ") + ". If " + (back.length === 1 ? "it was" : "they were") + " really used, adjust the count.", {ms:8000});
+}
+/* Runs with every save, for the ticket open on this screen only: another
+   computer settles its own. Deleting a ticket saves while it is still open. */
+const settledGone = new Set();
+function settleFloor(){
+  const ids = Array.from(settledGone).filter(id => db.orders[id]);     /* deleted, then put back */
+  ids.forEach(id => settledGone.delete(id));
+  if (cur && ids.indexOf(cur.id) < 0) ids.push(cur.id);
+  ids.forEach(id => {
+    const o = db.orders[id];
+    settleStock(id);
+    (db.timeSessions || []).forEach(s => { if (!s.end && s.orderId === id && !(o && findLine(o, s.lineId))){ s.end = floorNow(); s.endReason = o ? "job removed" : "ticket deleted"; } });
+    if (!o && db.movements.some(m => m.orderId === id)) settledGone.add(id);
+  });
 }
 function movementsFor(partId){
   return db.movements.filter(m => m.partId === partId).slice().reverse();
 }
 function recordCost(partId, cost, vendorId, poNo){
-  const p = db.parts[partId]; if (!p) return;
+  const p = shapePart(db.parts[partId]); if (!p) return;
   const c = Number(cost);
   if (!isFinite(c) || c < 0) return;
   /* The newest cost becomes the suggestion; the old ones stay, because what a
@@ -10511,8 +10948,9 @@ function newPO(vendorId, fields){
 }
 function poLabel(po){ return po ? "PO-" + po.no : "—"; }
 function poTotal(po){
+  /* a cancelled line costs only what had already arrived */
   return r2((po.lines || []).reduce((s,l) =>
-    s + (Number(l.qty) || 0) * (Number(l.unitCost) || 0) + (Number(l.core) || 0) * (Number(l.qty) || 0), 0));
+    s + (Number(l.status === "Cancelled" ? l.qtyReceived : l.qty) || 0) * ((Number(l.unitCost) || 0) + (Number(l.core) || 0)), 0));
 }
 function poReceivedTotal(po){
   return r2((po.lines || []).reduce((s,l) => s + (Number(l.qtyReceived) || 0) * (Number(l.unitCost) || 0), 0));
@@ -10535,7 +10973,10 @@ function setPOStatus(po, next, note){
 function recalcPOStatus(po){
   if (po.status === "Cancelled" || po.status === "Closed" || po.status === "Draft") return po.status;
   const lines = (po.lines || []).filter(l => l.status !== "Cancelled");
-  if (!lines.length) return po.status;
+  if (!lines.length){
+    if ((po.lines || []).length) setPOStatus(po, po.lines.some(l => (Number(l.qtyReceived) || 0) > 0) ? "Received" : "Cancelled", "the rest was cancelled");
+    return po.status;
+  }
   const all = lines.every(l => (Number(l.qtyReceived) || 0) >= (Number(l.qty) || 0));
   const some = lines.some(l => (Number(l.qtyReceived) || 0) > 0);
   const back = lines.some(l => l.status === "Backordered");
@@ -10557,7 +10998,7 @@ function orderPartFromRO(o, roLine, vendorId, opts){
     partId: roLine.partId || "",
     desc: roLine.desc || (part ? partLabel(part) : ""),
     vendorSku: roLine.partNo || (part ? (part.vendorSku || part.sku) : ""),
-    qty: Number(roLine.qty) || 1,
+    qty: opts.qty || r2(partStillOn(roLine) - (Number(roLine.receivedQty) || 0)) || 1,
     unitCost: Number(roLine.cost) || (part ? Number(part.cost) || 0 : 0),
     core: (part && part.core && part.core.required) ? Number(part.core.charge) || 0 : Number(roLine.core && roLine.core.charge) || 0,
     expected: roLine.expected || "",
@@ -10589,9 +11030,12 @@ function receivePOLine(po, line, qty, opts){
   opts = opts || {};
   const want = Number(qty);
   if (!isFinite(want) || want <= 0) return null;
+  if (po.status === "Cancelled" || po.status === "Closed" || line.status === "Cancelled") return null;
   const outstanding = (Number(line.qty) || 0) - (Number(line.qtyReceived) || 0);
-  const take = Math.min(want, Math.max(0, outstanding));
+  /* More than was ordered only goes in when somebody says the extras are real. */
+  const take = opts.over ? want : Math.min(want, Math.max(0, outstanding));
   if (take <= 0) return null;
+  if (po.status === "Draft") markPOOrdered(po);       /* it arrived, so it was ordered */
 
   if (opts.unitCost != null && opts.unitCost !== "" && isFinite(Number(opts.unitCost))){
     line.unitCost = r2(Number(opts.unitCost));
@@ -10614,7 +11058,8 @@ function receivePOLine(po, line, qty, opts){
     const rl = (o.parts || []).find(x => x.id === line.roLineId);
     if (rl){
       rl.receivedAt = line.receivedAt;
-      rl.procurement = complete ? "Received" : (opts.backorder ? "Backordered" : "Shipped");
+      rl.receivedQty = r2((Number(rl.receivedQty) || 0) + take);
+      if (["Installed","Returned","Cancelled"].indexOf(partState(rl)) < 0) rl.procurement = complete ? "Received" : (opts.backorder ? "Backordered" : "Shipped");
       /* Cost follows the invoice; the customer's price does not move. */
       if (!isFinal(o)) rl.cost = line.unitCost;
     }
@@ -10633,32 +11078,69 @@ function backorderPOLine(po, line, note){
   recalcPOStatus(po);
 }
 
+/* Something on a PO that is not coming after all. The ticket waiting for it
+   goes back to needing it, so it turns up on the To order screen again rather
+   than saying Ordered for ever. What already arrived stays received. */
+function cancelPOLine(po, line){
+  if ((Number(line.qtyReceived) || 0) >= (Number(line.qty) || 0)) return false;
+  line.status = "Cancelled";
+  const o = db.orders[line.orderId], rl = o && (o.parts || []).find(x => x.id === line.roLineId);
+  if (rl && rl.poLineId === line.id){
+    if (rl.orderNo === poLabel(po)) rl.orderNo = "";
+    delete rl.poId; delete rl.poLineId; delete rl.expected;
+    if (PART_HELD.indexOf(partState(rl)) >= 0) rl.procurement = "Needed";
+  }
+  return true;
+}
+function cancelPO(po, why){
+  if (po.status === "Cancelled") return;
+  (po.lines || []).forEach(l => cancelPOLine(po, l));
+  setPOStatus(po, "Cancelled", why || "");
+}
+/* What is on its way to the shelf, not counting parts bought for a ticket. */
+function partOnOrder(partId){
+  return r2(openPOList().reduce((s, po) => s + (po.lines || []).reduce((t, l) =>
+    t + (l.partId === partId && !l.orderId && l.status !== "Cancelled" ? Math.max(0, (Number(l.qty) || 0) - (Number(l.qtyReceived) || 0)) : 0), 0), 0));
+}
+function openPOList(){ return vals(db.purchaseOrders).filter(po => ["Draft","Ordered","Partially Received","Backordered"].indexOf(po.status) >= 0); }
+
 /* ---------- a part on a ticket ---------- */
 /* Fitting a part is the moment stock actually leaves the shelf. */
 function installROPart(o, x, who){
+  const already = partState(x) === "Installed";       /* a second press takes nothing more off the shelf */
   x.procurement = "Installed";
+  if (already) return;
   x.installedAt = new Date().toISOString();
   if (x.partId && db.parts[x.partId]){
-    moveStock(x.partId, -(Number(x.qty) || 0), "Assigned/Consumed",
-      {orderId:o.id, who:who, note:"fitted on " + ticketNo(o)});
+    const n = partStillOn(x);
+    moveStock(x.partId, -n, "Assigned/Consumed",
+      {orderId:o.id, lineId:x.id, claim:n, who:who, note:"fitted on " + ticketNo(o)});
     if (x.core && x.core.required && x.core.status === "Core Not Required") x.core.status = "Core Due";
   }
 }
-function returnROPartToStock(o, x, qty, note, who){
-  const n = Number(qty) || Number(x.qty) || 0;
-  if (x.partId && db.parts[x.partId]) moveStock(x.partId, n, "Return to Stock", {orderId:o.id, who:who, note:note || ""});
-  x.procurement = "Returned";
-  x.returnedAt = new Date().toISOString();
+/* False for a part fitted before the program kept track of which line took it. */
+function lineTookStock(x){ return db.movements.some(m => m.lineId === x.id && m.claim > 0); }
+/* opts.shelf false: they never left the shelf, so the count does not change. */
+function returnROPartToStock(o, x, qty, note, who, opts){
+  const n = Number(qty) || Number(x.qty) || 0, fitted = partState(x) === "Installed" && lineTookStock(x);
+  if (x.partId && db.parts[x.partId]) moveStock(x.partId, opts && opts.shelf === false ? 0 : n, "Return to Stock",
+    {orderId:o.id, lineId:x.id, claim:fitted ? -n : 0, out:fitted ? -n : 0, who:who, note:note || ""});
+  markPartReturned(x, n);
   x.returnNote = note || "";
   return n;
 }
-function returnPartToVendor(x, qty, vendorId, note, expectedCredit, who){
-  const n = Number(qty) || Number(x.qty) || 0;
-  if (x.partId && db.parts[x.partId]) moveStock(x.partId, -n, "Vendor Return",
-    {who:who, note:(note || "") + (vendorId ? " · " + vendorName(vendorId) : "")});
+function markPartReturned(x, n){
+  x.returnedQty = r2((Number(x.returnedQty) || 0) + n);
+  x.returnedAt = new Date().toISOString();
+  if (partStillOn(x) <= 0) x.procurement = "Returned";     /* some back, the rest still on the car */
+}
+function returnPartToVendor(x, qty, vendorId, note, expectedCredit, who, opts){
+  const n = Number(qty) || Number(x.qty) || 0, fitted = partState(x) === "Installed" && lineTookStock(x);
+  if (x.partId && db.parts[x.partId]) moveStock(x.partId, opts && opts.shelf === false ? 0 : -n, "Vendor Return",
+    {who:who, orderId:(opts && opts.orderId) || "", lineId:fitted ? x.id : "", claim:-n, out:-n, note:(note || "") + (vendorId ? " · " + vendorName(vendorId) : "")});
   x.vendorReturn = {at:new Date().toISOString(), qty:n, vendorId:vendorId || "", note:note || "",
                     expectedCredit:expectedCredit != null ? r2(expectedCredit) : null, actualCredit:null};
-  x.procurement = "Returned";
+  markPartReturned(x, n);
   return x.vendorReturn;
 }
 function shapeCore(x){
@@ -10673,19 +11155,15 @@ function partsNeeded(o){
 function partsReady(o){
   const need = (o.parts || []).filter(x => x.desc && partState(x) !== "Cancelled" && partState(x) !== "Returned");
   if (!need.length) return false;
-  return need.every(x => {
-    const st = partState(x);
-    if (st === "Received" || st === "Installed") return true;
-    /* something on the shelf is as good as received */
-    if (x.partId && partAvailable(x.partId) >= (Number(x.qty) || 0)) return true;
-    return false;
-  });
+  /* something on the shelf is as good as received; this ticket's own claim on
+     it does not count against it */
+  return need.every(partReady);
 }
 function stockShortfall(x){
   if (!x.partId) return 0;
   const p = db.parts[x.partId];
   if (!p || !p.tracked) return 0;
-  const want = Number(x.qty) || 0;
+  const want = partStillOn(x);
   const have = partAvailable(x.partId) + want;   /* this line's own claim does not count against itself */
   return want > have ? r2(want - have) : 0;
 }
@@ -10714,28 +11192,26 @@ function searchPOs(q){
    not pretend there are. */
 let partsTab = "dash", partsQ = "", poId = null, vendorId = null;
 function renderParts(){
-  const tabs = [["dash","Overview"],["catalog","Catalog"],["pos","Purchase Orders"],["vendors","Vendors"],["moves","Movements"]];
+  const tabs = [["dash","Overview"],["order","To order"],["catalog","Catalog"],["pos","Purchase Orders"],["vendors","Vendors"],["moves","Movements"]];
+  const toOrder = orderNeeds().length;
   $("#app").innerHTML = `
   <div class="toolbar"><h2 style="margin:0">Parts</h2>
-    <div class="tabs" style="margin:0">${tabs.map(([k,l])=>`<button class="${partsTab===k?"on":""}" onclick="partsTab='${k}';renderParts()">${l}</button>`).join("")}</div>
+    <div class="tabs" style="margin:0">${tabs.map(([k,l])=>`<button class="${partsTab===k?"on":""}" onclick="partsTab='${k}';partsQ='';renderParts()">${l}${k==="order"&&toOrder?` <b>${toOrder}</b>`:""}</button>`).join("")}</div>
     <div class="grow"></div>
     ${partsTab==="catalog"?`<button class="primary" onclick="editPart(null)">+ Add part</button>`:""}
     ${partsTab==="vendors"?`<button class="primary" onclick="editVendor(null)">+ Add vendor</button>`:""}
     ${partsTab==="pos"?`<button class="primary" onclick="newPODialog()">+ Purchase order</button>`:""}
   </div>
-  ${partsTab==="dash"?partsDash():partsTab==="catalog"?partsCatalog():partsTab==="pos"?partsPOs():partsTab==="vendors"?partsVendors():partsMoves()}`;
+  ${partsTab==="dash"?partsDash():partsTab==="order"?partsToOrderTab():partsTab==="catalog"?partsCatalog():partsTab==="pos"?partsPOs():partsTab==="vendors"?partsVendors():partsMoves()}`;
   const q=$("#pq"); if(q) q.oninput=()=>{const at=q.selectionStart;partsQ=q.value;renderParts();const n=$("#pq");n.focus();n.setSelectionRange(at,at);};
 }
 /* What somebody standing at the parts counter needs to know before lunch. */
 function partsDash(){
   const low = lowStockParts();
-  const openPOs = vals(db.purchaseOrders).filter(po => ["Draft","Ordered","Partially Received","Backordered"].indexOf(po.status) >= 0);
+  const openPOs = openPOList();
   const liveOrders = vals(db.orders).filter(o => !isDead(o) && canonStatus(o.status) !== "Paid / Closed");
   const needed = [];
   liveOrders.forEach(o => partsNeeded(o).forEach(x => needed.push({o, x})));
-  const today = todayStr();
-  const expected = [];
-  openPOs.forEach(po => (po.lines||[]).forEach(l => { if (l.expected && l.expected <= today && (Number(l.qtyReceived)||0) < (Number(l.qty)||0)) expected.push({po, l}); }));
   const ready = liveOrders.filter(o => partsReady(o) && (o.parts||[]).some(x => x.desc));
   const awaiting = [];
   liveOrders.forEach(o => (o.parts||[]).forEach(x => { if (partState(x) === "Received") awaiting.push({o, x}); }));
@@ -10743,22 +11219,19 @@ function partsDash(){
   return `
   <div class="row" style="margin-bottom:6px">
     <div class="card" style="text-align:center"><div style="font-size:30px;font-weight:800">${low.length}</div><div class="muted">Low stock</div></div>
-    <div class="card" style="text-align:center"><div style="font-size:30px;font-weight:800">${needed.length}</div><div class="muted">Parts needed</div></div>
+    <div class="card clk" style="text-align:center;cursor:pointer" onclick="partsTab='order';renderParts()"><div style="font-size:30px;font-weight:800">${orderNeeds().length}</div><div class="muted">To order</div></div>
     <div class="card" style="text-align:center"><div style="font-size:30px;font-weight:800">${openPOs.length}</div><div class="muted">Open POs</div></div>
     <div class="card" style="text-align:center"><div style="font-size:30px;font-weight:800">${awaiting.length}</div><div class="muted">Received, not fitted</div></div>
   </div>
+  ${expectedCard()}
   ${needed.length?card("Parts needed for open tickets", needed.length,
     `<table><thead><tr><th>Part</th><th>Ticket</th><th>Vehicle</th><th>State</th><th>PO</th><th></th></tr></thead><tbody>
     ${needed.map(({o,x})=>`<tr><td><b>${esc(x.desc)}</b>${x.partNo?` <span class="muted">${esc(x.partNo)}</span>`:""}</td>
       <td class="clk" onclick="editOrder('${o.id}')">${esc(ticketNo(o))}</td><td>${esc(vehLabel(o.vehicleId))}</td>
       <td><span class="badge ${partState(x)==="Backordered"?"b-verify":"b-override"}">${esc(partState(x))}</span></td>
       <td>${x.poId&&db.purchaseOrders[x.poId]?`<span class="clk" onclick="openPO('${x.poId}')">${esc(poLabel(db.purchaseOrders[x.poId]))}</span>`:"—"}</td>
-      <td class="right">${x.poId?"":`<button class="sm primary" onclick="orderPartDialog('${o.id}','${x.id}')">Order</button>`}</td></tr>`).join("")}
+      <td class="right">${partOnLivePO(x)?"":`<button class="sm" onclick="orderPartDialog('${o.id}','${x.id}')">Order</button>`}</td></tr>`).join("")}
     </tbody></table>`):""}
-  ${expected.length?card("Expected today or overdue", expected.length,
-    `<table><thead><tr><th>Part</th><th>PO</th><th>Vendor</th><th>Expected</th></tr></thead><tbody>
-    ${expected.map(({po,l})=>`<tr class="clk" onclick="openPO('${po.id}')"><td>${esc(l.desc)}</td><td>${esc(poLabel(po))}</td>
-      <td>${esc(vendorName(po.vendorId))}</td><td>${esc(l.expected)}</td></tr>`).join("")}</tbody></table>`):""}
   ${ready.length?card("Tickets with all parts on hand", ready.length,
     `<table><thead><tr><th>Ticket</th><th>Customer</th><th>Vehicle</th></tr></thead><tbody>
     ${ready.map(o=>`<tr class="clk" onclick="editOrder('${o.id}')"><td><b>${esc(ticketNo(o))}</b></td>
@@ -10818,7 +11291,7 @@ function partsMoves(){
   const list = db.movements.slice().reverse().slice(0,200);
   return `<div class="card"><h2 style="margin-top:0">Stock movements</h2>
     ${list.length?`<table><thead><tr><th>When</th><th>Part</th><th>Change</th><th>Why</th><th>Reference</th><th>Who</th></tr></thead><tbody>
-    ${list.map(m=>`<tr><td>${esc(String(m.at).slice(0,16).replace("T"," "))}</td>
+    ${list.map(m=>`<tr><td>${esc(whenLocal(m.at))}</td>
       <td>${esc(partLabel(db.parts[m.partId]))}</td>
       <td class="stock ${m.qty<0?"low":""}">${m.qty>0?"+":""}${esc(m.qty)}</td>
       <td>${esc(m.type)}</td>
@@ -10827,9 +11300,161 @@ function partsMoves(){
     </tbody></table>`:`<div class="empty">No stock movements yet. Every receipt, fitting, return and adjustment is listed here.</div>`}</div>`;
 }
 
+/* ---------- to order, fitment and the order as text ----------
+   Everything the shop still has to buy, in one place, by who it is bought from:
+   the parts open tickets are waiting for and the shelf parts at their reorder
+   level. A part is only right if it is right for THIS vehicle, so each one says
+   whether anybody checked it against the VIN, and ordering without that warns.
+   It never blocks: the vendor may be the one who checks. */
+const FIT_HOW = ["Vendor checked the VIN","Dealer or OEM parts catalog","Matched to the part that came off","Other"];
+/* A verification is for one part number on one car: change either and it lapses. */
+function fitOk(o, x){
+  const f = x.fitVerified; if (!f || !f.at) return false;
+  const v = o && db.vehicles[o.vehicleId];
+  return !(f.partNo && f.partNo !== (x.partNo || "")) && !(f.vin && v && f.vin !== (v.vin || ""));
+}
+function needsFitCheck(x, o){ return x.type !== "fluid" && !fitOk(o, x); }
+function markFit(o, x, how){
+  const v = db.vehicles[o.vehicleId] || {};
+  x.fitVerified = {at:floorNow(), by:db.settings.lastTech || "", how, vin:v.vin || "", partNo:x.partNo || ""};
+}
+function fitBadge(o, x){
+  if (!x.desc || x.type === "fluid") return "";
+  if (!needsFitCheck(x, o)) return `<button class="sm flfit ok" onclick="event.stopPropagation();verifyFitment('${o.id}','${x.id}')" title="${esc(x.fitVerified.how + " — " + (x.fitVerified.by || "") + ", " + whenLocal(x.fitVerified.at))}">✓ Fits this VIN</button>`;
+  return ["Installed","Returned","Cancelled"].indexOf(partState(x)) >= 0 ? "" : `<button class="sm flfit" onclick="event.stopPropagation();verifyFitment('${o.id}','${x.id}')">Fitment not checked…</button>`;
+}
+async function verifyFitment(orderId, lineId){ return once("fit" + lineId, async () => {
+  const a = partTarget(orderId, lineId); if (!a.x) return;
+  const veh = db.vehicles[a.o.vehicleId] || {}, ok = fitOk(a.o, a.x);
+  const v = await askForm({title:"Does it fit?", intro:(a.x.desc || "Part") + " for " + vehLabel(a.o.vehicleId), ok:"Save", fields:[
+    veh.vin ? {key:"vin", type:"copy", label:"VIN", value:veh.vin} : {key:"w", type:"warn", label:"There is no VIN on this vehicle, so nobody can be sure. Scan or type it in first."},
+    {key:"partNo", label:"Part number", value:a.x.partNo || ""},
+    {key:"yes", label:"Fitment verified by VIN", type:"checkbox", value:ok},
+    {key:"how", label:"How it was checked", type:"pick", options:FIT_HOW, value:(a.x.fitVerified && a.x.fitVerified.how) || FIT_HOW[0]}],
+    validate:v => v.yes && !veh.vin ? "Put the VIN on the vehicle first." : ""});
+  const {o, inSheet, x} = partTarget(orderId, lineId);
+  if (!v || !x) return;
+  x.partNo = v.partNo;
+  if (v.yes) markFit(o, x, v.how); else delete x.fitVerified;
+  commitPart(o, inSheet);
+}); }
+/* rows: [{o,x}] about to be ordered with nobody having checked them. */
+async function confirmFitment(rows, ok){
+  const ids = rows.map(r => [r.o.id, r.x.id]);
+  const v = await askForm({title:"Fitment is not checked", ok, width:560, intro:"Check " + (rows.length === 1 ? "this part" : "these parts") + " against the VIN with the vendor before buying.",
+    fields:[...rows.slice(0, 8).map((r, i) => { const vin = (db.vehicles[r.o.vehicleId] || {}).vin, label = (r.x.desc || "Part") + " — " + vehLabel(r.o.vehicleId);
+        return vin ? {key:"v" + i, type:"copy", label, value:vin} : {key:"v" + i, type:"warn", label:label + ": no VIN on the vehicle."}; }),
+      ...(rows.length > 8 ? [{key:"more", type:"warn", label:"And " + (rows.length - 8) + " more."}] : []),
+      {key:"yes", label:"I checked " + (rows.length === 1 ? "it" : "every one") + " against the VIN", type:"checkbox"}]});
+  if (!v) return false;
+  if (v.yes) ids.forEach(([oid, xid]) => { const o = db.orders[oid], x = o && (o.parts || []).find(p => p.id === xid); if (x && (db.vehicles[o.vehicleId] || {}).vin) markFit(o, x, "Checked when ordering"); });
+  return true;
+}
+const ORDER_OK = ["Approved","In Progress","Waiting on Parts","Completed","Invoiced"];
+function orderNeeds(){
+  const out = [];
+  vals(db.orders).filter(o => !isDead(o) && canonStatus(o.status) !== "Paid / Closed").forEach(o => (o.parts || []).forEach(x => {
+    if (!x.desc || ["Needed","Quote Requested"].indexOf(partState(x)) < 0 || partOnLivePO(x) || partReady(x)) return;
+    const qty = r2(partStillOn(x) - (Number(x.receivedQty) || 0)); if (qty <= 0) return;
+    out.push({key:"x" + x.id, o, x, qty, ven:partVendorGuess(x), cost:Number(x.cost) || 0, go:ORDER_OK.indexOf(canonStatus(o.status)) >= 0});
+  }));
+  lowStockParts().forEach(p => { if (partAvailable(p.id) + partOnOrder(p.id) <= (Number(p.reorderLevel) || 0))
+    out.push({key:"p" + p.id, p, qty:restockQty(p), ven:db.vendors[p.defaultVendorId] ? p.defaultVendorId : "", cost:Number(p.cost) || 0, go:true}); });
+  return out;
+}
+/* What is ticked, only where somebody changed it: approved work starts ticked,
+   work the customer has not said yes to does not. */
+let orderTicks = {};
+function needTicked(n){ return orderTicks[n.key] != null ? orderTicks[n.key] : n.go; }
+function tickNeed(key, on){ orderTicks[key] = on; renderParts(); }
+function lateDays(d){ return Math.round((new Date(todayStr() + "T00:00") - new Date(d + "T00:00")) / 86400000); }
+function expectedLines(){
+  const out = [];
+  openPOList().filter(po => po.status !== "Draft").forEach(po => (po.lines || []).forEach(l => {
+    const date = l.expected || po.expected;
+    if (date && date <= todayStr() && l.status !== "Cancelled" && (Number(l.qtyReceived) || 0) < (Number(l.qty) || 0)) out.push({po, l, date});
+  }));
+  return out.sort((a, b) => a.date.localeCompare(b.date));
+}
+function expectedCard(){
+  const list = expectedLines(); if (!list.length) return "";
+  return `<div class="card"><div class="toolbar"><h2 style="margin:0">Expected today or overdue</h2><span class="muted">${list.length}</span></div>
+    <table><thead><tr><th>Part</th><th>For</th><th>Vendor</th><th>Expected</th><th></th></tr></thead><tbody>
+    ${list.map(({po, l, date}) => { const o = db.orders[l.orderId], n = lateDays(date), v = db.vendors[po.vendorId];
+      return `<tr class="clk" onclick="openPO('${po.id}')"><td><b>${esc(l.desc)}</b> <span class="muted">${esc(poLabel(po))}</span></td><td>${o ? esc(ticketNo(o) + " " + vehLabel(o.vehicleId)) : "stock"}</td>
+      <td>${esc(vendorName(po.vendorId) || "—")}${v && v.phone ? ` · <a href="tel:${esc(digits(v.phone))}" onclick="event.stopPropagation()">${esc(v.phone)}</a>` : ""}</td>
+      <td>${n > 0 ? `<span class="badge b-verify">${n} DAY${n === 1 ? "" : "S"} LATE</span>` : "today"}</td>
+      <td class="right"><button class="sm" onclick="event.stopPropagation();openPO('${po.id}')">Receive</button></td></tr>`; }).join("")}</tbody></table></div>`;
+}
+function vendorContactHtml(v){
+  if (!v) return "";
+  return `<div class="muted" style="font-size:12.5px">${[v.phone ? `<a href="tel:${esc(digits(v.phone))}">${esc(v.phone)}</a>` : "", v.email ? `<a href="mailto:${esc(encodeURIComponent(v.email).replace(/%40/g, "@"))}">${esc(v.email)}</a>` : "", v.account ? "account " + esc(v.account) : ""].filter(Boolean).join(" · ")}</div>`;
+}
+function partsToOrderTab(){
+  const needs = orderNeeds(), groups = {};
+  needs.forEach(n => { (groups[n.ven] = groups[n.ven] || []).push(n); });
+  const order = Object.keys(groups).sort((a, b) => (a === "") - (b === "") || vendorName(a).localeCompare(vendorName(b)));
+  const drafts = openPOList().filter(po => po.status === "Draft" && (po.lines || []).length);
+  const row = n => { const veh = n.o && db.vehicles[n.o.vehicleId];
+    return `<tr><td style="width:34px"><input type="checkbox" style="width:auto" aria-label="Order ${esc(n.x ? n.x.desc : partLabel(n.p))}" ${needTicked(n) ? "checked" : ""} onchange="tickNeed('${n.key}',this.checked)"></td>
+      <td><b>${esc(n.qty)} × ${esc(n.x ? n.x.desc : partLabel(n.p))}</b><div class="muted" style="font-size:12px">${esc((n.x ? n.x.partNo : n.p.vendorSku || n.p.sku) || "no part number")}</div></td>
+      <td>${n.o ? `<span class="clk" onclick="editOrder('${n.o.id}')"><b>${esc(ticketNo(n.o))}</b> ${esc(vehLabel(n.o.vehicleId))}</span>${n.go ? "" : ` <span class="badge b-override">NOT APPROVED YET</span>`}
+        ${veh && veh.vin ? `<div class="muted flvin">${esc(veh.vin)} <button class="sm" onclick="copyText('${esc(String(veh.vin).replace(/[^A-Za-z0-9]/g, ""))}').then(ok=>toast(ok?'VIN copied.':'Could not copy.'))">Copy</button></div>` : `<div class="flvin" style="color:#8a5200">no VIN on the vehicle</div>`}`
+        : `<span class="clk" onclick="editPart('${n.p.id}')">Shelf</span> <span class="muted">${esc(partAvailable(n.p.id))} left, reorder at ${esc(n.p.reorderLevel)}</span>`}</td>
+      <td>${n.x ? fitBadge(n.o, n.x) : ""}</td><td class="right">${n.cost ? money(n.cost) : `<span class="muted">no cost</span>`}</td>
+      <td class="right">${n.x ? `<button class="sm" onclick="orderPartDialog('${n.o.id}','${n.x.id}')">Details…</button>` : ""}</td></tr>`; };
+  return `${expectedCard()}
+  ${drafts.length ? `<div class="card authbox wait"><b>NOT PLACED YET</b><div class="authline">These are drafts. Call or send them to the vendor, then open each one and press Mark ordered.</div>${poTable(drafts)}</div>` : ""}
+  ${order.map(ven => { const list = groups[ven], on = list.filter(needTicked), cost = on.reduce((s, n) => s + n.cost * n.qty, 0), v = db.vendors[ven], d = v && draftPOFor(ven);
+    return `<div class="card"><div class="toolbar" style="margin-bottom:6px"><div><h2 style="margin:0">${v ? esc(v.name) : "No vendor picked"}</h2>${vendorContactHtml(v)}</div><div class="grow"></div>
+      ${v ? "" : `<select id="ov_pick" aria-label="Vendor for these parts" style="max-width:230px">${vendorOptions("— pick a vendor —").map(x => `<option value="${esc(x.value)}">${esc(x.label)}</option>`).join("")}</select>`}
+      <button class="${ven === order[0] ? "primary" : ""}" onclick="orderTicked('${ven}')" ${on.length ? "" : "disabled"}>Add ${on.length || ""} to ${d ? esc(poLabel(d)) : "a purchase order"}${cost ? " · " + money(cost) : ""}</button></div>
+      <table><thead><tr><th></th><th>Part</th><th>For</th><th>Fitment</th><th class="right">Cost each</th><th></th></tr></thead><tbody>${list.map(row).join("")}</tbody></table></div>`; }).join("")}
+  ${needs.length ? `<p class="muted" style="font-size:12px">Work the customer has not approved yet starts unticked.</p>` : `<div class="card"><div class="empty">Nothing to order. Every part on an open ticket is here, on the shelf or already on a purchase order.</div></div>`}`;
+}
+async function orderTicked(ven, chosen){ return once("orderticked", async () => {
+  const to = ven || chosen || ($("#ov_pick") || {}).value || "";
+  if (!to){ alert("Pick the vendor for these parts first."); return; }
+  if (to === "new") return editVendor(null, id => orderTicked(ven, id));
+  const keys = orderNeeds().filter(n => n.ven === ven && needTicked(n)).map(n => n.key);
+  const loose = orderNeeds().filter(n => keys.indexOf(n.key) >= 0 && n.x && needsFitCheck(n.x, n.o));
+  if (loose.length && !await confirmFitment(loose, "Add them anyway")) return;
+  /* read again: anything ordered or removed while the form was open is skipped */
+  const now = orderNeeds().filter(n => keys.indexOf(n.key) >= 0);
+  if (!now.length || !db.vendors[to]) return;
+  const po = draftPOFor(to) || newPO(to);
+  now.forEach(n => { if (n.x) orderPartFromRO(n.o, n.x, to, {po, qty:n.qty}); else addStockToPO(n.p, to, n.qty); delete orderTicks[n.key]; });
+  save(); render();
+  toast(now.length + " part" + (now.length === 1 ? "" : "s") + " added to " + poLabel(po) + ". Mark it ordered once it is placed.", {action:"Open", onAction:() => openPO(po.id)});
+}); }
+/* Plain text for an email or to read down the phone. The vehicle and VIN go
+   with each part so the vendor can check it fits. No customer, no selling
+   price; the shop's cost only if asked for. */
+function poText(po, withCost){
+  const v = db.vendors[po.vendorId] || {}, s = db.settings;
+  const lines = (po.lines || []).filter(l => l.status !== "Cancelled").map(l => {
+    const o = db.orders[l.orderId], veh = o && db.vehicles[o.vehicleId];
+    return "- " + l.qty + " x " + l.desc + (l.vendorSku ? "  (part # " + l.vendorSku + ")" : "") + (withCost && Number(l.unitCost) ? "  " + money(l.unitCost) + " each" : "") +
+      (veh ? "\n    for " + vehLabel(o.vehicleId) + (veh.vin ? ", VIN " + veh.vin : ", VIN to follow") : "");
+  });
+  return ["PURCHASE ORDER " + poLabel(po) + "  " + todayStr(), "From: " + (s.shopName || "") + (s.phone ? ", " + s.phone : ""), "To: " + (v.name || ""), v.account ? "Account: " + v.account : "", "",
+    ...lines, "", lines.some(x => /VIN /.test(x)) ? "Please check each part against the VIN shown, and confirm price and when it will arrive." : "Please confirm price and when it will arrive.", po.notes ? "\nNote: " + po.notes : ""].filter((x, i, a) => x !== "" || a[i - 1] !== "").join("\n").trim();
+}
+function poTextDialog(id, withCost){
+  const po = db.purchaseOrders[id]; if (!po) return;
+  const v = db.vendors[po.vendorId] || {}, text = poText(po, withCost);
+  $("#recSheet").innerHTML = `<div class="sheet-head"><h2>${esc(poLabel(po))} as text</h2><div class="grow"></div><button onclick="closeRec()">Close</button></div>
+    <textarea id="po_text" aria-label="Order text" style="min-height:260px;font-family:var(--mono);font-size:12.5px">${esc(text)}</textarea>
+    <label class="afcheck"><input type="checkbox" ${withCost ? "checked" : ""} onchange="poTextDialog('${po.id}',this.checked)"> Show the cost each we expect to pay</label>
+    <div class="toolbar" style="margin-top:12px"><button class="primary" onclick="copyText($('#po_text').value).then(ok=>toast(ok?'Copied. Paste it into an email or a text.':'Could not copy. Select the text and copy it yourself.',{kind:ok?'':'warn'}))">Copy</button>
+      ${v.email ? `<a class="flbtn" href="mailto:${esc(encodeURIComponent(v.email).replace(/%40/g, "@"))}?subject=${encodeURIComponent("Purchase order " + poLabel(po))}&amp;body=${esc(encodeURIComponent(text))}">Email ${esc(v.name)}</a>` : ""}
+      ${v.phone ? `<a class="flbtn" href="tel:${esc(digits(v.phone))}">Call ${esc(v.phone)}</a>` : ""}</div>`;
+  $("#recOverlay").classList.add("on");
+}
+
 /* ---------- editors ---------- */
-function editPart(id, then){
-  const p = shapePart(id ? JSON.parse(JSON.stringify(db.parts[id])) : newPartDraft());
+function editPart(id, then, preset){
+  const p = shapePart(id ? JSON.parse(JSON.stringify(db.parts[id])) : Object.assign(newPartDraft(), preset || {}));
   const venOpts = vals(db.vendors).map(v=>`<option value="${v.id}" ${v.id===p.defaultVendorId?"selected":""}>${esc(v.name)}</option>`).join("");
   const sug = suggestPrice(p.cost, p);
   $("#recSheet").innerHTML = `<div class="sheet-head"><h2>${id?"Edit":"Add"} part</h2><div class="grow"></div><button onclick="closeRec()">Close</button></div>
@@ -10859,21 +11484,28 @@ function editPart(id, then){
   $("#p_save").onclick = () => {
     ["desc","brand","category","sku","altSku","supersededBy","defaultVendorId","vendorSku","bin","unit","notes"]
       .forEach(k => { const el=$("#p_"+k); if(el) p[k]=el.value; });
-    p.cost = Number($("#p_cost").value) || 0;
-    p.price = $("#p_price").value === "" ? null : Number($("#p_price").value);
-    p.markup = $("#p_markup").value === "" ? null : Number($("#p_markup").value);
+    /* "1,250" and "$8.50" are numbers; "abc" and a minus are said out loud, never saved as nothing */
+    const num = (box, label) => { const raw = $("#" + box).value.replace(/[$,%\s]/g, ""); if (raw === "") return null;
+      const n = Number(raw); if (!isFinite(n) || n < 0) throw label; return n; };
+    let start = 0;
+    try {
+      p.cost = num("p_cost", "Cost") || 0; p.price = num("p_price", "Sell price"); p.markup = num("p_markup", "Markup");
+      p.reorderLevel = num("p_reorderLevel", "Reorder at") || 0; p.core.charge = num("p_coreCharge", "Core charge") || 0;
+      if (!id) start = num("p_onHand", "On hand") || 0;
+    } catch(label){ alert(label + " is not a number."); return; }
     p.tracked = $("#p_tracked").checked;
-    p.reorderLevel = Number($("#p_reorderLevel").value) || 0;
     p.core.required = $("#p_coreReq").checked;
-    p.core.charge = Number($("#p_coreCharge").value) || 0;
     if (!p.desc && !p.sku){ alert("Give the part a description or a part number."); return; }
     const isNew = !id;
     if (isNew){
-      const start = Number($("#p_onHand").value) || 0;
       p.onHand = 0;
       savePart(p);
       if (start) moveStock(p.id, start, "Initial Balance", {note:"opening count"});
-    } else savePart(p);
+    } else {
+      const now = db.parts[id];        /* stock and cost history are not edited here; keep what they are now */
+      if (now){ p.onHand = now.onHand; p.costHistory = now.costHistory; }
+      savePart(p);
+    }
     save(); closeRec();
     if (then) then(p.id); else render();
   };
@@ -10891,19 +11523,20 @@ function partHistoryBlock(p){
     <table><tbody>${moves.map(m=>`<tr><td>${esc(String(m.at).slice(0,10))}</td><td>${m.qty>0?"+":""}${esc(m.qty)}</td>
       <td>${esc(m.type)}</td><td class="muted">${esc(m.note||"")}</td></tr>`).join("")}</tbody></table>`:""}`;
 }
-function adjustStock(id){
-  const p = db.parts[id]; if(!p) return;
-  const raw = prompt(`Stock for ${partLabel(p)} — on hand is ${partOnHand(id)}.\n\nEnter the NEW counted quantity:`, String(partOnHand(id)));
-  if (raw === null) return;
-  const target = Number(raw);
-  if (!isFinite(target) || target < 0){ alert("That is not a quantity."); return; }
-  const delta = r2(target - partOnHand(id));
-  if (!delta){ alert("That is what the book already says."); return; }
-  const why = prompt("Why? (this is kept with the movement)", "counted");
-  if (why === null) return;
-  moveStock(id, delta, "Manual Adjustment", {note:why});
+async function adjustStock(id){ return once("stock" + id, async () => {
+  const p0 = db.parts[id]; if (!p0) return;
+  const was = partOnHand(id);
+  const v = await askForm({title:"Adjust stock", intro:partLabel(p0) + ". The book says " + was + " on hand.", ok:"Save the count", fields:[
+      {key:"count", label:"How many are really there", type:"number", value:was, required:true},
+      {key:"why", label:"Why", type:"select", value:"Counted", options:["Counted","Damaged","Used in the shop","Found more","Lost","Other"]},
+      {key:"note", label:"Note (optional)"}],
+    validate:v => v.count < 0 ? "Stock cannot be below zero." : v.count === was ? "That is what the book already says." : ""});
+  if (!v || !db.parts[id]) return;
+  /* against the count as it is now, in case it moved while the form was open */
+  moveStock(id, r2(v.count - partOnHand(id)), "Manual Adjustment", {note:v.why.toLowerCase() + (v.note ? " — " + v.note : "")});
   save(); closeRec(); render();
-}
+  toast(partLabel(db.parts[id]) + ": " + partOnHand(id) + " on hand.");
+}); }
 function editVendor(id, then){
   const v = id ? JSON.parse(JSON.stringify(db.vendors[id])) : {id:uid("ven"), name:"", contact:"", phone:"",
     phone2:"", email:"", account:"", address:"", website:"", notes:"", active:true};
@@ -10954,17 +11587,25 @@ function renderVendor(){
 }
 
 /* ---------- a purchase order ---------- */
-function newPODialog(vId){
-  if (!vals(db.vendors).length){ alert("Add a vendor first — a purchase order has to be to somebody."); editVendor(null); return; }
-  const v = vId || prompt("Vendor:\n" + vals(db.vendors).map((x,i)=>(i+1)+". "+x.name).join("\n") + "\n\nNumber:", "1");
-  if (v === null) return;
-  const vendor = db.vendors[v] || vals(db.vendors)[parseInt(v,10)-1];
-  if (!vendor){ alert("No such vendor."); return; }
-  const po = newPO(vendor.id);
+function liveVendors(){ return vals(db.vendors).filter(v => v.active !== false).sort((a, b) => String(a.name).localeCompare(String(b.name))); }
+function vendorOptions(blank){ return (blank ? [{value:"", label:blank}] : []).concat(liveVendors().map(v => { const d = draftPOFor(v.id); return {value:v.id, label:v.name + (d ? "  (adds to " + poLabel(d) + ")" : "")}; }), [{value:"new", label:"+ New vendor…"}]); }
+async function newPODialog(vId){ return once("newpo", async () => {
+  let id = db.vendors[vId] ? vId : "";
+  if (!id){
+    if (!liveVendors().length) return editVendor(null, x => newPODialog(x));
+    const v = await askForm({title:"New purchase order", ok:"Start it", fields:[{key:"ven", label:"Vendor", type:"select", options:vendorOptions(), value:liveVendors()[0].id, required:true}]});
+    if (!v) return;
+    if (v.ven === "new") return editVendor(null, x => newPODialog(x));
+    id = v.ven;
+  }
+  /* one draft for each vendor: a second one is how half an order gets forgotten */
+  const po = draftPOFor(id) || newPO(id);
   save(); openPO(po.id);
-}
+}); }
 function leaveSheetFor(fn){
-  if (cur){ pullWO(); db.orders[cur.id] = JSON.parse(JSON.stringify(cur)); save(); closeWO(); }
+  if (cur){ pullWO();
+    if (db.orders[cur.id] || cur.customerId){ ensureNumber(cur, "estimate"); db.orders[cur.id] = JSON.parse(JSON.stringify(cur)); save(); }
+    closeWO(); }
   if ($("#recOverlay").classList.contains("on")) closeRec();
   fn();
 }
@@ -10978,134 +11619,197 @@ function renderPO(){
     <h2 style="margin:0">${esc(poLabel(po))}</h2>
     <span class="badge ${po.status==="Backordered"?"b-verify":po.status==="Received"?"b-vehicle":"b-override"}">${esc(po.status)}</span>
     <div class="grow"></div>
-    ${po.status==="Draft"?`<button class="green" onclick="poOrdered()">Mark ordered</button>`:""}
-    ${open&&po.status!=="Draft"?`<button class="primary" onclick="receiveAll()">Receive all</button>`:""}
+    ${(po.lines||[]).length?`<button onclick="poTextDialog('${po.id}')">Copy as text…</button>`:""}
+    ${po.status==="Draft"&&(po.lines||[]).length?`<button class="primary" onclick="poOrdered()">Mark ordered</button>`:""}
+    ${open&&po.status!=="Draft"?`<button class="primary" onclick="receiveAll()">Receive…</button>`:""}
     ${open?`<button class="sm danger" onclick="poCancel()">Cancel PO</button>`:""}
   </div>
   <div class="card"><div class="row">
-    <div><h3>Vendor</h3>${po.vendorId?`<span class="clk" onclick="openVendor('${po.vendorId}')"><b>${esc(vendorName(po.vendorId))}</b></span>`:"—"}</div>
+    <div><h3>Vendor</h3>${po.vendorId?`<span class="clk" onclick="openVendor('${po.vendorId}')"><b>${esc(vendorName(po.vendorId))}</b></span>${vendorContactHtml(db.vendors[po.vendorId])}`:"—"}</div>
     <div><label>Expected</label><input id="po_expected" type="date" value="${esc(po.expected||"")}" onchange="poField('expected',this.value)"></div>
     <div><label>Reference / packing slip</label><input id="po_ref" value="${esc(po.ref||"")}" onchange="poField('ref',this.value)"></div>
     <div><h3>Cost</h3><b>${money(poTotal(po))}</b><div class="muted" style="font-size:11.5px">received ${money(poReceivedTotal(po))}</div></div>
   </div>
   <label>Notes</label><input id="po_notes" value="${esc(po.notes||"")}" onchange="poField('notes',this.value)"></div>
   <div class="card"><div class="toolbar"><h2 style="margin:0">Lines</h2><div class="grow"></div>
-    <button class="sm primary" onclick="addPOLineDialog()">+ Line</button></div>
+    ${open?`<button class="sm" onclick="addPOLineDialog()">+ Line</button>`:""}</div>
   <table><thead><tr><th>Part</th><th>Vendor #</th><th>Ordered</th><th>Received</th><th class="right">Unit cost</th><th class="right">Core</th><th>For</th><th>Status</th><th></th></tr></thead><tbody>
-  ${(po.lines||[]).map((l,i)=>{const o=db.orders[l.orderId];
-    return `<tr><td><b>${esc(l.desc)}</b>${l.partId&&db.parts[l.partId]?` <span class="muted">${esc(db.parts[l.partId].sku||"")}</span>`:""}</td>
+  ${(po.lines||[]).map(l=>{const o=db.orders[l.orderId];
+    const rl=o&&(o.parts||[]).find(x=>x.id===l.roLineId), out=l.status!=="Cancelled"&&(Number(l.qtyReceived)||0)<(Number(l.qty)||0);
+    return `<tr class="${l.status==="Cancelled"?"flgone":""}"><td><b>${esc(l.desc)}</b>${l.partId&&db.parts[l.partId]?` <span class="muted">${esc(db.parts[l.partId].sku||"")}</span>`:""}
+      ${rl&&out?`<div>${fitBadge(o,rl)}</div>`:""}</td>
     <td class="muted">${esc(l.vendorSku||"")}</td><td>${esc(l.qty)}</td>
-    <td class="${(Number(l.qtyReceived)||0)<(Number(l.qty)||0)?"stock low":"stock"}">${esc(l.qtyReceived||0)}</td>
+    <td class="${out?"stock low":"stock"}">${esc(l.qtyReceived||0)}</td>
     <td class="right">${money(l.unitCost)}</td><td class="right">${l.core?money(l.core):"—"}</td>
-    <td>${o?`<span class="clk" onclick="editOrder('${o.id}')">${esc(ticketNo(o))}</span>`:"stock"}</td>
+    <td>${o?`<span class="clk" onclick="editOrder('${o.id}')">${esc(ticketNo(o))}</span><div class="muted" style="font-size:11.5px">${esc(vehLabel(o.vehicleId))}</div>`:l.orderId?"stock (ticket deleted)":"stock"}</td>
     <td><span class="badge ${l.status==="Backordered"?"b-verify":l.status==="Received"?"b-vehicle":"b-override"}">${esc(l.status)}</span></td>
-    <td class="right">${(Number(l.qtyReceived)||0)<(Number(l.qty)||0)?`<button class="sm primary" onclick="receiveLine(${i})">Receive…</button>
-      <button class="sm" onclick="backorderLine(${i})">Backorder</button>`:""}</td></tr>`;}).join("")}
+    <td class="right">${out&&open?`${po.status==="Draft"?"":`<button class="sm" onclick="receiveLine('${l.id}')">Receive…</button>
+      <button class="sm" onclick="backorderLine('${l.id}')">Backorder…</button> `}<button class="sm" onclick="editPOLine('${l.id}')">Edit…</button>`:""}</td></tr>`;}).join("")}
   </tbody></table>
   ${(po.lines||[]).length?"":`<div class="empty">Nothing on this purchase order yet.</div>`}</div>
   ${(po.history||[]).length?`<div class="card"><h3 style="margin-top:0">History</h3>
-    ${po.history.slice().reverse().map(h=>`<div class="authline">${esc(String(h.at).slice(0,16).replace("T"," "))} — ${esc(h.from)} → ${esc(h.to)}${h.note?" · "+esc(h.note):""}</div>`).join("")}</div>`:""}`;
+    ${po.history.slice().reverse().map(h=>`<div class="authline">${esc(whenLocal(h.at))} — ${esc(h.from)} → ${esc(h.to)}${h.note?" · "+esc(h.note):""}</div>`).join("")}</div>`:""}`;
 }
 function poField(k,v){ const po=db.purchaseOrders[poId]; if(!po)return; po[k]=v; save(); }
-function poOrdered(){ markPOOrdered(db.purchaseOrders[poId]); save(); renderPO(); }
-function poCancel(){
-  const po=db.purchaseOrders[poId];
-  if(!confirm("Cancel this purchase order? Lines already received stay received."))return;
-  setPOStatus(po,"Cancelled",prompt("Reason (optional):","")||"");
-  save(); renderPO();
+async function poOrdered(){ return once("po", async () => {
+  const id=poId, po=db.purchaseOrders[id]; if(!po||po.status!=="Draft") return;
+  const loose=(po.lines||[]).map(l=>{const o=db.orders[l.orderId];return {o,x:o&&(o.parts||[]).find(p=>p.id===l.roLineId)};}).filter(r=>r.x&&partOnLivePO(r.x)&&needsFitCheck(r.x,r.o));
+  if(loose.length && !await confirmFitment(loose,"Mark ordered")) return;
+  const now=db.purchaseOrders[id]; if(!now||now.status!=="Draft") return;
+  markPOOrdered(now); save(); render();
+  toast(poLabel(now)+" is marked ordered. Every ticket waiting on it says so.");
+}); }
+async function poCancel(){ return once("po", async () => {
+  const id=poId, po=db.purchaseOrders[id]; if(!po) return;
+  const v=await askForm({title:"Cancel "+poLabel(po), intro:"What already arrived stays received. Parts that have not come go back to needing to be ordered.",
+    ok:"Cancel this PO", cancel:"Keep it", danger:true, fields:[{key:"why",label:"Reason (optional)"}]});
+  if(!v||!db.purchaseOrders[id]) return;
+  cancelPO(db.purchaseOrders[id],v.why);
+  save(); render();
+}); }
+/* One picker for the parts catalog wherever a part is chosen. */
+function pickCatalogPart(title, extra){
+  return askPick(Object.assign({title, placeholder:"Number, description, brand or bin", empty:"No parts in the catalog yet.",
+    search:q=>searchParts(q).filter(p=>p.active!==false).map(p=>({value:p.id, label:partLabel(p), sub:[p.sku,p.bin?"bin "+p.bin:"",p.tracked?partFree(p.id)+" available":"non-stock"].filter(Boolean).join(" · "), right:money(suggestPrice(p.cost,p).price)}))}, extra||{}));
 }
-function addPOLineDialog(){
-  const po=db.purchaseOrders[poId];
-  const q=prompt("Search the parts catalog, or type a description for a one-off:","");
-  if(q===null||!q.trim())return;
-  const hits=searchParts(q);
-  let part=null;
-  if(hits.length){
-    const pick=prompt("Which part?\n"+hits.slice(0,5).map((p,i)=>(i+1)+". "+partLabel(p)+" "+(p.sku||"")).join("\n")+"\n\nNumber, or blank for a one-off line:","1");
-    if(pick===null)return;
-    const n=parseInt(pick,10);
-    if(isFinite(n)&&hits[n-1])part=hits[n-1];
-  }
-  const qty=Number(prompt("Quantity:","1"));
-  if(!isFinite(qty)||qty<=0)return;
-  const cost=Number(prompt("Unit cost:",String(part?part.cost:0)));
-  addPOLine(po,{partId:part?part.id:"",desc:part?partLabel(part):q.trim(),
-    vendorSku:part?(part.vendorSku||part.sku):"",qty,unitCost:isFinite(cost)?cost:0,
+async function addPOLineDialog(){ return once("poline", async () => {
+  const id=poId;
+  const pick=await pickCatalogPart("Add to this purchase order",{free:q=>q?"Order “"+q+"” as a one-off":""});
+  if(!pick) return;
+  const part=pick.value?shapePart(db.parts[pick.value]):null;
+  const v=await askForm({title:part?partLabel(part):pick.text, ok:"Add the line", fields:[
+    {key:"qty",label:"Quantity",type:"number",value:1,required:true},
+    {key:"cost",label:"Unit cost",type:"money",value:part?part.cost:""},
+    {key:"sku",label:"Vendor's part number",value:part?(part.vendorSku||part.sku):""}],
+    validate:v=>v.qty<=0?"The quantity has to be more than zero.":v.cost<0?"The cost cannot be negative.":""});
+  const po=db.purchaseOrders[id];
+  if(!v||!po) return;
+  addPOLine(po,{partId:part?part.id:"",desc:part?partLabel(part):pick.text,
+    vendorSku:v.sku,qty:v.qty,unitCost:v.cost||0,
     core:part&&part.core.required?part.core.charge:0,status:po.status==="Draft"?"Draft":"Ordered"});
-  save(); renderPO();
-}
-function receiveLine(i){
-  const po=db.purchaseOrders[poId], l=po.lines[i];
-  const outstanding=(Number(l.qty)||0)-(Number(l.qtyReceived)||0);
-  const raw=prompt(`Receiving ${l.desc}.\n\nHow many arrived? (${outstanding} outstanding)`,String(outstanding));
-  if(raw===null)return;
-  const qty=Number(raw);
-  if(!isFinite(qty)||qty<=0){alert("That is not a quantity.");return;}
-  const costRaw=prompt("Unit cost on the invoice (blank to keep "+money(l.unitCost)+"):","");
-  if(costRaw===null)return;
-  const ref=prompt("Packing slip / invoice reference (optional):",po.ref||"")||"";
-  const res=receivePOLine(po,l,qty,{unitCost:costRaw.trim()===""?null:Number(costRaw),ref});
-  if(res&&!res.complete&&confirm("The rest has not arrived. Mark the remainder backordered?")) backorderPOLine(po,l,"");
-  save(); renderPO();
-}
-function backorderLine(i){
-  const po=db.purchaseOrders[poId];
-  backorderPOLine(po,po.lines[i],prompt("Note (optional):","")||"");
-  save(); renderPO();
-}
-function receiveAll(){
-  const po=db.purchaseOrders[poId];
-  const ref=prompt("Packing slip / invoice reference (optional):",po.ref||"");
-  if(ref===null)return;
-  (po.lines||[]).forEach(l=>{
-    const outstanding=(Number(l.qty)||0)-(Number(l.qtyReceived)||0);
-    if(outstanding>0) receivePOLine(po,l,outstanding,{ref});
-  });
-  save(); renderPO();
-}
-function orderStockDialog(partId){
-  const p=db.parts[partId]; if(!p)return;
-  if(!vals(db.vendors).length){ alert("Add a vendor first."); editVendor(null); return; }
-  const vId=p.defaultVendorId||vals(db.vendors)[0].id;
-  const po=draftPOFor(vId)||newPO(vId);
-  const qty=Number(prompt(`How many ${partLabel(p)}?`,String(Math.max(1,(Number(p.reorderLevel)||1)*2))));
-  if(!isFinite(qty)||qty<=0)return;
-  addPOLine(po,{partId:p.id,desc:partLabel(p),vendorSku:p.vendorSku||p.sku,qty,unitCost:Number(p.cost)||0,
+  save(); render();
+}); }
+/* A line is found again by its id after every form: the list may have changed. */
+function poLineNow(id, lineId){ const po=db.purchaseOrders[id]; return {po, l:po&&(po.lines||[]).find(x=>x.id===lineId)}; }
+async function editPOLine(lineId){ return once("poline", async () => {
+  const id=poId, a=poLineNow(id,lineId); if(!a.l) return;
+  const got=Number(a.l.qtyReceived)||0;
+  const v=await askForm({title:a.l.desc, ok:"Save", fields:[
+    {key:"qty",label:"Quantity",type:"number",value:a.l.qty,required:true,hint:got?got+" already received.":""},
+    {key:"cost",label:"Unit cost",type:"money",value:a.l.unitCost},
+    {key:"sku",label:"Vendor's part number",value:a.l.vendorSku},
+    {key:"expected",label:"Expected",type:"date",value:a.l.expected},
+    {key:"drop",label:got?"Cancel the rest of this line":"Take this line off the purchase order",type:"checkbox",hint:a.l.orderId?"The ticket goes back to needing the part.":""}],
+    validate:v=>v.drop?"":v.qty<=0?"The quantity has to be more than zero.":v.qty<got?"You have already received "+got+".":v.cost<0?"The cost cannot be negative.":""});
+  const {po,l}=poLineNow(id,lineId);
+  if(!v||!l) return;
+  if(v.drop){
+    cancelPOLine(po,l);
+    if(po.status==="Draft"&&!(Number(l.qtyReceived)||0)) po.lines=po.lines.filter(x=>x.id!==l.id); else recalcPOStatus(po);
+  } else { l.qty=v.qty; l.unitCost=v.cost||0; l.vendorSku=v.sku; l.expected=v.expected;
+    if((Number(l.qtyReceived)||0)>=l.qty) l.status="Received";
+    recalcPOStatus(po); }
+  save(); render();
+}); }
+async function receiveLine(lineId){ return once("poline", async () => {
+  const id=poId, a=poLineNow(id,lineId); if(!a.l) return;
+  const left=()=>{const l=poLineNow(id,lineId).l;return l?r2((Number(l.qty)||0)-(Number(l.qtyReceived)||0)):0;};
+  const v=await askForm({title:"Receive "+a.l.desc, ok:"Receive", intro:left()+" still to come.", fields:[
+    {key:"qty",label:"How many arrived",type:"number",value:left(),required:true},
+    {key:"cost",label:"Unit cost on the invoice",type:"money",value:a.l.unitCost,hint:"The customer's price does not move."},
+    {key:"ref",label:"Packing slip / invoice number",value:a.po.ref||""},
+    {key:"back",label:"If any are missing, mark the rest backordered",type:"checkbox"},
+    {key:"over",label:"More came than were ordered: count them all in",type:"checkbox"}],
+    validate:v=>v.qty<=0?"The quantity has to be more than zero.":v.cost<0?"The cost cannot be negative.":v.qty>left()&&!v.over?"Only "+left()+" still to come. If extras really arrived, tick the last box.":""});
+  const {po,l}=poLineNow(id,lineId);
+  if(!v||!l) return;
+  const res=receivePOLine(po,l,v.qty,{unitCost:v.cost,ref:v.ref,over:v.over});
+  if(!res){ alert("Nothing was received: that line is already complete or cancelled."); render(); return; }
+  if(!res.complete&&v.back) backorderPOLine(po,l,"");
+  save(); render();
+  toast(res.received+" × "+l.desc+" received.");
+}); }
+async function backorderLine(lineId){ return once("poline", async () => {
+  const id=poId, a=poLineNow(id,lineId); if(!a.l) return;
+  const v=await askForm({title:"Backordered", intro:a.l.desc, ok:"Mark backordered", fields:[
+    {key:"expected",label:"New expected date (if they gave one)",type:"date",value:""},{key:"note",label:"Note (optional)"}]});
+  const {po,l}=poLineNow(id,lineId);
+  if(!v||!l||(Number(l.qtyReceived)||0)>=(Number(l.qty)||0)) return;
+  if(v.expected){ l.expected=v.expected; const o=db.orders[l.orderId], rl=o&&(o.parts||[]).find(x=>x.id===l.roLineId); if(rl) rl.expected=v.expected; }
+  backorderPOLine(po,l,v.note);
+  save(); render();
+}); }
+/* The box is open on the counter: every line still to come, on one form. */
+async function receiveAll(){ return once("poline", async () => {
+  const id=poId, po0=db.purchaseOrders[id]; if(!po0) return;
+  const left=l=>r2((Number(l.qty)||0)-(Number(l.qtyReceived)||0));
+  const due=(po0.lines||[]).filter(l=>l.status!=="Cancelled"&&left(l)>0);
+  if(!due.length) return;
+  const v=await askForm({title:"Receive "+poLabel(po0), intro:"What arrived. Change a number to 0 for anything missing.", ok:"Receive", fields:[
+    ...due.map(l=>({key:l.id,label:l.desc+" — "+left(l)+" to come",type:"number",value:left(l)})),
+    {key:"ref",label:"Packing slip / invoice number",value:po0.ref||""}],
+    validate:v=>{const bad=due.find(l=>v[l.id]<0||v[l.id]>left(l)); return bad?bad.desc+": enter 0 to "+left(bad)+". For extras, use Receive on that line.":due.every(l=>!v[l.id])?"Nothing to receive.":"";}});
+  const po=db.purchaseOrders[id];
+  if(!v||!po) return;
+  let n=0;
+  due.forEach(d=>{ const l=(po.lines||[]).find(x=>x.id===d.id); if(l&&v[d.id]&&receivePOLine(po,l,v[d.id],{ref:v.ref})) n++; });
+  save(); render();
+  toast(n+" line"+(n===1?"":"s")+" received.");
+}); }
+async function orderStockDialog(partId){ return once("stockorder", async () => {
+  const p=db.parts[partId]; if(!p) return;
+  if(!liveVendors().length) return editVendor(null, ()=>orderStockDialog(partId));
+  const v=await askForm({title:"Order "+partLabel(p), intro:partAvailable(p.id)+" available, reorder at "+(Number(p.reorderLevel)||0)+".", ok:"Add to the order", fields:[
+    {key:"ven",label:"Vendor",type:"select",options:vendorOptions("— pick —"),value:p.defaultVendorId||(liveVendors().length===1?liveVendors()[0].id:""),required:true},
+    {key:"qty",label:"Quantity",type:"number",value:restockQty(p),required:true}],
+    validate:v=>v.qty<=0?"The quantity has to be more than zero.":""});
+  if(!v||!db.parts[partId]) return;
+  if(v.ven==="new") return editVendor(null, ()=>orderStockDialog(partId));
+  const po=addStockToPO(db.parts[partId],v.ven,v.qty);
+  save(); render();
+  toast("Added to "+poLabel(po)+".",{action:"Open",onAction:()=>openPO(po.id)});
+}); }
+function restockQty(p){ return Math.max(1,r2((Number(p.reorderLevel)||1)*2-partAvailable(p.id)-partOnOrder(p.id))); }
+function addStockToPO(p,venId,qty){
+  shapePart(p);
+  const po=draftPOFor(venId)||newPO(venId);
+  const same=(po.lines||[]).find(l=>l.partId===p.id&&!l.orderId&&l.status!=="Cancelled");
+  if(same) same.qty=r2((Number(same.qty)||0)+qty);
+  else addPOLine(po,{partId:p.id,desc:partLabel(p),vendorSku:p.vendorSku||p.sku,qty,unitCost:Number(p.cost)||0,
     core:p.core.required?p.core.charge:0,status:"Draft"});
-  save(); openPO(po.id);
+  return po;
 }
 
 
 /* ---------- parts, from the ticket ----------
    The counter should never have to retype what the catalog already knows, and
    should never have to leave the ticket to get a part on order. */
-function pickPartDialog(){
+async function pickPartDialog(){ return once("pickpart", async () => {
   pullWO();
-  const q = prompt("Search the parts catalog — number, description, brand or bin.\n\nLeave blank to see what is in stock:", "");
-  if (q === null) return;
-  const hits = searchParts(q).slice(0, 8);
-  if (!hits.length){
-    if (!confirm("Nothing in the catalog matches that.\n\nAdd it to the catalog now?")) return;
-    return editPart(null, id => { addCatalogPartToOrder(id); });
-  }
-  const pick = prompt("Which part?\n" + hits.map((p,i) =>
-    (i+1) + ". " + partLabel(p) + " " + (p.sku ? "["+p.sku+"] " : "") +
-    (p.tracked ? partAvailable(p.id) + " available" : "non-stock") + " · " + money(suggestPrice(p.cost,p).price)).join("\n") +
-    "\n\nNumber, or blank to add a new catalog part:", "1");
-  if (pick === null) return;
-  const n = parseInt(pick, 10);
-  if (isFinite(n) && hits[n-1]) return addCatalogPartToOrder(hits[n-1].id);
-  editPart(null, id => addCatalogPartToOrder(id));
+  const oid = cur.id;
+  const pick = await pickCatalogPart("Add a part", {none:"Nothing in the catalog matches that.", extra:[{value:"new", label:"+ Add a new part to the catalog"}]});
+  if (!pick || !cur || cur.id !== oid) return;
+  if (pick.value === "new") return editPart(null, id => addCatalogPartToOrder(id), {desc:pick.text || ""});
+  return addCatalogPartToOrder(pick.value);
+}); }
+/* What is free right now, counting lines on the open ticket not saved yet. */
+function partFree(partId){
+  if (!cur) return partAvailable(partId);
+  const claims = o => ((o && o.parts) || []).filter(x => x.partId === partId && ["Installed","Cancelled","Returned"].indexOf(partState(x)) < 0).reduce((s, x) => s + partStillOn(x), 0);
+  return r2(partAvailable(partId) + claims(isDead(cur) ? null : db.orders[cur.id]) - claims(cur));
 }
 /* Adding a catalogued part copies its numbers ONTO the ticket rather than
    pointing at them. A price the customer was quoted must not change later
    because somebody edited the catalog. */
-function addCatalogPartToOrder(partId){
-  const p = db.parts[partId]; if (!p) return;
-  const qtyRaw = prompt(`How many ${partLabel(p)}?` + (p.tracked ? `\n\n${partAvailable(p.id)} available.` : ""), "1");
-  if (qtyRaw === null) return;
-  const qty = Number(qtyRaw);
-  if (!isFinite(qty) || qty <= 0){ alert("That is not a quantity."); return; }
+async function addCatalogPartToOrder(partId){
+  const p = shapePart(db.parts[partId]); if (!p || !cur) return;
+  const oid = cur.id, free = partFree(p.id);
+  const v = await askForm({title:partLabel(p), ok:"Add to the ticket", intro:p.tracked ? free + " available on the shelf." : "",
+    fields:[{key:"qty", label:"How many" + (p.unit && p.unit !== "each" ? " (" + p.unit + ")" : ""), type:"number", value:1, required:true}],
+    validate:v => v.qty <= 0 ? "The quantity has to be more than zero." : ""});
+  if (!v || !cur || cur.id !== oid) return;
+  pullWO();
+  const qty = v.qty;
   const sug = suggestPrice(p.cost, p);
   const line = {id:uid("ln"), type:(/tire/i.test(p.category)?"tire":/fluid|oil|coolant/i.test(p.category)?"fluid":"part"),
     partId:p.id, desc:partLabel(p), partNo:p.sku || "", qty:String(qty),
@@ -11113,7 +11817,7 @@ function addCatalogPartToOrder(partId){
     priceSource:sug.source, priceEdited:false,
     taxable:p.taxable == null ? null : p.taxable,
     vendorId:p.defaultVendorId || "", vendor:vendorName(p.defaultVendorId) || "",
-    procurement:(p.tracked && partAvailable(p.id) >= qty) ? "Received" : "Needed",
+    procurement:(p.tracked && partFree(p.id) >= qty) ? "Received" : "Needed",
     core:{required:!!p.core.required, charge:Number(p.core.charge) || 0,
           status:p.core.required ? "Core Due" : "Core Not Required", expectedCredit:null, actualCredit:null, at:null}};
   cur.parts.push(line);
@@ -11121,111 +11825,135 @@ function addCatalogPartToOrder(partId){
 }
 /* Ordering from the ticket. A vendor with a purchase order still open collects
    the line rather than starting another one. */
-function orderPartDialog(orderId, lineId){
-  const o = orderId ? db.orders[orderId] : (pullWO(), cur);
-  if (!o) return;
-  const x = (o.parts || []).find(l => l.id === lineId);
+/* The ticket line again, wherever its ticket is now: open on screen, or in the
+   book. Used after every form, because either can have changed meanwhile. */
+function partTarget(orderId, lineId){
+  const {o, inSheet} = floorTarget(orderId);
+  return {o, inSheet, x:o && (o.parts || []).find(l => l.id === lineId)};
+}
+/* Written straight through like the floor does, but only the lines are redrawn
+   so the ticket does not jump. */
+function commitPart(o, inSheet){
+  if (!inSheet){ save(); render(); return; }
+  if (!db.orders[cur.id]) ensureNumber(cur, "estimate");
+  db.orders[cur.id] = JSON.parse(JSON.stringify(cur));
+  save(); renderLines(); updateTotals();
+}
+async function orderPartDialog(orderId, lineId, venId){ return once("order" + lineId, async () => {
+  const oid = orderId || (cur && cur.id);
+  const a = partTarget(oid, lineId);
+  if (!a.x){ alert("That part line is gone."); return; }
+  const again = ven => orderPartDialog(oid, lineId, ven);
+  if (!liveVendors().length) return editVendor(null, again);
+  const x0 = a.x, veh = db.vehicles[a.o.vehicleId] || {}, left = r2(partStillOn(x0) - (Number(x0.receivedQty) || 0));
+  const v = await askForm({title:"Order " + (x0.desc || "this part"), intro:vehLabel(a.o.vehicleId) + " · " + left + " needed", ok:"Add to the order", width:520, fields:[
+    ...(needsFitCheck(x0, a.o) ? [{key:"w", type:"warn", label:"Fitment is not verified by VIN yet. Check it with the vendor before you order."}] : []),
+    ...(veh.vin ? [{key:"vin", type:"copy", label:"VIN", value:veh.vin}] : needsFitCheck(x0, a.o) ? [{key:"w2", type:"warn", label:"There is no VIN on this vehicle. Scan or type it in first if you can."}] : []),
+    ...(needsFitCheck(x0, a.o) && veh.vin ? [{key:"fit", label:"I checked this part against the VIN", type:"checkbox"}] : []),
+    {key:"ven", label:"Vendor", type:"select", options:vendorOptions("— pick —"), value:venId || partVendorGuess(x0) || (liveVendors().length === 1 ? liveVendors()[0].id : ""), required:true},
+    {key:"partNo", label:"Part number", value:x0.partNo || ""},
+    {key:"cost", label:"Cost each", type:"money", value:x0.cost == null ? "" : x0.cost, hint:partUnpriced(x0) ? "The customer's price is still blank, so it is worked out from your markup." : "The customer's price does not move."},
+    {key:"expected", label:"Expected", type:"date", value:x0.expected || ""}],
+    validate:v => v.cost < 0 ? "The cost cannot be negative." : ""});
+  if (!v) return;
+  if (v.ven === "new") return editVendor(null, again);
+  const {o, inSheet, x} = partTarget(oid, lineId);
   if (!x){ alert("That part line is gone."); return; }
-  if (!vals(db.vendors).length){
-    if (!confirm("No vendors yet. Add one now?")) return;
-    return editVendor(null, vid => finishOrderPart(o, x, vid));
-  }
-  const list = vals(db.vendors).filter(v => v.active !== false);
-  const pick = prompt("Order " + (x.desc || "this part") + " from:\n" +
-    list.map((v,i) => (i+1) + ". " + v.name + (draftPOFor(v.id) ? "  (open PO " + poLabel(draftPOFor(v.id)) + ")" : "")).join("\n") +
-    "\n\nNumber, or 0 for a new vendor:", "1");
-  if (pick === null) return;
-  const n = parseInt(pick, 10);
-  if (n === 0) return editVendor(null, vid => finishOrderPart(o, x, vid));
-  const v = list[n-1];
-  if (!v){ alert("No such vendor."); return; }
-  finishOrderPart(o, x, v.id);
+  if (partOnLivePO(x)){ toast("Already on " + poLabel(db.purchaseOrders[x.poId]) + "."); return; }
+  x.partNo = v.partNo; x.expected = v.expected;
+  if (v.fit) markFit(o, x, "Checked when ordering");
+  setOrderCost(o, x, v.cost);
+  const {po} = orderPartFromRO(o, x, v.ven);
+  commitPart(o, inSheet);
+  toast("Added to " + poLabel(po) + ". Mark that PO ordered once you have placed it.", {action:"Open", onAction:() => openPO(po.id)});
+}); }
+/* A cost learned while ordering. It only sets a price nobody has set yet. */
+function setOrderCost(o, x, cost){
+  if (cost == null) return;
+  x.cost = cost;
+  if (partUnpriced(x) && !isFinal(o) && cost > 0) x.price = suggestedPrice(cost, x.markup != null && x.markup !== "" ? x.markup : db.settings.partsMarkup);
 }
-function finishOrderPart(o, x, vendorId){
-  const costRaw = prompt("Expected cost each (blank to keep " + money(x.cost || 0) + "):", "");
-  if (costRaw === null) return;
-  if (costRaw.trim() !== "" && isFinite(Number(costRaw))) x.cost = Number(costRaw);
-  const exp = prompt("Expected date (YYYY-MM-DD, optional):", x.expected || "");
-  if (exp === null) return;
-  x.expected = exp.trim();
-  const {po} = orderPartFromRO(o, x, vendorId);
-  db.orders[o.id] = JSON.parse(JSON.stringify(o));
-  save();
-  if (confirm("Added to " + poLabel(po) + ".\n\nOpen the purchase order now?")) return openPO(po.id);
-  if (cur && cur.id === o.id){ cur = db.orders[o.id]; drawWO(); } else render();
+function partOnLivePO(x){ const po = x.poId && db.purchaseOrders[x.poId]; return !!(po && po.status !== "Cancelled" && (po.lines || []).some(l => l.id === x.poLineId && l.status !== "Cancelled")); }
+function partVendorGuess(x){
+  if (x.vendorId && db.vendors[x.vendorId]) return x.vendorId;
+  const named = String(x.vendor || "").trim().toLowerCase(), hit = named && liveVendors().find(v => v.name.trim().toLowerCase() === named);
+  if (hit) return hit.id;
+  const p = x.partId && db.parts[x.partId];
+  return p && db.vendors[p.defaultVendorId] ? p.defaultVendorId : "";
 }
-function coreDialog(i){
+async function coreDialog(i){ return once("core", async () => {
   pullWO();
-  const x = cur.parts[i]; if (!x) return;
-  const c = shapeCore(x);
-  const pick = prompt("Core on " + x.desc + " — currently " + c.status + ".\n\n" +
-    CORE_STATES.map((s2,n) => (n+1) + ". " + s2).join("\n") + "\n\nNumber:", String(CORE_STATES.indexOf(c.status) + 1));
-  if (pick === null) return;
-  const n = parseInt(pick, 10);
-  if (!isFinite(n) || !CORE_STATES[n-1]) return;
-  c.status = CORE_STATES[n-1];
-  c.at = new Date().toISOString();
-  if (c.status === "Core Returned to Vendor"){
-    const exp = prompt("Credit expected for the core (optional):", String(c.expectedCredit != null ? c.expectedCredit : c.charge || ""));
-    if (exp !== null && exp.trim() !== "") c.expectedCredit = r2(Number(exp));
-    if (x.partId) moveStock(x.partId, 0, "Core Returned", {orderId:cur.id, note:"core returned to vendor"});
+  const x0 = cur.parts[i]; if (!x0) return;
+  const oid = cur.id, c0 = shapeCore(x0), guess = c0.expectedCredit != null ? c0.expectedCredit : c0.charge || "";
+  const v = await askForm({title:"Core — " + (x0.desc || "part"), intro:"Core charge " + money(c0.charge) + ".", fields:[
+    {key:"status", label:"Where is the core now", type:"select", options:CORE_STATES, value:c0.status},
+    {key:"expected", label:"Credit expected", type:"money", value:guess},
+    {key:"actual", label:"Credit received", type:"money", value:c0.actualCredit == null ? "" : c0.actualCredit, hint:"Fill in when the vendor's credit arrives."}],
+    validate:v => v.expected < 0 || v.actual < 0 ? "A credit cannot be negative." : v.status === "Core Credit Received" && v.actual == null ? "How much credit was received?" : ""});
+  const {o, inSheet, x} = partTarget(oid, x0.id);
+  if (!v || !x) return;
+  const c = shapeCore(x), was = c.status;
+  c.status = v.status;
+  c.expectedCredit = v.expected; c.actualCredit = v.actual;
+  if (v.status !== was){
+    c.at = floorNow();
+    if (x.partId && v.status === "Core Returned to Vendor") moveStock(x.partId, 0, "Core Returned", {orderId:o.id, note:"core returned to vendor"});
+    if (x.partId && v.status === "Core Removed") moveStock(x.partId, 0, "Core Out", {orderId:o.id, note:"core off the vehicle"});
   }
-  if (c.status === "Core Credit Received"){
-    const act = prompt("Credit actually received:", String(c.expectedCredit != null ? c.expectedCredit : c.charge || ""));
-    if (act !== null && act.trim() !== "") c.actualCredit = r2(Number(act));
-  }
-  if (c.status === "Core Removed" && x.partId) moveStock(x.partId, 0, "Core Out", {orderId:cur.id, note:"core off the vehicle"});
-  save(); renderLines(); updateTotals();
-}
-function returnDialog(i){
+  commitPart(o, inSheet);
+}); }
+async function returnDialog(i){ return once("return", async () => {
   pullWO();
-  const x = cur.parts[i]; if (!x) return;
-  const which = prompt("Returning " + (x.desc || "this part") + ".\n\n1. Back to our stock (unused)\n2. Back to the vendor\n\nNumber:", "1");
-  if (which === null) return;
-  const qtyRaw = prompt("How many?", String(x.qty || 1));
-  if (qtyRaw === null) return;
-  const qty = Number(qtyRaw);
-  if (!isFinite(qty) || qty <= 0){ alert("That is not a quantity."); return; }
-  const why = prompt("Reason:", "");
-  if (why === null) return;
-  const who = db.settings.lastTech || "";
-  if (which.trim() === "2"){
-    const credit = prompt("Credit expected (optional):", "");
-    returnPartToVendor(x, qty, x.vendorId || "", why, credit && credit.trim() !== "" ? Number(credit) : null, who);
-  } else {
-    returnROPartToStock(cur, x, qty, why, who);
-  }
-  db.orders[cur.id] = JSON.parse(JSON.stringify(cur));
-  save(); renderLines(); updateTotals();
-}
+  const x0 = cur.parts[i]; if (!x0) return;
+  const oid = cur.id, max = partStillOn(x0), fitted = partState(x0) === "Installed";
+  if (partState(x0) === "Returned" || max <= 0) return;
+  /* a part that never arrived has nothing to send back */
+  const here = fitted || partState(x0) === "Received" || partReady(x0) || (Number(x0.receivedQty) || 0) > 0;
+  const v = await askForm({title:"Return " + (x0.desc || "this part"), ok:"Record the return", fields:[
+    ...(here ? [] : [{key:"w", type:"warn", label:"This part is " + partState(x0) + ", so it has not arrived. If it is no longer wanted, set it to Cancelled instead."}]),
+    {key:"to", label:"Where is it going", type:"pick", value:"stock", options:[{value:"stock", label:"Back on our shelf"}, {value:"vendor", label:"Back to the vendor"}]},
+    {key:"qty", label:"How many", type:"number", value:max, required:true},
+    {key:"credit", label:"Credit expected from the vendor", type:"money", hint:"Only for a vendor return."},
+    {key:"why", label:"Reason", required:true, placeholder:"e.g. wrong side, not needed"}],
+    validate:v => v.qty <= 0 ? "The quantity has to be more than zero." : v.qty > max ? "There " + (max === 1 ? "is only 1" : "are only " + max) + " on this line." : v.credit < 0 ? "A credit cannot be negative." : ""});
+  const {o, inSheet, x} = partTarget(oid, x0.id);
+  if (!v || !x || v.qty > partStillOn(x)){ if (cur) renderLines(); return; }
+  const who = db.settings.lastTech || "", wasFitted = partState(x) === "Installed";
+  /* The shelf count only moves when the part really crosses the shelf: a part
+     not fitted yet is still counted there, and a fitted one already left it. */
+  if (v.to === "vendor") returnPartToVendor(x, v.qty, x.vendorId || "", v.why, v.credit, who, {shelf:!wasFitted && here, orderId:o.id});
+  else returnROPartToStock(o, x, v.qty, v.why, who, {shelf:wasFitted});
+  commitPart(o, inSheet);
+  toast("Return recorded." + (partSelling(x) > 0 && !isFinal(o) ? " The line is still on the customer's total: change or remove it if they should not pay for it." : ""), {ms:7000});
+}); }
 /* Fitting a part is what takes it off the shelf. */
-function installPart(i){
+async function installPart(i){ return once("fit", async () => {
   pullWO();
-  const x = cur.parts[i]; if (!x) return;
-  const short = stockShortfall(x);
-  if (short > 0 && !confirm("The book says there are not enough of these on the shelf.\n\nFit it anyway and let the count go to zero?")) return;
-  installROPart(cur, x, db.settings.lastTech || "");
-  db.orders[cur.id] = JSON.parse(JSON.stringify(cur));
-  save(); renderLines(); updateTotals();
-}
+  const x0 = cur.parts[i]; if (!x0) return;
+  const oid = cur.id, short = stockShortfall(x0);
+  if (short > 0 && !await askConfirm("Not enough on the shelf", "The book says there are not enough " + (x0.desc || "of these") + " on the shelf. Fit it anyway? The count goes to zero, not below.", "Fit it anyway")){ if (cur) renderLines(); return; }
+  const {o, inSheet, x} = partTarget(oid, x0.id);
+  if (!x) return;
+  if (partState(x) === "Returned") delete x.returnedQty;      /* a fresh one in place of the one that went back */
+  installROPart(o, x, db.settings.lastTech || "");
+  commitPart(o, inSheet);
+}); }
 
 /* ---------- the audit trail ---------- */
 /* An override is a person deciding to charge something other than what the
    catalog says. That is a defensible decision; an unexplained one is not. So
    the name and the reason are part of the record, not a nicety. */
-function requireAuthorization(what){
+async function requireAuthorization(what){
   if (!db.settings.requireOverrideReason) return {ok:true, who:(db.settings.lastTech || "shop"), reason:""};
-  if (db.settings.managerPin){
-    const pin = prompt("Manager PIN to " + what + ":");
-    if (pin == null) return {ok:false};
-    if (String(pin) !== String(db.settings.managerPin)){ alert("That PIN does not match. Nothing was changed."); return {ok:false}; }
-  }
-  const who = prompt("Who is authorizing this?", db.settings.lastTech || "");
-  if (who == null || !who.trim()) return {ok:false};
-  const reason = prompt("Reason (this is kept with the record):", "");
-  if (reason == null || !reason.trim()){ alert("A reason is required. Nothing was changed."); return {ok:false}; }
-  db.settings.lastTech = who.trim();
-  return {ok:true, who:who.trim(), reason:reason.trim()};
+  const pin = db.settings.managerPin;
+  const v = await askForm({title:"Authorize this change", intro:"To " + what + ".", ok:"Authorize", fields:[
+      ...(pin ? [{key:"pin", label:"Manager PIN", type:"password", required:true}] : []),
+      {key:"who", label:"Who is authorizing this", value:db.settings.lastTech || "", list:"techlist", required:true},
+      {key:"reason", label:"Reason", required:true, hint:"Kept with the record."}],
+    validate:v => pin && String(v.pin) !== String(pin) ? "That PIN does not match. Nothing was changed." : ""});
+  if (!v) return {ok:false};
+  db.settings.lastTech = v.who;
+  return {ok:true, who:v.who, reason:v.reason};
 }
 function audit(action, ref, from, to, who, reason){
   db.audit.push({at:new Date().toISOString(), action, ref, from, to, who, reason});
@@ -11485,7 +12213,7 @@ function editJobParts(id){
   draw();
   $("#recOverlay").classList.add("on");
 }
-function overrideSeed(id){
+async function overrideSeed(id){
   const row=SEED_BY_ID[id]; if(!row) return;
   const fixed=isFixed(row), e=effectiveSeed(row);
   const cur_v=fixed?e.price:e.hours;
@@ -11493,7 +12221,7 @@ function overrideSeed(id){
   if(raw==null) return;
   const n=Number(raw);
   if(!isFinite(n)||n<0){ alert("That is not a number."); return; }
-  const auth=requireAuthorization(fixed?"change this menu price":"change this labor time");
+  const auth=await requireAuthorization(fixed?"change this menu price":"change this labor time");
   if(!auth.ok) return;
   db.catalog.overrides[id]={hours:fixed?null:n, price:fixed?n:null, who:auth.who, reason:auth.reason, at:new Date().toISOString(), active:true};
   audit("catalog-override", id+" "+row.svc, cur_v, n, auth.who, auth.reason);
@@ -12094,6 +12822,7 @@ function partRow(x,i,o){
                       :`<span class="badge b-vehicle">IN STOCK — ${esc(avail)} available</span>`;})():""}
       ${x.poId&&db.purchaseOrders[x.poId]?`<span class="clk" onclick="openPO('${x.poId}')">${esc(poLabel(db.purchaseOrders[x.poId]))}</span>`
         :`<button class="sm" onclick="orderPartDialog(null,'${x.id}')">Order…</button>`}
+      ${fitBadge(o,x)}
       ${(x.core&&x.core.required)?`<span class="badge b-override">CORE ${money(x.core.charge)} · ${esc(x.core.status)}</span>
         <button class="sm" onclick="coreDialog(${i})">Core…</button>`:""}
       ${partState(x)!=="Returned"?`<button class="sm" onclick="returnDialog(${i})">Return…</button>`:""}
@@ -12112,13 +12841,16 @@ function partRow(x,i,o){
 }
 function setPartState(i,v){
   pullWO();
-  const x=cur.parts[i];
+  const x=cur.parts[i], was=partState(x);
   /* Fitting is the one status change that moves stock, so it goes through the
      same path as the button rather than quietly setting a field. */
-  if(v==="Installed"&&partState(x)!=="Installed"){ installPart(i); return; }
-  if(v==="Returned"&&partState(x)!=="Returned"){ returnDialog(i); return; }
+  if(v==="Installed"&&was!=="Installed") return installPart(i);
+  if(v==="Returned"&&was!=="Returned") return returnDialog(i);
   x.procurement=v;
   if(v==="Received"&&!x.receivedAt) x.receivedAt=new Date().toISOString();
+  if(was==="Returned") delete x.returnedQty;              /* a replacement is needed for all of it */
+  /* no longer fitted: written through, so the shelf gets it back now */
+  if(was==="Installed"){ delete x.installedAt; commitPart(cur,true); return; }
   save(); renderLines(); updateTotals();
 }
 function setPartField(i,f,v){ pullWO(); cur.parts[i][f]=v; save(); }
@@ -12239,16 +12971,8 @@ function setJobState(i,v){
 }
 function setJobTech(i,v){ pullWO(); cur.labor[i].tech=v; if(v&&db.settings.techs.indexOf(v)<0)db.settings.techs.push(v); save(); }
 function jobBtn(i,which){
-  pullWO();
-  if(which==="start"){ startJob(cur,i); }
-  else {
-    const l=cur.labor[i];
-    const done=prompt("Work performed on this job (prints on the invoice):",l.workPerformed||"");
-    if(done===null) return;
-    l.workPerformed=done.trim();
-    completeJob(cur,i);
-  }
-  save(); renderLines(); updateTotals();
+  const l=cur&&cur.labor[i]; if(!l) return;
+  return floorAct(cur.id,l.id,which==="start"?"start":"complete");
 }
 /* Every job on the order that the catalog says to check, gathered in one place
    above the total, because that is where someone looks before they quote. */
@@ -12628,16 +13352,18 @@ function addJobParts(o, line, serviceId){
 }
 /* Overriding a catalog number is allowed and expected — the catalog is a
    starting point, not a court order. It just may not happen anonymously. */
-function overrideLine(i){
-  const l=cur.labor[i]; if(!l) return;
+async function overrideLine(i){
+  let l=cur.labor[i]; if(!l) return;
+  const oid=cur.id, lid=l.id;
   const fixed=l.bill==="F";
   const cur_v=fixed?l.price:lineHours(l);
   const raw=prompt(fixed?"Menu price for this job ($):":"Billed hours for this job:", String(cur_v));
   if(raw==null) return;
   const n=Number(raw);
   if(!isFinite(n)||n<0){ alert("That is not a number."); return; }
-  const auth=requireAuthorization(fixed?"change this menu price":"change this labor time");
-  if(!auth.ok) return;
+  const auth=await requireAuthorization(fixed?"change this menu price":"change this labor time");
+  if(!auth.ok||!cur||cur.id!==oid) return;
+  if(!(l=cur.labor.find(x=>x.id===lid))) return;       /* the line as it is now, not as it was before the form */
   if(fixed){ l.price=n; } else { l.billedHours=n; l.overlap=+(n-(Number(l.hours)||0)).toFixed(2); }
   l.source=SRC_OVERRIDE;
   l.override={who:auth.who, reason:auth.reason, at:new Date().toISOString(), scope:"line", from:cur_v, to:n};
