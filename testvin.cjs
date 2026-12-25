@@ -340,42 +340,44 @@ async function stubFetch(page, mode, payload) {
     db.settings.requireOverrideReason = true;
     db.settings.managerPin = '';
 
-    /* the hours are still asked for with a prompt; who, why and the PIN are one form */
-    const realPrompt = window.prompt;
-    const tick = () => new Promise(r => setTimeout(r, 0));
-    const answer = async (id, hours, fill) => {
-      window.prompt = () => hours;
-      const done = overrideSeed(id); await tick();
-      const form = document.querySelector('.askform form');
-      Object.keys(fill).forEach(k => { form.querySelector('#af_' + k).value = fill[k]; });
-      form.requestSubmit(); await tick();
-      const still = document.querySelector('.askform .aferr'), said = still ? still.textContent : '';
-      const pinHidden = !form.querySelector('#af_pin') || form.querySelector('#af_pin').type === 'password';
-      if (still) document.querySelector('.askform .afcancel').click();
-      await done;
-      return { said, pinHidden };
+    /* the one form the override asks on: fill what is on it, press the button,
+       and say what the form complained about if it stayed open */
+    const answer = async v => {
+      Object.keys(v).forEach(k => { const el = document.querySelector('#af_' + k); if (el) el.value = v[k]; });
+      const pinHidden = !document.querySelector('#af_pin') || document.querySelector('#af_pin').type === 'password';
+      const has = !!document.querySelector('#af_reason') && !!document.querySelector('#af_who');
+      document.querySelector('.askform form').requestSubmit();
+      await new Promise(r => setTimeout(r, 20));
+      const open = document.querySelector('.askform');
+      const said = open ? open.querySelector('.aferr').textContent : '';
+      if (open) open.querySelector('.afcancel').click();
+      await new Promise(r => setTimeout(r, 20));
+      return { has, said, pinHidden };
     };
 
     /* refusing to give a reason changes nothing */
-    const refused = await answer(row.id, '9', { who: 'Zack', reason: '' });
-    const afterRefusal = !!db.catalog.overrides[row.id] || !/Reason is needed/.test(refused.said);
+    overrideSeed(row.id);
+    const refusal = await answer({ value: '9', who: 'Zack', reason: '' });
+    const afterRefusal = !!db.catalog.overrides[row.id] || !refusal.has || !/reason/i.test(refusal.said);
 
     /* giving a name and a reason records both */
-    await answer(row.id, '9', { who: 'Zack', reason: 'Customer supplied their own parts' });
+    overrideSeed(row.id);
+    await answer({ value: '9', who: 'Zack', reason: 'Customer supplied their own parts' });
     const ov = db.catalog.overrides[row.id];
     const entry = db.audit[db.audit.length - 1];
 
     /* the wrong PIN is refused outright */
     db.settings.managerPin = '4242';
     const row2 = SEED.filter(r => r.bill === 'H' && r.id !== row.id)[0];
-    const wrong = await answer(row2.id, '1', { pin: '0000', who: 'Nobody', reason: 'sneaky' });
-    const blockedByPin = !db.catalog.overrides[row2.id] && /does not match/.test(wrong.said) && wrong.pinHidden;
+    overrideSeed(row2.id);
+    const badPin = await answer({ value: '1', who: 'Nobody', reason: 'sneaky', pin: '0000' });
+    const blockedByPin = !db.catalog.overrides[row2.id] && /does not match/.test(badPin.said) && badPin.pinHidden;
 
     /* the right PIN goes through */
-    await answer(row2.id, '1', { pin: '4242', who: 'Zack', reason: 'approved by manager' });
+    overrideSeed(row2.id);
+    await answer({ value: '1', who: 'Zack', reason: 'approved by manager', pin: '4242' });
     const allowedWithPin = !!db.catalog.overrides[row2.id];
 
-    window.prompt = realPrompt;
     db.settings.managerPin = '';
     return {
       afterRefusal, blockedByPin, allowedWithPin,
