@@ -271,7 +271,11 @@ fn a_shop_on_three_computers() {
     // ---------------- backup, verify, restore
     let b = desk.backup_now().unwrap();
     assert_eq!(b["verify"]["verified"], true);
-    edit(&lap, |b| b["customers"]["c1"]["phone"] = json!("509-555-9999"));
+    apply_patches(&lap);
+    edit(&lap, |b| {
+        b["customers"]["c1"]["phone"] = json!("509-555-9999");
+        b["settings"]["nextInvoice"] = json!(7654);
+    });
     wait("phone synced", 5, || lap.status()["client"]["pending"] == 0);
     let name = b["backup"]["name"].as_str().unwrap().to_string();
     let r = desk.restore_backup(&name).unwrap();
@@ -281,5 +285,12 @@ fn a_shop_on_three_computers() {
         let (b, _) = apply_patches(&lap);
         b["customers"]["c1"]["phone"] == "509-555-0142"
     });
+    wait("invoice numbers do not go back", 10, || apply_patches(&desk).0["settings"]["nextInvoice"].as_u64().unwrap_or(0) >= 7654);
+    // the very first backup was taken before any computer was registered
+    let first = desk.backups().unwrap().as_array().unwrap().iter().filter(|b| b["reason"] == "pre-first-use").last().unwrap()["name"].as_str().unwrap().to_string();
+    desk.restore_backup(&first).unwrap();
+    wait("host back up after restoring the first backup", 15, || desk.status()["client"]["online"] == true);
+    wait("laptop still belongs to the shop", 20, || lap.status()["client"]["online"] == true);
+    assert!(desk.status()["hub"]["devices"].as_array().unwrap().iter().any(|d| d["id"] == tab_id.as_str() && d["revoked"] == true), "a revoked device stays revoked");
     println!("LIVE: whole scenario in {:?}", t0.elapsed());
 }

@@ -483,6 +483,14 @@ impl ShopSync {
         backup::create(hub.store(), "pre-restore")?;
         let tmp = self.o.data_dir.join("shophub").join(format!("hub-restoring-{}", util::rand_hex(3)));
         let result = backup::restore_into(&src, &tmp)?;
+        // Who may connect, and which numbers are used up, are as of now, not as
+        // of the backup: otherwise the first backup of all (taken before any
+        // computer was registered) shuts everyone out, an older one lets a
+        // revoked device back in, and invoice numbers are handed out twice.
+        if let Err(x) = crate::store::HubStore::open(&tmp).and_then(|s| s.carry_over(hub.store())) {
+            let _ = std::fs::remove_dir_all(&tmp);
+            return Err(format!("the backup could not be made ready, so the shop was left as it was: {x}"));
+        }
         drop(hub);
         self.shutdown();
         let aside = self.o.data_dir.join("shophub").join(format!("hub-replaced-{}", now_iso().replace(':', "")));

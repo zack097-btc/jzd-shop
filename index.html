@@ -2661,7 +2661,7 @@ function renderInspection(){
   ${done?"":`<div class="muted ikeys">Keys on a status: <b>G</b> Good · <b>M</b> Monitor · <b>A</b> Needs Attention · <b>U</b> Urgent · <b>X</b> N/A · <b>1–9</b> nth choice · <b>0</b> clear · <b>.</b> repeat last${inspLastState?" ("+esc(inspLastState)+")":""} · <b>↑ ↓</b> item · <b>← →</b> choice · <b>Enter</b> in a box moves on</div>`}
   ${(insp.template.groups||[]).map(g=>inspGroupHtml(insp,g,done)).join("")}
   <div class="card"><div class="toolbar"><div class="grow"></div>
-    ${done?`<span class="muted">Completed by ${esc(insp.tech||"—")} on ${esc(String(insp.completedAt).slice(0,16).replace("T"," "))}${insp.uninspectedAtCompletion?` · completed with ${insp.uninspectedAtCompletion} item(s) not inspected`:""}</span>`
+    ${done?`<span class="muted">Completed by ${esc(insp.tech||"—")} on ${esc(String(insp.completedAt).slice(0,16).replace("T"," "))}${insp.uninspectedAtCompletion?` · completed with ${esc(insp.uninspectedAtCompletion)} item(s) not inspected`:""}</span>`
           :`<button class="green" onclick="signOffInspection()">Complete inspection…</button>`}</div></div>`;
   const te = $("#i_tech"); if(te) te.onchange = () => { insp.tech = te.value; save(); };
   syncPresence("inspection:" + insp.id);
@@ -9800,7 +9800,7 @@ function thumbHtml(a, readonly){
   if (a.missing) return `<div class="thumb gone" title="${esc(a.name)}" onclick="viewPhoto('${a.id}')">FILE<br>MISSING</div>`;
   const tag = a.custVisible ? `<span class="tag cust">CUSTOMER</span>` : `<span class="tag int">INTERNAL</span>`;
   return `<div class="thumb" title="${esc(a.caption || a.name)}" onclick="viewPhoto('${a.id}')">
-    ${a.thumb ? `<img src="${a.thumb}" alt="${esc(a.caption || a.name)}">` : `<div style="padding:6px;font-size:9px">${esc(a.name).slice(0,24)}</div>`}
+    ${a.thumb ? `<img src="${esc(a.thumb)}" alt="${esc(a.caption || a.name)}">` : `<div style="padding:6px;font-size:9px">${esc(a.name).slice(0,24)}</div>`}
     ${tag}${syncPhotoBadge(a.id)}</div>`;
 }
 function pickPhotos(ctx, ctxId, extra){
@@ -9908,7 +9908,7 @@ function custPhotos(ctx, ctxId, also){
 function photoRow(list){
   if (!list.length) return "";
   return `<div class="rphotos">${list.map(a =>
-    `<figure style="margin:0"><img src="${a.thumb}" alt="${esc(a.caption || a.name)}">
+    `<figure style="margin:0"><img src="${esc(a.thumb)}" alt="${esc(a.caption || a.name)}">
      ${a.caption?`<figcaption style="font-size:10.5px;max-width:120px">${esc(a.caption)}</figcaption>`:""}</figure>`).join("")}</div>`;
 }
 
@@ -11753,9 +11753,9 @@ function renderSettings(){const s=db.settings;
   <div class="row"><div><label>Legal name line (printed small at the foot of every customer document)</label><input id="s_legalLine" placeholder="e.g. Werksform is a trade name of ... (confirm the registered name first)" value="${esc(s.legalLine||"")}">
     <div class="muted" style="font-size:11.5px;margin-top:3px">The logo already says <b>Werksform by JZD Inc.</b> Put the registered business name here once it is confirmed; leave it empty to print nothing.</div></div></div>
   <div class="row"><div><label>Address</label><input id="s_addr" value="${esc(s.addr)}"></div><div><label>Phone</label><input id="s_phone" value="${esc(s.phone)}"></div><div><label>Email</label><input id="s_email" value="${esc(s.email)}"></div></div>
-  <div class="row"><div><label>Shop labor rate ($/hr)</label><input id="s_laborRate" type="number" step="0.5" value="${s.laborRate}">
+  <div class="row"><div><label>Shop labor rate ($/hr)</label><input id="s_laborRate" type="number" step="0.5" value="${esc(s.laborRate)}">
     <div class="muted" style="font-size:11.5px;margin-top:3px">Working range ${money(s.rateMin)}–${money(s.rateMax)}. Outside it just asks once — it is your shop.</div></div>
-  <div><label>Sales tax rate (%)</label><input id="s_taxRate" type="number" step="0.01" value="${s.taxRate}"></div><div><label>Next invoice #</label><input id="s_nextInvoice" type="number" step="1" value="${s.nextInvoice}"></div></div>
+  <div><label>Sales tax rate (%)</label><input id="s_taxRate" type="number" step="0.01" value="${esc(s.taxRate)}"></div><div><label>Next invoice #</label><input id="s_nextInvoice" type="number" step="1" value="${esc(s.nextInvoice)}"></div></div>
   <div class="card" style="padding:0;box-shadow:none;border:1px solid var(--line);margin-top:10px">
     <div style="padding:10px 12px">
       <b>What is taxable</b>
@@ -11766,10 +11766,10 @@ function renderSettings(){const s=db.settings;
     </div>
   </div>
   <div class="row" style="margin-top:10px">
-    <div><label>Default parts markup (%)</label><input id="s_partsMarkup" type="number" step="1" value="${s.partsMarkup}">
+    <div><label>Default parts markup (%)</label><input id="s_partsMarkup" type="number" step="1" value="${esc(s.partsMarkup)}">
       <div class="muted" style="font-size:11.5px;margin-top:3px">Suggests a selling price from cost. You can always type over it.</div></div>
-    <div><label>Next estimate #</label><input id="s_nextEstimate" type="number" step="1" value="${s.nextEstimate}"></div>
-    <div><label>Next RO #</label><input id="s_nextRO" type="number" step="1" value="${s.nextRO}"></div>
+    <div><label>Next estimate #</label><input id="s_nextEstimate" type="number" step="1" value="${esc(s.nextEstimate)}"></div>
+    <div><label>Next RO #</label><input id="s_nextRO" type="number" step="1" value="${esc(s.nextRO)}"></div>
   </div>
   <div class="chk" style="margin-top:8px"><label style="display:flex;align-items:center;gap:8px;margin:0"><input type="checkbox" id="s_reqOv" ${s.requireOverrideReason?"checked":""} style="width:auto"> Ask who and why before a catalog labor time or menu price is overridden</label></div>
   <div class="row"><div><label>Manager PIN for overrides (optional)</label><input id="s_pin" value="${esc(s.managerPin)}" placeholder="leave blank for none"></div></div>
@@ -12958,7 +12958,7 @@ function delTech(i){ db.settings.techs.splice(i,1); save(); render(); }
 function thresholdCard(){
   const t=db.settings.thresholds||{};
   const f=(k,label,unit)=>`<div><label>${label}</label><div style="display:flex;align-items:center;gap:6px">
-    <input id="th_${k}" type="number" step="0.5" value="${t[k]}" style="max-width:90px"><span class="muted">${unit}</span></div></div>`;
+    <input id="th_${k}" type="number" step="0.5" value="${esc(t[k])}" style="max-width:90px"><span class="muted">${unit}</span></div></div>`;
   return `<div class="card"><h3 style="margin-top:0">When a measurement should suggest a problem</h3>
   <p class="muted" style="font-size:12px;margin-top:0">A measurement at or below these suggests a condition when the item is still untouched. It never overrides what the technician chose.</p>
   <div class="row">${f("treadMonitor","Tire tread — monitor at","/32")}${f("treadUrgent","Tire tread — urgent at","/32")}
@@ -13221,7 +13221,7 @@ async function openRestore(){
   if (no){ toast(no, {kind:"warn", ms:9000}); return; }
   let list, host = syncOn();
   try {
-    if (host) list = (await invoke("sync_backups")).map(b => ({name:b.name, when:whenText(b.createdAt), note:({"before-hosting":"before hosting", "pre-restore":"kept before a restore", "first":"first one"})[b.reason] || b.reason || "", size:Number(b.attachments || 0) + " photos"}));
+    if (host) list = (await invoke("sync_backups")).map(b => ({name:b.name, when:whenText(b.createdAt), note:({"pre-first-use":"the first one", "pre-restore":"kept before a restore", manual:"you made this one", daily:"daily"})[b.reason] || b.reason || "", size:Number(b.attachments || 0) + " photos"}));
     else if (DESKTOP) list = (await invoke("db_backups")).map(b => ({name:b.name, when:b.modified ? whenText(Number(b.modified) * 1000) : b.name, note:/^before-restore/.test(b.name) ? "kept before a restore" : "", size:sizeText(b.bytes)}));
     else { const raw = localStorage.getItem(BEFORE_KEY); list = raw ? [{name:BEFORE_KEY, when:"The one from before the last import", note:"", size:sizeText(raw.length)}] : []; }
   } catch(e){ toast("Could not read the earlier copies: " + e, {kind:"bad", ms:9000}); return; }

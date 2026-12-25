@@ -1,5 +1,6 @@
 # Compiles and tests the desktop shell on a work branch, without building an
-# installer or publishing anything. Push to a branch named ci/<anything>.
+# installer or publishing anything. Push to a branch named ci/<anything>, or
+# open a pull request.
 #
 # Failures are also written out as annotations, which are visible on the
 # public run page without signing in.
@@ -8,7 +9,11 @@ name: Desktop shell check
 on:
   push:
     branches: ['ci/**']
+  pull_request:
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   check:
@@ -117,7 +122,9 @@ jobs:
           Get-Content sync-page.log | Where-Object { $_ -match 'FAIL|measured|ALL SHOP|stopped|Error' } | Select-Object -First 20 | ForEach-Object { Write-Output ("::notice title=Shop Sync page::" + ($_.Trim() -replace '::', ': :')) }
           if ($code -ne 0) { exit $code }
           if (Test-Path testmaint.cjs) { node testmaint.cjs; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } }
-          foreach ($t in 'testvinscan','testphone','testjobparts','testoffline','testvinlive','testintake','testticketphotos') {
+          # a new suite named test211<area>.cjs is picked up by itself
+          $new = @(Get-ChildItem test211*.cjs | Sort-Object Name | ForEach-Object { $_.BaseName })
+          foreach ($t in @('testvinscan','testphone','testjobparts','testoffline','testvinlive','testintake','testticketphotos') + $new) {
             node "$t.cjs" 2>&1 | Tee-Object -FilePath "$t.log"
             $code = $LASTEXITCODE
             Get-Content "$t.log" | Where-Object { $_ -match 'FAIL|measured|ms$|ALL ' } | Select-Object -First 20 | ForEach-Object { Write-Output ("::notice title=$t::" + ($_.Trim() -replace '::', ': :')) }
