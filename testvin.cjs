@@ -334,37 +334,49 @@ async function stubFetch(page, mode, payload) {
     JSON.stringify(results.rateChange));
 
   /* ---- 13 + 16. an override is allowed, but never anonymous ---- */
-  results.override = await page.evaluate(() => {
+  results.override = await page.evaluate(async () => {
     const row = SEED.find(r => r.bill === 'H' && r.hrs > 0);
     const seedHoursBefore = row.hrs;
     db.settings.requireOverrideReason = true;
     db.settings.managerPin = '';
 
+    /* the one form the override asks on: fill what is on it, press the button,
+       and say what the form complained about if it stayed open */
+    const answer = async v => {
+      Object.keys(v).forEach(k => { const el = document.querySelector('#af_' + k); if (el) el.value = v[k]; });
+      const has = !!document.querySelector('#af_reason') && !!document.querySelector('#af_who');
+      document.querySelector('.askform form').requestSubmit();
+      await new Promise(r => setTimeout(r, 20));
+      const open = document.querySelector('.askform');
+      const said = open ? open.querySelector('.aferr').textContent : '';
+      if (open) open.querySelector('.afcancel').click();
+      await new Promise(r => setTimeout(r, 20));
+      return { has, said };
+    };
+
     /* refusing to give a reason changes nothing */
-    const realPrompt = window.prompt;
-    window.prompt = q => /reason/i.test(q) ? null : (/hours|price/i.test(q) ? '9' : 'Zack');
     overrideSeed(row.id);
-    const afterRefusal = !!db.catalog.overrides[row.id];
+    const refusal = await answer({ value: '9', who: 'Zack', reason: '' });
+    const afterRefusal = !!db.catalog.overrides[row.id] || !refusal.has || !/reason/i.test(refusal.said);
 
     /* giving a name and a reason records both */
-    window.prompt = q => /reason/i.test(q) ? 'Customer supplied their own parts' : (/who/i.test(q) ? 'Zack' : '9');
     overrideSeed(row.id);
+    await answer({ value: '9', who: 'Zack', reason: 'Customer supplied their own parts' });
     const ov = db.catalog.overrides[row.id];
     const entry = db.audit[db.audit.length - 1];
 
     /* the wrong PIN is refused outright */
     db.settings.managerPin = '4242';
-    window.prompt = q => /PIN/i.test(q) ? '0000' : (/reason/i.test(q) ? 'sneaky' : (/who/i.test(q) ? 'Nobody' : '1'));
     const row2 = SEED.filter(r => r.bill === 'H' && r.id !== row.id)[0];
     overrideSeed(row2.id);
-    const blockedByPin = !db.catalog.overrides[row2.id];
+    const badPin = await answer({ value: '1', who: 'Nobody', reason: 'sneaky', pin: '0000' });
+    const blockedByPin = !db.catalog.overrides[row2.id] && /PIN/.test(badPin.said);
 
     /* the right PIN goes through */
-    window.prompt = q => /PIN/i.test(q) ? '4242' : (/reason/i.test(q) ? 'approved by manager' : (/who/i.test(q) ? 'Zack' : '1'));
     overrideSeed(row2.id);
+    await answer({ value: '1', who: 'Zack', reason: 'approved by manager', pin: '4242' });
     const allowedWithPin = !!db.catalog.overrides[row2.id];
 
-    window.prompt = realPrompt;
     db.settings.managerPin = '';
     return {
       afterRefusal, blockedByPin, allowedWithPin,

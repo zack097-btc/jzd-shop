@@ -462,6 +462,41 @@
   .linemeta select,.linemeta input{padding:2px 7px!important;line-height:1.3;min-height:28px}
   :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   @media print{#toasts,.askform{display:none!important}}
+  /* ---------- front office (customers, schedule, search, settings) ---------- */
+  .fr-link{color:var(--ink);text-decoration:underline;text-underline-offset:3px;text-decoration-color:#b5b5ba}.fr-link:hover{color:var(--accent);text-decoration-color:currentColor}
+  .fr-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:4px;overflow:hidden;margin-bottom:14px}
+  .fr-stats>div{background:#fff;padding:10px 14px}.fr-stats span{display:block;font-size:12px;color:var(--muted)}.fr-stats b{font-size:19px}.fr-stats .owes b{color:var(--bad)}
+  .fr-arch{color:var(--muted)}.fr-arch td{background:#fafaf9}.fr-tag{display:inline-block;font-size:11px;border:1px solid var(--line);border-radius:3px;padding:0 6px;color:var(--muted);margin-left:6px;font-weight:400}
+  .fr-check{display:inline-flex;gap:6px;align-items:center;margin:0;font:inherit;font-size:13px;letter-spacing:0;color:var(--muted);cursor:pointer}.fr-check input{width:auto}
+  .fr-acts{white-space:nowrap}.fr-acts button+button{margin-left:4px}
+  .fr-keeps{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fr-keep{border:1px solid var(--line);border-radius:4px;padding:10px;font:inherit;letter-spacing:0;color:var(--ink);cursor:pointer;margin:0}.fr-keep input{width:auto}.fr-keep.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}.fr-keep span{display:block;font-size:12px;color:var(--muted);margin-top:3px}
+  .fr-plan{margin:0;padding-left:18px}.fr-plan li{margin:4px 0}
+  .fr-slot{display:grid;grid-template-columns:58px 1fr;gap:10px;border-top:1px solid var(--line);padding:4px 0;align-items:start}.fr-hour{font-size:12.5px;color:var(--muted);text-align:right;padding-top:6px}
+  .fr-in .appt{margin:2px 0 4px}.fr-book{display:flex;gap:14px;width:100%;text-align:left;background:transparent;border-color:transparent;color:transparent;padding:5px 10px;min-height:32px}.fr-book b{color:#a5a5aa;font-weight:400}.fr-book i{font-style:normal;font-size:12.5px;color:var(--muted)}
+  .fr-book:hover,.fr-book:focus-visible{color:var(--ink);background:#f3f3f1;border-color:var(--line)}
+  .fr-day{cursor:pointer}.fr-day:hover{background:#fafaf9}.fr-dayname{display:flex;justify-content:space-between;width:100%;background:transparent;border:none;padding:0 0 5px;font-size:12px;font-weight:700;color:var(--ink)}.fr-dayname .caphint{font-size:10.5px;font-weight:400}.fr-dayname:hover{background:transparent;color:var(--accent)}
+  .fr-month{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.fr-month .daycol{min-height:92px;padding:5px}.fr-dow{font-size:12px;color:var(--muted);padding:0 5px}.fr-out{opacity:.5}.fr-one{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:2px!important}.fr-more{border:none;background:transparent;padding:0 4px;font-size:11.5px;color:var(--muted)}
+  .fr-off{text-decoration:line-through;opacity:.65}
+  .appt{border-left-color:#8a8a90;border-radius:4px}.daycol,.daycol .mini{border-radius:4px}.daycol .mini{background:#f0f0ee}.daycol .mini:hover{background:#e4e4e1}
+  .st-Scheduled{background:#eceff3;color:#4a5663}.st-Confirmed,.st-Arrived{background:#dff3e6;color:#0f6b3a}.st-InShop{background:#fdf0dc;color:#8a5200}.st-NoShow{background:#fbe3e0;color:#a3291b}
+  #quickBtn{background:transparent;border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:3px;padding:6px 8px;font-family:var(--mono);font-size:10.5px;display:flex;gap:6px;align-items:center;white-space:nowrap}#quickBtn:hover{background:rgba(255,255,255,.12)}
+  body.phone #quickBtn{display:none}
+  #quickOverlay,#keysOverlay{z-index:65;padding-top:9vh}#quickOverlay .sheet{max-width:640px;padding:14px}#qkIn{font-size:17px;padding:11px 12px}#qkList{max-height:52vh;overflow:auto;margin:8px 0}
+  .fr-hit{display:grid;grid-template-columns:76px auto 1fr;gap:10px;align-items:baseline;padding:8px 10px;border-radius:4px;cursor:pointer}.fr-hit b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:300px}.fr-hit .muted{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fr-hit:hover{background:#f3f3f1}.fr-hit.on{background:var(--ink);color:#fff}.fr-hit.on .muted,.fr-hit.on .fr-kind{color:#c9c9cd}.fr-kind{font-size:12px;color:var(--muted)}
+  .fr-keys{display:flex;gap:16px;font-size:12px;color:var(--muted)}kbd{font-family:var(--mono);font-size:11.5px;border:1px solid var(--line);border-bottom-width:2px;border-radius:3px;padding:1px 6px;margin-right:3px;background:#fff;color:var(--ink)}.fr-keytab td:first-child{width:180px}
+  .fr-choices{display:flex;flex-direction:column;gap:8px}.fr-choices button{text-align:left;padding:11px 13px}
+  .setwrap{display:grid;grid-template-columns:168px minmax(0,1fr);gap:20px;align-items:start}.setidx{position:sticky;top:74px;display:flex;flex-direction:column;gap:1px;margin:0}
+  .setidx button{text-align:left;background:transparent;border:none;border-left:3px solid var(--line);border-radius:0;padding:7px 11px;font:inherit;font-size:13px;letter-spacing:0;text-transform:none;color:var(--muted);white-space:normal}.setidx button:hover{color:var(--ink);background:#e9e9e6}.setidx button.on{border-left-color:var(--accent);background:transparent;color:var(--ink);font-weight:700}
+  #setBody .card{scroll-margin-top:70px}#setBody .card h3:first-child{margin-top:0}
+  #setBar{position:sticky;bottom:12px;z-index:16;background:var(--ink);color:#fff;border-radius:4px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 22px rgba(0,0,0,.28)}#setBar[hidden]{display:none}
+  .fr-price{border:1px solid var(--line);border-radius:4px;padding:10px 12px;margin-top:12px;max-width:520px}.fr-price .totrow span i{font-style:normal;color:var(--muted);font-size:12px;margin-left:6px}
+  .askform textarea{min-height:104px}
+  .fr-hint{font-size:11.5px;color:var(--muted);margin-top:3px}
+  tr.clk:focus-visible,.jobrow:focus-visible,.appt:focus-visible{outline-offset:-2px}
+  .st-InProgress,.js-InProgress,.js-Diagnosing{color:#8a5200}.st-Approved,.js-QCRequired{color:#1a56b8}.running{color:#8a5200}.sbtn.on.is-mon,.bigbtn.amber{background:#a35f00;border-color:#8a5200}
+  @media (max-width:900px){.setwrap{grid-template-columns:minmax(0,1fr)}.setidx{flex-direction:row;overflow-x:auto;top:54px;background:var(--bg);z-index:14}.setidx button{white-space:nowrap;border-left:none;border-bottom:3px solid var(--line)}.setidx button.on{border-bottom-color:var(--accent)}.fr-keeps{grid-template-columns:1fr}}
+  @media (max-width:1420px){body:not(.phone) header{gap:9px;padding:0 12px}body:not(.phone) header>*{flex:none}header #nav{margin-left:0;gap:0;flex:0 1 auto!important;min-width:0;overflow-x:auto;scrollbar-width:none}header>.grow{flex:1 1 0!important}nav button{padding:8px 7px;letter-spacing:.02em}}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
@@ -475,10 +510,11 @@
     <button data-view="customers">Customers</button>
     <button data-view="vehicles">Vehicles</button>
     <button data-view="parts">Parts</button>
-    <button data-view="services">Services</button>
-    <button data-view="catalog">Catalog</button>
+    <button data-view="services" title="Ready-made jobs with hours or menu prices">Services</button>
+    <button data-view="catalog" title="Your own labor and part lines, saved to reuse">Saved lines</button>
     <button data-view="settings">Settings</button>
   </nav>
+  <button id="quickBtn" title="Search or go anywhere (Ctrl K)" aria-label="Search or go anywhere"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.8"/><path d="M10.2 10.2 15 15"/></svg>Search</button>
   <div class="grow"></div>
   <!-- The old app never said whether anything had been written. This does,
        every time, so a save that is not happening is visible immediately. -->
@@ -788,9 +824,9 @@ if (/(^|\.)github\.io$/i.test(location.hostname) && !(window.__TAURI__ && window
   document.body.innerHTML =
     '<div style="max-width:640px;margin:14vh auto;padding:0 22px">'
   + '<div style="font:800 20px/1.3 Segoe UI,-apple-system,Roboto,Helvetica,Arial,sans-serif;color:#1c2530">'
-  + 'JZD <span style="color:#1f6feb">Inc.</span> &mdash; Shop Manager</div>'
+  + 'Werksform OS by JZD Inc.</div>'
   + '<p style="font:15px/1.6 Segoe UI,-apple-system,Roboto,Helvetica,Arial,sans-serif;color:#1c2530;margin-top:18px">'
-  + 'This web version has been retired. Shop Manager is a Windows program now, and it keeps your '
+  + 'This web version has been retired. Werksform OS is a Windows program now, and it keeps your '
   + 'customers, vehicles, work orders and catalogues in a real file on your own machine &mdash; written '
   + 'and read back on every change, with a copy of the previous book kept before each one.</p>'
   + '<p style="font:15px/1.6 Segoe UI,-apple-system,Roboto,Helvetica,Arial,sans-serif;color:#1c2530">'
@@ -801,7 +837,7 @@ if (/(^|\.)github\.io$/i.test(location.hostname) && !(window.__TAURI__ && window
   + 'Anything you entered in this browser is still in this browser and is not lost. Export it from the '
   + 'old page if you still have it open, then use Settings &#9654; Import backup in the installed app.</p>'
   + '</div>';
-  document.title = 'JZD Inc. — Shop Manager has moved';
+  document.title = 'Werksform OS has moved';
   /* Remove the installed app shell so a cached copy of the old shop cannot
      keep answering offline after Pages is switched off. */
   if ('serviceWorker' in navigator) {
@@ -1077,7 +1113,7 @@ function askForm(cfg){
         f.type === "textarea" ? `<textarea id="${id}" placeholder="${esc(f.placeholder||"")}">${esc(v)}</textarea>` :
         f.type === "select" ? `<select id="${id}">${(f.options||[]).map(opt).map(x=>`<option value="${esc(x.value)}" ${String(x.value)===String(v)?"selected":""}>${esc(x.label)}</option>`).join("")}</select>` :
         f.type === "pick" ? `<div class="afpick" id="${id}" role="radiogroup" aria-label="${esc(f.label)}">${(f.options||[]).map(opt).map(x=>`<button type="button" role="radio" aria-checked="${String(x.value)===String(v)}" data-v="${esc(x.value)}" class="${String(x.value)===String(v)?"on":""}">${esc(x.label)}</button>`).join("")}</div>` :
-        `<input id="${id}" type="${f.type==="date"?"date":"text"}" ${f.type==="money"||f.type==="number"?'inputmode="decimal"':""} ${f.list?`list="${esc(f.list)}"`:""} value="${esc(v)}" placeholder="${esc(f.placeholder||"")}" autocomplete="off">`;
+        `<input id="${id}" type="${f.type==="date"||f.type==="time"?f.type:"text"}" ${f.type==="money"||f.type==="number"?'inputmode="decimal"':""} ${f.list?`list="${esc(f.list)}"`:""} value="${esc(v)}" placeholder="${esc(f.placeholder||"")}" autocomplete="off">`;
       return `<label for="${id}">${esc(f.label)}${f.required?" *":""}</label>${field}${f.hint?`<div class="afhint">${esc(f.hint)}</div>`:""}`;
     };
     ov.innerHTML = `<form class="sheet" style="max-width:${cfg.width||460}px" role="dialog" aria-modal="true" aria-label="${esc(cfg.title||"")}">
@@ -5541,7 +5577,7 @@ function recordPastService(vehicleId, itemId){
 function floorSettingsCard(){
   const s = db.settings;
   return `<div class="card"><h3 style="margin-top:0">Shop floor</h3>
-    <div class="toolbar" style="margin-bottom:6px"><b>Bays</b><div class="grow"></div><button class="sm primary" onclick="addBay()">+ Add bay</button></div>
+    <div class="toolbar" style="margin-bottom:6px"><b>Bays</b><div class="grow"></div><button class="sm" onclick="addBay()">+ Add bay</button></div>
     <div class="flags">${(s.bays || []).map((b, i) => `<span class="flag on">${esc(b)} <button class="x" style="height:18px;width:18px;line-height:1" onclick="delBay(${i})">✕</button></span>`).join("") || `<span class="muted">No bays.</span>`}</div>
     <div class="row" style="margin-top:10px">
       <div><label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="fs_qc" style="width:auto" ${s.qcRequired !== false ? "checked" : ""}> Completed jobs go to quality control</label>
@@ -5553,16 +5589,17 @@ function floorSettingsCard(){
     <h3 style="margin:14px 0 4px">Maintenance intervals</h3>
     <div class="muted" style="font-size:12px">Blank means not set. These are your shop's intervals, not a manufacturer schedule. “Matches” is the wording on a job that counts as this service.</div>
     <table><thead><tr><th>Service</th><th>Miles</th><th>Months</th><th>Matches jobs containing</th><th></th></tr></thead><tbody>
-    ${(s.maintItems || []).map((m, i) => `<tr><td><input id="mi_name_${i}" value="${esc(m.name)}"></td><td><input id="mi_miles_${i}" value="${esc(m.miles == null ? "" : m.miles)}" inputmode="numeric" style="max-width:100px"></td>
+    ${(s.maintItems || []).map((m, i) => `<tr data-mi="${esc(m.id||i)}"><td><input id="mi_name_${i}" value="${esc(m.name)}"></td><td><input id="mi_miles_${i}" value="${esc(m.miles == null ? "" : m.miles)}" inputmode="numeric" style="max-width:100px"></td>
       <td><input id="mi_months_${i}" value="${esc(m.months == null ? "" : m.months)}" inputmode="numeric" style="max-width:80px"></td><td><input id="mi_match_${i}" value="${esc(m.match || "")}"></td>
       <td><button class="x" onclick="delMaintItem(${i})">✕</button></td></tr>`).join("")}</tbody></table>
-    <div class="toolbar" style="margin-top:10px"><button class="sm" onclick="addMaintItem()">+ Service</button><div class="grow"></div><button class="sm green" onclick="saveFloorSettings()">Save shop floor settings</button></div></div>`;
+    <div class="toolbar" style="margin-top:10px"><button class="sm" onclick="addMaintItem()">+ Service</button></div></div>`;
 }
-function addBay(){ const n = prompt("Bay or resource name:", ""); if (n == null || !n.trim()) return; if ((db.settings.bays || []).indexOf(n.trim()) < 0) db.settings.bays.push(n.trim()); save(); render(); }
-function delBay(i){
+async function addBay(){ const r = await askForm({title:"Add a bay", fields:[{key:"name", label:"Bay or resource name", required:true}], ok:"Add", validate:v => (db.settings.bays || []).indexOf(v.name) >= 0 ? v.name + " is already on the list." : ""}); if (!r) return; (db.settings.bays = db.settings.bays || []).push(r.name); save(); render(); toast(r.name + " added."); }
+async function delBay(i){
   const b = db.settings.bays[i];
-  if (bayOccupants(b).length && !confirm(b + " has a vehicle in it. Remove the bay anyway? The vehicle keeps its record.")) return;
+  if (bayOccupants(b).length && !await askConfirm("Remove " + b + "?", "There is a vehicle in it. The vehicle keeps its record.", "Remove", true)) return;
   db.settings.bays.splice(i, 1); save(); render();
+  toast(b + " removed.", {action:"Undo", onAction:() => { db.settings.bays.splice(i, 0, b); save(); render(); }});
 }
 function readMaintItems(){
   (db.settings.maintItems || []).forEach((m, i) => {
@@ -5573,13 +5610,13 @@ function readMaintItems(){
 }
 function addMaintItem(){ readMaintItems(); db.settings.maintItems.push({id:uid("mt"), name:"New service", match:"", miles:null, months:null, active:true}); save(); render(); }
 function delMaintItem(i){ readMaintItems(); db.settings.maintItems.splice(i, 1); save(); render(); }
-function saveFloorSettings(){
+function saveFloorSettings(quiet){
   readMaintItems();
   db.settings.qcRequired = $("#fs_qc").checked;
   db.settings.timerWarnHours = Number($("#fs_timer").value) || 10;
   db.settings.dueSoonMiles = Number($("#fs_soonMi").value) || 1000;
   db.settings.dueSoonDays = Number($("#fs_soonDays").value) || 30;
-  save(); render(); alert("Shop floor settings saved.");
+  save(); settingsDrop = "fs_"; render(); if (quiet !== true) toast("Shop floor settings saved.");
 }
 
 
@@ -9781,6 +9818,274 @@ function moveVehicle(vehicleId, toCustomerId){
   save();
 }
 
+/* ---------- front office: archive, delete, merge ----------
+   A customer or a car with history is never deleted: the old tickets still
+   have to say whose car it was. It is archived instead, which only takes it
+   out of the lists and pickers. `archived:true` is written when it is set and
+   removed again when it is restored, so an ordinary record never carries it. */
+function byLabel(a, b){ return customerLabel(a).localeCompare(customerLabel(b), undefined, {sensitivity:"base", numeric:true}); }
+/* keepId: whatever a form is already pointing at stays in its picker */
+function activeCustomers(keepId){ return vals(db.customers).filter(c => !c.archived || c.id === keepId).sort(byLabel); }
+function vehicleArchived(v){ return !!(v && (v.archived || (db.customers[v.customerId] || {}).archived)); }
+function activeVehicles(keepId){ return vals(db.vehicles).filter(v => !vehicleArchived(v) || v.id === keepId); }
+
+/* Every record anywhere in the book that points at this customer or vehicle.
+   It walks the whole book instead of a list of names, so something added to
+   the book later is still found here. */
+function recordsFor(field, id){
+  const out = [];
+  if (!id) return out;
+  const look = (name, list) => list.forEach(r => { if (r && typeof r === "object" && r[field] === id) out.push({name, rec:r}); });
+  Object.keys(db).forEach(name => {
+    if (["settings","catalog","vinCache","audit"].indexOf(name) >= 0 || !db[name] || typeof db[name] !== "object") return;
+    look(name, vals(db[name]));
+    vals(db[name]).forEach(x => { if (Array.isArray(x)) look(name, x); });   /* maintenance.records, oemMaint.history */
+  });
+  return out;
+}
+/* What would be left pointing at nothing. A booking that never happened is not history. */
+function vehicleHistory(id){
+  return recordsFor("vehicleId", id).filter(x => x.name !== "appointments" || x.rec.orderId)
+    .concat(vals(db.attachments).filter(a => a.ctx === "vehicle" && a.ctxId === id && a.vehicleId !== id).map(rec => ({name:"attachments", rec})));
+}
+function customerHistory(id){
+  return recordsFor("customerId", id).filter(x => x.name !== "vehicles" && (x.name !== "appointments" || x.rec.orderId));
+}
+const RECORD_WORDS = {orders:["ticket","tickets"], vehicles:["vehicle","vehicles"], appointments:["appointment","appointments"],
+  inspections:["inspection","inspections"], recommendations:["recommendation","recommendations"], attachments:["photo or file","photos or files"]};
+function countWords(list){
+  const n = {}; list.forEach(x => { const k = RECORD_WORDS[x.name] ? x.name : "other"; n[k] = (n[k] || 0) + 1; });
+  return Object.keys(RECORD_WORDS).concat("other").filter(k => n[k])
+    .map(k => n[k] + " " + (k === "other" ? "other record" + (n[k] === 1 ? "" : "s") : RECORD_WORDS[k][n[k] === 1 ? 0 : 1])).join(", ");
+}
+function setArchived(store, id, on){
+  const r = db[store][id]; if (!r) return;
+  if (on) r.archived = true; else delete r.archived;
+  const name = store === "customers" ? customerLabel(r) : vehLabel(id);
+  audit(on ? "archive" : "restore", name, "", "", db.settings.lastTech || "shop", on ? "archived" : "restored from the archive");
+  save(); render();
+  toast(on ? name + " archived. Old tickets still show it." : name + " is back in the lists.",
+        on ? {action:"Undo", onAction:() => setArchived(store, id, false)} : null);
+}
+async function archiveCustomer(id){
+  const open = vals(db.orders).filter(o => o.customerId === id && !isDead(o) && canonStatus(o.status) !== "Paid / Closed").length;
+  const booked = apptsFor({customerId:id}).filter(a => APPT_OPEN.indexOf(a.status) >= 0 && a.date >= todayStr() && !a.orderId).length;
+  if ((open || booked) && !await askConfirm("Archive " + custName(id) + "?",
+    "They still have " + [open ? open + " open ticket" + (open === 1 ? "" : "s") : "", booked ? booked + " upcoming appointment" + (booked === 1 ? "" : "s") : ""].filter(Boolean).join(" and ") + ". Those stay where they are.", "Archive")) return;
+  closeRec(); setArchived("customers", id, true);
+}
+/* Takes records out and hands back what it takes to put them back. */
+function removeRecords(list, said){
+  const kept = list.map(([store, id]) => [store, id, JSON.stringify(db[store][id])]);
+  list.forEach(([store, id]) => { delete db[store][id]; });
+  audit("delete", said, "", "", db.settings.lastTech || "shop", "deleted: " + said);
+  save(); closeRec(); render();
+  toast(said + " deleted.", {action:"Undo", onAction:() => { kept.forEach(([store, id, was]) => { db[store][id] = JSON.parse(was); });
+    audit("delete-undone", said, "", "", db.settings.lastTech || "shop", "put back"); save(); render(); }});
+}
+async function delCustomer(id){
+  if (!db.customers[id]) return;
+  const name = custName(id), hist = customerHistory(id), vs = vehiclesOf(id);
+  const carHist = vs.filter(v => vehicleHistory(v.id).length);
+  if (hist.length || carHist.length){
+    const what = hist.length ? countWords(hist) : carHist.map(v => vehLabel(v.id)).slice(0, 3).join(", ") + " with service history";
+    if (db.customers[id].archived) return void await askConfirm(name + " can't be deleted", "They have " + what + ". They are already archived, so they stay out of the lists.", "OK");
+    if (await askConfirm(name + " can't be deleted", "They have " + what + ", and those records need to keep their customer. Archive instead: out of the lists and pickers, still on the old tickets, and you can bring them back.", "Archive")) archiveCustomer(id);
+    return;
+  }
+  const appts = apptsFor({customerId:id});
+  const also = countWords(vs.map(() => ({name:"vehicles"})).concat(appts.map(() => ({name:"appointments"}))));
+  if (also && !await askConfirm("Delete " + name + "?", "This also deletes their " + also + ". There are no tickets.", "Delete", true)) return;
+  removeRecords([["customers", id]].concat(vs.map(v => ["vehicles", v.id]), appts.map(a => ["appointments", a.id])), name);
+}
+async function delVehicle(id){
+  if (!db.vehicles[id]) return;
+  const hist = vehicleHistory(id), name = vehLabel(id);
+  if (hist.length){
+    if (db.vehicles[id].archived) return void await askConfirm(name + " can't be deleted", "It has " + countWords(hist) + ". It is already archived, so it stays out of the lists.", "OK");
+    if (await askConfirm(name + " can't be deleted", "It has " + countWords(hist) + ". Archive instead: out of the lists and pickers, history kept, and you can bring it back.", "Archive")){ closeRec(); setArchived("vehicles", id, true); }
+    return;
+  }
+  const appts = apptsFor({vehicleId:id});
+  if (appts.length && !await askConfirm("Delete " + name + "?", "This also deletes its " + countWords(appts.map(() => ({name:"appointments"}))) + ". There are no tickets.", "Delete", true)) return;
+  removeRecords([["vehicles", id]].concat(appts.map(a => ["appointments", a.id])), name);
+}
+
+/* Merging. A person picks both records and which one stays, and sees what will
+   move before anything does. Only blanks are filled: where the two disagree
+   the kept record wins, and what was not carried over is written in the audit. */
+function splitOldName(c){
+  if (!c.first && !c.last && !c.company && c.name){
+    const bits = String(c.name).trim().split(/\s+/);
+    c.first = bits.shift() || ""; c.last = bits.join(" ");
+  }
+  return c;
+}
+const MERGE_LABEL = {phone:"Phone", phone2:"Other phone", email:"Email", address:"Address", company:"Business name", notes:"Notes", contactBy:"Prefers", person:"Name", first:"First name", last:"Last name", city:"City", state:"State", zip:"ZIP"};
+function mergePlan(keepId, dropId){
+  const copy = id => splitOldName(shapeCustomer(JSON.parse(JSON.stringify(db.customers[id]))));
+  const keep = copy(keepId), drop = copy(dropId), fill = {}, lost = [];
+  const blank = v => v == null || v === "" || v === "No preference";
+  const same = (a, b) => typeof a === "object" || typeof b === "object" ? JSON.stringify(a) === JSON.stringify(b) : String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
+  const differ = (k, from, to) => lost.push({key:k, label:MERGE_LABEL[k] || k, from, to});
+  /* a name, a phone list and an address each only make sense as a whole */
+  const person = c => [c.first, c.last].filter(Boolean).join(" ");
+  if (person(drop)){ if (!person(keep)){ fill.first = drop.first; fill.last = drop.last; } else if (!same(person(keep), person(drop))) differ("person", person(drop), person(keep)); }
+  const have = [keep.phone, keep.phone2].map(digits).filter(Boolean);
+  [drop.phone, drop.phone2].forEach(p => {
+    if (!p || have.indexOf(digits(p)) >= 0) return;
+    const slot = blank(keep.phone) && !fill.phone ? "phone" : blank(keep.phone2) && !fill.phone2 ? "phone2" : "";
+    if (slot) fill[slot] = p; else differ("phone", p, keep.phone);
+    have.push(digits(p));
+  });
+  const ADDR = ["address","city","state","zip"], line = c => ADDR.map(k => c[k]).filter(Boolean).join(" ");
+  if (line(drop) && ADDR.every(k => blank(keep[k]) || same(keep[k], drop[k]))) ADDR.forEach(k => { if (blank(keep[k]) && !blank(drop[k])) fill[k] = drop[k]; });
+  else if (line(drop) && !same(line(keep), line(drop))) differ("address", line(drop), line(keep));
+  Object.keys(drop).forEach(k => {
+    if (["id","name","first","last","phone","phone2","createdAt","updatedAt","archived"].concat(ADDR).indexOf(k) >= 0 || blank(drop[k])) return;
+    if (blank(keep[k])) fill[k] = drop[k]; else if (!same(keep[k], drop[k])) differ(k, drop[k], keep[k]);
+  });
+  const moves = recordsFor("customerId", dropId);
+  const recs = [].concat(...moves.filter(x => x.name === "vehicles").map(x => vals(db.recommendations).filter(r => r.vehicleId === x.rec.id).map(rec => ({name:"recommendations", rec}))));
+  return {keep, drop, fill, lost, moves, recs};
+}
+function mergeCustomers(keepId, dropId){
+  if (keepId === dropId || !db.customers[keepId] || !db.customers[dropId]) return null;
+  const p = mergePlan(keepId, dropId);
+  const undo = {keep:JSON.stringify(db.customers[keepId]), drop:JSON.stringify(db.customers[dropId]), ids:p.moves.map(x => x.rec.id)};
+  p.moves.forEach(x => { x.rec.customerId = keepId; });
+  const c = saveCustomer(Object.assign(p.keep, p.fill));
+  delete db.customers[dropId];
+  audit("customer-merge", customerLabel(c), customerLabel(p.drop) + (p.drop.phone ? " · " + p.drop.phone : ""), customerLabel(c), db.settings.lastTech || "shop",
+    "merged; moved " + (countWords(p.moves) || "nothing") + (p.lost.length ? "; not carried over: " + p.lost.map(x => x.label + " " + (typeof x.from === "object" ? JSON.stringify(x.from) : x.from)).join(", ") : ""));
+  if (detailCust === dropId) detailCust = keepId;
+  save();
+  return Object.assign(undo, {keepId, dropId, plan:p});
+}
+function undoMerge(u){
+  db.customers[u.dropId] = JSON.parse(u.drop); db.customers[u.keepId] = JSON.parse(u.keep);
+  recordsFor("customerId", u.keepId).forEach(x => { if (u.ids.indexOf(x.rec.id) >= 0) x.rec.customerId = u.dropId; });
+  audit("customer-merge-undone", custName(u.keepId), "", custName(u.dropId), db.settings.lastTech || "shop", "the two records are separate again");
+  save(); render();
+}
+function mergeDialog(id, otherId){
+  const st = {a:id, b:otherId || "", keep:""};
+  const likely = findDuplicateCustomers(db.customers[id]);
+  const draw = () => {
+    const opt = c => `<option value="${c.id}" ${c.id === st.b ? "selected" : ""}>${esc(customerLabel(c))}${c.phone ? " · " + esc(c.phone) : ""}${c.archived ? " (archived)" : ""}</option>`;
+    const rest = vals(db.customers).filter(c => c.id !== id && !likely.some(d => d.customer.id === c.id)).sort(byLabel);
+    if (st.b && !st.keep) st.keep = recordsFor("customerId", st.b).length > recordsFor("customerId", st.a).length ? st.b : st.a;
+    const p = st.b ? mergePlan(st.keep, st.keep === st.a ? st.b : st.a) : null;
+    const card = cid => { const c = db.customers[cid], r = recordsFor("customerId", cid);
+      return `<label class="fr-keep ${st.keep === cid ? "on" : ""}"><input type="radio" name="fr_keep" value="${cid}" ${st.keep === cid ? "checked" : ""}> <b>${esc(customerLabel(c))}</b>
+        <span>${esc([c.phone, c.email].filter(Boolean).join(" · ") || "no phone or email")}</span><span>${esc(countWords(r) || "nothing attached")}</span></label>`; };
+    $("#recSheet").innerHTML = `<div class="sheet-head"><h2>Merge customers</h2><div class="grow"></div><button onclick="closeRec()">Close</button></div>
+      <p class="muted" style="margin-top:0">For one person who is in the book twice. Pick the other record, then the one to keep.</p>
+      <label for="fr_other">The other record</label><select id="fr_other"><option value="">— select —</option>
+        ${likely.length ? `<optgroup label="Looks like the same person">${likely.map(d => opt(d.customer)).join("")}</optgroup>` : ""}<optgroup label="Everyone else">${rest.map(opt).join("")}</optgroup></select>
+      ${p ? `<h3 style="margin:14px 0 4px">Keep which one?</h3><div class="fr-keeps">${card(st.a)}${card(st.b)}</div>
+      <h3 style="margin:14px 0 4px">What will happen</h3><ul class="fr-plan">
+        <li>${p.moves.length ? `<b>${esc(countWords(p.moves))}</b> move${p.moves.length === 1 ? "s" : ""} to <b>${esc(customerLabel(p.keep))}</b>${p.recs.length ? `, with ${esc(countWords(p.recs))} on those vehicles` : ""}.` : "The other record has nothing attached to it."}</li>
+        ${Object.keys(p.fill).length ? `<li>Blanks filled in: ${esc(Object.keys(p.fill).filter(k => p.fill[k]).map(k => (MERGE_LABEL[k] || k) + " " + (typeof p.fill[k] === "object" ? "details" : p.fill[k])).join(", "))}</li>` : ""}
+        ${p.lost.map(x => `<li>${esc(x.label)}: stays <b>${esc(x.to)}</b>. <span class="muted">Not carried over: ${esc(typeof x.from === "object" ? JSON.stringify(x.from) : x.from)}</span></li>`).join("")}
+        <li>The record for <b>${esc(customerLabel(p.drop))}</b> goes away. Ticket numbers and amounts do not change.</li></ul>
+      <div class="toolbar" style="margin:14px 0 0"><div class="grow"></div><button class="primary" id="fr_merge">Merge into ${esc(customerLabel(p.keep))}</button></div>` : ""}`;
+    $("#fr_other").onchange = e => { st.b = e.target.value; st.keep = ""; draw(); };
+    $("#recSheet").querySelectorAll("[name=fr_keep]").forEach(r => r.onchange = () => { st.keep = r.value; draw(); });
+    const go1 = $("#fr_merge");
+    if (go1) go1.onclick = () => {
+      const u = mergeCustomers(st.keep, st.keep === st.a ? st.b : st.a); if (!u) return;
+      closeRec(); openCustomer(st.keep);
+      toast("Merged into " + custName(u.keepId) + ".", {action:"Undo", ms:15000, onAction:() => undoMerge(u)});
+    };
+  };
+  draw();
+  $("#recOverlay").classList.add("on");
+}
+async function changeOwner(vehicleId){
+  const v = db.vehicles[vehicleId]; if (!v) return;
+  const from = v.customerId || "";
+  const booked = apptsFor({vehicleId}).filter(a => APPT_OPEN.indexOf(a.status) >= 0 && !a.orderId && a.customerId === from);
+  const r = await askForm({title:"Change owner", intro:vehLabel(vehicleId) + " keeps its whole history. Tickets already written stay with " + (from ? custName(from) : "whoever they were written for") + ".",
+    fields:[{key:"to", label:"New owner", type:"select", required:true, options:[{value:"", label:"— select —"}].concat(activeCustomers().filter(c => c.id !== from).map(c => ({value:c.id, label:customerLabel(c) + (c.phone ? " · " + c.phone : "")})))}]
+      .concat(booked.length ? [{key:"appts", type:"checkbox", value:true, label:"Move the " + booked.length + " upcoming appointment" + (booked.length === 1 ? "" : "s") + " too"}] : []), ok:"Change owner"});
+  if (!r) return;
+  moveVehicle(vehicleId, r.to);
+  const moved = r.appts ? booked : [];
+  moved.forEach(a => { a.customerId = r.to; });
+  save(); render();
+  toast(vehLabel(vehicleId) + " now belongs to " + custName(r.to) + ".", {action:"Undo", onAction:() => { moveVehicle(vehicleId, from); moved.forEach(a => { a.customerId = from; }); save(); render(); }});
+}
+
+/* ---------- front office: phone numbers and reaching people ---------- */
+/* A US number is written one way. Anything else - a foreign number, a word, a
+   short number - is left exactly as typed, and an extension keeps its digits. */
+function formatPhone(s){
+  const raw = String(s || "").trim();
+  const m = /^(?:\+?1[\s.\-]*)?\(?([2-9]\d{2})\)?[\s.\-\/]*(\d{3})[\s.\-]*(\d{4})(?:[\s,]*(?:x|ext\.?|#)[\s.:]*(\d{1,6}))?$/i.exec(raw);
+  return m ? m[1] + "-" + m[2] + "-" + m[3] + (m[4] ? " x" + m[4] : "") : raw;
+}
+function wirePhones(ids){
+  ids.forEach(id => { const el = $("#" + id); if (el) el.addEventListener("blur", () => { if (el.value === el.defaultValue) return; const f = formatPhone(el.value); if (f !== el.value) el.value = f; }); });
+}
+function dialNumber(s){
+  const main = String(s || "").split(/\s*(?:x|ext\.?|#|,)\s*\d*$/i)[0], d = digits(main);
+  return /^\s*\+/.test(main) ? "+" + d : d.length === 10 ? "+1" + d : d.length === 11 && d[0] === "1" ? "+" + d : d;
+}
+function smsUrl(phone, body){ return "sms:" + dialNumber(phone) + (body ? "?&body=" + encodeURIComponent(body) : ""); }
+function mailUrl(email, subject, body){
+  const q = [subject ? "subject=" + encodeURIComponent(subject) : "", body ? "body=" + encodeURIComponent(body) : ""].filter(Boolean).join("&");
+  return "mailto:" + encodeURIComponent(String(email || "").trim()).replace(/%40/g, "@") + (q ? "?" + q : "");
+}
+function contactLinks(c){
+  const link = (url, text, copy) => `<a class="fr-link" href="${esc(url)}" data-contact="${esc(copy)}">${text}</a>`;
+  const ph = p => p ? `<div>${link("tel:" + dialNumber(p), esc(p), p)} ${link(smsUrl(p), "Text", p)}</div>` : "";
+  return (ph(c.phone) + ph(c.phone2) + (c.email ? `<div>${link(mailUrl(c.email), esc(c.email), c.email)}</div>` : "")) || `<div class="muted">No phone or email yet</div>`;
+}
+/* Opened the same way as a portal link. If this computer has nothing to open
+   it with, the number or the message goes on the clipboard instead. */
+async function openContactUrl(url, copy){
+  try {
+    if (window.__hubTestOpen) await window.__hubTestOpen(url);
+    else if (DESKTOP) await invoke("open_external", {url});
+    else { const a = document.createElement("a"); a.href = url; document.body.appendChild(a); a.click(); a.remove(); }
+    return true;
+  } catch(e){
+    const ok = await copyText(copy);
+    toast(ok ? "This computer couldn't open that, so it is copied. Paste it where you need it." : "This computer couldn't open that.", {kind:"warn", ms:7000});
+    return false;
+  }
+}
+/* capture: a link inside a clickable row must not also open the row */
+document.addEventListener("click", e => {
+  const a = e.target.closest && e.target.closest("a[data-contact]"); if (!a) return;
+  e.stopPropagation();
+  if (DESKTOP || window.__hubTestOpen){ e.preventDefault(); openContactUrl(a.getAttribute("href"), a.dataset.contact); }
+}, true);
+async function copyVin(vehicleId){
+  const v = db.vehicles[vehicleId]; if (!v || !v.vin) return;
+  toast(await copyText(v.vin) ? "VIN copied." : "Could not copy the VIN.");
+}
+/* What a customer adds up to. Only invoices count as billed: an estimate
+   nobody approved is not money. */
+function customerMoney(orders){
+  const out = {billed:0, owes:0, visits:0, last:"", estimates:0, estTotal:0};
+  orders.forEach(o => {
+    if (isDead(o)) return;
+    const st = canonStatus(o.status), t = orderTotals(o);
+    if (st === "Estimate" || st === "Awaiting Approval"){ out.estimates++; out.estTotal += t.total; return; }
+    out.visits++;
+    if (String(o.date || "") > out.last) out.last = String(o.date);
+    if (isFinal(o)){ out.billed += t.total; if (t.balance > 0.004) out.owes += t.balance; }
+  });
+  ["billed","owes","estTotal"].forEach(k => { out[k] = r2(out[k]); });
+  return out;
+}
+function shortDate(iso){
+  const d = new Date(String(iso || "") + "T12:00:00");
+  return isNaN(d) ? "—" : d.toLocaleDateString(undefined, {month:"short", day:"numeric", year:"numeric"});
+}
+
 /* ---------- appointments ---------- */
 function shapeAppointment(a){
   if (!a) return a;
@@ -9970,6 +10275,130 @@ function searchEverything(q){
 }
 
 
+/* ---------- quick search ----------
+   One box from anywhere. What identifies one thing exactly - a ticket number,
+   a plate, the last six of a VIN, a phone number - always comes first, then
+   names, then anything that merely mentions the words. */
+const QUICK_GO = [["Dashboard","dash"],["Work orders","orders"],["Schedule","schedule"],["Shop floor","board"],["Customers","customers"],["Vehicles","vehicles"],["Parts","parts"],["Services","services"],["Saved lines","catalog"],["Settings","settings"]];
+function quickCommands(){
+  return [["New ticket", "work order estimate job", () => editOrder(null)], ["New customer", "add", () => editCustomer(null, id => openCustomer(id))],
+    ["New appointment", "book schedule", () => newAppointmentFor()], ["New vehicle", "add car", () => editVehicle(null, "", id => openVehicle(id))], ["Walk-in", "check in new", () => newWalkIn()]]
+    .map(([label, words, run]) => ({kind:"Do", label, words, run}))
+    .concat(QUICK_GO.map(([label, v]) => ({kind:"Go to", label, words:"screen page", run:() => go(v)})),
+      [{kind:"Do", label:"Keyboard shortcuts", words:"help keys", run:() => showShortcuts()}]);
+}
+function flat(s){ return String(s == null ? "" : s).toLowerCase().replace(/[^a-z0-9]/g, ""); }
+function quickSearch(q, opt){
+  opt = opt || {};
+  const t = String(q || "").toLowerCase().trim(), k = flat(t), words = t.split(/\s+/).filter(Boolean);
+  if (!t) return [];
+  const num = /[a-z]/.test(t.replace(/\b(x|ext)\b/g, "")) ? "" : digits(t);
+  const has = hay => { const h = hay.toLowerCase(), f = flat(h); return words.every(w => h.indexOf(w) >= 0 || (flat(w).length > 1 && f.indexOf(flat(w)) >= 0)) || (k.length > 2 && f.indexOf(k) >= 0); };
+  const named = (name, base) => { const n = name.toLowerCase(); return n === t ? base + 60 : n.indexOf(t) === 0 ? base + 40 : words.every(w => n.split(/[\s(]+/).some(p => p.indexOf(w) === 0)) ? base + 20 : has(name) ? base : 0; };
+  const out = [], put = (score, r) => { if (score > 0) out.push(Object.assign(r, {score})); };
+  vals(db.customers).forEach(c => {
+    const label = customerLabel(c), ph = [c.phone, c.phone2].map(digits).filter(Boolean);
+    let s = named(label, 700) || named(c.name || "", 700);
+    if (num.length >= 7 && ph.some(p => p.slice(-10) === num.slice(-10) || p.slice(-7) === num)) s = 970;
+    else if (num.length >= 4 && ph.some(p => p.slice(0, 10).slice(-num.length) === num)) s = Math.max(s, 690);
+    else if (num.length >= 3 && ph.some(p => p.indexOf(num) >= 0)) s = Math.max(s, 450);
+    if (c.email && c.email.toLowerCase().trim() === t) s = 965;
+    if (!s && has([c.email, c.address, c.city, c.zip, c.notes].filter(Boolean).join(" "))) s = 260;
+    put(s && c.archived ? s - 200 : s, {kind:"Customer", label, sub:[c.phone, c.email, c.archived ? "archived" : ""].filter(Boolean).join(" · "), customerId:c.id, run:() => openCustomer(c.id)});
+  });
+  vals(db.vehicles).forEach(v => {
+    const vin = flat(v.vin), label = vehLabel(v.id), owner = custName(v.customerId);
+    let s = 0;
+    if (k && flat(v.plate) === k) s = 990;
+    else if (vin && vin === k) s = 988;
+    else if (vin && k.length >= 6 && vin.slice(-k.length) === k) s = 985;
+    else if (vin && k.length >= 4 && vin.slice(-k.length) === k) s = 880;
+    else if (k && v.unit && flat(v.unit) === k) s = 900;
+    else s = named(label, 600) || (has([label, v.plate, v.vin, v.unit, v.color].filter(Boolean).join(" ")) ? 420 : 0) || (has([label, v.plate, owner].join(" ")) ? 330 : 0);
+    put(s && vehicleArchived(v) ? s - 200 : s, {kind:"Vehicle", label, sub:[v.plate, v.customerId ? owner : "no owner", v.vin ? "VIN …" + String(v.vin).slice(-6) : "", vehicleArchived(v) ? "archived" : ""].filter(Boolean).join(" · "), customerId:v.customerId || "", vehicleId:v.id, run:() => openVehicle(v.id)});
+  });
+  if (!opt.people){
+    vals(db.orders).forEach(o => {
+      let s = 0, by = "";
+      [["inv", o.invoiceNo, 1000, "invoice"], ["ro", o.roNo, 998, "repair order"], ["est", o.estimateNo, 996, "estimate"]].forEach(([p, n, score, word]) => {
+        if (n && !s && (k === String(n) || k === p + n)) { s = score; by = ticketNo(o).toLowerCase().indexOf(p) === 0 ? "" : word + " " + n; } });
+      if (!s && has(searchHay(o) + " " + customerLabel(db.customers[o.customerId] || {name:" "}))) s = 300 + (isDead(o) || canonStatus(o.status) === "Paid / Closed" ? 0 : 60);
+      put(s, {kind:"Ticket", label:ticketNo(o) + "  " + vehLabel(o.vehicleId), sub:[custName(o.customerId), canonStatus(o.status), shortDate(o.date), by].filter(Boolean).join(" · "), at:String(o.date || ""), run:() => editOrder(o.id)});
+    });
+    vals(db.parts).filter(p => p.active !== false).forEach(p => {
+      const exact = [p.sku, p.altSku].some(x => x && flat(x) === k && k);
+      put(exact ? 950 : named(p.desc || "", 400) || (has([p.sku, p.altSku, p.desc, p.brand, p.category, p.bin, p.vendorSku].filter(Boolean).join(" ")) ? 280 : 0),
+        {kind:"Part", label:p.desc || p.sku || "Part", sub:[p.sku, p.brand, partOnHand(p.id) + " on hand"].filter(Boolean).join(" · "), run:() => { go("parts"); editPart(p.id); }});
+    });
+    quickCommands().forEach(c => put(named(c.label, 640) || (words.every(w => (c.label + " " + c.words).toLowerCase().split(" ").some(p => p.indexOf(w) === 0)) ? 310 : 0), c));
+  }
+  return out.sort((a, b) => b.score - a.score || (b.at || "").localeCompare(a.at || "") || a.label.localeCompare(b.label));
+}
+/* Going somewhere else from an open form or ticket: finish with that first. */
+async function quickLeave(){
+  if ($("#jobOverlay").classList.contains("on")) closeJobs();
+  if ($("#vinOverlay").classList.contains("on")) closeVin();
+  if (!await closeRecSafe()) return false;
+  if (!$("#woOverlay").classList.contains("on") || !cur) return true;
+  pullWO();
+  if (JSON.stringify(cur) !== JSON.stringify(db.orders[cur.id])){
+    const c = await askChoice("Save this ticket first?", ticketNo(cur) === "—" ? "The new ticket has not been saved." : ticketNo(cur) + " has changes that are not saved.", [{value:"save", label:"Save and go", primary:true}, {value:"drop", label:"Go without saving"}], "Stay here");
+    if (!c) return false;
+    if (c === "save"){ await saveOrder(); return !$("#woOverlay").classList.contains("on"); }
+  }
+  closeWO(); return !$("#woOverlay").classList.contains("on");
+}
+/* opt.pick: choose a customer or a vehicle for something, instead of opening it */
+function openQuick(opt){
+  opt = opt || {};
+  if ($("#quickOverlay")) closeQuick();
+  const from = document.activeElement, st = {at:0, rows:[]};
+  const ov = document.createElement("div"); ov.id = "quickOverlay"; ov.className = "overlay on";
+  ov.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(opt.title || "Search")}">
+    ${opt.title ? `<div class="sheet-head"><h2>${esc(opt.title)}</h2></div>` : ""}
+    <input id="qkIn" role="combobox" aria-expanded="true" aria-controls="qkList" aria-label="${esc(opt.title || "Search")}" autocomplete="off" spellcheck="false" placeholder="${opt.pick ? "Name, phone, plate or VIN" : "Ticket, customer, phone, plate, last 6 of the VIN, part, or a screen"}">
+    <div id="qkList" role="listbox"></div>
+    <div class="fr-keys"><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>Enter</kbd> open</span><span><kbd>Esc</kbd> close</span></div></div>`;
+  document.body.appendChild(ov);
+  const inp = $("#qkIn"), list = $("#qkList");
+  const draw = () => {
+    const q = inp.value.trim();
+    st.rows = quickSearch(q, {people:!!opt.pick}).slice(0, 12);
+    if (opt.pick){
+      if (!q) st.rows = opt.walkIn ? [] : activeCustomers().slice(0, 8).map(c => ({kind:"Customer", label:customerLabel(c), sub:c.phone || "", customerId:c.id}));
+      if (opt.walkIn) st.rows.push({kind:"New", label:"New customer", sub:"not in the book yet", fresh:true});
+    }
+    else if (!q){
+      const open = vals(db.orders).filter(o => !isDead(o) && canonStatus(o.status) !== "Paid / Closed").sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 4);
+      st.rows = quickCommands().filter(c => c.kind === "Do").concat(open.map(o => ({kind:"Ticket", label:ticketNo(o) + "  " + vehLabel(o.vehicleId), sub:custName(o.customerId) + " · " + canonStatus(o.status), run:() => editOrder(o.id)})));
+    }
+    else st.rows.push({kind:"Search", label:"See everything for “" + q + "”", sub:"", run:() => openSearch(q)});
+    st.at = Math.min(st.at, Math.max(0, st.rows.length - 1));
+    list.innerHTML = st.rows.map((r, i) => `<div class="fr-hit ${i === st.at ? "on" : ""}" role="option" id="qk${i}" aria-selected="${i === st.at}" data-i="${i}"><span class="fr-kind">${esc(r.kind)}</span><b>${esc(r.label)}</b><span class="muted">${esc(r.sub || "")}</span></div>`).join("")
+      || `<div class="empty">${q ? "Nothing matches." : "Start typing."}</div>`;
+    inp.setAttribute("aria-activedescendant", st.rows.length ? "qk" + st.at : "");
+    const on = $("#qk" + st.at); if (on) on.scrollIntoView({block:"nearest"});
+  };
+  const choose = async i => {
+    const r = st.rows[i]; if (!r) return;
+    closeQuick();
+    if (r.fresh) return editCustomer(null, cid => opt.pick({customerId:cid, vehicleId:""}));
+    if (opt.pick) return opt.pick(r);
+    if (await quickLeave()) r.run();
+  };
+  inp.oninput = () => { st.at = 0; draw(); };
+  inp.onkeydown = e => {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp"){ e.preventDefault(); const n = st.rows.length; if (n){ st.at = (st.at + (e.key === "ArrowDown" ? 1 : n - 1)) % n; draw(); } }
+    else if (e.key === "Enter"){ e.preventDefault(); choose(st.at); }
+    else if (e.key === "Tab") e.preventDefault();
+  };
+  list.onclick = e => { const h = e.target.closest(".fr-hit"); if (h) choose(+h.dataset.i); };
+  ov.onmousedown = e => { if (e.target === ov) closeQuick(); };
+  ov.__from = from;
+  draw(); inp.focus();
+}
+function closeQuick(){ const ov = $("#quickOverlay"); if (!ov) return; const f = ov.__from; ov.remove(); if (f && f.isConnected && f.focus) f.focus(); }
+
 /* ---------- the schedule ----------
    A shop looks at today far more often than it looks at anything else, so the
    day is the default and the week is one click away. */
@@ -9983,13 +10412,51 @@ function shiftDate(iso, days){
 }
 function prettyDate(iso){
   const d = new Date(iso + "T12:00:00");
-  return d.toLocaleDateString(undefined, {weekday:"long", day:"numeric", month:"long"});
+  return d.toLocaleDateString(undefined, Object.assign({weekday:"long", day:"numeric", month:"long"}, iso.slice(0, 4) !== todayStr().slice(0, 4) ? {year:"numeric"} : {}));
 }
 function prettyTime(t){
   const m = /^(\d{1,2}):(\d{2})$/.exec(String(t||"")); if(!m) return t||"";
   let h = +m[1]; const ap = h >= 12 ? "pm" : "am"; h = h % 12 || 12;
   return h + ":" + m[2] + ap;
 }
+let apptDraft = null, apptDraftWas = "";   /* a new appointment is not in the book until there is something in it */
+function apptNow(){ return db.appointments[apptId] || (apptDraft && apptDraft.id === apptId ? apptDraft : null); }
+function apptCommit(){ if (apptDraft && apptDraft.id === apptId){ db.appointments[apptId] = apptDraft; apptDraft = null; } return apptNow(); }
+function apptBody(a){ return JSON.stringify(Object.assign({}, a, {updatedAt:0, hours:String(a.hours)})); }
+function apptRunning(a){ return APPT_OPEN.indexOf(a.status) >= 0 || a.status === "Completed"; }
+function apptHours(a){ return Number(a.hours) || requestedHours(a) || 0; }
+function timeOf(mins){ const p = n => String(n).padStart(2, "0"); return p(Math.floor(mins / 60) % 24) + ":" + p(Math.round(mins % 60)); }
+function openHours(){
+  const s = Number(db.settings.dayStart), e = Number(db.settings.dayEnd);
+  const from = s >= 0 && s < 24 ? s : 8;
+  return {from, to: e > from && e <= 24 ? e : Math.min(24, from + 10)};
+}
+/* What the owner would want to know before saying "yes, nine is fine". It
+   warns and never blocks: it is their day to overfill. */
+function apptWarnings(a){
+  const out = [];
+  if (APPT_OPEN.indexOf(a.status) < 0 || !a.date) return out;
+  const others = apptsOpenOn(a.date).filter(x => x.id !== a.id && x.time);
+  const start = apptMinutes(a), len = Math.max(0.25, apptHours(a)) * 60, end = start + len;
+  const clash = others.filter(x => apptMinutes(x) < end && apptMinutes(x) + Math.max(0.25, apptHours(x)) * 60 > start);
+  const who = x => custName(x.customerId) + " at " + prettyTime(x.time);
+  if (a.time){
+    clash.filter(x => a.tech && x.tech === a.tech).forEach(x => out.push(a.tech + " already has " + who(x) + "."));
+    clash.filter(x => a.bay && x.bay === a.bay).forEach(x => out.push(a.bay + " is already taken by " + who(x) + "."));
+    const techs = Math.max(1, (db.settings.techs || []).length);
+    if (!out.length && clash.length >= techs) out.push("Overlaps " + clash.slice(0, 3).map(who).join(", ") + (techs === 1 ? "." : ". That is " + (clash.length + 1) + " cars for " + techs + " technicians."));
+    const h = openHours();
+    if (start < h.from * 60 || start >= h.to * 60) out.push(prettyTime(a.time) + " is outside your hours (" + prettyTime(timeOf(h.from * 60)) + " to " + (h.to === 24 ? "midnight" : prettyTime(timeOf(h.to * 60))) + ").");
+  }
+  others.filter(x => a.vehicleId && x.vehicleId === a.vehicleId).forEach(x => out.push("This vehicle is already booked that day at " + prettyTime(x.time) + "."));
+  const total = r2(apptsOpenOn(a.date).filter(x => x.id !== a.id).reduce((s, x) => s + apptHours(x), 0) + apptHours(a)), cap = capacityPerDay();
+  if (total > cap) out.push("That makes " + total + " hours booked, and the day holds about " + cap + ".");
+  if (a.date < todayStr() && a.status !== "Arrived" && a.status !== "In Shop") out.push("That date has already passed.");
+  if (String(a.hours || "").trim() && !isFinite(Number(a.hours))) out.push("The estimated hours are not a number, so they are not counted.");
+  return out;
+}
+function apptWarnHtml(a){ const w = apptWarnings(a); return w.length ? `<div class="dupwarn" role="status"><b>Check the time.</b> ${w.map(esc).join(" ")}</div>` : ""; }
+
 function renderSchedule(){
   const date = schedToday();
   const cap = scheduledHours(date);
@@ -9997,36 +10464,56 @@ function renderSchedule(){
   const over = cap.total > limit;
   const inShop = vals(db.orders).filter(o => !isDead(o) && canonStatus(o.status) !== "Paid / Closed" &&
     !vals(db.appointments).some(a => a.orderId === o.id && a.date === date));
+  const step = n => schedMode === "month" ? shiftMonth(date, n) : shiftDate(date, n * (schedMode === "week" ? 7 : 1));
   $("#app").innerHTML = `
   <div class="toolbar">
     <h2 style="margin:0">Schedule</h2>
-    <button class="sm" onclick="goDate('${shiftDate(date,-1)}')">‹</button>
+    <button class="sm" aria-label="Previous ${schedMode}" onclick="goDate('${step(-1)}')">‹</button>
     <button class="sm" onclick="goDate('${todayStr()}')">Today</button>
-    <button class="sm" onclick="goDate('${shiftDate(date,1)}')">›</button>
-    <input type="date" value="${date}" onchange="goDate(this.value)" style="max-width:165px">
+    <button class="sm" aria-label="Next ${schedMode}" onclick="goDate('${step(1)}')">›</button>
+    <input type="date" value="${date}" aria-label="Go to a date" title="Go to a date" onchange="if(this.value)goDate(this.value)" style="max-width:165px">
     <div class="tabs" style="margin:0">
-      <button class="${schedMode==="day"?"on":""}" onclick="schedMode='day';renderSchedule()">Day</button>
-      <button class="${schedMode==="week"?"on":""}" onclick="schedMode='week';renderSchedule()">Week</button>
+      ${[["day","Day"],["week","Week"],["month","Month"]].map(([k, l]) => `<button class="${schedMode===k?"on":""}" aria-pressed="${schedMode===k}" onclick="schedMode='${k}';renderSchedule()">${l}</button>`).join("")}
     </div>
     <div class="grow"></div>
     <button class="sm" onclick="newWalkIn()">Walk-in</button>
     <button class="primary" onclick="newAppointmentFor()">+ Appointment</button>
   </div>
-  ${schedMode === "week" ? weekView(date) : dayView(date, cap, limit, over)}
+  ${schedMode === "month" ? monthView(date) : schedMode === "week" ? weekView(date) : dayView(date, cap, limit, over)}
   ${inShop.length ? `<div class="card"><div class="toolbar"><h2 style="margin:0">In the shop now</h2><span class="muted">${inShop.length}</span></div>
     ${boardRows(inShop)}</div>` : ""}`;
 }
 function goDate(d){ schedDate = d; renderSchedule(); }
+function goDay(d){ schedMode = "day"; goDate(d); }
+function shiftMonth(iso, n){
+  const [y, m, d] = iso.split("-").map(Number);
+  const last = new Date(y, m - 1 + n + 1, 0).getDate(), x = new Date(y, m - 1 + n, Math.min(d, last), 12);
+  return x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0");
+}
+/* The day, hour by hour. An empty hour is a button that books it, and an hour
+   a longer job runs through says so. */
 function dayView(date, cap, limit, over){
-  const list = apptsOn(date);
+  const all = apptsOn(date), list = all.filter(a => apptRunning(a) && a.time), off = all.filter(a => list.indexOf(a) < 0);
+  const h = openHours();
+  let from = h.from, to = h.to;
+  list.forEach(a => { const x = Math.floor(apptMinutes(a) / 60); from = Math.min(from, x); to = Math.max(to, x + 1); });
+  const rows = [];
+  for (let x = from; x < to; x++){
+    const here = list.filter(a => Math.floor(apptMinutes(a) / 60) === x), t = timeOf(x * 60);
+    const on = list.filter(a => APPT_OPEN.indexOf(a.status) >= 0 && apptMinutes(a) < x * 60 && apptMinutes(a) + apptHours(a) * 60 > x * 60);
+    rows.push(`<div class="fr-slot"><div class="fr-hour">${esc(prettyTime(t).replace(":00", ""))}</div><div class="fr-in">
+      ${here.map(apptCard).join("")}
+      ${here.length ? "" : `<button class="fr-book" onclick="newAppointmentFor('','','${date}','${t}')"><b>+</b><span>Book ${esc(prettyTime(t))}</span>${on.length ? `<i>${esc(on.map(a => custName(a.customerId) + " until " + prettyTime(timeOf(apptMinutes(a) + apptHours(a) * 60))).join(", "))}</i>` : ""}</button>`}</div></div>`);
+  }
   return `<div class="card">
     <div class="toolbar"><h2 style="margin:0">${esc(prettyDate(date))}</h2>
       <div class="grow"></div>
       <span class="caphint ${over?"over":""}"><b>${cap.total}</b> scheduled hours${limit?` of about ${limit} available`:""}${over?" — this day is overbooked":""}</span>
     </div>
     ${Object.keys(cap.byTech).length ? `<div class="caphint" style="margin-bottom:8px">${
-      Object.keys(cap.byTech).sort().map(t => esc(t) + " — " + cap.byTech[t] + " hr").join(" · ")}</div>` : ""}
-    ${list.length ? list.map(apptCard).join("") : `<div class="empty">Nothing booked for this day. <b>+ Appointment</b> to add one.</div>`}
+      Object.keys(cap.byTech).sort().map(t => esc(t) + " — " + r2(cap.byTech[t]) + " hr").join(" · ")}</div>` : ""}
+    ${rows.join("")}
+    ${off.length ? `<h3 style="margin:14px 0 6px">Cancelled, no show, or no time set</h3>${off.map(apptCard).join("")}` : ""}
   </div>`;
 }
 function apptCard(a){
@@ -10049,40 +10536,68 @@ function weekView(date){
   const d = new Date(date + "T12:00:00");
   const start = shiftDate(date, -((d.getDay() + 6) % 7));   /* Monday */
   const days = Array.from({length:7}, (_, i) => shiftDate(start, i));
+  const cap = capacityPerDay();
   return `<div class="card"><div class="toolbar"><h2 style="margin:0">Week of ${esc(prettyDate(start))}</h2>
     <div class="grow"></div><span class="caphint"><b>${days.reduce((s,x)=>s+scheduledHours(x).total,0).toFixed(1)}</b> hours booked this week</span></div>
   <div class="daycols">${days.map(x => {
-    const list = apptsOn(x), cap = scheduledHours(x);
-    return `<div class="daycol ${x===todayStr()?"today":""}">
-      <h4>${new Date(x+"T12:00:00").toLocaleDateString(undefined,{weekday:"short",day:"numeric"})}</h4>
-      ${list.map(a => `<div class="mini" onclick="event.stopPropagation();openAppointment('${a.id}')">
-        <b>${esc(prettyTime(a.time))}</b> ${esc(custName(a.customerId))}<br>
-        <span class="muted">${esc(vehLabel(a.vehicleId))}</span></div>`).join("")}
-      ${cap.total?`<div class="muted" style="font-size:10.5px;margin-top:3px">${cap.total} hr</div>`:""}
-      <button class="sm" style="width:100%;margin-top:4px" onclick="newAppointmentFor(null,null,'${x}')">+</button>
+    const list = apptsOn(x), h = scheduledHours(x);
+    return `<div class="daycol fr-day ${x===todayStr()?"today":""}" onclick="if(event.target===this)newAppointmentFor('','','${x}')">
+      <button class="fr-dayname" onclick="goDay('${x}')" title="Open this day">${new Date(x+"T12:00:00").toLocaleDateString(undefined,{weekday:"short",day:"numeric"})}</button>
+      ${list.map(apptMini).join("")}
+      ${h.total?`<div class="caphint ${h.total>cap?"over":""}" style="font-size:10.5px;margin-top:3px">${h.total} hr${h.total>cap?", overbooked":""}</div>`:""}
+      <button class="sm" style="width:100%;margin-top:4px" aria-label="Book ${esc(prettyDate(x))}" onclick="newAppointmentFor('','','${x}')">+</button>
     </div>`;}).join("")}</div></div>`;
+}
+function apptMini(a){
+  return `<div class="mini ${apptRunning(a)?"":"fr-off"}" onclick="event.stopPropagation();openAppointment('${a.id}')" title="${esc(a.status)}">
+        <b>${esc(prettyTime(a.time))}</b> ${esc(custName(a.customerId))}<br>
+        <span class="muted">${esc(vehLabel(a.vehicleId))}</span></div>`;
+}
+function monthView(date){
+  const first = date.slice(0, 8) + "01";
+  const start = shiftDate(first, -((new Date(first + "T12:00:00").getDay() + 6) % 7));
+  const weeks = shiftDate(start, 35).slice(0, 7) === date.slice(0, 7) ? 6 : 5;
+  const days = Array.from({length:weeks * 7}, (_, i) => shiftDate(start, i)), cap = capacityPerDay();
+  const inMonth = days.filter(x => x.slice(0, 7) === date.slice(0, 7));
+  return `<div class="card"><div class="toolbar"><h2 style="margin:0">${esc(new Date(first + "T12:00:00").toLocaleDateString(undefined, {month:"long", year:"numeric"}))}</h2>
+    <div class="grow"></div><span class="caphint"><b>${inMonth.reduce((s, x) => s + scheduledHours(x).count, 0)}</b> booked this month</span></div>
+  <div class="fr-month">${["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(x => `<div class="fr-dow">${x}</div>`).join("")}
+  ${days.map(x => { const list = apptsOn(x).filter(apptRunning), h = scheduledHours(x);
+    return `<div class="daycol fr-day ${x===todayStr()?"today":""} ${x.slice(0, 7)===date.slice(0, 7)?"":"fr-out"}" onclick="if(event.target===this)newAppointmentFor('','','${x}')">
+      <button class="fr-dayname" onclick="goDay('${x}')" title="Open ${esc(prettyDate(x))}">${Number(x.slice(8))}${h.total ? `<span class="caphint ${h.total>cap?"over":""}">${h.total} hr</span>` : ""}</button>
+      ${list.slice(0, 3).map(a => `<div class="mini fr-one" onclick="event.stopPropagation();openAppointment('${a.id}')" title="${esc(prettyTime(a.time) + " " + custName(a.customerId) + ", " + vehLabel(a.vehicleId))}"><b>${esc(prettyTime(a.time).replace(":00", ""))}</b> ${esc(custName(a.customerId))}</div>`).join("")}
+      ${list.length > 3 ? `<button class="fr-more" onclick="goDay('${x}')">${list.length - 3} more</button>` : ""}</div>`; }).join("")}</div>
+  <p class="muted" style="font-size:12px;margin:8px 0 0">Click an empty part of a day to book it, or the date to open the day.</p></div>`;
 }
 
 /* ---------- the appointment ----------
    Customer, vehicle, when, and what they asked for. Deliberately not an
    estimate: nothing here is priced into anything until the car arrives. */
-function newAppointmentFor(customerId, vehicleId, date){
-  const a = newAppointment({customerId:customerId||"", vehicleId:vehicleId||"", date:date||schedToday()});
-  save(); openAppointment(a.id);
+function newAppointmentFor(customerId, vehicleId, date, time){
+  const cars = customerId && !vehicleId ? vehiclesOf(customerId).filter(v => !v.archived) : [];
+  const a = newAppointment({customerId:customerId||"", vehicleId:vehicleId || (cars.length === 1 ? cars[0].id : ""), date:date||schedToday()});
+  if (time) a.time = time;
+  /* backing out of an empty form must not leave an empty booking behind */
+  delete db.appointments[a.id];
+  apptDraft = a; apptDraftWas = apptBody(a);
+  openAppointment(a.id);
 }
 function openAppointment(id){ apptId = id; go("appt"); }
 function renderAppointment(){
-  const a = shapeAppointment(db.appointments[apptId]);
+  const a = shapeAppointment(apptNow()), draft = a === apptDraft;
   if (!a){ go("schedule"); return; }
   const ctx = schedulingContext(a.vehicleId);
-  const custOpts = vals(db.customers).sort((x,y)=>customerLabel(x).localeCompare(customerLabel(y)))
+  const custOpts = activeCustomers(a.customerId)
     .map(c => `<option value="${c.id}" ${c.id===a.customerId?"selected":""}>${esc(customerLabel(c))}${c.phone?" · "+esc(c.phone):""}</option>`).join("");
-  const vehOpts = vehiclesOf(a.customerId).map(v =>
+  /* a car that has changed hands since stays on its appointment until somebody picks another */
+  const cars = vehiclesOf(a.customerId).filter(v => !v.archived || v.id === a.vehicleId);
+  if (db.vehicles[a.vehicleId] && cars.indexOf(db.vehicles[a.vehicleId]) < 0) cars.push(db.vehicles[a.vehicleId]);
+  const vehOpts = cars.map(v =>
     `<option value="${v.id}" ${v.id===a.vehicleId?"selected":""}>${esc(vehLabel(v.id))}${v.plate?" · "+esc(v.plate):""}</option>`).join("");
   const open = APPT_OPEN.indexOf(a.status) >= 0;
   $("#app").innerHTML = `
   <div class="toolbar"><button onclick="go('schedule')">← Schedule</button>
-    <h2 style="margin:0">Appointment</h2><span class="pill st-${a.status.replace(/\s/g,"")}">${esc(a.status)}</span>
+    <h2 style="margin:0">${draft?"New appointment":"Appointment"}</h2>${draft?"":`<span class="pill st-${a.status.replace(/\s/g,"")}">${esc(a.status)}</span>`}
     <div class="grow"></div>
     ${a.orderId?`<button class="sm" onclick="editOrder('${a.orderId}')">Open ticket ${esc(ticketNo(db.orders[a.orderId]||{}))}</button>`:""}
     ${open&&a.status!=="Arrived"&&a.customerId&&a.vehicleId?`<button class="green" onclick="arriveNow()">Arrive / check in</button>`:""}
@@ -10091,7 +10606,7 @@ function renderAppointment(){
     <div class="row">
       <div><label>Customer</label><div style="display:flex;gap:6px">
         <select id="a_cust" style="flex:1"><option value="">— select —</option>${custOpts}</select>
-        <button class="sm" onclick="quickApptCustomer()">+ New</button></div></div>
+        <button class="sm" onclick="findApptCustomer()">Find</button><button class="sm" onclick="quickApptCustomer()">+ New</button></div></div>
       <div><label>Vehicle</label><div style="display:flex;gap:6px">
         <select id="a_veh" style="flex:1"><option value="">— select —</option>${vehOpts}</select>
         <button class="sm" onclick="quickApptVehicle()">+ New</button></div></div>
@@ -10104,25 +10619,25 @@ function renderAppointment(){
       <div><label>Bay</label><select id="a_bay"><option value="">—</option>${(db.settings.bays||[]).map(b=>`<option value="${esc(b)}" ${b===a.bay?"selected":""}>${esc(b)}</option>`).join("")}</select></div>
     </div>
     ${techDatalist()}
+    <div id="a_warn">${apptWarnHtml(a)}</div>
     <label>Customer concern / what they asked for</label><textarea id="a_concern">${esc(a.concern)}</textarea>
     <label>Appointment notes <span class="muted" style="font-weight:400">— for the shop</span></label><input id="a_notes" value="${esc(a.notes)}">
     <div class="row" style="margin-top:8px">
       <div><label>Status</label><select id="a_status">${APPT_STATES.map(x=>`<option value="${x}" ${x===a.status?"selected":""}>${x}</option>`).join("")}</select></div>
-      <div><label>Remind the customer</label><select id="a_remind">
-        <option value="">No reminder</option>
-        ${CONTACT_METHODS.filter(m=>m!=="No preference").map(m=>`<option value="${m}" ${a.reminder.channel===m?"selected":""}>${m}</option>`).join("")}</select>
-        <div class="muted" style="font-size:11px;margin-top:3px">Recorded only — this version sends nothing.</div></div>
+      <div><label>Message to the customer</label><button onclick="messageCustomer('${a.id}')">Text or email a reminder…</button>
+        <div class="fr-hint">${a.reminder.lastAt?`${a.reminder.status==="Copied"?"Copied":"Opened"+(a.reminder.channel?" as "+esc(a.reminder.channel.toLowerCase()):"")} ${esc(new Date(a.reminder.lastAt).toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"}))}.`:"You read it over and send it from your own phone or mail."}</div></div>
     </div>
-    <div class="toolbar" style="margin-top:12px"><button class="green" onclick="saveAppointment()">Save appointment</button>
-      <button class="sm" onclick="rescheduleDialog()">Reschedule…</button>
+    <div class="toolbar" style="margin-top:12px"><button class="primary" onclick="saveAppointment()">Save appointment</button>
+      ${draft?`<button class="sm" onclick="delAppointment()">Discard</button>`:open?`<button class="sm" onclick="rescheduleDialog()">Reschedule…</button>
       <button class="sm" onclick="markAppt('No Show')">No show</button>
-      <button class="sm danger" onclick="markAppt('Cancelled')">Cancel</button></div>
+      <button class="sm danger" onclick="markAppt('Cancelled')">Cancel appointment…</button>`:""}
+      ${!draft&&!a.orderId?`<div class="grow"></div><button class="sm danger" onclick="delAppointment()">Delete</button>`:""}</div>
   </div>
 
   <div class="card"><div class="toolbar"><h2 style="margin:0">Requested work</h2>
     <span class="muted">${requestedHours(a)?requestedHours(a)+" hr":""}${requestedTotal(a)?" · about "+money(requestedTotal(a)):""}</span>
     <div class="grow"></div>
-    <button class="sm primary" onclick="addRequestedDialog()">+ Add work</button></div>
+    <button class="sm" onclick="addRequestedDialog()">+ Add work</button></div>
     ${(a.requested||[]).length?`<table><thead><tr><th>Work</th><th>Hours</th><th class="right">Estimate</th><th>Note</th><th></th></tr></thead><tbody>
       ${a.requested.map((r,i)=>`<tr><td><b>${esc(r.desc)}</b>${r.serviceId?` <span class="muted">${esc(r.serviceId)}</span>`:""}</td>
         <td>${r.hours!=null?esc(r.hours)+" hr":"—"}</td>
@@ -10138,8 +10653,8 @@ function renderAppointment(){
     ${ctx.declined.map(r=>`<tr><td><b>${esc(r.desc)}</b></td><td>${esc(String(r.at).slice(0,10))}</td>
       <td>${esc(r.mileage||"—")}</td><td class="right">${r.amount!=null?money(r.amount):"—"}</td>
       <td class="right">${(a.requested||[]).some(x=>x.recId===r.id)?`<span class="muted">on this appointment</span>`
-        :`<button class="sm primary" onclick="addDeclinedToAppt('${r.id}')">Add to appointment</button>
-          <button class="sm" onclick="retireRec('${r.id}')">No longer applies</button>`}</td></tr>`).join("")}
+        :`<button class="sm" onclick="addDeclinedToAppt('${r.id}')">Add to appointment</button>
+          <button class="sm" onclick="retireRecFromAppt('${r.id}')">No longer applies</button>`}</td></tr>`).join("")}
     </tbody></table></div>`:""}
 
   ${ctx.history.length?`<div class="card"><h2 style="margin-top:0">Recent history for this vehicle</h2>
@@ -10151,164 +10666,280 @@ function renderAppointment(){
   ${(a.history||[]).length?`<div class="card"><h3 style="margin-top:0">Appointment history</h3>
     ${a.history.slice().reverse().map(h=>`<div class="authline">${esc(String(h.at).slice(0,16).replace("T"," "))} — ${esc(h.from)} → ${esc(h.to)}${h.note?" · "+esc(h.note):""}</div>`).join("")}
   </div>`:""}`;
-  $("#a_cust").onchange = () => { pullAppt(); const a2 = db.appointments[apptId]; a2.vehicleId = ""; save(); renderAppointment(); };
+  $("#a_cust").onchange = () => { pullAppt(); const a2 = apptNow(); const own = vehiclesOf(a2.customerId).filter(v => !v.archived); a2.vehicleId = own.length === 1 ? own[0].id : ""; save(); renderAppointment(); };
   $("#a_veh").onchange = () => { pullAppt(); save(); renderAppointment(); };
+  /* typed changes are kept as they are made, and the clash check follows them */
+  ["a_date","a_time","a_hours","a_tech","a_bay","a_concern","a_notes","a_status"].forEach(id => { const el = $("#"+id); el.addEventListener("change", () => {
+    pullAppt(); const x = apptNow(); if (!x) return; if (x !== apptDraft) save(); $("#a_warn").innerHTML = apptWarnHtml(x); }); });
 }
 function pullAppt(){
-  const a = db.appointments[apptId]; if (!a) return;
+  const a = apptNow(); if (!a) return;
   const g = id => { const el = $("#"+id); return el ? el.value : undefined; };
   const map = {a_cust:"customerId", a_veh:"vehicleId", a_date:"date", a_time:"time",
                a_hours:"hours", a_tech:"tech", a_bay:"bay", a_concern:"concern", a_notes:"notes"};
-  Object.keys(map).forEach(id => { const v = g(id); if (v !== undefined) a[map[id]] = v; });
+  Object.keys(map).forEach(id => { const v = g(id); if (v !== undefined && !(id === "a_date" && !v)) a[map[id]] = v; });
   const st = g("a_status");
   if (st !== undefined && st !== a.status) setApptStatus(a, st);
-  const ch = g("a_remind");
-  if (ch !== undefined){ a.reminder.channel = ch; a.reminder.requested = !!ch; }
   a.updatedAt = new Date().toISOString();
-  if (a.tech && (db.settings.techs||[]).indexOf(a.tech) < 0) db.settings.techs.push(a.tech);
 }
+/* A name typed for a technician is remembered once, when the form is saved,
+   not letter by letter while it is typed. */
+function rememberApptTech(a){ if (a.tech && (db.settings.techs||[]).indexOf(a.tech) < 0) (db.settings.techs = db.settings.techs || []).push(a.tech); }
 function saveAppointment(){
   pullAppt();
-  const a = db.appointments[apptId];
-  if (!a.customerId){ alert("Pick a customer first."); return; }
+  const a = apptNow();
+  if (!a.customerId){ toast("Pick a customer first.", {kind:"bad"}); const el = $("#a_cust"); if (el) el.focus(); return; }
+  apptCommit(); rememberApptTech(a);
+  schedDate = a.date;
   save(); go("schedule");
+  const when = prettyDate(a.date) + " at " + prettyTime(a.time);
+  if (APPT_OPEN.indexOf(a.status) >= 0 && a.date >= todayStr()) toast(custName(a.customerId) + " is booked for " + when + ".", {action:"Text or email them", onAction:() => messageCustomer(a.id)});
+  else toast("Appointment saved.");
 }
-function markAppt(state){
+async function markAppt(state){
   pullAppt();
-  const why = prompt(state === "No Show" ? "Note (optional):" : "Reason (optional):", "");
-  if (why === null) return;
-  setApptStatus(db.appointments[apptId], state, why);
-  save(); renderAppointment();
+  const r = await askForm({title:state === "No Show" ? "Mark as no show" : "Cancel this appointment",
+    fields:[{key:"why", label:state === "No Show" ? "Note" : "Reason", placeholder:"optional"}],
+    ok:state === "No Show" ? "Mark as no show" : "Cancel appointment", cancel:"Go back"});
+  if (!r) return;
+  const a = apptNow(); if (!a) return;
+  const was = a.status;
+  setApptStatus(a, state, r.why);
+  save(); render();
+  toast(state === "No Show" ? "Marked as no show." : "Appointment cancelled.", {action:"Undo", onAction:() => { setApptStatus(a, was, "undone"); save(); render(); }});
 }
-function rescheduleDialog(){
+function delAppointment(){
+  const a = apptNow(); if (!a) return;
+  if (a.id !== (apptDraft || {}).id){
+    if (a.orderId) return;
+    const name = "Appointment for " + custName(a.customerId);
+    go("schedule"); removeRecords([["appointments", a.id]], name);
+    return;
+  }
+  apptDraft = null; go("schedule");
+}
+async function rescheduleDialog(){
   pullAppt();
-  const a = db.appointments[apptId];
-  const date = prompt("New date (YYYY-MM-DD):", a.date); if (date === null) return;
-  const time = prompt("New time (HH:MM):", a.time); if (time === null) return;
-  const tech = prompt("Technician (blank to leave):", a.tech); if (tech === null) return;
-  const why = prompt("Why? (optional)", "") || "";
-  rescheduleAppointment(a, date.trim() || a.date, time.trim() || a.time, tech.trim(), why);
-  save(); renderAppointment();
+  const a = apptNow();
+  const r = await askForm({title:"Reschedule", intro:custName(a.customerId) + ", " + vehLabel(a.vehicleId) + ". Now " + prettyDate(a.date) + " at " + prettyTime(a.time) + ".",
+    fields:[{key:"date", label:"New date", type:"date", value:a.date, required:true}, {key:"time", label:"New time", type:"time", value:a.time, required:true},
+      {key:"tech", label:"Technician", value:a.tech, list:"techlist"}, {key:"why", label:"Why", placeholder:"optional, kept in the appointment's history"}], ok:"Reschedule"});
+  if (!r) return;
+  rescheduleAppointment(a, r.date, r.time, r.tech, r.why);
+  rememberApptTech(a);
+  save(); render();
+  const w = apptWarnings(a);
+  if (w.length) toast("Moved. " + w[0], {kind:"warn", ms:7000});
+  else toast("Moved to " + prettyDate(a.date) + " at " + prettyTime(a.time) + ".", {action:"Text or email them", onAction:() => messageCustomer(a.id)});
 }
 function quickApptCustomer(){
   pullAppt();
-  editCustomer(null, cid => { const a = db.appointments[apptId]; a.customerId = cid; a.vehicleId = ""; save(); renderAppointment(); });
+  editCustomer(null, cid => { const a = apptNow(); if (!a) return; a.customerId = cid; a.vehicleId = ""; save(); renderAppointment(); });
+}
+function findApptCustomer(){
+  pullAppt();
+  openQuick({title:"Find a customer or vehicle", pick:r => { const a = apptNow(); if (!a) return;
+    a.customerId = r.customerId || a.customerId; a.vehicleId = r.vehicleId || ""; save(); renderAppointment(); }});
 }
 function quickApptVehicle(){
   pullAppt();
-  const a = db.appointments[apptId];
-  if (!a.customerId){ alert("Pick a customer first."); return; }
-  editVehicle(null, a.customerId, vid => { const a2 = db.appointments[apptId]; a2.vehicleId = vid; save(); renderAppointment(); });
+  const a = apptNow();
+  if (!a.customerId){ toast("Pick a customer first.", {kind:"bad"}); return; }
+  editVehicle(null, a.customerId, vid => { const a2 = apptNow(); if (!a2) return; a2.vehicleId = vid; save(); renderAppointment(); });
 }
-function addRequestedDialog(){
+/* One form: the work can be typed freely or picked from the services list, and
+   a picked service brings its own hours and price unless they are typed over. */
+async function addRequestedDialog(){
   pullAppt();
-  const a = db.appointments[apptId];
-  const q = prompt("Search the labor catalog, or type the work as free text:", "");
-  if (q === null || !q.trim()) return;
-  const hits = searchCatalog(vehicleProfile(db.vehicles[a.vehicleId]), q);
-  if (hits.length){
-    const pick = prompt("Which job?\n" + hits.slice(0,5).map((h,i)=>(i+1)+". "+h.row.svc+"  "+money(seedCharge(h.row))).join("\n") +
-                        "\n\nNumber, or blank to add \"" + q + "\" as free text:", "1");
-    if (pick === null) return;
-    const n = parseInt(pick, 10);
-    if (isFinite(n) && hits[n-1]){ addRequested(a, {serviceId:hits[n-1].row.id}); save(); return renderAppointment(); }
-  }
-  addRequested(a, {desc:q.trim()});
+  const a = apptNow();
+  const byText = {};
+  searchCatalog(vehicleProfile(db.vehicles[a.vehicleId]), "").forEach(h => { if (!db.catalog.disabled[h.row.id]) byText[h.row.svc + (h.row.scope && h.row.scope !== "All" ? " (" + h.row.scope + ")" : "")] = h.row; });
+  let dl = $("#apptWorkList");
+  if (!dl){ dl = document.createElement("datalist"); dl.id = "apptWorkList"; document.body.appendChild(dl); }
+  dl.innerHTML = Object.keys(byText).map(k => `<option value="${esc(k)}">${esc(isFixed(byText[k]) ? money(seedCharge(byText[k])) : effectiveSeed(byText[k]).hours + " hr")}</option>`).join("");
+  const r = await askForm({title:"Requested work", intro:"Start typing to pick from Services, or write it in your own words.",
+    fields:[{key:"desc", label:"Work", required:true, list:"apptWorkList", placeholder:"e.g. front brakes"},
+      {key:"hours", label:"Hours", type:"number", hint:"Blank uses the service's own time or price."}, {key:"amount", label:"Estimate ($)", type:"money"},
+      {key:"custNote", label:"Note", placeholder:"optional"}], ok:"Add work",
+    validate:v => v.hours < 0 || v.amount < 0 ? "Hours and price can't be below zero." : ""});
+  if (!r) return;
+  const row = byText[r.desc];
+  addRequested(a, Object.assign({custNote:r.custNote}, row ? {serviceId:row.id, desc:row.svc} : {desc:r.desc}, r.hours != null ? {hours:r.hours} : {}, r.amount != null ? {amount:r.amount} : {}));
   save(); renderAppointment();
 }
-function delRequested(i){ pullAppt(); db.appointments[apptId].requested.splice(i,1); save(); renderAppointment(); }
+function delRequested(i){ pullAppt(); apptNow().requested.splice(i,1); save(); renderAppointment(); }
 function addDeclinedToAppt(recId){
   pullAppt();
   const rec = db.recommendations[recId]; if (!rec) return;
-  addRequested(db.appointments[apptId], {desc:rec.desc, serviceId:rec.serviceId || "",
+  addRequested(apptNow(), {desc:rec.desc, serviceId:rec.serviceId || "",
     amount:rec.amount, recId:rec.id, custNote:rec.custNote || ""});
   save(); renderAppointment();
+}
+function retireRecFromAppt(id){
+  const r = db.recommendations[id]; if (!r) return;
+  pullAppt();
+  const was = JSON.stringify(r);
+  r.status = "Completed"; r.decidedAt = new Date().toISOString(); r.decidedBy = "no longer applicable";
+  save(); renderAppointment();
+  toast("No longer offered. It stays in the vehicle's history.", {action:"Undo", onAction:() => { db.recommendations[id] = JSON.parse(was); save(); render(); }});
 }
 /* The handover. Everything known already goes with it and the existing
    check-in takes over; there is no second check-in screen. */
 function arriveNow(){
   pullAppt();
-  const a = db.appointments[apptId];
-  if (!a.customerId || !a.vehicleId){ alert("An appointment needs a customer and a vehicle before the car can be checked in."); return; }
+  const a = apptNow();
+  if (!a.customerId || !a.vehicleId){ toast("Pick the customer and the vehicle before checking the car in.", {kind:"bad"}); return; }
+  apptCommit(); rememberApptTech(a);
   const o = arriveAppointment(a);
   const added = requestedToOrder(o, a);
   if (a.tech) (o.labor||[]).forEach(l => { if (!l.tech) l.tech = a.tech; });
-  save();
-  alert("Checked in. " + (added.length ? added.length + " requested job(s) added to the ticket." : "No catalog work was requested, so the ticket starts empty."));
+  save(); render();
   editOrder(o.id);
+  toast("Checked in. " + (added.length ? added.length + " requested job" + (added.length === 1 ? "" : "s") + " added to the ticket." : "No work was requested, so the ticket starts empty."));
 }
+/* A walk-in is usually somebody the shop already knows, so it starts by
+   looking them up. Nothing is written until the car is chosen. */
 function newWalkIn(){
-  const a = newAppointment({date:todayStr(), time:new Date().toTimeString().slice(0,5), status:"Arrived", notes:"Walk-in"});
+  openQuick({title:"Walk-in: who is it?", walkIn:true, pick:r => r.vehicleId ? walkInVehicle(r.vehicleId) : walkInCustomer(r.customerId)});
+}
+async function walkInCustomer(cid){
+  const add = () => editVehicle(null, cid, vid => walkInVehicle(vid));
+  const cars = vehiclesOf(cid).filter(v => !v.archived);
+  if (!cars.length) return add();
+  const pick = await askChoice("Which vehicle?", custName(cid), cars.map(v => ({value:v.id, label:vehLabel(v.id) + (v.plate ? " · " + v.plate : "")})).concat({value:"+", label:"+ A different vehicle"}));
+  if (pick === "+") add(); else if (pick) walkInVehicle(pick);
+}
+async function walkInVehicle(vid){
+  const v = db.vehicles[vid]; if (!v) return;
+  if (!v.customerId || !db.customers[v.customerId]) return editCustomer(null, cid => { v.customerId = cid; save(); walkInVehicle(vid); });
+  const open = vals(db.orders).filter(o => o.vehicleId === vid && !isFinal(o) && !isDead(o)).sort((a, b) => String(b.date).localeCompare(String(a.date)))[0];
+  if (open){
+    const c = await askChoice("Already has an open ticket", vehLabel(vid) + " is on " + ticketNo(open) + " (" + canonStatus(open.status) + ").", [{value:"open", label:"Open " + ticketNo(open), primary:true}, {value:"new", label:"Start a new ticket"}]);
+    if (!c) return;
+    if (c === "open") return editOrder(open.id);
+  }
+  const a = newAppointment({customerId:v.customerId, vehicleId:vid, date:todayStr(), time:new Date().toTimeString().slice(0,5), status:"Arrived", notes:"Walk-in"});
   a.history.push({at:new Date().toISOString(), from:"—", to:"Arrived", note:"walk-in"});
-  save();
-  apptId = a.id;
-  editCustomer(null, cid => {
-    a.customerId = cid; save();
-    editVehicle(null, cid, vid => {
-      a.vehicleId = vid; save();
-      const o = arriveAppointment(a);
-      save(); editOrder(o.id);
-    });
-  });
+  const o = arriveAppointment(a);
+  save(); render(); editOrder(o.id);
+}
+
+/* ---------- a message about an appointment ----------
+   The program sends nothing by itself. It writes the message, the person reads
+   it and changes it, and their own phone or mail program sends it. */
+function apptMessage(a){
+  const c = shapeCustomer(Object.assign({}, db.customers[a.customerId])), s = db.settings;
+  const v = db.vehicles[a.vehicleId];
+  return "Hi " + (c.first || customerName(c) || "there") + ", this is " + (s.shopName || "the shop") + ". " +
+    (v ? "Your " + vehLabel(a.vehicleId) + " is" : "You are") + " booked for " + prettyDate(a.date) + (a.time ? " at " + prettyTime(a.time) : "") + "." +
+    (s.phone ? " If you need to change it, call " + s.phone + "." : " Let us know if you need to change it.");
+}
+async function messageCustomer(id){
+  const a = shapeAppointment(db.appointments[id] || (apptDraft && apptDraft.id === id ? apptDraft : null)); if (!a) return;
+  const c = db.customers[a.customerId];
+  if (!c){ toast("Pick a customer first.", {kind:"bad"}); return; }
+  const phone = c.phone || c.phone2 || "", ways = [];
+  if (phone) ways.push({value:"Text", label:"Text " + phone});
+  if (c.email) ways.push({value:"Email", label:"Email " + c.email});
+  ways.push({value:"Copy", label:"Copy it"});
+  const want = ways.some(w => w.value === c.contactBy) ? c.contactBy : ways[0].value;
+  const r = await askForm({title:"Message " + customerLabel(c), width:520, intro:(c.contactBy === "Call" ? "They prefer a call. " : "") + "Read it over first. It opens in your own messages or mail, and you press send there.",
+    fields:[{key:"text", label:"Message", type:"textarea", value:apptMessage(a), required:true}, {key:"via", label:"How", type:"pick", options:ways, value:want}], ok:"Open message"});
+  if (!r) return;
+  let ok = true;
+  if (r.via === "Copy"){ ok = await copyText(r.text); toast(ok ? "Message copied." : "Could not copy it.", ok ? null : {kind:"bad"}); }
+  else ok = await openContactUrl(r.via === "Text" ? smsUrl(phone, r.text) : mailUrl(c.email, "Your appointment on " + prettyDate(a.date), r.text), r.text);
+  if (!ok) return;
+  /* opened is all this program can know; whether it was sent is not */
+  a.reminder.channel = r.via === "Copy" ? a.reminder.channel : r.via;
+  a.reminder.status = r.via === "Copy" ? "Copied" : "Opened"; a.reminder.lastAt = new Date().toISOString();
+  save(); if (view === "appt") { pullAppt(); render(); }
 }
 
 /* ---------- the customer ---------- */
 function openCustomer(id){ detailCust = id; go("custProfile"); }
+function saveCustomerNote(el){
+  const c = db.customers[detailCust]; if (!c || (c.notes || "") === el.value) return;
+  c.notes = el.value; c.updatedAt = new Date().toISOString(); save(); toast("Note saved.");
+}
 function renderCustomerProfile(){
   const c = shapeCustomer(db.customers[detailCust]);
   if (!c){ go("customers"); return; }
-  const vs = vehiclesOf(c.id);
+  const vs = vehiclesOf(c.id).sort((a, b) => (a.archived ? 1 : 0) - (b.archived ? 1 : 0));
   const appts = apptsFor({customerId:c.id});
   const orders = vals(db.orders).filter(o => o.customerId === c.id).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  const isEst = o => ["Estimate","Awaiting Approval"].indexOf(canonStatus(o.status)) >= 0;
   const openOrders = orders.filter(o => canonStatus(o.status) !== "Paid / Closed" && !isDead(o));
   const declined = vs.flatMap(v => priorDeclined(v.id, null));
+  const m = customerMoney(orders), next = appts.filter(a => APPT_OPEN.indexOf(a.status) >= 0 && !a.orderId && a.date >= todayStr()).pop();
+  const dupes = findDuplicateCustomers(c), prefers = c.contactBy && c.contactBy !== "No preference" ? c.contactBy : "";
   $("#app").innerHTML = `
   <div class="toolbar"><button onclick="go('customers')">← Customers</button>
-    <h2 style="margin:0">${esc(customerLabel(c))}</h2>${isBusiness(c)?`<span class="badge b-vehicle">BUSINESS</span>`:""}
+    <h2 style="margin:0">${esc(customerLabel(c))}</h2>${isBusiness(c)?`<span class="badge b-vehicle">BUSINESS</span>`:""}${c.archived?`<span class="fr-tag">archived</span>`:""}
     <div class="grow"></div>
+    ${c.archived?`<button class="sm" onclick="setArchived('customers','${c.id}',false)">Restore</button>`:""}
     <button class="sm" onclick="editCustomer('${c.id}')">Edit</button>
+    <button class="sm" onclick="mergeDialog('${c.id}')">Merge…</button>
     <button class="sm" onclick="newAppointmentFor('${c.id}')">+ Appointment</button>
-    <button class="primary" onclick="editOrder(null,{customerId:'${c.id}'})">+ Work Order</button></div>
+    <button class="primary" onclick="editOrder(null,{customerId:'${c.id}',vehicleId:'${vs.filter(v=>!v.archived).length===1?vs[0].id:""}'})">+ Work Order</button></div>
+  ${dupes.length?`<div class="dupwarn"><b>This may be the same person as ${esc(customerLabel(dupes[0].customer))}</b> (${esc(dupes[0].reasons.join(", "))}).
+    <button class="sm" onclick="mergeDialog('${c.id}','${dupes[0].customer.id}')">Compare and merge…</button> <span class="muted">Nothing is merged until you say so.</span></div>`:""}
+  <div class="fr-stats">
+    <div><span>Lifetime billed</span><b>${money(m.billed)}</b></div>
+    <div class="${m.owes?"owes":""}"><span>Open balance</span><b>${money(m.owes)}</b></div>
+    <div><span>Last visit</span><b>${m.last?esc(shortDate(m.last)):"None yet"}</b><span>${m.visits} visit${m.visits===1?"":"s"}</span></div>
+    <div><span>Open estimates</span><b>${m.estimates}</b>${m.estimates?`<span>${money(m.estTotal)}</span>`:""}</div>
+    ${next?`<div><span>Next appointment</span><b>${esc(shortDate(next.date).replace(/, \d{4}$/,""))}</b><span>${esc(prettyTime(next.time))}</span></div>`:""}
+  </div>
   <div class="card"><div class="row">
-    <div><h3>Contact</h3>${esc(c.phone||"—")}${c.phone2?`<br>${esc(c.phone2)}`:""}<br>${esc(c.email||"")}
-      <br><span class="muted">Prefers ${esc(c.contactBy||"no preference")}</span></div>
+    <div><h3>Contact</h3>${contactLinks(c)}
+      <span class="muted">${prefers?`Prefers ${prefers==="Call"?"a call":prefers==="Text"?"a text":"email"}`:"No contact preference"}</span></div>
     <div><h3>Address</h3>${esc(c.address||"—")}<br>${[c.city,c.state,c.zip].filter(Boolean).map(esc).join(" ")}</div>
-    <div><h3>History</h3>${orders.length} visit${orders.length===1?"":"s"}<br>
-      Total billed <b>${money(r2(orders.reduce((s,o)=>s+orderTotals(o).total,0)))}</b></div>
-    ${c.notes?`<div><h3>Notes</h3>${esc(c.notes)}</div>`:""}
+    <div style="flex:2;min-width:240px"><label for="cp_notes"><b>Notes</b> (for the shop, never printed)</label><textarea id="cp_notes" placeholder="Anything worth remembering about this customer" onchange="saveCustomerNote(this)">${esc(c.notes)}</textarea></div>
   </div></div>
   <div class="card"><div class="toolbar"><h2 style="margin:0">Vehicles</h2><span class="muted">${vs.length}</span>
     <div class="grow"></div><button class="sm" onclick="editVehicle(null,'${c.id}')">+ Add vehicle</button></div>
-    ${vs.length?`<table><thead><tr><th>Vehicle</th><th>Plate</th><th>Unit</th><th>VIN</th><th>Mileage</th><th></th></tr></thead><tbody>
-      ${vs.map(v=>`<tr class="clk" onclick="openVehicle('${v.id}')"><td><b>${esc(vehLabel(v.id))}</b></td><td>${esc(v.plate||"—")}</td>
-        <td>${esc(v.unit||"—")}</td><td class="muted">${esc(v.vin||"—")}</td><td>${esc(v.mileage||"—")}</td>
-        <td class="right"><button class="sm" onclick="event.stopPropagation();newAppointmentFor('${c.id}','${v.id}')">Book</button></td></tr>`).join("")}
+    ${vs.length?`<table><thead><tr><th>Vehicle</th><th>Plate</th>${vs.some(v=>v.unit)?"<th>Unit</th>":""}<th>VIN</th><th>Mileage</th><th></th></tr></thead><tbody>
+      ${vs.map(v=>`<tr class="clk ${v.archived?"fr-arch":""}" onclick="openVehicle('${v.id}')"><td><b>${esc(vehLabel(v.id))}</b>${v.archived?`<span class="fr-tag">archived</span>`:""}</td><td>${esc(v.plate||"—")}</td>
+        ${vs.some(x=>x.unit)?`<td>${esc(v.unit||"—")}</td>`:""}<td class="muted">${esc(v.vin||"—")}</td><td>${esc(v.mileage||"—")}</td>
+        <td class="right fr-acts">${v.vin?`<button class="sm" onclick="event.stopPropagation();copyVin('${v.id}')">Copy VIN</button>`:""}<button class="sm" onclick="event.stopPropagation();newAppointmentFor('${c.id}','${v.id}')">Book</button><button class="sm" onclick="event.stopPropagation();newTicketFor('${v.id}')">New ticket</button></td></tr>`).join("")}
     </tbody></table>`:`<div class="empty">No vehicles yet.</div>`}</div>
+  ${openOrders.some(isEst)?`<div class="card"><h2 style="margin-top:0">Open estimates</h2>${tableOrders(openOrders.filter(isEst))}</div>`:""}
+  ${openOrders.some(o=>!isEst(o))?`<div class="card"><h2 style="margin-top:0">Open work</h2>${boardRows(openOrders.filter(o=>!isEst(o)))}</div>`:""}
   ${appts.length?`<div class="card"><h2 style="margin-top:0">Appointments</h2>
-    ${appts.slice(0,10).map(apptCard).join("")}</div>`:""}
-  ${openOrders.length?`<div class="card"><h2 style="margin-top:0">Open work</h2>${boardRows(openOrders)}</div>`:""}
-  ${orders.length?`<div class="card"><h2 style="margin-top:0">Service history</h2>${tableOrders(orders.slice(0,15))}</div>`:""}
+    ${appts.slice(0,10).map(a=>`<div class="muted" style="font-size:12px;margin-top:6px">${esc(prettyDate(a.date))}</div>${apptCard(a)}`).join("")}</div>`:""}
+  ${orders.length?`<div class="card"><h2 style="margin-top:0">Service history</h2>${tableOrders(custAllOrders===c.id?orders:orders.slice(0,15))}
+    ${orders.length>15&&custAllOrders!==c.id?`<p style="margin:10px 0 0"><button class="sm" onclick="custAllOrders='${c.id}';renderCustomerProfile()">Show all ${orders.length}</button></p>`:""}</div>`:""}
   ${declined.length?`<div class="card authbox wait"><b>DECLINED OR DEFERRED</b>
     <table><thead><tr><th>Work</th><th>Vehicle</th><th>Recommended</th><th class="right">Estimated</th></tr></thead><tbody>
     ${declined.map(r=>`<tr><td>${esc(r.desc)}</td><td>${esc(vehLabel(r.vehicleId))}</td>
       <td>${esc(String(r.at).slice(0,10))}</td><td class="right">${r.amount!=null?money(r.amount):"—"}</td></tr>`).join("")}
     </tbody></table></div>`:""}`;
 }
+let custAllOrders = "";   /* the customer whose whole history is being shown */
 
 /* ---------- one search box ---------- */
 function openSearch(q){ searchQ = q || ""; go("search"); setTimeout(()=>{const el=$("#gq"); if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length);}},20); }
+let searchBest = [];
 function renderSearch(){
   const r = searchEverything(searchQ);
-  const none = !r.customers.length && !r.vehicles.length && !r.appointments.length && !r.orders.length;
+  const top = quickSearch(searchQ), best = top.filter(x => x.score >= 880).slice(0, 5), parts = top.filter(x => x.kind === "Part");
+  const rank = {}; top.forEach((x, i) => { if (x.customerId && x.kind === "Customer") rank[x.customerId] = i; if (x.vehicleId) rank[x.vehicleId] = i; });
+  const byRank = (a, b) => (rank[a.id] == null ? 1e6 : rank[a.id]) - (rank[b.id] == null ? 1e6 : rank[b.id]);
+  r.customers.sort(byRank); r.vehicles.sort(byRank); r.orders.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  searchBest = best.concat(parts);
+  const none = !r.customers.length && !r.vehicles.length && !r.appointments.length && !r.orders.length && !searchBest.length;
   $("#app").innerHTML = `
   <div class="toolbar"><h2 style="margin:0">Search</h2>
     <input class="search" id="gq" style="flex:1;max-width:520px" placeholder="Name, business, phone, email, VIN, plate, RO or invoice number…" value="${esc(searchQ)}">
   </div>
   ${searchQ.trim()==="" ? `<div class="card"><div class="empty">Type a name, a phone number, a plate or part of a VIN.</div></div>` :
    none ? `<div class="card"><div class="empty">Nothing matches “${esc(searchQ)}”.</div></div>` : `
+  ${[["Best match", best, 0], ["Parts", parts.slice(0, 20), best.length]].map(([name, l, at]) => l.length ? `<div class="card"><div class="toolbar"><h2 style="margin:0">${name}</h2></div>
+    ${l.map((x, i) => `<div class="fr-hit" onclick="searchBest[${at + i}].run()"><span class="fr-kind">${esc(x.kind)}</span><b>${esc(x.label)}</b><span class="muted">${esc(x.sub)}</span></div>`).join("")}</div>` : "").join("")}
   ${r.customers.length?`<div class="card"><div class="toolbar"><h2 style="margin:0">Customers</h2><span class="muted">${r.customers.length}</span></div>
     <table><thead><tr><th>Customer</th><th>Phone</th><th>Email</th><th>Vehicles</th></tr></thead><tbody>
-    ${r.customers.slice(0,20).map(c=>`<tr class="clk" onclick="openCustomer('${c.id}')"><td><b>${esc(customerLabel(c))}</b></td>
+    ${r.customers.slice(0,20).map(c=>`<tr class="clk" onclick="openCustomer('${c.id}')"><td><b>${esc(customerLabel(c))}</b>${c.archived?`<span class="fr-tag">archived</span>`:""}</td>
       <td>${esc(c.phone||"")}</td><td>${esc(c.email||"")}</td><td>${vehiclesOf(c.id).length}</td></tr>`).join("")}
     </tbody></table></div>`:""}
   ${r.vehicles.length?`<div class="card"><div class="toolbar"><h2 style="margin:0">Vehicles</h2><span class="muted">${r.vehicles.length}</span></div>
@@ -11232,8 +11863,11 @@ function audit(action, ref, from, to, who, reason){
   if (db.audit.length > 2000) db.audit = db.audit.slice(-2000);
 }
 
-const NAV_PARENT={vehDetail:"vehicles",techdata:"vehicles",providers:"settings",shopsync:"settings"};
-function go(v){view=v;if(typeof syncPresence==="function"&&v!=="insp")syncPresence(null);document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.view===v||NAV_PARENT[v]===b.dataset.view));render();}
+const NAV_PARENT={custProfile:"customers",appt:"schedule",po:"parts",vendor:"parts",vehDetail:"vehicles",techdata:"vehicles",providers:"settings",shopsync:"settings"};
+/* Back to a long list lands where it was left; every other screen starts at its top. */
+const listScroll={customers:0,vehicles:0};
+function go(v){if(!mayLeave(v))return;const was=view;if(was in listScroll)listScroll[was]=scrollY;goNow(v);if(v!==was)scrollTo(0,(v==="customers"&&was==="custProfile")||(v==="vehicles"&&was==="vehDetail")?listScroll[v]:0);}
+function goNow(v){view=v;if(typeof syncPresence==="function"&&v!=="insp")syncPresence(null);document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.view===v||NAV_PARENT[v]===b.dataset.view));const tab=$("#nav .on"); if(tab&&!PHONE)tab.scrollIntoView({block:"nearest",inline:"nearest"}); render();}
 $("#newWO").onclick=()=>editOrder(null);
 $("#brandTop").onclick=()=>go("dash");
 
@@ -11340,38 +11974,45 @@ function renderOrders(){const os=vals(db.orders).sort((a,b)=>(b.date||"").locale
 }
 
 /* ---------- customers ---------- */
-let custFilter="";
-function renderCustomers(){const cs=vals(db.customers).sort((a,b)=>(a.name||"").localeCompare(b.name||""));const f=custFilter.toLowerCase();
-  const list=cs.filter(c=>!f||(customerLabel(c)+" "+(c.phone||"")+" "+(c.phone2||"")+" "+(c.email||"")+" "+(c.company||"")+" "+(c.city||"")).toLowerCase().includes(f)
+let custFilter="", custArchived=false;
+function renderCustomers(){const cs=vals(db.customers).sort(byLabel);const f=custFilter.toLowerCase().trim();
+  const match=cs.filter(c=>!f||f.split(/\s+/).every(w=>(customerLabel(c)+" "+(c.name||"")+" "+(c.phone||"")+" "+(c.phone2||"")+" "+(c.email||"")+" "+(c.company||"")+" "+(c.city||"")).toLowerCase().includes(w))
     ||(digits(f).length>=3&&[digits(c.phone),digits(c.phone2)].some(x=>x&&x.indexOf(digits(f))>=0)));
-  $("#app").innerHTML=`<div class="card"><div class="toolbar"><h2 style="margin:0">Customers</h2><input class="search" id="cf" placeholder="Search…" value="${esc(custFilter)}"><div class="grow"></div><button class="primary" onclick="editCustomer(null)">+ Add Customer</button></div>
-  ${list.length?`<table><thead><tr><th>Name</th><th>Phone</th><th>Email</th><th>Vehicles</th><th></th></tr></thead><tbody>
-  ${list.map(c=>`<tr class="clk" onclick="openCustomer('${c.id}')"><td><b>${esc(customerLabel(c))}</b>${isBusiness(c)?` <span class="badge b-vehicle">BUSINESS</span>`:""}</td><td>${esc(c.phone||"")}</td><td>${esc(c.email||"")}</td><td>${vehiclesOf(c.id).length}</td><td class="right"><button class="sm" onclick="event.stopPropagation();newAppointmentFor('${c.id}')">Book</button><button class="sm" onclick="event.stopPropagation();editCustomer('${c.id}')">Edit</button></td></tr>`).join("")}
-  </tbody></table>`:`<div class="empty">No customers yet.</div>`}</div>`;
+  const list=match.filter(c=>custArchived||!c.archived), hidden=match.length-list.length, archived=cs.filter(c=>c.archived).length;
+  const byCust={}; vals(db.orders).forEach(o=>{(byCust[o.customerId]=byCust[o.customerId]||[]).push(o);});
+  $("#app").innerHTML=`<div class="card"><div class="toolbar"><h2 style="margin:0">Customers</h2><span class="muted">${cs.length-archived}</span><input class="search" id="cf" placeholder="Name, phone or email" value="${esc(custFilter)}">${archived?`<label class="fr-check"><input type="checkbox" ${custArchived?"checked":""} onchange="custArchived=this.checked;renderCustomers()"> Show archived (${archived})</label>`:""}<div class="grow"></div><button class="primary" onclick="editCustomer(null)">+ Add Customer</button></div>
+  ${list.length?`<table><thead><tr><th>Name</th><th>Phone</th><th>Email</th><th>Vehicles</th><th>Last visit</th><th class="right">Owes</th><th></th></tr></thead><tbody>
+  ${list.map(c=>{const m=customerMoney(byCust[c.id]||[]);return `<tr class="clk ${c.archived?"fr-arch":""}" onclick="openCustomer('${c.id}')"><td><b>${esc(customerLabel(c))}</b>${isBusiness(c)?` <span class="badge b-vehicle">BUSINESS</span>`:""}${c.archived?`<span class="fr-tag">archived</span>`:""}</td><td class="fr-acts">${esc(c.phone||"")}</td><td>${esc(c.email||"")}</td><td>${vehiclesOf(c.id).length}</td><td class="fr-acts">${m.last?esc(shortDate(m.last)):""}</td><td class="right">${m.owes?`<b>${money(m.owes)}</b>`:""}</td><td class="right fr-acts">${c.archived?`<button class="sm" onclick="event.stopPropagation();setArchived('customers','${c.id}',false)">Restore</button>`:`<button class="sm" onclick="event.stopPropagation();newAppointmentFor('${c.id}')">Book</button><button class="sm" onclick="event.stopPropagation();editCustomer('${c.id}')">Edit</button>`}</td></tr>`;}).join("")}
+  </tbody></table>`:`<div class="empty">${f?"Nobody matches that.":cs.length?"Everyone is archived.":"No customers yet. Add the first one, then their car."}</div>`}
+  ${hidden?`<p class="muted" style="margin:10px 0 0">${hidden} archived customer${hidden===1?"":"s"} ${f?"also match"+(hidden===1?"es":""):"not shown"}. <button class="sm" onclick="custArchived=true;renderCustomers()">Show</button></p>`:""}</div>`;
   $("#cf").oninput=e=>{custFilter=e.target.value;const s=e.target.selectionStart;renderCustomers();const el=$("#cf");el.focus();el.setSelectionRange(s,s);};
 }
 
 /* ---------- vehicles ---------- */
-let vehFilter="";
-function renderVehicles(){const vs=vals(db.vehicles);const f=vehFilter.toLowerCase();
-  const list=vs.filter(v=>!f||(vehLabel(v.id)+" "+(v.vin||"")+" "+(v.plate||"")+" "+custName(v.customerId)).toLowerCase().includes(f));
-  $("#app").innerHTML=`<div class="card"><div class="toolbar"><h2 style="margin:0">Vehicles</h2><input class="search" id="vf" placeholder="Search make, VIN, plate…" value="${esc(vehFilter)}"><div class="grow"></div><button class="primary" onclick="editVehicle(null)">+ Add Vehicle</button></div>
+let vehFilter="", vehArchived=false;
+function renderVehicles(){const vs=vals(db.vehicles).sort((a,b)=>[a.make,a.model,a.year].join(" ").localeCompare([b.make,b.model,b.year].join(" "),undefined,{sensitivity:"base"}));const f=vehFilter.toLowerCase().trim();
+  const match=vs.filter(v=>{if(!f)return true;const h=(vehLabel(v.id)+" "+(v.vin||"")+" "+(v.plate||"")+" "+(v.unit||"")+" "+(v.color||"")+" "+custName(v.customerId)).toLowerCase();return f.split(/\s+/).every(w=>h.includes(w))||(flat(f).length>2&&flat(h).includes(flat(f)));});
+  const list=match.filter(v=>vehArchived||!vehicleArchived(v)), hidden=match.length-list.length, archived=vs.filter(vehicleArchived).length;
+  $("#app").innerHTML=`<div class="card"><div class="toolbar"><h2 style="margin:0">Vehicles</h2><span class="muted">${vs.length-archived}</span><input class="search" id="vf" placeholder="Make, owner, VIN or plate" value="${esc(vehFilter)}">${archived?`<label class="fr-check"><input type="checkbox" ${vehArchived?"checked":""} onchange="vehArchived=this.checked;renderVehicles()"> Show archived (${archived})</label>`:""}<div class="grow"></div><button class="primary" onclick="editVehicle(null)">+ Add Vehicle</button></div>
   ${list.length?`<table><thead><tr><th>Vehicle</th><th>Owner</th><th>VIN</th><th>Plate</th><th>Mileage</th><th></th></tr></thead><tbody>
-  ${list.map(v=>`<tr class="clk" onclick="openVehicle('${v.id}')"><td><b>${esc(vehLabel(v.id))}</b>${v.color?' · '+esc(v.color):''}</td><td>${esc(custName(v.customerId))}</td><td class="muted">${esc(v.vin||"")}</td><td>${esc(v.plate||"")}</td><td>${esc(v.mileage||"")}</td><td class="right"><button class="sm" onclick="event.stopPropagation();openVehicle('${v.id}')">History</button></td></tr>`).join("")}
-  </tbody></table>`:`<div class="empty">No vehicles yet. Add a customer first, then their car.</div>`}</div>`;
+  ${list.map(v=>`<tr class="clk ${vehicleArchived(v)?"fr-arch":""}" onclick="openVehicle('${v.id}')"><td><b>${esc(vehLabel(v.id))}</b>${v.color?' · '+esc(v.color):''}${v.unit?` <span class="fr-tag">${esc(v.unit)}</span>`:""}${v.archived?`<span class="fr-tag">archived</span>`:vehicleArchived(v)?`<span class="fr-tag">owner archived</span>`:""}</td><td>${db.customers[v.customerId]?esc(custName(v.customerId)):`<span class="muted">no owner</span>`}</td><td class="muted">${esc(v.vin||"")}</td><td>${esc(v.plate||"")}</td><td>${esc(v.mileage||"")}</td><td class="right fr-acts">${v.archived?`<button class="sm" onclick="event.stopPropagation();setArchived('vehicles','${v.id}',false)">Restore</button>`:`<button class="sm" onclick="event.stopPropagation();newTicketFor('${v.id}')">New ticket</button>`}</td></tr>`).join("")}
+  </tbody></table>`:`<div class="empty">${f?"No vehicle matches that.":vs.length?"Every vehicle is archived.":"No vehicles yet. Add a customer first, then their car."}</div>`}
+  ${hidden?`<p class="muted" style="margin:10px 0 0">${hidden} archived vehicle${hidden===1?"":"s"} ${f?"also match"+(hidden===1?"es":""):"not shown"}. <button class="sm" onclick="vehArchived=true;renderVehicles()">Show</button></p>`:""}</div>`;
   $("#vf").oninput=e=>{vehFilter=e.target.value;const s=e.target.selectionStart;renderVehicles();const el=$("#vf");el.focus();el.setSelectionRange(s,s);};
 }
+function newTicketFor(vehicleId){const v=db.vehicles[vehicleId];if(v)editOrder(null,{customerId:v.customerId||"",vehicleId});}
 function openVehicle(id){detailVeh=id;go("vehDetail");}
-function renderVehicleDetail(id){const v=db.vehicles[id];if(!v){go("vehicles");return;}const c=db.customers[v.customerId]||{};
+function renderVehicleDetail(id){const v=db.vehicles[id];if(!v){go("vehicles");return;}const c=db.customers[v.customerId];
   const hist=vals(db.orders).filter(o=>o.vehicleId===id).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
-  const spent=hist.reduce((s,o)=>s+orderTotals(o).total,0);
+  const m=customerMoney(hist);
   $("#app").innerHTML=`
-  <div class="toolbar"><button onclick="go('vehicles')">← Vehicles</button><h2 style="margin:0">${esc(vehLabel(id))}</h2>${v.plate?`<span class="muted">${esc(v.plate)}</span>`:""}<div class="grow"></div><button onclick="openTechData('${id}')">Technical data</button><button onclick="editVehicle('${id}')">Edit Vehicle</button><button class="primary" onclick="editOrder(null,{customerId:'${v.customerId}',vehicleId:'${id}'})">+ New Work Order</button></div>
+  <div class="toolbar"><button onclick="go('vehicles')">← Vehicles</button><h2 style="margin:0">${esc(vehLabel(id))}</h2>${v.plate?`<span class="muted">${esc(v.plate)}</span>`:""}${v.archived?`<span class="fr-tag">archived</span>`:""}<div class="grow"></div>${v.archived?`<button onclick="setArchived('vehicles','${id}',false)">Restore</button>`:""}<button onclick="openTechData('${id}')">Technical data</button><button onclick="editVehicle('${id}')">Edit Vehicle</button><button onclick="newAppointmentFor('${v.customerId||""}','${id}')">Book</button><button class="primary" onclick="newTicketFor('${id}')">+ New Work Order</button></div>
   <div class="card"><div class="row">
-    <div><h3>Vehicle</h3>${esc(v.year||"")} ${esc(v.make||"")} ${esc(v.model||"")}<br>Color: ${esc(v.color||"—")}<br>Plate: ${esc(v.plate||"—")}<br>VIN: ${esc(v.vin||"—")}<br>Current mileage: ${esc(v.mileage||"—")}</div>
-    <div><h3>Owner</h3>${esc(custName(v.customerId))}<br>${esc(c.phone||"")}<br>${esc(c.email||"")}</div>
-    <div><h3>History</h3>${hist.length} visit${hist.length===1?"":"s"}<br>Total billed: <b>${money(spent)}</b></div>
-    ${v.notes?`<div><h3>Notes</h3>${esc(v.notes)}</div>`:""}
+    <div><h3>Vehicle</h3>${esc(v.year||"")} ${esc(v.make||"")} ${esc(v.model||"")}<br>Color: ${esc(v.color||"—")}<br>Plate: ${esc(v.plate||"—")}${v.unit?`<br>Unit: ${esc(v.unit)}`:""}<br>VIN: ${v.vin?`${esc(v.vin)} <button class="sm" onclick="copyVin('${id}')">Copy VIN</button>`:"—"}<br>Current mileage: ${esc(v.mileage||"—")}</div>
+    <div><h3>Owner</h3>${c?`<button class="sm" onclick="openCustomer('${c.id}')"><b>${esc(customerLabel(c))}</b></button>${contactLinks(c)}`:`<span class="muted">No owner recorded</span><br>`}
+      <div style="margin-top:6px"><button class="sm" onclick="changeOwner('${id}')">${c?"Change owner…":"Set the owner…"}</button></div></div>
+    <div><h3>History</h3>${m.visits} visit${m.visits===1?"":"s"}${m.last?`, last ${esc(shortDate(m.last))}`:""}<br>Total billed: <b>${money(m.billed)}</b>${m.owes?`<br>Still owed: <b>${money(m.owes)}</b>`:""}${m.estimates?`<br>${m.estimates} open estimate${m.estimates===1?"":"s"}, ${money(m.estTotal)}`:""}</div>
+    ${v.notes?`<div><h3>Notes</h3><div style="white-space:pre-wrap">${esc(v.notes)}</div></div>`:""}
   </div>
   ${(v.vin&&db.vinCache[v.vin])?decodedCard(db.vinCache[v.vin]):""}
   <h3 style="margin:12px 0 0;font-size:13px">Photographs</h3>
@@ -11381,7 +12022,7 @@ function renderVehicleDetail(id){const v=db.vehicles[id];if(!v){go("vehicles");r
   ${vehicleTechPanels(id)}
   <div class="card"><h2 style="margin-top:0">Service History</h2>
   ${hist.length?`<table><thead><tr><th>#</th><th>Date</th><th>Mileage</th><th>Work performed</th><th>Status</th><th class="right">Total</th></tr></thead><tbody>
-  ${hist.map(o=>{const t=orderTotals(o);const insp=inspectionFor(o);const work=o.complaint||(o.labor||[]).map(l=>l.desc).filter(Boolean).join(", ")||"—";return `<tr class="clk" onclick="editOrder('${o.id}')"><td><b>${esc(ticketNo(o))}</b>${insp?`<div class="muted" style="font-size:11px">MPI ${insp.state==="Completed"?inspSummary(insp).Urgent+"U/"+inspSummary(insp)["Needs Attention"]+"A":"in progress"}</div>`:""}</td><td>${esc(o.date||"")}</td><td>${esc(o.mileageOut||o.mileageIn||"")}</td><td>${esc(work).slice(0,70)}</td><td><span class="pill st-${statusClass(o.status)}">${esc(canonStatus(o.status))}</span></td><td class="right">${money(t.total)}</td></tr>`;}).join("")}
+  ${hist.map(o=>{const t=orderTotals(o);const insp=inspectionFor(o);const work=o.complaint||(o.labor||[]).map(l=>l.desc).filter(Boolean).join(", ")||"—";return `<tr class="clk" onclick="editOrder('${o.id}')"><td><b>${esc(ticketNo(o))}</b>${insp?`<div class="muted" style="font-size:11px">MPI ${insp.state==="Completed"?inspSummary(insp).Urgent+"U/"+inspSummary(insp)["Needs Attention"]+"A":"in progress"}</div>`:""}</td><td>${esc(o.date||"")}</td><td>${esc(o.mileageOut||o.mileageIn||"")}</td><td>${esc(work.slice(0,70))}</td><td><span class="pill st-${statusClass(o.status)}">${esc(canonStatus(o.status))}</span></td><td class="right">${money(t.total)}</td></tr>`;}).join("")}
   </tbody></table>`:`<div class="empty">No service history yet. Click <b>+ New Work Order</b> to log the first visit for this vehicle.</div>`}</div>`;
   wireVehicleTech(id);
 }
@@ -11397,44 +12038,51 @@ function vehicleDeclinedPanel(vehicleId){
       <td class="right">${r.amount!=null?money(r.amount):"—"}</td><td>${esc(r.status)}</td></tr>`).join("")}
     </tbody></table></div>`;
 }
-function renderCatalog(){const lab=vals(db.catalog.labor).sort((a,b)=>(a.desc||"").localeCompare(b.desc||""));const par=vals(db.catalog.parts).sort((a,b)=>(a.name||"").localeCompare(b.name||""));
+let savedQuery="";
+function renderCatalog(){const all=l=>savedQuery.toLowerCase().trim().split(/\s+/).every(w=>String(l.desc||l.name||"").toLowerCase().includes(w));
+  const labAll=vals(db.catalog.labor),parAll=vals(db.catalog.parts);
+  const lab=labAll.filter(all).sort((a,b)=>(a.desc||"").localeCompare(b.desc||""));const par=parAll.filter(all).sort((a,b)=>(a.name||"").localeCompare(b.name||""));
   $("#app").innerHTML=`
-  <div class="card"><div class="toolbar"><h2 style="margin:0">Labor Catalog</h2><div class="grow"></div><button class="primary" onclick="editCatItem('labor',null)">+ Add labor</button></div>
-  ${lab.length?`<table><thead><tr><th>Description</th><th>Default hours</th><th>Rate/hr</th><th></th></tr></thead><tbody>${lab.map(l=>`<tr><td><b>${esc(l.desc)}</b></td><td>${esc(l.hours||"")}</td><td>${money(l.rate)}</td><td class="right"><button class="sm" onclick="editCatItem('labor','${l.id}')">Edit</button></td></tr>`).join("")}</tbody></table>`:`<div class="empty">No saved labor yet. Add common jobs (Oil change, Brake job, Diagnostic…) for one-click entry on work orders.</div>`}</div>
-  <div class="card"><div class="toolbar"><h2 style="margin:0">Parts Catalog</h2><div class="grow"></div><button class="primary" onclick="editCatItem('parts',null)">+ Add part</button></div>
-  ${par.length?`<table><thead><tr><th>Part</th><th>Price</th><th></th></tr></thead><tbody>${par.map(p=>`<tr><td><b>${esc(p.name)}</b></td><td>${money(p.price)}</td><td class="right"><button class="sm" onclick="editCatItem('parts','${p.id}')">Edit</button></td></tr>`).join("")}</tbody></table>`:`<div class="empty">No saved parts yet. Add parts you use often (oil filter, brake pads…) so they drop into work orders instantly.</div>`}</div>
-  <div class="card"><p class="muted" style="margin:0">Tip: on any work order you can also click <b>Save lines to catalog</b> to add whatever you just entered.</p></div>`;
+  <div class="toolbar" style="margin-bottom:6px"><h2 style="margin:0">Saved lines</h2>${labAll.length+parAll.length?`<input class="search" id="slQ" placeholder="Search saved lines" value="${esc(savedQuery)}">`:""}</div>
+  <p class="muted" style="margin:0 0 14px;max-width:78ch">Lines you typed once and want to reuse. On a ticket, pick one from <b>Insert saved labor</b> or <b>Insert saved parts</b>. For ready-made jobs with hours and prices, see <button class="sm" onclick="go('services')">Services</button></p>
+  <div class="card"><div class="toolbar"><h2 style="margin:0">Saved labor</h2><span class="muted">${labAll.length}</span><div class="grow"></div><button class="primary" onclick="editCatItem('labor',null)">+ Add labor</button></div>
+  ${lab.length?`<table><thead><tr><th>Description</th><th>Usual hours</th><th>Rate per hour</th><th></th></tr></thead><tbody>${lab.map(l=>`<tr><td><b>${esc(l.desc)}</b></td><td>${esc(l.hours||"")}</td><td>${l.rate===""||l.rate==null?`<span class="muted">shop rate</span>`:money(l.rate)}</td><td class="right fr-acts"><button class="sm" onclick="editCatItem('labor','${l.id}')">Edit</button><button class="sm" onclick="delCatItem('labor','${l.id}')">Delete</button></td></tr>`).join("")}</tbody></table>`:`<div class="empty">${labAll.length?"Nothing matches that.":"No saved labor yet. Add jobs you write often, such as a brake job or a diagnostic."}</div>`}</div>
+  <div class="card"><div class="toolbar"><h2 style="margin:0">Saved part lines</h2><span class="muted">${parAll.length}</span><div class="grow"></div><button onclick="editCatItem('parts',null)">+ Add part line</button></div>
+  ${par.length?`<table><thead><tr><th>Part</th><th>Price</th><th></th></tr></thead><tbody>${par.map(p=>`<tr><td><b>${esc(p.name)}</b></td><td>${p.price===""||p.price==null?`<span class="muted">not set</span>`:money(p.price)}</td><td class="right fr-acts"><button class="sm" onclick="editCatItem('parts','${p.id}')">Edit</button><button class="sm" onclick="delCatItem('parts','${p.id}')">Delete</button></td></tr>`).join("")}</tbody></table>`:`<div class="empty">${parAll.length?"Nothing matches that.":"No saved part lines yet. These are only a name and a price. Stock, cost and vendors are on Parts."}</div>`}</div>
+  <p class="muted" style="margin:0">Tip: a ticket's own lines can be saved here with its <b>Save lines to catalog</b> button.</p>`;
+  const q=$("#slQ"); if(q)q.oninput=()=>{savedQuery=q.value;const at=q.selectionStart;renderCatalog();const n=$("#slQ");n.focus();n.setSelectionRange(at,at);};
 }
 
 /* The shipped catalog, browsable. Rows are never edited in place — an override
    sits beside the seed value so the shop can always see what it started as. */
 let svcQuery="", svcSection="All";
 function renderServices(){
-  const q=svcQuery.toLowerCase().trim();
-  const list=SEED.filter(r=>(svcSection==="All"||r.sec===svcSection)&&(!q||rowHaystack(r).indexOf(q)>=0));
+  const words=svcQuery.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  const mine=r=>{const o=db.catalog.overrides[r.id];return !!((o&&o.active!==false)||(db.catalog.jobParts&&db.catalog.jobParts[r.id])||db.catalog.disabled[r.id]);};
+  const changed=SEED.filter(mine).length;
+  if(svcSection==="Changed"&&!changed)svcSection="All";
+  const list=SEED.filter(r=>(svcSection==="All"||(svcSection==="Changed"?mine(r):r.sec===svcSection))&&words.every(w=>rowHaystack(r).indexOf(w)>=0));
   const secs=["All"].concat(SECTIONS);
   $("#app").innerHTML=`
-  <div class="card"><div class="toolbar"><h2 style="margin:0">Service Catalog</h2><span class="muted">${SEED.length} jobs</span><div class="grow"></div>
+  <div class="card"><div class="toolbar" style="margin-bottom:6px"><h2 style="margin:0">Services</h2><span class="muted">${list.length===SEED.length?SEED.length+" jobs":list.length+" of "+SEED.length+" jobs"}</span><div class="grow"></div>
     <span class="muted" style="font-size:12px">Shop rate ${money(shopRate())}/hr</span></div>
-  <input id="svcQ" value="${esc(svcQuery)}" placeholder="Search service, category, scope or Service ID">
-  <div class="tabs">${secs.map(t=>`<button class="${t===svcSection?"on":""}" onclick="svcSection='${t}';renderServices()">${esc(t)}</button>`).join("")}</div>
+  <p class="muted" style="margin:0 0 12px;max-width:78ch">Ready-made jobs with hours or a menu price, and the parts they usually need. <b>Add job</b> on a ticket picks from this list. Lines you wrote yourself are in <button class="sm" onclick="go('catalog')">Saved lines</button></p>
+  <input id="svcQ" value="${esc(svcQuery)}" aria-label="Search services" placeholder="Search a job, category, vehicle or service ID">
+  <div class="tabs">${secs.map(t=>`<button class="${t===svcSection?"on":""}" aria-pressed="${t===svcSection}" onclick="svcSection='${t}';renderServices()">${esc(t)}</button>`).join("")}${changed?`<button class="${svcSection==="Changed"?"on":""}" aria-pressed="${svcSection==="Changed"}" onclick="svcSection='Changed';renderServices()">Changed by you (${changed})</button>`:""}</div>
   <table><thead><tr><th>Service</th><th>Scope</th><th>Hours</th><th class="right">Charge</th><th></th></tr></thead><tbody>
   ${list.map(r=>{const e=effectiveSeed(r);const dis=!!db.catalog.disabled[r.id];
-    return `<tr style="${dis?"opacity:.45":""}">
-      <td><b>${esc(r.svc)}</b><div class="sub" style="font-size:11.5px;color:var(--muted)">
+    return `<tr>
+      <td style="${dis?"opacity:.55":""}"><b>${esc(r.svc)}</b>${dis?`<span class="fr-tag">hidden from tickets</span>`:""}<div class="sub" style="font-size:11.5px;color:var(--muted)">
         <span class="badge ${e.source===SRC_OVERRIDE?"b-override":"b-seed"}">${esc(e.source)}</span>
         ${r.ver?`<span class="badge b-verify">VERIFY</span>`:""}
-        ${esc(r.id)} · ${esc(r.cat)}</div></td>
+        ${esc(r.id)} · ${esc(r.cat)}${e.override?`<div>was ${isFixed(r)?money(r.fix):esc(r.hrs)+" hr"}, changed by ${esc(e.override.who)}: ${esc(e.override.reason||"no reason given")}</div>`:""}</div></td>
       <td>${esc(r.scope)}</td>
       <td>${isFixed(r)?"<i>menu</i>":esc(e.hours)+" hr"}</td>
       <td class="right"><b>${money(seedCharge(r))}</b></td>
-      <td class="right"><button class="sm" onclick="editJobParts('${r.id}')">Parts${jobPartsFor(r.id).length?" ("+jobPartsFor(r.id).length+")":""}${db.catalog.jobParts&&db.catalog.jobParts[r.id]?" ✎":""}</button>
-        <button class="sm" onclick="overrideSeed('${r.id}')">Override…</button>
-        ${e.override?`<button class="sm" onclick="clearSeedOverride('${r.id}')">Undo</button>`:""}
-        <button class="sm" onclick="toggleSeed('${r.id}')">${dis?"Enable":"Disable"}</button></td></tr>`;}).join("")}
+      <td class="right fr-acts"><button class="sm" onclick="editJobParts('${r.id}')">Parts${jobPartsFor(r.id).length?" ("+jobPartsFor(r.id).length+")":""}${db.catalog.jobParts&&db.catalog.jobParts[r.id]?" ✎":""}</button><button class="sm" onclick="overrideSeed('${r.id}')">${isFixed(r)?"Change price…":"Change hours…"}</button>${e.override?`<button class="sm" onclick="clearSeedOverride('${r.id}')">Put back</button>`:""}<button class="sm" onclick="toggleSeed('${r.id}')">${dis?"Show":"Hide"}</button></td></tr>`;}).join("")}
   </tbody></table>
   ${list.length?"":`<div class="empty">Nothing matches that.</div>`}
-  <p class="muted" style="font-size:12px;margin-bottom:0">This is the shop own curated catalog — not Mitchell, ALLDATA, MOTOR or an OEM
+  <p class="muted" style="font-size:12px;margin-bottom:0">This is the shop's own curated catalog — not Mitchell, ALLDATA, MOTOR or an OEM
   labor guide. Jobs marked VERIFY depend on the exact vehicle: check them against this VIN in an approved labor guide before quoting.</p>
   </div>`;
   const el=$("#svcQ");
@@ -11468,7 +12116,7 @@ function editJobParts(id){
   };
   window.__jpDel = i => { rows.splice(i, 1); draw(); };
   window.__jpAdd = () => { rows.push(["", 1, "ea", "part", ""]); draw(); };
-  window.__jpReset = () => { if (!confirm("Go back to the SHOP SEED parts for this job?")) return; delete db.catalog.jobParts[id]; save(); closeRec(); render(); };
+  window.__jpReset = () => { const was = db.catalog.jobParts[id]; delete db.catalog.jobParts[id]; save(); closeRec(); render(); toast("Back to the seed parts list.", {action:"Undo", onAction:() => { db.catalog.jobParts[id] = was; save(); render(); }}); };
   window.__jpSave = () => {
     const clean = [];
     for (const x of rows){
@@ -11480,78 +12128,94 @@ function editJobParts(id){
     db.catalog.jobParts = db.catalog.jobParts || {};
     db.catalog.jobParts[id] = clean;
     audit("job-parts", id, "", clean.length + " parts", db.settings.lastTech || "", "parts list for " + r.svc + " edited");
-    save(); closeRec(); render();
+    save(); closeRec(); render(); toast("Parts list saved.");
   };
   draw();
   $("#recOverlay").classList.add("on");
 }
-function overrideSeed(id){
+/* The new number, who and why, on one form. Nothing is changed unless all of
+   what the shop asks for is there and the manager PIN, if there is one, is right. */
+async function overrideSeed(id){
   const row=SEED_BY_ID[id]; if(!row) return;
-  const fixed=isFixed(row), e=effectiveSeed(row);
+  const fixed=isFixed(row), e=effectiveSeed(row), s=db.settings, ask=!!s.requireOverrideReason;
   const cur_v=fixed?e.price:e.hours;
-  const raw=prompt(fixed?`Menu price for "${row.svc}" ($):`:`Labor hours for "${row.svc}":`, String(cur_v));
-  if(raw==null) return;
-  const n=Number(raw);
-  if(!isFinite(n)||n<0){ alert("That is not a number."); return; }
-  const auth=requireAuthorization(fixed?"change this menu price":"change this labor time");
-  if(!auth.ok) return;
-  db.catalog.overrides[id]={hours:fixed?null:n, price:fixed?n:null, who:auth.who, reason:auth.reason, at:new Date().toISOString(), active:true};
-  audit("catalog-override", id+" "+row.svc, cur_v, n, auth.who, auth.reason);
-  save(); renderServices();
+  const form=askForm({title:fixed?"Change the menu price":"Change the labor time", intro:row.svc+". The catalog says "+(fixed?money(row.fix):row.hrs+" hr")+", and that stays on record beside your number.",
+    fields:[{key:"value",label:fixed?"Menu price ($)":"Labor hours",type:fixed?"money":"number",value:cur_v,required:true}]
+      .concat(ask?[{key:"who",label:"Who is authorizing this",value:s.lastTech||"",list:"techlist",required:true},{key:"reason",label:"Reason",required:true,hint:"Kept with the record."}]:[],
+        ask&&s.managerPin?[{key:"pin",label:"Manager PIN",required:true}]:[]), ok:"Change",
+    validate:v=>v.value<0?"That can't be below zero.":ask&&s.managerPin&&String(v.pin)!==String(s.managerPin)?"That PIN does not match. Nothing was changed.":""});
+  const pin=$("#af_pin"); if(pin) pin.type="password";
+  const r=await form; if(!r) return;
+  const who=ask?r.who:(s.lastTech||"shop"), reason=ask?r.reason:"";
+  if(ask) s.lastTech=who;
+  db.catalog.overrides[id]={hours:fixed?null:r.value, price:fixed?r.value:null, who, reason, at:new Date().toISOString(), active:true};
+  audit("catalog-override", id+" "+row.svc, cur_v, r.value, who, reason);
+  save(); if(view==="services")renderServices();
+  toast(row.svc+" is now "+(fixed?money(r.value):r.value+" hr")+".");
 }
 function clearSeedOverride(id){
   const o=db.catalog.overrides[id]; if(!o) return;
-  if(!confirm("Remove the override and go back to the catalog value?")) return;
   const row=SEED_BY_ID[id];
   audit("catalog-override-removed", id+" "+(row?row.svc:""), (o.hours!=null?o.hours:o.price), "catalog value", db.settings.lastTech||"shop", "override removed");
   delete db.catalog.overrides[id]; save(); renderServices();
+  toast("Back to the catalog value.",{action:"Undo",onAction:()=>{db.catalog.overrides[id]=o;audit("catalog-override", id+" "+(row?row.svc:""), "catalog value", (o.hours!=null?o.hours:o.price), db.settings.lastTech||"shop", "put back");save();render();}});
 }
 function toggleSeed(id){
   if(db.catalog.disabled[id]) delete db.catalog.disabled[id];
-  else db.catalog.disabled[id]=true;
+  else { db.catalog.disabled[id]=true; toast((SEED_BY_ID[id]||{}).svc+" no longer shows when adding a job.",{action:"Undo",onAction:()=>{delete db.catalog.disabled[id];save();render();}}); }
   save(); renderServices();
 }
-function editCatItem(kind,id){const store=db.catalog[kind];const it=id?store[id]:(kind==="labor"?{id:uid("cl"),desc:"",hours:"",rate:db.settings.laborRate}:{id:uid("cp"),name:"",price:""});
-  $("#recSheet").innerHTML=`<div class="sheet-head"><h2>${id?"Edit":"Add"} ${kind==="labor"?"Labor":"Part"}</h2><div class="grow"></div><button onclick="closeRec()">Close</button></div>
-  ${kind==="labor"?`<label>Description</label><input id="ci_desc" value="${esc(it.desc)}"><div class="row"><div><label>Default hours</label><input id="ci_hours" value="${esc(it.hours)}"></div><div><label>Rate/hr</label><input id="ci_rate" value="${esc(it.rate)}"></div></div>`:`<label>Part name</label><input id="ci_name" value="${esc(it.name)}"><label>Price</label><input id="ci_price" value="${esc(it.price)}">`}
-  <div class="toolbar" style="margin-top:14px"><button class="green" id="ci_save">Save</button>${id?`<button class="danger" onclick="delCatItem('${kind}','${id}')">Delete</button>`:""}</div>`;
-  $("#ci_save").onclick=()=>{if(kind==="labor"){const d=$("#ci_desc").value.trim();if(!d){alert("Enter a description.");return;}it.desc=d;it.hours=$("#ci_hours").value;it.rate=$("#ci_rate").value;}else{const n=$("#ci_name").value.trim();if(!n){alert("Enter a part name.");return;}it.name=n;it.price=$("#ci_price").value;}store[it.id]=it;save();closeRec();render();};
-  $("#recOverlay").classList.add("on");
+async function editCatItem(kind,id){
+  const store=db.catalog[kind], labor=kind==="labor", it=id?store[id]:null;
+  const r=await askForm({title:(id?"Edit":"Add")+(labor?" saved labor":" saved part line"),
+    fields:labor?[{key:"desc",label:"Description",value:it?it.desc:"",required:true},{key:"hours",label:"Usual hours",type:"number",value:it?it.hours:""},{key:"rate",label:"Rate per hour",type:"money",value:it?it.rate:db.settings.laborRate,hint:"Blank uses the shop rate on the day."}]
+      :[{key:"name",label:"Part name",value:it?it.name:"",required:true},{key:"price",label:"Price",type:"money",value:it?it.price:"",hint:"What the customer pays. Blank leaves it to be priced on the ticket."}],
+    validate:v=>(v.hours<0||v.rate<0||v.price<0)?"That can't be below zero.":""});
+  if(!r) return;
+  const x=it||{id:uid(labor?"cl":"cp")}, txt=v=>v==null?"":String(v);
+  if(labor){ x.desc=r.desc; x.hours=txt(r.hours); x.rate=txt(r.rate); } else { x.name=r.name; x.price=txt(r.price); }
+  store[x.id]=x; save(); render(); toast("Saved.");
 }
-function delCatItem(kind,id){if(!confirm("Delete this catalog item?"))return;delete db.catalog[kind][id];save();closeRec();render();}
+function delCatItem(kind,id){const it=db.catalog[kind][id];if(!it)return;delete db.catalog[kind][id];save();render();
+  toast((it.desc||it.name)+" deleted.",{action:"Undo",onAction:()=>{db.catalog[kind][id]=it;save();render();}});}
 function catSelect(kind){const items=vals(db.catalog[kind]);if(!items.length)return "";const opts=items.map(it=>`<option value="${it.id}">${esc(kind==="labor"?it.desc:it.name)}</option>`).join("");return `<select class="sm" style="max-width:230px" onchange="insertCat('${kind}',this.value);this.selectedIndex=0"><option value="">Insert saved ${kind}…</option>${opts}</select>`;}
 function insertCat(kind,id){if(!id)return;pullWO();const it=db.catalog[kind][id];if(!it)return;if(kind==="labor")cur.labor.push({id:uid("ln"),type:"manual-labor",desc:it.desc,hours:it.hours||"",rate:it.rate||shopRate(),bill:"H",rateSource:"manual",source:SRC_MANUAL});else cur.parts.push({id:uid("ln"),type:"part",desc:it.name,qty:"1",cost:"",markup:db.settings.partsMarkup,price:it.price||""});renderLines();updateTotals();}
 function saveLinesToCatalog(kind){pullWO();const store=db.catalog[kind];let n=0;if(kind==="labor"){cur.labor.forEach(l=>{if(!l.desc)return;const ex=vals(store).find(x=>(x.desc||"").toLowerCase()===l.desc.toLowerCase());if(ex){ex.hours=l.hours;ex.rate=l.rate;}else{const id=uid("cl");store[id]={id,desc:l.desc,hours:l.hours,rate:l.rate};}n++;});}else{cur.parts.forEach(p=>{if(!p.desc)return;const ex=vals(store).find(x=>(x.name||"").toLowerCase()===p.desc.toLowerCase());if(ex){ex.price=p.price;}else{const id=uid("cp");store[id]={id,name:p.desc,price:p.price};}n++;});}save();alert(n?`Saved ${n} ${kind} item(s) to the catalog.`:"Nothing to save — add a line first.");drawWO();}
 
 /* ---------- settings ---------- */
-function renderSettings(){const s=db.settings;
-  $("#app").innerHTML=`<div class="card"><h2>Shop Settings</h2>
+function renderSettings(){const s=db.settings; const kept=settingsKept();
+  const hours=(id,v,a,b)=>`<select id="${id}">${Array.from({length:b-a+1},(_,i)=>a+i).map(h=>`<option value="${h}" ${h===Number(v)?"selected":""}>${h===24?"midnight":esc(prettyTime(timeOf(h*60)))}</option>`).join("")}</select>`;
+  const oh=openHours();
+  $("#app").innerHTML=`<div class="setwrap"><div class="setidx" id="setIdx" role="navigation" aria-label="Settings sections"></div><div id="setBody">
+  <div class="card"><h2>Shop details</h2>
   <div class="row"><div><label>Shop name</label><input id="s_shopName" value="${esc(s.shopName)}"></div><div><label>Tagline</label><input id="s_tagline" value="${esc(s.tagline)}"></div></div>
-  <div class="row"><div><label>Legal name line (printed small at the foot of every customer document)</label><input id="s_legalLine" placeholder="e.g. Werksform is a trade name of ... (confirm the registered name first)" value="${esc(s.legalLine||"")}">
-    <div class="muted" style="font-size:11.5px;margin-top:3px">The logo already says <b>Werksform by JZD Inc.</b> Put the registered business name here once it is confirmed; leave it empty to print nothing.</div></div></div>
   <div class="row"><div><label>Address</label><input id="s_addr" value="${esc(s.addr)}"></div><div><label>Phone</label><input id="s_phone" value="${esc(s.phone)}"></div><div><label>Email</label><input id="s_email" value="${esc(s.email)}"></div></div>
-  <div class="row"><div><label>Shop labor rate ($/hr)</label><input id="s_laborRate" type="number" step="0.5" value="${s.laborRate}">
-    <div class="muted" style="font-size:11.5px;margin-top:3px">Working range ${money(s.rateMin)}–${money(s.rateMax)}. Outside it just asks once — it is your shop.</div></div>
-  <div><label>Sales tax rate (%)</label><input id="s_taxRate" type="number" step="0.01" value="${s.taxRate}"></div><div><label>Next invoice #</label><input id="s_nextInvoice" type="number" step="1" value="${s.nextInvoice}"></div></div>
-  <div class="card" style="padding:0;box-shadow:none;border:1px solid var(--line);margin-top:10px">
-    <div style="padding:10px 12px">
-      <b>What is taxable</b>
-      <div class="muted" style="font-size:11.5px;margin:3px 0 8px">This program does arithmetic, not law. Set these to whatever your accountant tells you; an individual line can still be switched on a ticket.</div>
-      <label style="display:flex;align-items:center;gap:8px;margin:0 0 4px"><input type="checkbox" id="s_taxLabor" ${s.taxLabor?"checked":""} style="width:auto"> Labor is taxable</label>
-      <label style="display:flex;align-items:center;gap:8px;margin:0 0 4px"><input type="checkbox" id="s_taxParts" ${s.taxParts!==false?"checked":""} style="width:auto"> Parts and materials are taxable</label>
-      <label style="display:flex;align-items:center;gap:8px;margin:0"><input type="checkbox" id="s_taxFees" ${s.taxFees?"checked":""} style="width:auto"> Shop fees are taxable</label>
-    </div>
-  </div>
-  <div class="row" style="margin-top:10px">
-    <div><label>Default parts markup (%)</label><input id="s_partsMarkup" type="number" step="1" value="${s.partsMarkup}">
-      <div class="muted" style="font-size:11.5px;margin-top:3px">Suggests a selling price from cost. You can always type over it.</div></div>
-    <div><label>Next estimate #</label><input id="s_nextEstimate" type="number" step="1" value="${s.nextEstimate}"></div>
-    <div><label>Next RO #</label><input id="s_nextRO" type="number" step="1" value="${s.nextRO}"></div>
-  </div>
-  <div class="chk" style="margin-top:8px"><label style="display:flex;align-items:center;gap:8px;margin:0"><input type="checkbox" id="s_reqOv" ${s.requireOverrideReason?"checked":""} style="width:auto"> Ask who and why before a catalog labor time or menu price is overridden</label></div>
-  <div class="row"><div><label>Manager PIN for overrides (optional)</label><input id="s_pin" value="${esc(s.managerPin)}" placeholder="leave blank for none"></div></div>
+  <div class="row"><div><label>Opens at</label>${hours("s_dayStart",oh.from,0,23)}</div><div><label>Closes at</label>${hours("s_dayEnd",oh.to,1,24)}<div class="fr-hint">Used by the schedule and to work out how full a day is.</div></div></div>
+  <label>Legal name line (printed small at the foot of every customer document)</label><input id="s_legalLine" placeholder="e.g. JZAC DESIGNS LLC" value="${esc(s.legalLine||"")}">
+    <div class="fr-hint">The logo already says <b>Werksform by JZD Inc.</b> Put the registered business name here once it is confirmed; leave it empty to print nothing.</div>
   <label>Invoice footer / terms</label><textarea id="s_terms">${esc(s.terms)}</textarea>
-  <div class="toolbar" style="margin-top:14px"><button class="green" onclick="saveSettings()">Save Settings</button></div>
+  </div>
+  <div class="card"><h2>Pricing and tax</h2>
+  <div class="row"><div><label>Shop labor rate ($/hr)</label><input id="s_laborRate" inputmode="decimal" value="${esc(s.laborRate)}">
+    <div class="fr-hint">Drafts follow this rate. Invoices keep the rate they were made at.</div></div>
+  <div><label>Sales tax rate (%)</label><input id="s_taxRate" inputmode="decimal" value="${esc(s.taxRate)}"><div class="fr-hint">Type 9 for 9%.</div></div>
+  <div><label>Default parts markup (%)</label><input id="s_partsMarkup" inputmode="decimal" value="${esc(s.partsMarkup)}">
+      <div class="fr-hint">Suggests a selling price from cost. You can always type over it.</div></div></div>
+  <div class="row"><div><label>Usual rate from ($/hr)</label><input id="s_rateMin" inputmode="decimal" value="${esc(s.rateMin)}"></div><div><label>Usual rate up to ($/hr)</label><input id="s_rateMax" inputmode="decimal" value="${esc(s.rateMax)}"></div><div class="fr-hint" style="align-self:end;padding-bottom:9px">A new labor rate outside this range is asked about once. It is your shop.</div></div>
+  <div style="margin-top:14px"><b>What is taxable</b>
+      <div class="fr-hint" style="margin-bottom:6px">This program does arithmetic, not law. Set these to whatever your accountant tells you; an individual line can still be switched on a ticket.</div>
+      <label class="afcheck" style="margin:0 0 4px"><input type="checkbox" id="s_taxLabor" ${s.taxLabor?"checked":""}> Labor is taxable</label>
+      <label class="afcheck" style="margin:0 0 4px"><input type="checkbox" id="s_taxParts" ${s.taxParts!==false?"checked":""}> Parts and materials are taxable</label>
+      <label class="afcheck" style="margin:0"><input type="checkbox" id="s_taxFees" ${s.taxFees?"checked":""}> Shop fees are taxable</label></div>
+  <div class="fr-price" id="setPrice" aria-live="polite"></div>
+  </div>
+  <div class="card"><h2>Numbers and approvals</h2>
+  <div class="row"><div><label>Next estimate #</label><input id="s_nextEstimate" inputmode="numeric" value="${esc(s.nextEstimate)}"></div>
+    <div><label>Next RO #</label><input id="s_nextRO" inputmode="numeric" value="${esc(s.nextRO)}"></div>
+    <div><label>Next invoice #</label><input id="s_nextInvoice" inputmode="numeric" value="${esc(s.nextInvoice)}"></div></div>
+  <div class="fr-hint">These only go up, so a number that is already on somebody's paperwork is never used twice.</div>
+  <label class="afcheck" style="margin:14px 0 0"><input type="checkbox" id="s_reqOv" ${s.requireOverrideReason?"checked":""}> Ask who and why before a catalog labor time or menu price is overridden</label>
+  <div class="row"><div style="max-width:320px"><label>Manager PIN for overrides (optional)</label><input id="s_pin" value="${esc(s.managerPin)}" autocomplete="off" placeholder="leave blank for none"></div></div>
   </div>
   ${techCard()}
   ${floorSettingsCard()}
@@ -11562,29 +12226,158 @@ function renderSettings(){const s=db.settings;
   ${auditCard()}
   <div class="card"><h3>Backup</h3><p class="muted" style="margin-top:0">A backup is one file containing the whole book <b>and every photograph</b>, so it restores complete. Export one regularly, and to move to another computer.</p>
   <div class="toolbar"><button onclick="exportData()">Export backup (.json)</button><button onclick="document.getElementById('impFile').click()">Import backup</button><input type="file" id="impFile" accept=".json" style="display:none"><button onclick="openRestore()">Restore from backup…</button><button onclick="showWhere()">Where is my data?</button></div>
-  <p class="muted" style="margin:10px 0 0;font-size:12px">JZD Shop Manager <span id="verLbl"></span> — every change is written straight to disk and read back to prove it landed, and a copy of the previous book is kept before each change.</p></div>`;
+  <p class="muted" style="margin:10px 0 0;font-size:12px">${WF_APP_NAME} <span id="verLbl"></span> — every change is written straight to disk and read back to prove it landed, and a copy of the previous book is kept before each change.</p></div>
+  <div id="setBar" role="region" aria-label="Unsaved settings" hidden><b>You have unsaved changes</b><div class="grow"></div><button onclick="discardSettings()">Discard</button><button class="primary" onclick="saveAllSettings()">Save settings</button></div>
+  </div></div>`;
   const vl=document.getElementById("verLbl"); if(vl) vl.textContent = "v"+JZD_VERSION;
   $("#impFile").onchange=importData;
+  settingsWire(kept);
 }
-function saveSettings(){const g=id=>$("#"+id).value;db.settings.shopName=g("s_shopName")||"Werksform";db.settings.legalLine=($("#s_legalLine")||{}).value||"";db.settings.tagline=g("s_tagline");db.settings.addr=g("s_addr");db.settings.phone=g("s_phone");db.settings.email=g("s_email");
-  const rate=Number(g("s_laborRate"))||0;
-  /* The range is guidance, not a cage: a rate outside it is confirmed once and
-     then accepted, because a shop that raises its door rate is not an error. */
-  if(rate<db.settings.rateMin||rate>db.settings.rateMax){
-    if(!confirm(`${money(rate)}/hr is outside your working range of ${money(db.settings.rateMin)}–${money(db.settings.rateMax)}.\n\nUse it anyway?`))return;
+
+/* ---------- the settings page: index, unsaved changes, checks ----------
+   Everything typed on this page is saved together from one bar, and nothing
+   typed is lost because another card (a fee, a technician, another computer's
+   change) made the page draw itself again. */
+const SETTINGS_FIELDS = "[id^=s_],[id^=th_],[id^=fs_],[id^=mi_]";
+let settingsDrop = "";          /* fields just saved or discarded, by the start of their id */
+function settingsDirty(){ const b = $("#setBody"); return view === "settings" && b ? [...b.querySelectorAll(SETTINGS_FIELDS)].filter(fieldChanged) : []; }
+/* a maintenance row is known by its service, since its place in the list moves */
+function settingsKey(el){ const m = /^mi_(\w+?)_(\d+)$/.exec(el.id), row = m && el.closest("[data-mi]"); return m ? "mi:" + (row ? row.dataset.mi : "") + ":" + m[1] : el.id; }
+function settingsKept(){
+  const drop = settingsDrop; settingsDrop = "";
+  const out = {};
+  settingsDirty().forEach(el => { if (drop === "all" || (drop && el.id.indexOf(drop) === 0)) return; out[settingsKey(el)] = el.type === "checkbox" ? el.checked : el.value; });
+  return out;
+}
+function settingsWire(kept){
+  const body = $("#setBody"), idx = $("#setIdx");
+  if (Object.keys(kept).length) body.querySelectorAll(SETTINGS_FIELDS).forEach(el => { const k = settingsKey(el); if (k in kept){ if (el.type === "checkbox") el.checked = kept[k]; else el.value = kept[k]; } });
+  /* the index is made from the cards that are there, so a new card needs nothing here */
+  const cards = [...body.children].filter(c => c.classList.contains("card") && c.querySelector("h2,h3"));
+  const nameOf = c => { const t = c.querySelector("h2,h3").textContent.trim(); return t === "When a measurement should suggest a problem" ? "Measurements" : t; };
+  idx.innerHTML = cards.map((c, i) => { c.dataset.set = i; return `<button type="button" data-to="${i}">${esc(nameOf(c))}</button>`; }).join("");
+  idx.onclick = e => { const b = e.target.closest("button"); if (!b) return; cards[+b.dataset.to].scrollIntoView({block:"start"}); settingsHere(+b.dataset.to); };
+  settingsHere();
+  body.oninput = body.onchange = () => { settingsBar(); settingsPrice(); };
+  wirePhones(["s_phone"]);
+  settingsBar(); settingsPrice();
+}
+function settingsHere(at){
+  const idx = $("#setIdx"); if (!idx) return;
+  const cards = [...document.querySelectorAll("#setBody > [data-set]")];
+  if (at === undefined){ at = 0; cards.forEach((c, i) => { if (c.getBoundingClientRect().top < 140) at = i; }); if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4 && scrollY > 0) at = cards.length - 1; }
+  [...idx.children].forEach((b, i) => { b.classList.toggle("on", i === at); if (i === at) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); });
+}
+let settingsScrollQueued = false;
+window.addEventListener("scroll", () => { if (view !== "settings" || settingsScrollQueued) return; settingsScrollQueued = true; requestAnimationFrame(() => { settingsScrollQueued = false; settingsHere(); }); }, {passive:true});
+function settingsBar(){ const b = $("#setBar"); if (b) b.hidden = !settingsDirty().length; }
+/* A number out of a settings field, or null when it is not one. */
+function settingsNum(id){ const raw = String(($("#" + id) || {}).value || "").replace(/[$,%\s]/g, ""); return raw === "" || !isFinite(Number(raw)) ? null : Number(raw); }
+/* What the rates and tax boxes on screen add up to, before anything is saved. */
+function settingsPrice(){
+  const el = $("#setPrice"); if (!el) return;
+  const rate = settingsNum("s_laborRate"), tax = settingsNum("s_taxRate"), on = id => $("#" + id).checked;
+  if (rate == null || tax == null){ el.innerHTML = `<b>What a customer would pay</b><div class="fr-hint">Fill in the labor rate and the tax rate to see an example.</div>`; return; }
+  const t = orderTotals({status:"Estimate", labor:[{desc:"x", bill:"H", hours:1, billedHours:1, rate, rateSource:"manual"}], parts:[{type:"part", desc:"x", qty:"1", cost:"", price:"100"}], extras:[], payments:[],
+    finalized:{taxRate:tax, taxLabor:on("s_taxLabor"), taxParts:on("s_taxParts"), taxFees:on("s_taxFees"), laborRate:rate}});
+  const row = (l, v, taxed) => `<div class="totrow"><span>${l}${taxed === undefined ? "" : `<i>${taxed ? "taxed" : "not taxed"}</i>`}</span><span>${money(v)}</span></div>`;
+  el.innerHTML = `<b>What a customer would pay for 1 hour and a $100 part</b>${row("Labor, 1 hour", t.labor, on("s_taxLabor"))}${row("Part", t.parts, on("s_taxParts"))}${row("Sales tax, " + esc(tax) + "% of " + money(t.taxable), t.tax)}
+    <div class="totrow grand" style="font-size:15px"><span>Total</span><span>${money(t.total)}</span></div>
+    <div class="fr-hint">A part that costs you $100 is suggested at ${money(suggestPrice(100, null).price)}. Shop fees are added on the ticket and are ${on("s_taxFees") ? "taxed" : "not taxed"}.</div>`;
+}
+function discardSettings(){ settingsDrop = "all"; renderSettings(); toast("Changes discarded."); }
+async function saveAllSettings(){
+  const dirty = settingsDirty().map(el => el.id), any = p => dirty.some(id => id.indexOf(p) === 0);
+  if (any("s_") && !await saveSettings(true)) return false;
+  if (any("th_")) saveThresholds(true);
+  if (any("fs_") || any("mi_")) saveFloorSettings(true);
+  toast("Settings saved.");
+  return true;
+}
+/* An obvious slip gets a question, never a refusal: it is the owner's shop.
+   Resolves to the number to use, or undefined to go back to the field. */
+async function settingsCheckRate(){
+  const was = db.settings.laborRate, n = settingsNum("s_laborRate");
+  if (n == null || n < 0) return await askConfirm("The labor rate is not a number", "Keep " + money(was) + " an hour?", "Keep " + money(was)) ? was : undefined;
+  if (n === Number(was)) return was;
+  if (n === 0) return await askConfirm("Charge $0.00 an hour?", "Every hour on a draft ticket would be free.", "Use $0.00") ? 0 : undefined;
+  const lo = settingsNum("s_rateMin"), hi = settingsNum("s_rateMax");
+  if ((lo != null && n < lo) || (hi != null && n > hi)) return await askConfirm("Use " + money(n) + " an hour?", "Your usual range is " + money(lo) + " to " + money(hi) + ".", "Use " + money(n)) ? n : undefined;
+  return n;
+}
+async function settingsCheckTax(){
+  const was = Number(db.settings.taxRate) || 0, n = settingsNum("s_taxRate");
+  if (n == null || n < 0){
+    const c = await askChoice("The tax rate is not a number", "", [{value:"was", label:"Keep " + was + "%", primary:true}, {value:"0", label:"Charge no sales tax (0%)"}], "Go back");
+    return c === "was" ? was : c === "0" ? 0 : undefined;
   }
-  const prevRate=db.settings.laborRate;
-  db.settings.laborRate=rate;
-  db.settings.requireOverrideReason=$("#s_reqOv").checked;
-  db.settings.taxParts=$("#s_taxParts").checked;
-  db.settings.taxFees=$("#s_taxFees").checked;
-  db.settings.partsMarkup=Number(g("s_partsMarkup"))||0;
+  if (n === was || n === 0) return n;
+  const guess = n < 1 ? r4(n * 100) : n > 100 ? r4(n / 100) : null;
+  if (n < 1 || n > 20){
+    const c = await askChoice("Is the tax rate " + n + "%?", "A $100 taxable part would carry " + money(n) + " of tax.", (guess && guess <= 20 ? [{value:"fix", label:"I meant " + guess + "%", primary:true}] : []).concat({value:"ok", label:"Yes, use " + n + "%"}), "Go back");
+    return c === "fix" ? guess : c === "ok" ? n : undefined;
+  }
+  return n;
+}
+function r4(n){ return Math.round(n * 1e4) / 1e4; }
+async function saveSettings(quiet){
+  const s = db.settings, g = id => $("#" + id).value;
+  const rate = await settingsCheckRate(); if (rate === undefined){ $("#s_laborRate").focus(); return false; }
+  const tax = await settingsCheckTax(); if (tax === undefined){ $("#s_taxRate").focus(); return false; }
+  if (!$("#s_shopName")) return false;                 /* the page changed while a question was open */
+  s.shopName = g("s_shopName") || "Werksform"; s.legalLine = g("s_legalLine"); s.tagline = g("s_tagline");
+  s.addr = g("s_addr"); s.phone = g("s_phone"); s.email = g("s_email"); s.terms = g("s_terms");
+  if (fieldChanged($("#s_dayStart")) || fieldChanged($("#s_dayEnd"))){
+    const a = Number(g("s_dayStart")), b = Number(g("s_dayEnd"));
+    if (b > a){ s.dayStart = a; s.dayEnd = b; } else toast("Closing time has to be after opening time, so the hours were left as they were.", {kind:"warn", ms:7000});
+  }
+  const prevRate = s.laborRate;
+  s.laborRate = rate;
+  s.taxRate = tax;
+  const lo = settingsNum("s_rateMin"), hi = settingsNum("s_rateMax");
+  if (lo != null && hi != null && lo >= 0 && hi >= lo){ s.rateMin = lo; s.rateMax = hi; }
+  const mk = settingsNum("s_partsMarkup"); if (mk != null) s.partsMarkup = mk;
+  s.requireOverrideReason = $("#s_reqOv").checked;
+  s.taxLabor = $("#s_taxLabor").checked;
+  s.taxParts = $("#s_taxParts").checked;
+  s.taxFees = $("#s_taxFees").checked;
+  s.managerPin = g("s_pin").trim();
   /* Counters only ever go forward. Winding one back would hand out a number
      that is already on a document in somebody's glovebox. */
-  const fwd=(key,id)=>{const v=parseInt(g(id),10);if(isFinite(v)&&v>(parseInt(db.settings[key],10)||1))db.settings[key]=v;};
-  fwd("nextEstimate","s_nextEstimate"); fwd("nextRO","s_nextRO");
-  db.settings.managerPin=g("s_pin").trim();
-  if(rate!==prevRate)audit("shop-rate",'$/hr',prevRate,rate,db.settings.lastTech||"shop","shop rate changed in Settings");db.settings.taxRate=Number(g("s_taxRate"))||0;db.settings.nextInvoice=parseInt(g("s_nextInvoice"))||1001;db.settings.taxLabor=$("#s_taxLabor").checked;db.settings.terms=g("s_terms");save();render();alert("Settings saved.");}
+  const stuck = [];
+  [["nextEstimate","estimate"],["nextRO","RO"],["nextInvoice","invoice"]].forEach(([key, word]) => {
+    if (!fieldChanged($("#s_" + key))) return;
+    const v = settingsNum("s_" + key), now = parseInt(s[key], 10) || 1;
+    if (v != null && v > now && v === Math.floor(v)) s[key] = v; else if (v !== now) stuck.push(word + " # stays " + now);
+  });
+  if (rate !== prevRate) audit("shop-rate", "$/hr", prevRate, rate, s.lastTech || "shop", "shop rate changed in Settings");
+  save(); settingsDrop = "s_"; render();
+  if (!quiet) toast("Settings saved.");
+  if (stuck.length) toast("Numbers only go up: next " + stuck.join(", next ") + ".", {kind:"warn", ms:8000});
+  return true;
+}
+/* Leaving with something typed asks once. go() stops here and is called again
+   with the answer. */
+let leaveAnswered = false;
+function mayLeave(next){
+  if (leaveAnswered) return true;
+  const off = () => { leaveAnswered = true; try { go(next); } finally { leaveAnswered = false; } };
+  if (view === "settings" && next !== "settings" && settingsDirty().length){
+    askChoice("Save your settings?", "You changed something on this page.", [{value:"save", label:"Save and leave", primary:true}, {value:"drop", label:"Leave without saving"}], "Stay here")
+      .then(async c => { if (c === "drop" || (c === "save" && await saveAllSettings())) off(); });
+    return false;
+  }
+  if (view === "appt" && next !== "appt" && apptDraft){
+    if (apptDraft.id === apptId) pullAppt();
+    if (apptBody(apptDraft) === apptDraftWas){ apptDraft = null; return true; }
+    askChoice("Keep this appointment?", "It has not been saved yet.", [{value:"save", label:"Save it", primary:true}, {value:"drop", label:"Discard it"}], "Stay here")
+      .then(c => { if (c === "drop"){ apptDraft = null; off(); } else if (c === "save"){ if (!apptDraft.customerId) return saveAppointment(); const a = apptCommit(); rememberApptTech(a); save(); off(); toast("Appointment saved."); } });
+    return false;
+  }
+  return true;
+}
+window.addEventListener("beforeunload", e => { if (settingsDirty().length){ e.preventDefault(); e.returnValue = ""; } });
+
 /* ---------- backup ----------
    A backup that restores the book and loses the photographs is not a backup of
    this shop. So the export is a package: the book, and every attachment's bytes
@@ -11696,7 +12489,7 @@ function editCustomer(id,then){
     const bits=String(c.name).trim().split(/\s+/);
     c.first=bits.shift()||""; c.last=bits.join(" ");
   }
-  $("#recSheet").innerHTML=`<div class="sheet-head"><h2>${id?"Edit":"Add"} Customer</h2><div class="grow"></div><button onclick="closeRec()">Close</button></div>
+  $("#recSheet").innerHTML=`<div class="sheet-head"><h2>${id?"Edit":"Add"} Customer</h2><div class="grow"></div><button onclick="closeRecSafe()">Close</button></div>
   <div class="row"><div><label>First name</label><input id="c_first" value="${esc(c.first)}"></div>
     <div><label>Last name</label><input id="c_last" value="${esc(c.last)}"></div>
     <div><label>Business / fleet name</label><input id="c_company" value="${esc(c.company)}" placeholder="leave blank for an individual"></div></div>
@@ -11710,7 +12503,8 @@ function editCustomer(id,then){
     <div><label>ZIP</label><input id="c_zip" value="${esc(c.zip)}"></div></div>
   <label>Notes</label><textarea id="c_notes">${esc(c.notes)}</textarea>
   <div id="c_dupes"></div>
-  <div class="toolbar" style="margin-top:14px"><button class="green" id="c_save">Save Customer</button>${id?`<button class="danger" onclick="delCustomer('${id}')">Delete</button>`:""}</div>`;
+  <div class="toolbar" style="margin-top:14px"><button class="green" id="c_save">Save Customer</button>${id?`<div class="grow"></div>${c.archived?`<button onclick="closeRec();setArchived('customers','${id}',false)">Restore</button>`:`<button onclick="archiveCustomer('${id}')">Archive</button>`}<button class="danger" onclick="delCustomer('${id}')">Delete</button>`:""}</div>`;
+  wirePhones(["c_phone","c_phone2"]);
   const read=()=>{
     ["first","last","company","phone","phone2","email","address","city","state","zip","notes","contactBy"]
       .forEach(k=>{const el=$("#c_"+k); if(el) c[k]=el.value;});
@@ -11723,7 +12517,7 @@ function editCustomer(id,then){
     const dupes=findDuplicateCustomers(read());
     $("#c_dupes").innerHTML=dupes.length?`<div class="dupwarn"><b>This may already be in the book.</b>
       ${dupes.slice(0,3).map(d=>`<div style="margin-top:5px">${esc(customerLabel(d.customer))}${d.customer.phone?" · "+esc(d.customer.phone):""}
-        <span class="muted">— ${esc(d.reasons.join(", "))}</span>
+        <span class="muted">— ${esc(d.reasons.join(", "))}${d.customer.archived?", archived":""}</span>
         <button class="sm" onclick="useExistingCustomer('${d.customer.id}')">Use this one</button></div>`).join("")}
       <div class="muted" style="margin-top:6px">Saving anyway creates a second record. Nothing is merged automatically.</div></div>`:"";
   };
@@ -11732,18 +12526,25 @@ function editCustomer(id,then){
   window.__custThen=then;
   $("#c_save").onclick=()=>{
     read();
-    if(!customerName(c)){alert("Enter a name, or a business name.");return;}
+    c.phone=formatPhone(c.phone); c.phone2=formatPhone(c.phone2);
+    if(!customerName(c)){toast("Enter a name, or a business name.",{kind:"bad"});$("#c_first").focus();return;}
     saveCustomer(c); save(); closeRec();
-    if(then) then(c.id); else render();
+    if(then) then(c.id); else { if(!id&&view==="customers") openCustomer(c.id); else render(); toast(id?"Saved.":customerLabel(c)+" added."); }
   };
+  enterSaves("c_save");
   $("#recOverlay").classList.add("on");
+  if(!id&&!PHONE) $("#c_first").focus();
+}
+/* Enter in a one-line box saves, the way it does everywhere else. */
+function enterSaves(btn){
+  $("#recSheet").querySelectorAll("input").forEach(el=>{ if(el.id!=="v_vin") el.addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.isComposing){ e.preventDefault(); $("#"+btn).click(); } }); });
 }
 function useExistingCustomer(id){
-  const then=window.__custThen;
+  const then=window.__custThen, c=db.customers[id];
   closeRec();
+  if(c&&c.archived){ delete c.archived; save(); toast(customerLabel(c)+" was archived and is back in the lists."); }
   if(then) then(id); else openCustomer(id);
 }
-function delCustomer(id){if(!confirm("Delete this customer? Their vehicles stay but become unassigned."))return;delete db.customers[id];save();closeRec();render();}
 function closeRec(){$("#recOverlay").classList.remove("on");window.__itemDetailKey=null;window.__phonePhotosOrder=null;}
 
 /* ---------- vehicle editor ---------- */
@@ -11753,9 +12554,9 @@ function closeRec(){$("#recOverlay").classList.remove("on");window.__itemDetailK
    comes back thin or not at all must never stop someone booking the work. */
 function editVehicle(id,presetCustomer,then){
   const v=id?JSON.parse(JSON.stringify(db.vehicles[id])):{id:uid("v"),customerId:presetCustomer||"",year:"",make:"",model:"",vin:"",plate:"",color:"",mileage:"",notes:""};
-  const custOpts=vals(db.customers).sort((a,b)=>a.name.localeCompare(b.name)).map(c=>`<option value="${c.id}" ${c.id===v.customerId?"selected":""}>${esc(c.name)}</option>`).join("");
-  $("#recSheet").innerHTML=`<div class="sheet-head"><h2>${id?"Edit":"Add"} Vehicle</h2><div class="grow"></div><button onclick="closeRec()">Close</button></div>
-  <label>VIN</label>
+  const custOpts=activeCustomers(v.customerId).map(c=>`<option value="${c.id}" ${c.id===v.customerId?"selected":""}>${esc(customerLabel(c))}</option>`).join("");
+  $("#recSheet").innerHTML=`<div class="sheet-head"><h2>${id?"Edit":"Add"} Vehicle</h2><div class="grow"></div><button onclick="closeRecSafe()">Close</button></div>
+  <label for="v_vin">VIN</label>
   <div class="vinbar">
     <input id="v_vin" style="flex:1;min-width:230px" value="${esc(v.vin)}" placeholder="17 characters — paste or scan" autocomplete="off" spellcheck="false">
     <button class="primary" id="v_decode">Decode VIN</button>
@@ -11768,7 +12569,7 @@ function editVehicle(id,presetCustomer,then){
   <div class="row"><div><label>Unit / fleet number</label><input id="v_unit" value="${esc(v.unit||"")}" placeholder="for fleet vehicles"></div></div>
   <label>Notes</label><textarea id="v_notes">${esc(v.notes)}</textarea>
   <div id="v_dupe"></div>
-  <div class="toolbar" style="margin-top:14px"><button class="green" id="v_save">Save Vehicle</button>${id?`<button class="danger" onclick="delVehicle('${id}')">Delete</button>`:""}</div>`;
+  <div class="toolbar" style="margin-top:14px"><button class="green" id="v_save">Save Vehicle</button>${id?`<div class="grow"></div>${v.archived?`<button onclick="closeRec();setArchived('vehicles','${id}',false)">Restore</button>`:`<button onclick="closeRec();setArchived('vehicles','${id}',true)">Archive</button>`}<button class="danger" onclick="delVehicle('${id}')">Delete</button>`:""}</div>`;
 
   const paint=()=>{
     const n=normalizeVin($("#v_vin").value);
@@ -11794,19 +12595,24 @@ function editVehicle(id,presetCustomer,then){
   $("#v_vin").addEventListener("input",vinCheck);
   vinCheck();
   window.__vehThen=then;
-  $("#v_save").onclick=()=>{
+  $("#v_save").onclick=async()=>{
+    const owner=id?(db.vehicles[id]||{}).customerId||"":null;
     v.customerId=$("#v_cust").value;v.year=$("#v_year").value;v.make=$("#v_make").value;v.model=$("#v_model").value;
     v.color=$("#v_color").value;v.plate=$("#v_plate").value;v.mileage=$("#v_mileage").value;v.notes=$("#v_notes").value;
     v.unit=($("#v_unit")||{}).value||"";
     const n=normalizeVin($("#v_vin").value);
-    if($("#v_vin").value.trim() && !n.ok){ alert(n.reason); return; }
+    if($("#v_vin").value.trim() && !n.ok){ toast(n.reason,{kind:"bad",ms:7000}); $("#v_vin").focus(); return; }
     const dup=n.ok?findVehicleByVin(n.vin,v.id):null;
-    if(dup&&!confirm("A vehicle with this VIN is already in the book ("+vehLabel(dup.id)+", owned by "+custName(dup.customerId)+").\n\nSaving creates a second record and splits that car's history.\n\nCreate it anyway?")) return;
+    if(!v.make&&!v.model){toast("Enter at least a make or model, or decode a VIN.",{kind:"bad"});$("#v_make").focus();return;}
+    if(dup&&!await askConfirm("This VIN is already in the book","It is "+vehLabel(dup.id)+", owned by "+custName(dup.customerId)+". A second record splits that car's history.","Save a second record",true)) return;
     v.vin=n.ok?n.vin:"";
-    if(!v.make&&!v.model){alert("Enter at least a make or model, or decode a VIN.");return;}
-    db.vehicles[v.id]=v;save();closeRec();if(then)then(v.id);else render();
+    db.vehicles[v.id]=v;
+    if(owner!==null&&owner!==v.customerId) audit("vehicle-owner", vehLabel(v.id), custName(owner), custName(v.customerId), db.settings.lastTech||"shop", "ownership changed");
+    save();closeRec();if(then)then(v.id);else{ if(!id&&view==="vehicles") openVehicle(v.id); else render(); toast(id?"Saved.":vehLabel(v.id)+" added."); }
   };
+  enterSaves("v_save");
   $("#recOverlay").classList.add("on");
+  if(!id&&!PHONE) $("#v_vin").focus();
 }
 /* Decoding must never freeze the window or lose what is already typed. */
 async function runDecode(v){
@@ -11819,6 +12625,14 @@ async function runDecode(v){
     const d=await decodeVin(n.vin);
     if(!$("#v_decoded")) return;                       /* sheet closed while waiting */
     $("#v_decoded").innerHTML=decodedCard(d);
+    /* what is already typed is never overwritten, but a disagreement is worth a look */
+    const said=[["year",d.year],["make",d.make],["model",d.model]].filter(([k,x])=>{const t=$("#v_"+k).value.trim();return x&&t&&flat(t)!==flat(x)&&flat(x).indexOf(flat(t))<0&&flat(t).indexOf(flat(x))<0;});
+    if(said.length){
+      const w=document.createElement("div"); w.className="dupwarn";
+      w.innerHTML=`The form says <b>${esc(["year","make","model"].map(k=>$("#v_"+k).value.trim()).filter(Boolean).join(" "))}</b>, but this VIN is a <b>${esc([d.year,d.make,d.model].filter(Boolean).join(" "))}</b>. <button type="button" class="sm">Use the VIN's</button>`;
+      w.querySelector("button").onclick=()=>{ [["year",d.year],["make",d.make],["model",d.model]].forEach(([k,x])=>{ if(x) $("#v_"+k).value=x; }); w.remove(); };
+      $("#v_decoded").appendChild(w);
+    }
     if(d.year && !$("#v_year").value.trim())  $("#v_year").value=d.year;
     if(d.make && !$("#v_make").value.trim())  $("#v_make").value=d.make;
     if(d.model && !$("#v_model").value.trim())$("#v_model").value=d.model;
@@ -11842,11 +12656,11 @@ function decodedCard(d){
     ${warn}</div>`;
 }
 function useExistingVehicle(id){
-  const then=window.__vehThen;
+  const then=window.__vehThen, v=db.vehicles[id];
   closeRec();
+  if(v&&v.archived){ delete v.archived; save(); toast(vehLabel(id)+" was archived and is back in the lists."); }
   if(then) then(id); else openVehicle(id);
 }
-function delVehicle(id){if(!confirm("Delete this vehicle?"))return;delete db.vehicles[id];save();closeRec();render();}
 
 /* ---------- work order editor ---------- */
 let cur=null;
@@ -12458,19 +13272,20 @@ function docInvoice(o){
    has no login and does not pretend to. */
 function techCard(){
   const list=db.settings.techs||[];
-  return `<div class="card"><div class="toolbar"><h3 style="margin:0">Technicians</h3><div class="grow"></div><button class="sm primary" onclick="addTech()">+ Add technician</button></div>
+  return `<div class="card"><div class="toolbar"><h3 style="margin:0">Technicians</h3><div class="grow"></div><button class="sm" onclick="addTech()">+ Add technician</button></div>
   ${list.length?`<div class="flags">${list.map((t,i)=>`<span class="flag on">${esc(t)} <button class="x" style="height:18px;width:18px;line-height:1" onclick="delTech(${i})">✕</button></span>`).join("")}</div>`
     :`<div class="empty">No technicians yet. Names typed on a job or an inspection are remembered here automatically.</div>`}
   <p class="muted" style="font-size:12px;margin-bottom:0">Names only. There are no logins, no passwords and no permissions — the shop copy hides prices as a convenience, not as security.</p></div>`;
 }
-function addTech(){
-  const n=prompt("Technician name:","");
-  if(n==null||!n.trim()) return;
-  db.settings.techs=db.settings.techs||[];
-  if(db.settings.techs.indexOf(n.trim())<0) db.settings.techs.push(n.trim());
-  save(); render();
+async function addTech(){
+  const r=await askForm({title:"Add a technician",fields:[{key:"name",label:"Name",required:true}],ok:"Add",
+    validate:v=>(db.settings.techs||[]).some(t=>t.toLowerCase()===v.name.toLowerCase())?v.name+" is already on the list.":""});
+  if(!r) return;
+  (db.settings.techs=db.settings.techs||[]).push(r.name);
+  save(); render(); toast(r.name+" added.");
 }
-function delTech(i){ db.settings.techs.splice(i,1); save(); render(); }
+function delTech(i){ const t=db.settings.techs[i]; if(t===undefined) return; db.settings.techs.splice(i,1); save(); render();
+  toast(t+" removed. Jobs already done keep the name.",{action:"Undo",onAction:()=>{ if(db.settings.techs.indexOf(t)<0) db.settings.techs.splice(i,0,t); save(); render(); }}); }
 /* Where a measurement starts suggesting a condition. These are the shop's
    numbers, not the law's, and a technician can always overrule the suggestion. */
 function thresholdCard(){
@@ -12482,14 +13297,14 @@ function thresholdCard(){
   <div class="row">${f("treadMonitor","Tire tread — monitor at","/32")}${f("treadUrgent","Tire tread — urgent at","/32")}
     ${f("padMonitor","Brake pad — monitor at","mm")}${f("padUrgent","Brake pad — urgent at","mm")}</div>
   <div class="row">${f("moistureMonitor","Brake fluid moisture — service at","%")}${f("moistureUrgent","Brake fluid moisture — contaminated at","%")}</div>
-  <div class="toolbar" style="margin-top:10px"><button class="sm green" onclick="saveThresholds()">Save thresholds</button></div></div>`;
+  </div>`;
 }
-function saveThresholds(){
+function saveThresholds(quiet){
   const t=db.settings.thresholds;
   ["treadMonitor","treadUrgent","padMonitor","padUrgent","moistureMonitor","moistureUrgent"].forEach(k=>{
-    const v=Number($("#th_"+k).value); if(isFinite(v)) t[k]=v;
+    const v=settingsNum("th_"+k); if(v!=null&&v>=0) t[k]=v;       /* blank is not zero: it leaves the number alone */
   });
-  save(); render(); alert("Thresholds saved.");
+  save(); settingsDrop="th_"; render(); if(quiet!==true) toast("Thresholds saved.");
 }
 
 /* Shop fees the owner has set up once and can drop onto a ticket. Nothing is
@@ -12497,42 +13312,42 @@ function saveThresholds(){
    charge it cannot explain to a customer. */
 function feeCard(){
   const fees=db.settings.fees||[];
-  return `<div class="card"><div class="toolbar"><h3 style="margin:0">Shop fees</h3><div class="grow"></div><button class="sm primary" onclick="addFee()">+ Add fee</button></div>
+  return `<div class="card"><div class="toolbar"><h3 style="margin:0">Shop fees</h3><div class="grow"></div><button class="sm" onclick="addFee()">+ Add fee</button></div>
   ${fees.length?`<table><thead><tr><th>Name</th><th>Amount</th><th>Taxable</th><th>On new tickets</th><th></th></tr></thead><tbody>
   ${fees.map((f,i)=>`<tr><td><b>${esc(f.name)}</b></td>
     <td>${f.mode==="percent"?esc(f.value)+"% of "+esc(f.base==="parts"?"parts":f.base==="laborparts"?"labor + parts":"labor"):money(f.value)}</td>
     <td>${f.taxable?"Yes":"No"}</td>
     <td>${f.active?"offered":"off"}</td>
-    <td class="right"><button class="sm" onclick="toggleFee(${i})">${f.active?"Turn off":"Turn on"}</button><button class="sm" onclick="delFee(${i})">Delete</button></td></tr>`).join("")}
+    <td class="right fr-acts"><button class="sm" onclick="editFee(${i})">Edit</button><button class="sm" onclick="toggleFee(${i})">${f.active?"Turn off":"Turn on"}</button><button class="sm" onclick="delFee(${i})">Delete</button></td></tr>`).join("")}
   </tbody></table>`:`<div class="empty">No shop fees set up. Add one — shop supplies, environmental, disposal — and it becomes available on tickets with <b>Apply shop fees</b>.</div>`}
   <p class="muted" style="font-size:12px;margin-bottom:0">Whether a fee is taxable is your call and your accountant's, not this program's.</p></div>`;
 }
-function addFee(){
-  const name=prompt("Fee name (e.g. Shop supplies, Environmental, Disposal):","Shop supplies");
-  if(name==null||!name.trim())return;
-  const mode=(prompt("Flat amount or percent? Type: amount / percent","percent")||"").trim().toLowerCase()==="amount"?"amount":"percent";
-  const raw=prompt(mode==="percent"?"Percent:":"Amount ($):",mode==="percent"?"8":"25");
-  if(raw==null)return;
-  const value=Number(raw); if(!isFinite(value)||value<0){alert("That is not a number.");return;}
-  let base="labor";
-  if(mode==="percent"){
-    const b=(prompt("Percent of what? labor / parts / both","labor")||"labor").trim().toLowerCase();
-    base=b==="parts"?"parts":b==="both"||b==="laborparts"?"laborparts":"labor";
-  }
-  const taxable=confirm("Is this fee taxable? OK = taxable, Cancel = not taxable.");
-  db.settings.fees=db.settings.fees||[];
-  db.settings.fees.push({id:uid("fee"),name:name.trim(),mode,value,base,taxable,active:true});
-  save(); render();
+function addFee(){ return editFee(-1); }
+/* Changing a fee here never reaches into a ticket that already carries it. */
+async function editFee(i){
+  const f=(db.settings.fees||[])[i]||null;
+  const r=await askForm({title:f?"Edit fee":"Add a shop fee",fields:[
+      {key:"name",label:"Name",required:true,value:f?f.name:"",placeholder:"Shop supplies, environmental, disposal"},
+      {key:"kind",label:"How it is worked out",type:"pick",value:f?(f.mode==="amount"?"amount":f.base||"labor"):"labor",options:[{value:"amount",label:"Flat $"},{value:"labor",label:"% of labor"},{value:"parts",label:"% of parts"},{value:"laborparts",label:"% of both"}]},
+      {key:"value",label:"Amount or percent",type:"number",required:true,value:f?f.value:"",hint:"8 means $8.00 for a flat fee, or 8% for a percentage."},
+      {key:"taxable",label:"This fee is taxable",type:"checkbox",value:f?f.taxable:!!db.settings.taxFees}], ok:f?"Save":"Add fee",
+    validate:v=>v.value<0?"That can't be below zero.":v.kind!=="amount"&&v.value>100?"More than 100% can't be right. Pick Flat $ for a dollar amount.":""});
+  if(!r) return;
+  const mode=r.kind==="amount"?"amount":"percent", x=f||{id:uid("fee"),active:true};
+  Object.assign(x,{name:r.name,mode,value:r.value,base:mode==="percent"?r.kind:"labor",taxable:r.taxable});
+  if(!f) (db.settings.fees=db.settings.fees||[]).push(x);
+  save(); render(); toast(f?"Fee saved.":r.name+" added. Put it on a ticket with Apply shop fees.");
 }
 function toggleFee(i){ const f=db.settings.fees[i]; if(!f)return; f.active=!f.active; save(); render(); }
-function delFee(i){ if(!confirm("Delete this fee? Tickets that already carry it keep it."))return; db.settings.fees.splice(i,1); save(); render(); }
+function delFee(i){ const f=db.settings.fees[i]; if(!f)return; db.settings.fees.splice(i,1); save(); render();
+  toast(f.name+" deleted. Tickets that already carry it keep it.",{action:"Undo",onAction:()=>{ db.settings.fees.splice(i,0,f); save(); render(); }}); }
 
 function auditCard(){
   const a=db.audit.slice(-25).reverse();
-  return `<div class="card"><h3 style="margin-top:0">Override history</h3>
+  return `<div class="card"><h3 style="margin-top:0">Change history</h3>
   ${a.length?`<table><thead><tr><th>When</th><th>What</th><th>From</th><th>To</th><th>Who</th><th>Reason</th></tr></thead><tbody>
   ${a.map(e=>`<tr><td>${esc(String(e.at).slice(0,16).replace("T"," "))}</td><td>${esc(e.ref)}</td><td>${esc(e.from)}</td><td>${esc(e.to)}</td><td>${esc(e.who)}</td><td>${esc(e.reason)}</td></tr>`).join("")}
-  </tbody></table>`:`<div class="empty">No labor time or price has been overridden yet. When one is, who did it and why is recorded here.</div>`}</div>`;
+  </tbody></table>`:`<div class="empty">Nothing yet. A changed labor time or price, a merged customer or a new owner is recorded here, with who and why.</div>`}</div>`;
 }
 
 /* ---------- add a job from the catalog ----------
@@ -12653,9 +13468,123 @@ function clearLineOverride(i){
   renderLines(); updateTotals();
 }
 
+/* ---------- choices, shortcuts and the keyboard ---------- */
+/* A question with more than two answers. Resolves to the value, or null. */
+function askChoice(title, text, choices, stay){
+  return new Promise(resolve => {
+    const from = document.activeElement, ov = document.createElement("div");
+    ov.className = "overlay on askform";
+    ov.innerHTML = `<div class="sheet" style="max-width:460px" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="sheet-head"><h2>${esc(title)}</h2></div>
+      ${text ? `<p class="muted" style="margin:0 0 12px">${esc(text)}</p>` : ""}
+      <div class="fr-choices">${choices.map((c, i) => `<button type="button" data-i="${i}" class="${c.primary ? "primary" : c.danger ? "danger" : ""}">${esc(c.label)}</button>`).join("")}<button type="button" data-i="-1">${esc(stay || "Cancel")}</button></div></div>`;
+    document.body.appendChild(ov);
+    const done = v => { document.removeEventListener("keydown", key, true); ov.remove(); if (from && from.isConnected && from.focus) from.focus(); resolve(v); };
+    const key = e => { if (ov !== [...document.querySelectorAll(".askform")].pop()) return;
+      if (e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); done(null); }
+      else if (e.key === "Tab"){ const b = [...ov.querySelectorAll("button")], i = b.indexOf(document.activeElement); e.preventDefault(); b[(i + (e.shiftKey ? b.length - 1 : 1)) % b.length].focus(); } };
+    document.addEventListener("keydown", key, true);
+    ov.onclick = e => { const b = e.target.closest("button"); if (b) done(+b.dataset.i < 0 ? null : choices[+b.dataset.i].value); };
+    ov.querySelector("button").focus();
+  });
+}
+/* Has anything been typed or picked in here since it was drawn? */
+function fieldChanged(el){
+  if (el.type === "checkbox" || el.type === "radio") return el.checked !== el.defaultChecked;
+  if (el.tagName === "SELECT"){ const d = [...el.options].findIndex(o => o.defaultSelected); return el.selectedIndex !== (d < 0 ? (el.options.length ? 0 : -1) : d); }
+  return el.type !== "file" && el.value !== el.defaultValue;
+}
+function sheetChanged(sheet){ return [...sheet.querySelectorAll("input,select,textarea")].some(el => (el.id || el.name) && el.name !== "fr_keep" && el.id !== "fr_other" && fieldChanged(el)); }
+/* Escape, or a click outside, never throws away what somebody typed. */
+async function closeRecSafe(){
+  if (!$("#recOverlay").classList.contains("on")) return true;
+  if (sheetChanged($("#recSheet")) && !await askConfirm("Close without saving?", "What you typed here has not been saved.", "Close without saving", true)) return false;
+  closeRec(); return true;
+}
+function showShortcuts(){
+  const rows = [["Ctrl|K","Search, or go anywhere"],["/","The same, when you are not typing"],["↑|↓|Enter","Move through the results and open one"],["Esc","Close what is on top"],["Tab|Enter","Reach a row in a list, then open it"],["?","This list"]];
+  const insp = [["1|2|3","Set the status, in the order shown"],["G|M|A|U|X","Good, Monitor, Needs attention, Urgent, N/A"],[".","Same as the last one"],["0","Back to not inspected"],["←|→|↑|↓","Move between statuses and items"]];
+  const tab = r => `<table class="fr-keytab"><tbody>${r.map(([k, w]) => `<tr><td>${k.split("|").map(x => `<kbd>${esc(x)}</kbd>`).join(" ")}</td><td>${esc(w)}</td></tr>`).join("")}</tbody></table>`;
+  if ($("#keysOverlay")) return;
+  const ov = document.createElement("div"); ov.id = "keysOverlay"; ov.className = "overlay on"; ov.__from = document.activeElement;
+  ov.innerHTML = `<div class="sheet" style="max-width:520px" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts"><div class="sheet-head"><h2>Keyboard shortcuts</h2><div class="grow"></div><button id="keysClose">Close</button></div>${tab(rows)}<h3 style="margin:16px 0 4px">On an inspection</h3>${tab(insp)}</div>`;
+  document.body.appendChild(ov);
+  $("#keysClose").onclick = closeShortcuts; ov.onmousedown = e => { if (e.target === ov) closeShortcuts(); };
+  $("#keysClose").focus();
+}
+function closeShortcuts(){ const ov = $("#keysOverlay"); if (!ov) return; const f = ov.__from; ov.remove(); if (f && f.isConnected && f.focus) f.focus(); }
+
+/* One listener for the whole program. It works in the capture phase so one
+   Escape closes one thing; the ticket editor looks after its own Escape, and a
+   question box (.askform) its own. */
+function isTyping(el){ return !!(el && (el.isContentEditable || el.tagName === "TEXTAREA" || el.tagName === "SELECT" || (el.tagName === "INPUT" && !/^(checkbox|radio|button|submit|file)$/.test(el.type)))); }
+function onTop(){
+  const on = id => { const el = $("#" + id); return el && el.classList.contains("on"); };
+  return $("#keysOverlay") ? "keys" : $("#quickOverlay") ? "quick" : on("viewer") ? "viewer" : on("jobOverlay") ? "job" : on("vinOverlay") ? "vin" : on("recOverlay") ? "rec" : on("woOverlay") ? "wo" : "";
+}
+document.addEventListener("keydown", e => {
+  if ($(".askform") || $("#syncConflict.on") || e.isComposing) return;
+  const took = () => { e.preventDefault(); e.stopImmediatePropagation(); };
+  if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "k"){ took(); if (!storageLocked) openQuick(); return; }
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === "Escape"){
+    const t = onTop();
+    if (!t || t === "wo") return;
+    took();
+    ({keys:closeShortcuts, quick:closeQuick, viewer:closeViewer, job:closeJobs, vin:closeVin, rec:closeRecSafe})[t]();
+    return;
+  }
+  if (isTyping(e.target)) return;
+  if (e.key === "/" && !storageLocked){ took(); openQuick(); return; }
+  if (e.key === "?"){ took(); showShortcuts(); return; }
+  /* a row or a card is a button to somebody without a mouse */
+  if ((e.key === "Enter" || e.key === " ") && e.target.dataset && e.target.dataset.kb){ took(); e.target.click(); }
+}, true);
+
+/* ---------- the basics of accessibility, in one place ----------
+   Everything that is drawn passes through here once: rows and cards that react
+   to a click can be reached with Tab, a label is tied to its field, and a
+   button that is only a symbol says what it does. Screens need no extra work. */
+const SYMBOL_WORDS = {"✕":"Remove", "×":"Remove", "‹":"Previous", "›":"Next", "+":"Add", "-":"Less", "−":"Less", "✎":"Edit", "↑":"Move up", "↓":"Move down", "⌂":"Home", "📷":"Take a photo", "🔍":"Search"};
+let frLabelN = 0;
+function makeReachable(root){
+  const all = sel => (root.matches && root.matches(sel) ? [root] : []).concat([...root.querySelectorAll(sel)]);
+  all("[onclick]").forEach(el => {
+    if (/^(BUTTON|A|INPUT|SELECT|TEXTAREA|LABEL|SUMMARY|OPTION)$/.test(el.tagName) || el.dataset.kb || el.classList.contains("fr-day") || el.classList.contains("overlay")) return;
+    el.dataset.kb = "1";
+    if (!el.hasAttribute("tabindex")) el.tabIndex = 0;
+    /* a row stays a row, or the table stops reading as a table; and something that holds buttons is not one itself */
+    if (!el.hasAttribute("role") && el.tagName !== "TR" && !el.querySelector("button,a,input,select")) el.setAttribute("role", "button");
+  });
+  all("label").forEach(l => {
+    if (l.htmlFor || l.querySelector("input,select,textarea")) return;
+    let f = l.nextElementSibling;
+    if (f && !f.matches("input,select,textarea")) f = f.matches("label") ? null : f.querySelector("input,select,textarea");
+    if (!f || (f.labels && f.labels.length) || f.hasAttribute("aria-label")) return;
+    if (!f.id) f.id = "fr_l" + (++frLabelN);
+    l.htmlFor = f.id;
+  });
+  all("input,select,textarea").forEach(f => {
+    if (f.type === "hidden" || f.type === "file" || f.hasAttribute("aria-label") || f.title || (f.labels && f.labels.length)) return;
+    const td = f.closest("td"), th = td && td.closest("table").querySelectorAll("thead th")[td.cellIndex];
+    const words = f.placeholder || (th && th.textContent.trim()) || "";
+    if (words) f.setAttribute("aria-label", words);
+  });
+  all("button").forEach(b => {
+    if (b.hasAttribute("aria-label")) return;
+    const t = b.textContent.trim(); if (/[a-z0-9]/i.test(t)) return;
+    const w = b.title || SYMBOL_WORDS[t] || SYMBOL_WORDS[t.replace(/\uFE0F/g, "")]; if (w) b.setAttribute("aria-label", w);
+  });
+}
+new MutationObserver(list => list.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1 && n.isConnected) makeReachable(n); })))
+  .observe(document.body, {childList:true, subtree:true});
+makeReachable(document.body);
+[["recOverlay","Form"],["vinOverlay","Scan a VIN"],["jobOverlay","Add a job"],["woOverlay","Ticket"]].forEach(([id, name]) => {
+  const s = $("#" + id + " .sheet"); s.setAttribute("role", "dialog"); s.setAttribute("aria-modal", "true"); s.setAttribute("aria-label", name); });
+if (!PHONE){ const b = $("#quickBtn"); if (b) b.onclick = () => { if (!storageLocked) openQuick(); }; }
+
 /* close overlays on backdrop click */
 $("#woOverlay").addEventListener("mousedown",e=>{if(e.target===$("#woOverlay"))closeWO();});
-$("#recOverlay").addEventListener("mousedown",e=>{if(e.target===$("#recOverlay"))closeRec();});
+$("#recOverlay").addEventListener("mousedown",e=>{if(e.target===$("#recOverlay"))closeRecSafe();});
 $("#jobOverlay").addEventListener("mousedown",e=>{if(e.target===$("#jobOverlay"))closeJobs();});
 
 /* Nothing is drawn until the book has actually been read off the disk. The
