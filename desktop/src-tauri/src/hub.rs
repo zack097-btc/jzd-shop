@@ -1000,6 +1000,11 @@ pub fn safe_external_url(url: &str) -> bool {
 /// number, and only a subject and a body: no cc, no bcc, and no attach field,
 /// which some mail programs would use to pick up a file from this computer.
 pub fn safe_message_url(url: &str) -> bool {
+    // calling someone back: a number and nothing else
+    if let Some(n) = url.strip_prefix("tel:") {
+        let digits = n.strip_prefix('+').unwrap_or(n);
+        return (7..=15).contains(&digits.len()) && digits.bytes().all(|b| b.is_ascii_digit());
+    }
     let (mail, rest) = if let Some(r) = url.strip_prefix("mailto:") {
         (true, r)
     } else if let Some(r) = url.strip_prefix("sms:") {
@@ -1609,6 +1614,7 @@ mod tests {
         for good in [
             "sms:+15095550101?body=Hi%20Sample%2C%20your%20estimate%20is%20%24548.27.",
             "sms:5095550101",
+            "tel:+15095550101",
             "mailto:a.b+c@example.com?subject=Estimate%20EST-2001&body=Hello%2C%0D%0A%0D%0AThanks%20%F0%9F%9A%97",
         ] {
             assert!(safe_message_url(good), "{good} must open");
@@ -1627,6 +1633,8 @@ mod tests {
             "sms:+1509555010x?body=x",
             "sms:+15095550101?subject=x",
             "sms:911",
+            "tel:+15095550101?x=1",
+            "tel:911;ext=1",
             "SMS:+15095550101",
             "file:///C:/Windows/System32/calc.exe",
             "https://example.com/",

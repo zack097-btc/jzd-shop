@@ -135,7 +135,7 @@ const BOOK = {
   await page.click('text=Text or email a reminder…'); await wait();
   await page.fill('#af_text', 'Hi Dale & co, see you at 1:30?'); await page.click('.askform .afok'); await wait();
   const sms = await db(() => window.__opened[window.__opened.length - 1]);
-  check('33. the reminder can be edited and opens in the person\'s own messages', sms === 'sms:+15095550199?&body=' + encodeURIComponent('Hi Dale & co, see you at 1:30?'), sms);
+  check('33. the reminder can be edited and opens in the person\'s own messages', sms === 'sms:+15095550199?body=' + encodeURIComponent('Hi Dale & co, see you at 1:30?'), sms);
   check('34. it only claims the message was opened', await db(() => db.appointments.a1.reminder.status === 'Opened') && !/sent/i.test(await toastText()));
   await clearToasts(); await page.click('text=Cancel appointment…'); await form({ why: 'Sold the car' }); await page.click('.toast >> text=Undo'); await wait();
   check('35. a cancelled appointment can be undone', await db(() => db.appointments.a1.status === 'Scheduled'));

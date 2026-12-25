@@ -711,7 +711,7 @@
     <button data-view="vehicles">Vehicles</button>
     <button data-view="parts">Parts</button>
     <button data-view="services" title="Ready-made jobs with hours or menu prices">Services</button>
-    <button data-view="catalog" title="Your own labor and part lines, saved to reuse">Saved lines</button>
+    <button data-view="catalog" title="Your own labor and part lines, saved to reuse">Saved</button>
     <button data-view="reports">Reports</button>
     <button data-view="settings">Settings</button>
   </nav>
@@ -1180,7 +1180,7 @@ let db = JSON.parse(JSON.stringify(DEFAULT));  /* replaced by loadDb() in boot()
      * every write is read back, and a write that did not land says so loudly
        instead of pretending.
 */
-const JZD_VERSION = "2.10.0";
+const JZD_VERSION = "2.11.0";
 const DESKTOP = !!(window.__TAURI__ && window.__TAURI__.core);
 const LS_KEY = "jzd.shop.db";
 const invoke = (cmd, args) => window.__TAURI__.core.invoke(cmd, args);
@@ -1573,7 +1573,7 @@ async function once(key, fn){
 }
 /* Times are kept in UTC and read by people in Spokane. */
 function whenLocal(iso){
-  const t = Date.parse(iso); if(!isFinite(t)) return String(iso || "").slice(0, 16).replace("T", " ");
+  const t = /T/.test(String(iso || "")) ? Date.parse(iso) : NaN; if(!isFinite(t)) return String(iso || "").slice(0, 16).replace("T", " ");
   const d = new Date(t), p = n => String(n).padStart(2, "0");
   return d.getFullYear() + "-" + p(d.getMonth()+1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
 }
@@ -2932,7 +2932,7 @@ function inspIntake(orderId){
   const inp = (id, label, val, extra) => `<div><label>${label}</label><input id="${id}" value="${esc(val || "")}" ${extra || ""}></div>`;
   const draw = () => {
     const c = st.custId ? db.customers[st.custId] : null;
-    const matches = !c && st.q.trim().length >= 2 ? vals(db.customers).filter(x => [customerName(x), x.phone, x.phone2, x.email].join(" ").toLowerCase().indexOf(st.q.trim().toLowerCase()) >= 0 ||
+    const matches = !c && st.q.trim().length >= 2 ? activeCustomers().filter(x => [customerName(x), x.phone, x.phone2, x.email].join(" ").toLowerCase().indexOf(st.q.trim().toLowerCase()) >= 0 ||
       (digits(st.q).length >= 3 && [x.phone, x.phone2].some(ph => digits(ph).indexOf(digits(st.q)) >= 0))).slice(0, 6) : [];
     $("#recSheet").innerHTML = `<div class="sheet-head"><h2>Before the inspection</h2><div class="grow"></div><button onclick="closeRec()">Close</button></div>
       <p class="muted" style="margin-top:0">Fill in the customer, the vehicle and why it is here. The inspection starts when these are in.</p>
@@ -3062,7 +3062,7 @@ function renderInspection(){
   ${done?"":`<div class="muted ikeys">Keys on a status: <b>G</b> Good · <b>M</b> Monitor · <b>A</b> Needs Attention · <b>U</b> Urgent · <b>X</b> N/A · <b>1–9</b> nth choice · <b>0</b> clear · <b>.</b> repeat last<span id="inspLast">${inspLastState?" ("+esc(inspLastState)+")":""}</span> · <b>↑ ↓</b> item · <b>← →</b> choice · <b>Enter</b> in a box moves on</div>`}
   ${(insp.template.groups||[]).map(g=>inspGroupHtml(insp,g,done)).join("")}
   <div class="card"><div class="toolbar"><div class="grow"></div>
-    ${done?`<span class="muted">Completed by ${esc(insp.tech||"—")} on ${esc(String(insp.completedAt).slice(0,16).replace("T"," "))}${insp.uninspectedAtCompletion?` · completed with ${esc(insp.uninspectedAtCompletion)} item(s) not inspected`:""}</span>`
+    ${done?`<span class="muted">Completed by ${esc(insp.tech||"—")} on ${esc(whenLocal(insp.completedAt))}${insp.uninspectedAtCompletion?` · completed with ${esc(insp.uninspectedAtCompletion)} item(s) not inspected`:""}</span>`
           :`<button class="green" onclick="signOffInspection()">Complete inspection…</button>`}</div></div>`;
   const te = $("#i_tech"); if(te) te.onchange = () => { insp.tech = te.value; save(); };
   syncPresence("inspection:" + insp.id);
@@ -3853,7 +3853,7 @@ function priorDeclinedPanel(o){
     <div class="authline">This vehicle was told about the following on an earlier visit and did not have it done.</div>
     <table><thead><tr><th>Work</th><th>Recommended</th><th>Mileage</th><th class="right">Estimated</th><th></th></tr></thead><tbody>
     ${prior.map(r=>`<tr><td><b>${esc(r.desc)}</b></td>
-      <td>${esc(String(r.at).slice(0,10))}</td><td>${esc(r.mileage||"—")}</td>
+      <td>${esc(localDay(r.at))}</td><td>${esc(r.mileage||"—")}</td>
       <td class="right">${r.amount!=null?money(r.amount):"—"}</td>
       <td class="right"><button class="sm primary" onclick="readdRec('${r.id}')">Add to this estimate</button>
         <button class="sm" onclick="retireRec('${r.id}')">No longer applies</button></td></tr>`).join("")}
@@ -5070,7 +5070,7 @@ function oemMaintenancePanel(vehicleId){
   }
   const s = t.schedule;
   const prov = `<div class="muted" style="font-size:12px;margin:4px 0 8px">${esc(s.label)} · ${esc(s.environment.toUpperCase())}${s.providerId !== "manual_oem" ? (s.kept ? " · kept (contract allows)" : " · this session only (contract does not allow keeping)") : ""}
-    · VIN ${esc(s.vin || "—")} · ${esc(s.resolvedVehicle || "")}${s.providerVehicleId ? " · provider vehicle " + esc(s.providerVehicleId) : ""}${s.retrievedAt ? " · retrieved " + esc(String(s.retrievedAt).slice(0, 16).replace("T", " ")) : ""}${s.dataVersion ? " · data " + esc(s.dataVersion) : ""}</div>`;
+    · VIN ${esc(s.vin || "—")} · ${esc(s.resolvedVehicle || "")}${s.providerVehicleId ? " · provider vehicle " + esc(s.providerVehicleId) : ""}${s.retrievedAt ? " · retrieved " + esc(whenLocal(s.retrievedAt)) : ""}${s.dataVersion ? " · data " + esc(s.dataVersion) : ""}</div>`;
   return `<div class="card" id="oemMaint">${head}${prov}${profileNote}
     <table><thead><tr><th>Operation (OEM wording)</th><th>Interval</th><th>Last service</th><th>Status</th><th></th></tr></thead><tbody>
     ${t.rows.map(r => `<tr data-oemop="${esc(r.op.key)}">
@@ -5318,7 +5318,7 @@ function boardRows(list){
       <td>${jobsTotal(o)?`${jobsDone(o)}/${jobsTotal(o)}`:"—"}</td>
       <td>${out.length?`<span class="badge b-verify">${out.length} WAITING</span>`:`<span class="muted">—</span>`}</td>
       <td class="right">${money(t.total)}</td>
-      <td class="muted">${esc(upd?String(upd.at).slice(0,10):(o.date||""))}</td></tr>`;}).join("")}
+      <td class="muted">${esc(upd?localDay(upd.at):(o.date||""))}</td></tr>`;}).join("")}
   </tbody></table>`;
 }
 /* A search should also find the closed ones - a customer ringing about a job
@@ -7952,7 +7952,7 @@ async function testProvider(id){
     else if (id === "nhtsa_ncap"){ const r = await HubNet.publicGet(NHTSA_API + "/SafetyRatings/modelyear/2019/make/ford/model/f-150"); result = {ok:r.status === 200, message:"NHTSA safety ratings answered " + r.status}; }
     else if (id === "nhtsa_vpic"){ const raw = await vpicDecode("1FTFW1EF5FKD12345"); result = {ok:!!raw, message:"NHTSA vPIC decoded a test VIN."}; }
     else if (id === "nhtsa_mfrcomms" || id === "nhtsa_investigations"){ await loadDatasetMeta(); const m = datasetMetaCache[id];
-      result = m ? {ok:true, message:m.records.toLocaleString() + " records indexed " + String(m.builtAt).slice(0, 16).replace("T", " ")} : {ok:false, message:"Not downloaded yet — use Update NHTSA data."}; }
+      result = m ? {ok:true, message:m.records.toLocaleString() + " records indexed " + whenLocal(m.builtAt)} : {ok:false, message:"Not downloaded yet — use Update NHTSA data."}; }
     else if (ADAPTERS[id] && ADAPTERS[id].test){
       const cs = await credentialState(p);
       if (cs.state !== "complete") result = {ok:false, message:cs.state === "reenter" ? "CREDENTIALS MUST BE RE-ENTERED on this computer." : "Credentials are not entered yet."};
@@ -8484,7 +8484,7 @@ function drawShopSyncLive(){
   const devices = (h.devices || c.devices || []);
   const devRows = devices.map(d => `<tr><td><b>${esc(d.name)}</b>${d.host ? ` <span class="muted">host</span>` : ""}</td>
     <td>${d.id === c.deviceId ? `<span class="badge b-vehicle">THIS DEVICE</span>` : d.revoked ? `<span class="badge b-verify">REVOKED</span>` : d.online ? `<span class="badge b-vehicle">ONLINE</span>` : `<span class="badge b-manual">OFFLINE</span>`}</td>
-    <td class="muted">${d.online || d.id === c.deviceId ? "Last seen: now" : d.lastSeen ? "Last seen: " + esc(String(d.lastSeen).slice(0, 16).replace("T", " ")) : "never connected"}</td>
+    <td class="muted">${d.online || d.id === c.deviceId ? "Last seen: now" : d.lastSeen ? "Last seen: " + esc(whenLocal(d.lastSeen)) : "never connected"}</td>
     <td class="muted">${esc(syncVersionWords(d, c.deviceId))}</td>
     <td class="muted">${d.open ? "Open: " + esc(d.open) : ""}</td>
     <td class="right">${s.mode === "host" && !d.host && !d.revoked ? `<button class="sm danger" onclick="shopSyncRevoke(${jsq(d.id)},${jsq(d.name)})">REVOKE DEVICE</button>` : ""}</td></tr>`).join("");
@@ -8530,7 +8530,7 @@ function drawShopSyncLive(){
         ${(c.refused || []).length ? `<tr><td>Not accepted</td><td><b>${c.refused.length} change(s) the Shop Hub could not take.</b> ${esc((c.refused[c.refused.length - 1] || {}).why || "")} <span class="muted">(${esc(syncFieldLabel((c.refused[c.refused.length - 1] || {}).path || []))})</span></td></tr>` : ""}
         <tr><td>App version</td><td>${esc(syncMyVersion())}${s.mode === "client" ? ` · Shop Hub: ${c.hubVersion ? esc(c.hubVersion) : c.hubVersion === "" ? "older, version unknown" : "not known yet"}` : ""}</td></tr>
         <tr><td>Last sync</td><td>${c.lastAckMs ? new Date(c.lastAckMs).toLocaleTimeString() : c.lastHeardMs ? "heard " + new Date(c.lastHeardMs).toLocaleTimeString() : "—"}${c.latencyMs ? ` · ${c.latencyMs} ms round trip` : ""}</td></tr>
-        ${s.mode === "host" ? `<tr><td>Last backup</td><td>${h.lastBackup ? esc(String(h.lastBackup.createdAt || "").replace("T", " ").slice(0, 16)) + " (" + esc(h.lastBackup.reason) + ")" : "none yet"}</td></tr>
+        ${s.mode === "host" ? `<tr><td>Last backup</td><td>${h.lastBackup ? esc(whenLocal(h.lastBackup.createdAt)) + " (" + esc(h.lastBackup.reason) + ")" : "none yet"}</td></tr>
           <tr><td>Photos</td><td>${h.photosStored || 0} stored on the hub${c.photosWaiting ? ` · ${c.photosWaiting} waiting to upload from this computer` : ""}</td></tr>` :
           `<tr><td>Photos</td><td>${c.photosWaiting ? c.photosWaiting + " waiting to upload" : "all uploaded"}${c.uploadError ? " · " + esc(c.uploadError) : ""}</td></tr>`}
         ${c.lastError && !c.online ? `<tr><td>Last error</td><td>${esc(c.lastError)}</td></tr>` : ""}
@@ -9511,7 +9511,7 @@ function providerTile(p){
       ${p.plans ? `<div class="plans">${p.plans.map(pl => `<span>${esc(pl.label)}: <b>${esc(pl.price)}</b>${pl.term ? " (" + esc(pl.term) + ")" : ""}</span>`).join("")}</div>` : ""}</div>
     ${p.note ? `<div class="provnote">${esc(p.note)}</div>` : ""}
     ${isDataset ? datasetStatusHtml(p.id) : ""}
-    ${c.lastTest ? `<div class="muted" style="font-size:11.5px">Last test ${esc(String(c.lastTest.at).slice(0, 16).replace("T", " "))}: ${c.lastTest.ok ? "OK" : "failed"} — ${esc(c.lastTest.message)}</div>` : ""}
+    ${c.lastTest ? `<div class="muted" style="font-size:11.5px">Last test ${esc(whenLocal(c.lastTest.at))}: ${c.lastTest.ok ? "OK" : "failed"} — ${esc(c.lastTest.message)}</div>` : ""}
     <div class="provbtns">
       ${p.blocked ? `<button class="sm" disabled title="Not available under Mitchell's published policy">Enable (not eligible)</button>` : ""}
       ${!p.blocked && (isApi || p.kind === "free") ? `<button class="sm" onclick="providerTestClick('${p.id}')">${p.id === "motor_daas" && (c.environment || "sandbox") === "sandbox" ? "Test sandbox" : "Test connection"}</button>` : ""}
@@ -9549,7 +9549,7 @@ function toggleProvider(id){
 let datasetBusy = false;
 function datasetStatusHtml(id){
   const m = datasetMetaCache[id], st = datasetStatusCache[id] || {};
-  const t = x => x ? esc(String(x).slice(0, 16).replace("T", " ")) : "—";
+  const t = x => x ? esc(whenLocal(x)) : "—";
   const chk = st.lastCheck;
   return `<div class="dsstatus">
     <div><b>${m ? Number(m.records || 0).toLocaleString() + " records" : "Not downloaded yet"}</b>${m ? ` · index built ${t(m.builtAt)}` : ""}${m && m.nhtsaUpdatedAt ? ` · NHTSA file dated ${t(m.nhtsaUpdatedAt)}` : ""}</div>
@@ -9731,8 +9731,8 @@ function lookupStateHtml(r, emptyText){
 }
 function cacheNote(a){
   const m = a.meta || {};
-  if (m.fromCache) return `<span class="badge b-override">OFFLINE — CACHED ${esc(String(m.at).slice(0, 16).replace("T", " "))}</span>`;
-  if (m.indexedAt) return `<span class="muted" style="font-size:11.5px">Index built ${esc(String(m.indexedAt).slice(0, 16).replace("T", " "))}</span>`;
+  if (m.fromCache) return `<span class="badge b-override">OFFLINE — CACHED ${esc(whenLocal(m.at))}</span>`;
+  if (m.indexedAt) return `<span class="muted" style="font-size:11.5px">Index built ${esc(whenLocal(m.indexedAt))}</span>`;
   return "";
 }
 function launchersHtml(route, v){
@@ -9902,7 +9902,7 @@ function oemPortalsHtml(v){
       <div><label>Reference</label><input id="xrRef" placeholder="e.g. SIB 11 02 18, TSB 21-NA-123"></div>
       <div><label>Note</label><input id="xrNote"></div></div>
     <button class="sm" onclick="addVehicleExternalRef('${v.id}')">Add reference</button>
-    ${refs.length ? `<table style="margin-top:6px"><tbody>${refs.map(x => `<tr><td>${esc((PROVIDER_BY_ID[x.providerId] || {name:x.providerId}).name)}</td><td><b>${esc(x.reference)}</b></td><td class="muted">${esc(x.note || "")}</td><td class="muted">${esc(String(x.at).slice(0, 10))}</td></tr>`).join("")}</tbody></table>` : ""}
+    ${refs.length ? `<table style="margin-top:6px"><tbody>${refs.map(x => `<tr><td>${esc((PROVIDER_BY_ID[x.providerId] || {name:x.providerId}).name)}</td><td><b>${esc(x.reference)}</b></td><td class="muted">${esc(x.note || "")}</td><td class="muted">${esc(localDay(x.at))}</td></tr>`).join("")}</tbody></table>` : ""}
   </div>`;
 }
 function addVehicleExternalRef(vehicleId){
@@ -10078,7 +10078,7 @@ function drawJobTech(){
       <div><label>Document / reference ID</label><input id="jtRefDoc" placeholder="e.g. SI B11 02 18"></div>
       <div><label>Note</label><input id="jtRefNote"></div></div>
     <button class="sm" onclick="jobTechAddRef()">Record reference on this job</button>
-    ${(l.techRefs || []).length ? `<table style="margin-top:6px"><tbody>${l.techRefs.map(t => `<tr><td>${esc((PROVIDER_BY_ID[t.providerId] || {name:"Manual"}).name)}</td><td>${esc(CAP_LABEL[t.capability] || t.capability)}</td><td><b>${esc(t.documentId)}</b></td><td class="muted">${esc(t.note)}</td><td class="muted">${esc(String(t.at).slice(0, 10))}</td></tr>`).join("")}</tbody></table>` : ""}
+    ${(l.techRefs || []).length ? `<table style="margin-top:6px"><tbody>${l.techRefs.map(t => `<tr><td>${esc((PROVIDER_BY_ID[t.providerId] || {name:"Manual"}).name)}</td><td>${esc(CAP_LABEL[t.capability] || t.capability)}</td><td><b>${esc(t.documentId)}</b></td><td class="muted">${esc(t.note)}</td><td class="muted">${esc(localDay(t.at))}</td></tr>`).join("")}</tbody></table>` : ""}
     <h3 style="margin:14px 0 4px">TSBs · DTC INFORMATION</h3>
     <div class="toolbar" style="margin:0"><button class="sm" onclick="jobTechTsb()">Search NHTSA communications for this job</button>
       ${codes.length ? `<button class="sm" onclick="jobTechTsb(${esc(JSON.stringify(codes.join(" ")))})">Search for ${esc(codes.join(", "))}</button>` : ""}</div>
@@ -10517,7 +10517,7 @@ async function viewPhoto(id){
     body = `<div style="background:#fff;padding:22px;border-radius:8px;max-width:460px">
       <b style="color:#a3291b">ATTACHMENT FILE MISSING</b>
       <p style="margin:8px 0 0">The record is still here, but the file itself is not where it should be.</p>
-      <p class="muted" style="margin:6px 0 0;font-size:12px">${esc(a.name)} · ${esc(String(a.at).slice(0,16).replace("T"," "))}${a.caption?" · "+esc(a.caption):""}</p>
+      <p class="muted" style="margin:6px 0 0;font-size:12px">${esc(a.name)} · ${esc(whenLocal(a.at))}${a.caption?" · "+esc(a.caption):""}</p>
       <p class="muted" style="margin:6px 0 0;font-size:12px">Restoring a backup taken while the file still existed will bring it back.</p></div>`;
   }
   $("#viewerBody").innerHTML = `${body}
@@ -10530,7 +10530,7 @@ async function viewPhoto(id){
       <button class="sm danger" onclick="removePhoto()">Remove</button>
       <button class="sm" onclick="closeViewer()">Close</button>
     </div>
-    <div class="vbar muted" style="color:#cdd6e0;font-size:11.5px">${esc(a.name)} · ${Math.round((a.size||0)/1024)} KB · ${esc(String(a.at).slice(0,16).replace("T"," "))}${a.tech?" · "+esc(a.tech):""}</div>`;
+    <div class="vbar muted" style="color:#cdd6e0;font-size:11.5px">${esc(a.name)} · ${Math.round((a.size||0)/1024)} KB · ${esc(whenLocal(a.at))}${a.tech?" · "+esc(a.tech):""}</div>`;
 }
 function savePhotoMeta(){
   const a = db.attachments[viewingId]; if (!a) return;
@@ -10870,9 +10870,11 @@ function dialNumber(s){
   const main = String(s || "").split(/\s*(?:x|ext\.?|#|,)\s*\d*$/i)[0], d = digits(main);
   return /^\s*\+/.test(main) ? "+" + d : d.length === 10 ? "+1" + d : d.length === 11 && d[0] === "1" ? "+" + d : d;
 }
-function smsUrl(phone, body){ return "sms:" + dialNumber(phone) + (body ? "?&body=" + encodeURIComponent(body) : ""); }
+/* An iPhone wants "?&body="; the desktop shell accepts only plain key=value pairs. */
+const smsSep = () => PHONE ? "?&" : "?";
+function smsUrl(phone, body){ return "sms:" + dialNumber(phone) + (body ? smsSep() + "body=" + sendEnc(body).replace(/%0D%0A/g, "%0A") : ""); }
 function mailUrl(email, subject, body){
-  const q = [subject ? "subject=" + encodeURIComponent(subject) : "", body ? "body=" + encodeURIComponent(body) : ""].filter(Boolean).join("&");
+  const q = [subject ? "subject=" + sendEnc(subject) : "", body ? "body=" + sendEnc(body) : ""].filter(Boolean).join("&");
   return "mailto:" + encodeURIComponent(String(email || "").trim()).replace(/%40/g, "@") + (q ? "?" + q : "");
 }
 function contactLinks(c){
@@ -10896,9 +10898,9 @@ async function openContactUrl(url, copy){
 }
 /* capture: a link inside a clickable row must not also open the row */
 document.addEventListener("click", e => {
-  const a = e.target.closest && e.target.closest("a[data-contact]"); if (!a) return;
+  const a = e.target.closest && e.target.closest('a[data-contact],a[href^="tel:"],a[href^="sms:"],a[href^="mailto:"]'); if (!a) return;
   e.stopPropagation();
-  if (DESKTOP || window.__hubTestOpen){ e.preventDefault(); openContactUrl(a.getAttribute("href"), a.dataset.contact); }
+  if (DESKTOP || window.__hubTestOpen){ e.preventDefault(); openContactUrl(a.getAttribute("href"), a.dataset.contact || a.textContent.trim()); }
 }, true);
 async function copyVin(vehicleId){
   const v = db.vehicles[vehicleId]; if (!v || !v.vin) return;
@@ -11488,7 +11490,7 @@ function renderAppointment(){
   ${ctx.declined.length?`<div class="card authbox wait"><b>PREVIOUSLY DECLINED</b>
     <div class="authline">This vehicle was told about the following and did not have it done.</div>
     <table><thead><tr><th>Work</th><th>Recommended</th><th>Mileage</th><th class="right">Estimated</th><th></th></tr></thead><tbody>
-    ${ctx.declined.map(r=>`<tr><td><b>${esc(r.desc)}</b></td><td>${esc(String(r.at).slice(0,10))}</td>
+    ${ctx.declined.map(r=>`<tr><td><b>${esc(r.desc)}</b></td><td>${esc(localDay(r.at))}</td>
       <td>${esc(r.mileage||"—")}</td><td class="right">${r.amount!=null?money(r.amount):"—"}</td>
       <td class="right">${(a.requested||[]).some(x=>x.recId===r.id)?`<span class="muted">on this appointment</span>`
         :`<button class="sm" onclick="addDeclinedToAppt('${r.id}')">Add to appointment</button>
@@ -11502,7 +11504,7 @@ function renderAppointment(){
     </tbody></table></div>`:""}
 
   ${(a.history||[]).length?`<div class="card"><h3 style="margin-top:0">Appointment history</h3>
-    ${a.history.slice().reverse().map(h=>`<div class="authline">${esc(String(h.at).slice(0,16).replace("T"," "))} — ${esc(h.from)} → ${esc(h.to)}${h.note?" · "+esc(h.note):""}</div>`).join("")}
+    ${a.history.slice().reverse().map(h=>`<div class="authline">${esc(whenLocal(h.at))} — ${esc(h.from)} → ${esc(h.to)}${h.note?" · "+esc(h.note):""}</div>`).join("")}
   </div>`:""}`;
   $("#a_cust").onchange = () => { pullAppt(); const a2 = apptNow(); const own = vehiclesOf(a2.customerId).filter(v => !v.archived); a2.vehicleId = own.length === 1 ? own[0].id : ""; save(); renderAppointment(); };
   $("#a_veh").onchange = () => { pullAppt(); save(); renderAppointment(); };
@@ -11751,7 +11753,7 @@ function renderCustomerProfile(){
   ${declined.length?`<div class="card authbox wait"><b>DECLINED OR DEFERRED</b>
     <table><thead><tr><th>Work</th><th>Vehicle</th><th>Recommended</th><th class="right">Estimated</th></tr></thead><tbody>
     ${declined.map(r=>`<tr><td>${esc(r.desc)}</td><td>${esc(vehLabel(r.vehicleId))}</td>
-      <td>${esc(String(r.at).slice(0,10))}</td><td class="right">${r.amount!=null?money(r.amount):"—"}</td></tr>`).join("")}
+      <td>${esc(localDay(r.at))}</td><td class="right">${r.amount!=null?money(r.amount):"—"}</td></tr>`).join("")}
     </tbody></table></div>`:""}`;
 }
 let custAllOrders = "";   /* the customer whose whole history is being shown */
@@ -12520,7 +12522,7 @@ function poTextDialog(id, withCost){
     <textarea id="po_text" aria-label="Order text" style="min-height:260px;font-family:var(--mono);font-size:12.5px">${esc(text)}</textarea>
     <label class="afcheck"><input type="checkbox" ${withCost ? "checked" : ""} onchange="poTextDialog('${po.id}',this.checked)"> Show the cost each we expect to pay</label>
     <div class="toolbar" style="margin-top:12px"><button class="primary" onclick="copyText($('#po_text').value).then(ok=>toast(ok?'Copied. Paste it into an email or a text.':'Could not copy. Select the text and copy it yourself.',{kind:ok?'':'warn'}))">Copy</button>
-      ${v.email ? `<a class="flbtn" href="mailto:${esc(encodeURIComponent(v.email).replace(/%40/g, "@"))}?subject=${encodeURIComponent("Purchase order " + poLabel(po))}&amp;body=${esc(encodeURIComponent(text))}">Email ${esc(v.name)}</a>` : ""}
+      ${v.email ? `<a class="flbtn" href="${esc(mailUrl(v.email, "Purchase order " + poLabel(po), text))}" data-contact="${esc(text)}">Email ${esc(v.name)}</a>` : ""}
       ${v.phone ? `<a class="flbtn" href="tel:${esc(digits(v.phone))}">Call ${esc(v.phone)}</a>` : ""}</div>`;
   $("#recOverlay").classList.add("on");
 }
@@ -12590,10 +12592,10 @@ function partHistoryBlock(p){
   const hist = (p.costHistory||[]).slice().reverse().slice(0,8);
   const moves = movementsFor(p.id).slice(0,8);
   return `${hist.length?`<h3 style="margin:14px 0 4px;font-size:13px">What it has cost</h3>
-    <table><tbody>${hist.map(h=>`<tr><td>${esc(String(h.at).slice(0,10))}</td><td>${esc(vendorName(h.vendorId)||"—")}</td>
+    <table><tbody>${hist.map(h=>`<tr><td>${esc(localDay(h.at))}</td><td>${esc(vendorName(h.vendorId)||"—")}</td>
       <td>${esc(h.poNo||"")}</td><td class="right">${money(h.cost)}</td></tr>`).join("")}</tbody></table>`:""}
   ${moves.length?`<h3 style="margin:14px 0 4px;font-size:13px">Stock movements</h3>
-    <table><tbody>${moves.map(m=>`<tr><td>${esc(String(m.at).slice(0,10))}</td><td>${m.qty>0?"+":""}${esc(m.qty)}</td>
+    <table><tbody>${moves.map(m=>`<tr><td>${esc(localDay(m.at))}</td><td>${m.qty>0?"+":""}${esc(m.qty)}</td>
       <td>${esc(m.type)}</td><td class="muted">${esc(m.note||"")}</td></tr>`).join("")}</tbody></table>`:""}`;
 }
 async function adjustStock(id){ return once("stock" + id, async () => {
@@ -12655,7 +12657,7 @@ function renderVendor(){
   ${bought.length?`<div class="card"><h2 style="margin-top:0">Recently bought</h2>
     <table><thead><tr><th>Part</th><th>PO</th><th>Received</th><th class="right">Last cost</th></tr></thead><tbody>
     ${bought.slice(-20).reverse().map(({po,l})=>`<tr><td>${esc(l.desc)}${l.vendorSku?` <span class="muted">${esc(l.vendorSku)}</span>`:""}</td>
-      <td class="clk" onclick="openPO('${po.id}')">${esc(poLabel(po))}</td><td>${esc(String(l.receivedAt||"").slice(0,10))}</td>
+      <td class="clk" onclick="openPO('${po.id}')">${esc(poLabel(po))}</td><td>${esc(localDay(l.receivedAt||""))}</td>
       <td class="right">${money(l.unitCost)}</td></tr>`).join("")}</tbody></table></div>`:""}`;
 }
 
@@ -13040,7 +13042,9 @@ function audit(action, ref, from, to, who, reason){
 const NAV_PARENT={custProfile:"customers",appt:"schedule",po:"parts",vendor:"parts",vehDetail:"vehicles",techdata:"vehicles",providers:"settings",shopsync:"settings"};
 /* Back to a long list lands where it was left; every other screen starts at its top. */
 const listScroll={customers:0,vehicles:0};
-function go(v){if(!mayLeave(v))return;const was=view;if(was in listScroll)listScroll[was]=scrollY;goNow(v);if(v!==was)scrollTo(0,(v==="customers"&&was==="custProfile")||(v==="vehicles"&&was==="vehDetail")?listScroll[v]:0);}
+function go(v){if(!mayLeave(v))return;const was=view;if(was in listScroll)listScroll[was]=scrollY;goNow(v);
+  /* the inspection and the phone list find their own place again */
+  if(v!==was&&v!=="insp"&&v!=="phone")scrollTo(0,(v==="customers"&&was==="custProfile")||(v==="vehicles"&&was==="vehDetail")?listScroll[v]:0);}
 function goNow(v){view=v;if(typeof syncPresence==="function"&&v!=="insp")syncPresence(null);document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.view===v||NAV_PARENT[v]===b.dataset.view));const tab=$("#nav .on"); if(tab&&!PHONE)tab.scrollIntoView({block:"nearest",inline:"nearest"}); render();}
 $("#newWO").onclick=()=>editOrder(null);
 $("#brandTop").onclick=()=>go("dash");
@@ -13287,7 +13291,7 @@ function drawOrders(){
   const cmp=ORD_SORTS[ordView.sort]||ORD_SORTS.date;
   const list=hit.filter(r=>chip[2](r.o,r.t)).sort((a,b)=>ordView.dir*cmp(a,b)||ORD_SORTS.date(b,a)||ORD_SORTS.no(b,a));
   const total=r2(list.reduce((s,r)=>s+r.t.total,0)), owed=r2(list.reduce((s,r)=>s+(owesMoney(r.o,r.t)?r.t.balance:0),0));
-  const th=(k,label,cls)=>`<th class="${cls||""}" aria-sort="${ordView.sort===k?(ordView.dir>0?"ascending":"descending"):"none"}"><button type="button" class="ordsort" data-sort="${k}" onclick="ordSort('${k}')">${label}<i>${ordView.sort===k?(ordView.dir>0?"▲":"▼"):""}</i></button></th>`;
+  const th=(k,label,cls)=>`<th class="${cls||""}" aria-sort="${ordView.sort===k?(ordView.dir>0?"ascending":"descending"):"none"}"><button type="button" class="ordsort" data-sort="${k}" onclick="ordSort('${k}')"${k==="no"?' aria-label="Ticket number"':""}>${label}<i>${ordView.sort===k?(ordView.dir>0?"▲":"▼"):""}</i></button></th>`;
   const filtered=ordFilter.trim()||ordView.from||ordView.to;
   box.innerHTML=`<div class="ordchips">${ORD_CHIPS.filter(c=>["open","unpaid","closed","all",chip[0]].indexOf(c[0])>=0||(n[c[0]]&&c[0]!=="shop"&&c[0]!=="pickup"))
       .map(c=>`<button type="button" class="ordchip ${c[0]===chip[0]?"on":""}" aria-pressed="${c[0]===chip[0]}" data-chip="${esc(c[0])}" onclick="ordView.chip=this.dataset.chip;ordView.show=50;drawOrders()">${esc(c[1])} <b>${n[c[0]]}</b></button>`).join("")}</div>
@@ -13711,7 +13715,7 @@ function vehicleDeclinedPanel(vehicleId){
   return `<div class="card authbox wait"><b>PREVIOUSLY DECLINED OR DEFERRED</b>
     <table><thead><tr><th>Work</th><th>Recommended</th><th>Mileage</th><th class="right">Estimated</th><th>Status</th></tr></thead><tbody>
     ${prior.map(r=>`<tr><td><b>${esc(r.desc)}</b>${r.reason?`<div class="muted" style="font-size:11.5px">${esc(r.reason).slice(0,100)}</div>`:""}</td>
-      <td>${esc(String(r.at).slice(0,10))}</td><td>${esc(r.mileage||"—")}</td>
+      <td>${esc(localDay(r.at))}</td><td>${esc(r.mileage||"—")}</td>
       <td class="right">${r.amount!=null?money(r.amount):"—"}</td><td>${esc(r.status)}</td></tr>`).join("")}
     </tbody></table></div>`;
 }
@@ -13726,7 +13730,7 @@ function renderCatalog(){const all=l=>savedQuery.toLowerCase().trim().split(/\s+
   ${lab.length?`<table><thead><tr><th>Description</th><th>Usual hours</th><th>Rate per hour</th><th></th></tr></thead><tbody>${lab.map(l=>`<tr><td><b>${esc(l.desc)}</b></td><td>${esc(l.hours||"")}</td><td>${l.rate===""||l.rate==null?`<span class="muted">shop rate</span>`:money(l.rate)}</td><td class="right fr-acts"><button class="sm" onclick="editCatItem('labor','${l.id}')">Edit</button><button class="sm" onclick="delCatItem('labor','${l.id}')">Delete</button></td></tr>`).join("")}</tbody></table>`:`<div class="empty">${labAll.length?"Nothing matches that.":"No saved labor yet. Add jobs you write often, such as a brake job or a diagnostic."}</div>`}</div>
   <div class="card"><div class="toolbar"><h2 style="margin:0">Saved part lines</h2><span class="muted">${parAll.length}</span><div class="grow"></div><button onclick="editCatItem('parts',null)">+ Add part line</button></div>
   ${par.length?`<table><thead><tr><th>Part</th><th>Price</th><th></th></tr></thead><tbody>${par.map(p=>`<tr><td><b>${esc(p.name)}</b></td><td>${p.price===""||p.price==null?`<span class="muted">not set</span>`:money(p.price)}</td><td class="right fr-acts"><button class="sm" onclick="editCatItem('parts','${p.id}')">Edit</button><button class="sm" onclick="delCatItem('parts','${p.id}')">Delete</button></td></tr>`).join("")}</tbody></table>`:`<div class="empty">${parAll.length?"Nothing matches that.":"No saved part lines yet. These are only a name and a price. Stock, cost and vendors are on Parts."}</div>`}</div>
-  <p class="muted" style="margin:0">Tip: a ticket's own lines can be saved here with its <b>Save lines to catalog</b> button.</p>`;
+  <p class="muted" style="margin:0">Tip: a ticket's own lines can be saved here with its <b>Save these lines to reuse</b> button.</p>`;
   const q=$("#slQ"); if(q)q.oninput=()=>{savedQuery=q.value;const at=q.selectionStart;renderCatalog();const n=$("#slQ");n.focus();n.setSelectionRange(at,at);};
 }
 
@@ -14156,7 +14160,6 @@ async function backupTo(){
    The folder is this computer's own setting (kept by the shell, not in the
    book). A copy that fails says so on every screen until it works again. */
 let secondCopy = null, secondBusy = false;
-const localDay = t => { const d = t ? new Date(t) : new Date(); return isNaN(d) ? "" : d.toDateString(); };
 async function secondCopyRefresh(){
   if (!DESKTOP || PHONE) return;
   try { secondCopy = await invoke("second_copy_status"); }
@@ -14164,7 +14167,7 @@ async function secondCopyRefresh(){
 }
 async function secondCopyTick(){
   await secondCopyRefresh();
-  if (secondCopy && secondCopy.folder && !storageLocked && localDay(secondCopy.lastOkAt || 0) !== localDay()) await secondCopyRun(true);
+  if (secondCopy && secondCopy.folder && !storageLocked && localDay(secondCopy.lastOkAt || 0) !== todayStr()) await secondCopyRun(true);
   drawNotices();
 }
 async function secondCopyRun(quiet){
@@ -14643,13 +14646,13 @@ function drawWO(){const o=cur; if(!o) return;
   <div class="secthead" id="wos-labor"><h3>Labor</h3></div>
   <div class="linerow"><div class="lbl">Description</div><div class="lbl">Hours</div><div class="lbl">Rate/hr</div><div class="lbl right">Amount</div><div></div></div>
   <div id="laborRows"></div>
-  <div style="display:flex;gap:8px;align-items:center;margin-top:4px;flex-wrap:wrap"><button class="sm primary" onclick="openJobs()">+ Add job</button><button class="sm" onclick="addLine('labor')">+ Blank line</button>${catSelect('labor')}<button class="sm" onclick="saveLinesToCatalog('labor')">Save lines to catalog</button></div>
+  <div style="display:flex;gap:8px;align-items:center;margin-top:4px;flex-wrap:wrap"><button class="sm primary" onclick="openJobs()">+ Add job</button><button class="sm" onclick="addLine('labor')">+ Blank line</button>${catSelect('labor')}<button class="sm" onclick="saveLinesToCatalog('labor')">Save these lines to reuse</button></div>
   <div id="verifyBanner"></div>
 
   <div class="secthead" id="wos-parts"><h3>Parts &amp; materials</h3><span class="muted" style="font-size:11.5px">cost and markup are yours — they never print on a customer document</span></div>
   <div class="linerow parts"><div class="lbl">Part / description</div><div class="lbl">Part #</div><div class="lbl">Qty</div><div class="lbl">Cost ea</div><div class="lbl">MU%</div><div class="lbl">Price ea</div><div class="lbl right">Amount</div><div></div></div>
   <div id="partsRows"></div>
-  <div style="display:flex;gap:8px;align-items:center;margin-top:4px;flex-wrap:wrap"><button class="sm primary" onclick="pickPartDialog()">+ From catalog</button><button class="sm" onclick="addLine('parts')">+ One-off part</button><button class="sm" onclick="addLine('parts','tire')">+ Tire</button><button class="sm" onclick="addLine('parts','fluid')">+ Fluid / material</button>${catSelect('parts')}<button class="sm" onclick="saveLinesToCatalog('parts')">Save lines to catalog</button></div>
+  <div style="display:flex;gap:8px;align-items:center;margin-top:4px;flex-wrap:wrap"><button class="sm primary" onclick="pickPartDialog()">+ From catalog</button><button class="sm" onclick="addLine('parts')">+ One-off part</button><button class="sm" onclick="addLine('parts','tire')">+ Tire</button><button class="sm" onclick="addLine('parts','fluid')">+ Fluid / material</button>${catSelect('parts')}<button class="sm" onclick="saveLinesToCatalog('parts')">Save these lines to reuse</button></div>
 
   <div class="secthead" id="wos-fees"><h3>Sublet, fees &amp; discounts</h3></div>
   <div class="linerow extra"><div class="lbl">Type</div><div class="lbl">Description</div><div class="lbl">Amount / %</div><div class="lbl">Taxable</div><div class="lbl right">Amount</div><div></div></div>
@@ -14736,7 +14739,7 @@ function authPanel(o,t){
   const approved=authorizedTotal(o);
   const cls=need?"warn":(a.state==="Approved"?"ok":(a.state==="Awaiting Approval"?"wait":""));
   const entries=(a.entries||[]).slice().reverse().map(e=>
-    `<div class="authline">${esc(e.decision)} ${money(e.amount)} — ${esc(e.who||"customer")} by ${esc(e.method)} on ${esc(String(e.at).slice(0,16).replace("T"," "))}${e.note?" — "+esc(e.note):""}</div>`).join("");
+    `<div class="authline">${esc(e.decision)} ${money(e.amount)} — ${esc(e.who||"customer")} by ${esc(e.method)} on ${esc(whenLocal(e.at))}${e.note?" — "+esc(e.note):""}</div>`).join("");
   return `<div class="authbox ${cls}">
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
       <b>Customer authorization:</b> <span>${esc(a.state)}</span>
@@ -14766,7 +14769,7 @@ function estChoiceText(o){
   const c=o.estChoice;
   if(!c) return "Estimate choice: not recorded yet.";
   return "Estimate choice: "+esc(c.choice==="written"?"wants a written estimate; contact them if it will pass it by more than 10%":c.choice==="limit"?"go ahead, but contact them if it will pass "+money(c.limit):"does not want a written estimate")+
-    (c.returnParts?", <b>wants the old parts back</b>":"")+esc(". "+(c.by?c.by+", ":"")+String(c.at).slice(0,10)+".");
+    (c.returnParts?", <b>wants the old parts back</b>":"")+esc(". "+(c.by?c.by+", ":"")+localDay(c.at)+".");
 }
 async function askEstChoice(){
   pullWO();
@@ -14802,7 +14805,7 @@ async function askAuthorization(decision){
 function paymentPanel(o,t){
   const list=o.payments||[], dead=isDead(o);
   const rows=list.slice().reverse().map(p=>
-    `<div class="authline">${p.amount<0?"Refund "+money(-p.amount):money(p.amount)+(p.type==="deposit"?" deposit":"")} — ${esc(p.method)} on ${esc(String(p.at).slice(0,16).replace("T"," "))}${p.note?" — "+esc(p.note):""} ${p.id?`<button class="sm" onclick="askRemovePayment('${esc(p.id)}')">Remove…</button>`:""}</div>`).join("");
+    `<div class="authline">${p.amount<0?"Refund "+money(-p.amount):money(p.amount)+(p.type==="deposit"?" deposit":"")} — ${esc(p.method)} on ${esc(whenLocal(p.at))}${p.note?" — "+esc(p.note):""} ${p.id?`<button class="sm" onclick="askRemovePayment('${esc(p.id)}')">Remove…</button>`:""}</div>`).join("");
   const clear=!dead&&t.balance<=0.004&&t.total>0, credit=dead?t.paid:-t.balance;
   return `<div class="authbox ${clear?"ok":""}">
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -15357,7 +15360,7 @@ function woFold(o,key,title,sum,html,action){
 function woFloorPanels(o){
   const ci=o.checkin||{}, insp=inspectionFor(o), d=diagFor(o,false), rep=o.vehicleId?repeatedConcerns(o.vehicleId).length:0;
   const sum=insp?inspSummary(insp):null, dmg=(ci.damage||[]).length;
-  return woFold(o,"checkin","Vehicle check-in",(ci.at?`checked in ${esc(String(ci.at).slice(0,16).replace("T"," "))} by ${esc(ci.by||"—")}`:"not checked in yet")+(dmg?` · ${dmg} pre-existing damage`:""),checkinPanel(o))
+  return woFold(o,"checkin","Vehicle check-in",(ci.at?`checked in ${esc(whenLocal(ci.at))} by ${esc(ci.by||"—")}`:"not checked in yet")+(dmg?` · ${dmg} pre-existing damage`:""),checkinPanel(o))
     +woFold(o,"floor","On the floor",[o.bay?esc(o.bay):"no bay",o.priority&&o.priority!=="Normal"?esc(o.priority):""].filter(Boolean).join(" · ")+(rep?` <span class="badge b-override">REPEATED CONCERN</span>`:"")+(comebackFor(o)?` <span class="badge b-verify">COMEBACK</span>`:""),floorPanel(o))
     +woFold(o,"insp","Multipoint inspection",insp?`${esc(insp.state)} · ${sum.Good} good · ${sum.Monitor} monitor · ${sum["Needs Attention"]} attention · ${sum.Urgent} urgent`:"not started",inspectionPanel(o),
       `<button class="sm" onclick="event.preventDefault();openInspection('${o.id}')">${insp?"Open inspection":"Start inspection"}</button>`);
@@ -15367,7 +15370,7 @@ function woFloorPanels(o){
 function woFindCust(q){
   const words=q.toLowerCase().split(/\s+/).filter(Boolean), digits=q.replace(/\D/g,"");
   const cars={}; vals(db.vehicles).forEach(v=>{ (cars[v.customerId]=cars[v.customerId]||[]).push(v); });
-  return vals(db.customers).map(c=>{
+  return activeCustomers(cur.customerId).map(c=>{
     const mine=cars[c.id]||[];
     const own=[customerLabel(c),...Object.keys(c).filter(k=>k!=="id"&&typeof c[k]==="string"&&k!=="notes").map(k=>c[k])].join(" ").toLowerCase();
     const hay=own+" "+mine.map(v=>[vehLabel(v.id),v.plate,v.vin,v.unit].join(" ")).join(" ").toLowerCase();
@@ -15379,7 +15382,7 @@ function woFindCust(q){
 }
 function woFindVeh(q){
   const words=q.toLowerCase().split(/\s+/).filter(Boolean);
-  return vals(db.vehicles).filter(v=>!cur.customerId||v.customerId===cur.customerId).map(v=>({id:v.id,label:vehLabel(v.id)+(v.plate?" · "+v.plate:""),
+  return activeVehicles(cur.vehicleId).filter(v=>!cur.customerId||v.customerId===cur.customerId).map(v=>({id:v.id,label:vehLabel(v.id)+(v.plate?" · "+v.plate:""),
     sub:[v.vin,v.unit?"unit "+v.unit:"",cur.customerId?"":custName(v.customerId)].filter(Boolean).join(" · "),
     hay:[vehLabel(v.id),v.plate,v.vin,v.unit,v.color,custName(v.customerId)].join(" ").toLowerCase()}))
     .filter(x=>words.every(w=>x.hay.includes(w))).sort((a,b)=>a.label.localeCompare(b.label));
@@ -15565,7 +15568,7 @@ function optionsPanel(o){
   const card=p=>{
     const st=optState(p), open=st==="Offered"&&!final;
     if(!open) return `<div class="wo-optcard done" data-lid="${esc(p.id)}"><b>${esc(p.title||"Optional work")}</b> <span class="badge ${st==="Accepted"?"b-vehicle":"b-manual"}">${esc(st.toUpperCase())}</span>
-      <span class="muted">${p.total!=null?money(p.total):st==="Offered"?money(optionTotal(o,p)):""}${p.decidedAt?" · "+esc(String(p.decidedAt).slice(0,10)):""}${p.by?" · "+esc(p.by):""}</span>
+      <span class="muted">${p.total!=null?money(p.total):st==="Offered"?money(optionTotal(o,p)):""}${p.decidedAt?" · "+esc(localDay(p.decidedAt)):""}${p.by?" · "+esc(p.by):""}</span>
       ${st==="Declined"&&!final?`<button class="sm" onclick="offerAgain('${p.id}')">Offer it again</button>`:""}</div>`;
     return `<div class="wo-optcard" data-lid="${esc(p.id)}">
       <div class="wo-optrow head">${inp(p,"",0,"title",p.title,"What you are offering, e.g. Rear brakes while it is in")}<b class="right" data-optprice="${esc(p.id)}">+ ${money(optionTotal(o,p))}</b></div>
@@ -15723,7 +15726,7 @@ function woHistory(o){
   const rows=(o.history||[]).map(h=>({at:h.at,text:(h.from===h.to?h.note||h.to:h.from+" → "+h.to+(h.note?": "+h.note:""))}))
     .concat((o.voidedPayments||[]).map(p=>({at:p.removedAt,text:`payment of ${money(p.amount)} (${p.method}) removed${p.removedBy?" by "+p.removedBy:""}: ${p.reason}`})))
     .sort((a,b)=>String(b.at).localeCompare(String(a.at)));
-  return rows.length||o.copiedFrom?`<details class="wo-hist"><summary>Ticket history (${rows.length})</summary>${rows.map(r=>`<div class="authline">${esc(String(r.at).slice(0,16).replace("T"," "))} — ${esc(r.text)}</div>`).join("")}${o.copiedFrom?`<div class="authline">Copied from ${esc(o.copiedFrom)}</div>`:""}</details>`:"";
+  return rows.length||o.copiedFrom?`<details class="wo-hist"><summary>Ticket history (${rows.length})</summary>${rows.map(r=>`<div class="authline">${esc(whenLocal(r.at))} — ${esc(r.text)}</div>`).join("")}${o.copiedFrom?`<div class="authline">Copied from ${esc(o.copiedFrom)}</div>`:""}</details>`:"";
 }
 
 /* ---------- documents: printing ----------
@@ -16082,7 +16085,7 @@ function smsNumber(x){
 const sendEnc=x=>encodeURIComponent(x.replace(/\r?\n/g,"\r\n")).replace(/[!'()*]/g,c=>"%"+c.charCodeAt(0).toString(16).toUpperCase());
 function sendLink(how,to,subject,text){
   return how==="email"?"mailto:"+encodeURIComponent(to).replace(/%40/g,"@")+"?subject="+sendEnc(subject)+"&body="+sendEnc(text)
-    :"sms:"+to+"?body="+sendEnc(text).replace(/%0D%0A/g,"%0A");
+    :"sms:"+to+smsSep()+"body="+sendEnc(text).replace(/%0D%0A/g,"%0A");
 }
 async function openMessageApp(url){
   if(window.__sendTestOpen) return window.__sendTestOpen(url);
@@ -16245,7 +16248,7 @@ function auditCard(){
   const a=db.audit.slice(-25).reverse();
   return `<div class="card"><h3 style="margin-top:0">Change history</h3>
   ${a.length?`<table><thead><tr><th>When</th><th>What</th><th>From</th><th>To</th><th>Who</th><th>Reason</th></tr></thead><tbody>
-  ${a.map(e=>`<tr><td>${esc(String(e.at).slice(0,16).replace("T"," "))}</td><td>${esc(e.ref)}</td><td>${esc(e.from)}</td><td>${esc(e.to)}</td><td>${esc(e.who)}</td><td>${esc(e.reason)}</td></tr>`).join("")}
+  ${a.map(e=>`<tr><td>${esc(whenLocal(e.at))}</td><td>${esc(e.ref)}</td><td>${esc(e.from)}</td><td>${esc(e.to)}</td><td>${esc(e.who)}</td><td>${esc(e.reason)}</td></tr>`).join("")}
   </tbody></table>`:`<div class="empty">Nothing yet. A changed labor time or price, a merged customer or a new owner is recorded here, with who and why.</div>`}</div>`;
 }
 

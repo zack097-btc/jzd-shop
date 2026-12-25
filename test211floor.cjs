@@ -64,7 +64,7 @@ const book = () => ({
         else if (op === 3 && x){ const h = partOnHand('p1'); editOrder(id); ans = { to: 'vendor', qty: 1, why: 'wrong' }; const was = partStillOn(x), fit = partState(x) === 'Installed'; await returnDialog(k); if (cur && partStillOn(cur.parts[k]) < was) sentBack += 1 - (!fit && partOnHand('p1') === h ? 1 : 0); closeWO(); }
         else if (op === 4 && x){ editOrder(id); const el = document.querySelector('#woSheet [data-k="parts"][data-i="' + k + '"][data-f="qty"]'); el.value = String(Math.max(Number(x.returnedQty) || 1, 1 + rnd(5))); el.dispatchEvent(new Event('input', { bubbles: true })); rnd(4) ? saveOrder() : closeWO(); }
         else if (op === 5 && x){ editOrder(id); delLine('parts', k); rnd(4) ? saveOrder() : closeWO(); }
-        else if (op === 6 && rnd(3) === 0){ dels++; editOrder(id); delOrder(id); if (cur) closeWO(); }
+        else if (op === 6 && rnd(3) === 0){ dels++; editOrder(id); await delOrder(id); if (cur) closeWO(); }
         else if (op === 7){ editOrder(id); changeStatus(['Cancelled', 'In Progress', 'Waiting on Parts'][rnd(3)]); saveOrder(); }
         else if (op === 8 && x){ editOrder(id); setPartState(k, ['Needed', 'Received', 'Cancelled'][rnd(3)]); saveOrder(); }
         else if (op === 9 && x && !partOnLivePO(x)) { ans = { ven: 've1' }; await orderPartDialog(id, x.id); }
@@ -73,6 +73,7 @@ const book = () => ({
           ans = { qty: 1 + rnd(5), over }; await Promise.all([receiveLine(pl.id), receiveLine(pl.id)]); bought += (pl.qtyReceived || 0) - got; }
         else if (op === 12 && po && rnd(3) === 0){ cancelPO(po, 'x'); save(); }
         document.querySelectorAll('.toast').forEach(t => t.remove());
+        if (i % 5 === 0) await new Promise(r => setTimeout(r, 0));   /* let the page breathe, as it does between real clicks */
         const h = partOnHand('p1');
         if (h < 0 || h !== sum('p1')) bad.push('run ' + run + ' step ' + i + ' op ' + op + ': on hand ' + h + ' movements ' + sum('p1') + ' ' + log.slice(-6));
         if (partCommitted('p1') !== naive('p1')) bad.push('run ' + run + ' op ' + op + ': committed ' + partCommitted('p1') + ' should be ' + naive('p1'));
@@ -101,7 +102,7 @@ const book = () => ({
     q('5'); closeWO(); out.notSaved = partOnHand('p1');
     editOrder('o1'); q('3'); saveOrder(); out.changed = partOnHand('p1');
     const copy = JSON.parse(JSON.stringify(db.orders.o1));
-    editOrder('o1'); delOrder('o1'); out.deleted = partOnHand('p1'); out.note = db.movements.slice(-1)[0].note;
+    askConfirm = async () => true; editOrder('o1'); await delOrder('o1'); out.deleted = partOnHand('p1'); out.note = db.movements.slice(-1)[0].note;
     db.orders.o1 = copy; save(); out.undone = partOnHand('p1'); save(); out.steady = partOnHand('p1');
     return out;
   });
@@ -195,7 +196,7 @@ const book = () => ({
   await p.fill(F('reason'), 'forgot to stop it at closing'); await p.click(OK); await gone();
   const X = await p.evaluate(() => { const s = db.timeSessions[0], l = db.orders.o1.labor[0]; return { h: Math.round(hrs(sessionMs(s)) * 10) / 10, was: s.was, st: jobState(l), sold: lineHours(l), audit: db.audit.slice(-1)[0], banner: /TIMER LEFT/.test(document.querySelector('#app').innerText) }; });
   check('18. a forgotten timer is corrected with a reason; what the clock said is kept, it is in the audit trail, and sold hours do not move', /Why is needed/.test(why) && X.h === 3 && X.was[0].end === null && X.was[0].reason === 'forgot to stop it at closing' && X.st === 'Paused' && Number(X.sold) === 2 && X.audit.action === 'time-corrected' && !X.banner, JSON.stringify(X));
-  const orphan = await p.evaluate(() => { jobStart(db.orders.o2, db.orders.o2.labor[0], 'Sam', {}); window.confirm = () => true; editOrder('o2'); const c = JSON.stringify(db.orders.o2); delOrder('o2'); const n = db.timeSessions.filter(s => !s.end).length; db.orders.o2 = JSON.parse(c); return n; });
+  const orphan = await p.evaluate(async () => { const ask = askConfirm; askConfirm = async () => true; jobStart(db.orders.o2, db.orders.o2.labor[0], 'Sam', {}); window.confirm = () => true; editOrder('o2'); const c = JSON.stringify(db.orders.o2); await delOrder('o2'); askConfirm = ask; const n = db.timeSessions.filter(s => !s.end).length; db.orders.o2 = JSON.parse(c); return n; });
   check('19. deleting a ticket stops its running timer', orphan === 0, orphan);
 
   /* ---- the board ---- */
