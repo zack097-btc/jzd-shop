@@ -47,6 +47,10 @@ fn main() {
                 l.push(json!({"n": n, "kind": kind, "data": data}));
                 ev.cv.notify_all();
             }),
+            // the page and its shell always carry the same version (build.py)
+            version: arg("--app-version").unwrap_or_else(|| {
+                std::fs::read_to_string("index.html").ok().and_then(|t| Some(t.split("const JZD_VERSION = \"").nth(1)?.split('"').next()?.to_string())).unwrap_or_default()
+            }),
             bind_ip: arg("--bind").unwrap_or_else(|| "127.0.0.1".into()),
             discovery: false,
             // the harness serves the page straight from the working copy

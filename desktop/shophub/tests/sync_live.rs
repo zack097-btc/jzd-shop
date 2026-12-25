@@ -39,6 +39,7 @@ fn node_at(dir: PathBuf) -> (Arc<ShopSync>, PathBuf, Events) {
         discovery: false,
         assets: None,
         https_port: None,
+        version: "2.11.0".into(),
     })
     .unwrap();
     (s, dir, events)
@@ -138,6 +139,16 @@ fn a_shop_on_three_computers() {
     let lap_book: Value = serde_json::from_str(&lap.load_book().unwrap().unwrap()).unwrap();
     assert_eq!(lap_book["vehicles"]["v1"]["vin"], "19XFA1F57AE000001");
     assert!(lap_events.lock().unwrap().iter().any(|(n, _)| n == "reload"));
+
+    // ---------------- each knows what the other runs
+    wait("the laptop learns the hub's version", 5, || lap.status()["client"]["hubVersion"] == "2.11.0");
+    wait("the hub lists the laptop's version", 5, || {
+        desk.status()["hub"]["devices"].as_array().unwrap().iter().any(|d| d["name"] == "Shop Laptop" && d["version"] == "2.11.0")
+    });
+    // names that are not one of this program's own backups go nowhere
+    for bad in ["C:evil", "../x", "a.b", ""] {
+        assert!(desk.verify_backup(bad).unwrap_err().contains("bad backup name"), "{bad}");
+    }
 
     // ---------------- 1-2. laptop changes an inspection status; the desktop sees it
     wait("laptop online", 10, || lap.status()["client"]["online"] == true);
