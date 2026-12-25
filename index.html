@@ -543,6 +543,46 @@
   body.phone .lineblk>.linerow.extra>.right{grid-column:4}
   body.phone .lineblk>.linerow.extra>:nth-child(3){grid-column:1/3}
   body.phone .linemeta{flex-wrap:wrap}body.phone .linemeta select{min-height:40px}
+  /* ---------- ticket: the work order sheet ---------- */
+  #woOverlay .sheet{max-width:980px;padding-top:0}
+  .wo-head{position:sticky;top:-24px;z-index:6;background:var(--card);margin:0 -20px 10px;padding:14px 20px 0;border-radius:14px 14px 0 0;border-bottom:1px solid var(--line)}
+  .wo-top{flex-wrap:nowrap;margin-bottom:8px}.wo-top h2{white-space:nowrap}.wo-top .pill{white-space:nowrap}
+  .wo-who{flex:1;min-width:0;display:flex;flex-direction:column;font-size:13px;line-height:1.3}
+  .wo-who b,.wo-who span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wo-who span{color:var(--muted);font-size:12px}
+  .wo-money{display:flex;gap:14px;align-items:center;white-space:nowrap;font-size:12px;color:var(--muted)}
+  .wo-money b{font-size:16px;color:var(--ink)}.wo-money b.owed{color:var(--bad)}.wo-money b.clear{color:var(--accent2)}
+  .wo-fix{background:#fdf3f2;border-color:#f0c8c2;color:#8f2419}
+  .wo-state{font-size:11.5px;color:var(--muted);white-space:nowrap;min-width:54px;text-align:right}.wo-state.on{color:#8a5200;font-weight:700}
+  .wo-jump{display:flex;gap:2px;overflow-x:auto;margin:0 -6px}
+  .wo-jump button{background:none;border:0;border-radius:4px;padding:5px 8px;font-size:12px;color:var(--muted);white-space:nowrap}
+  .wo-jump button:hover{background:var(--bg);color:var(--ink)}
+  .wofold{border:1px solid var(--line);border-radius:8px;margin-top:8px}
+  .wofold>summary{display:flex;gap:8px;align-items:center;padding:8px 12px;cursor:pointer;font-size:13px;list-style:none;min-height:42px}
+  .wofold>summary::-webkit-details-marker{display:none}
+  .wofold>summary::before{content:"▸";color:var(--muted)}.wofold[open]>summary::before{content:"▾"}
+  .wf-word{font-size:12px;color:var(--muted)}.wf-word::after{content:"Open"}.wofold[open]>summary .wf-word::after{content:"Fold away"}
+  .wofold>.card,.wofold>details.card{margin:0!important;border:0!important;border-top:1px solid var(--line)!important;border-radius:0 0 8px 8px}
+  .wo-combo{position:relative;flex:1;min-width:0}
+  .wo-list{display:none;position:absolute;left:0;right:0;top:calc(100% + 3px);background:#fff;border:1px solid var(--ink);border-radius:6px;max-height:300px;overflow:auto;z-index:5;box-shadow:0 8px 22px rgba(0,0,0,.18)}
+  .wo-list.on{display:block}
+  .wo-opt{padding:8px 11px;cursor:pointer;font-size:13.5px;border-bottom:1px solid var(--line)}.wo-opt span{display:block;font-size:11.5px;color:var(--muted)}
+  .wo-opt.on,.wo-opt:hover{background:var(--bg)}.wo-new{font-weight:700}.wo-none{padding:9px 11px;font-size:12.5px;color:var(--muted)}
+  .lineblk{border-bottom:1px solid var(--line);margin-bottom:8px}
+  .wo-tools{margin-left:auto;display:flex;gap:4px;align-items:center}.wo-tools button:disabled{opacity:.35;cursor:default}
+  .wo-more>summary{cursor:pointer;font-size:12px;text-decoration:underline;list-style:none;color:var(--ink)}.wo-more>summary::-webkit-details-marker{display:none}
+  .wo-more[open]{flex-basis:100%;order:9}.wo-more[open]>summary{margin-bottom:4px}
+  .wo-morebody{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end}.wo-morebody label{margin:0;font-size:11px}.wo-morebody label input,.wo-morebody label select{display:block;width:auto}
+  input.badnum{border-color:var(--bad);background:#fdf3f2;color:var(--bad)}
+  .wo-chip{border-color:var(--warn);background:#fdf8ee}
+  .wo-hint{font-size:12px}
+  .wo-optcard{border:1px dashed #b5b5ae;border-radius:8px;padding:10px 12px;margin-top:8px;display:flex;flex-direction:column;gap:7px}.wo-optcard.done{border-style:solid;flex-direction:row;flex-wrap:wrap;align-items:center;font-size:13px}
+  .wo-optrow{display:grid;gap:8px;align-items:center}.wo-optrow.head{grid-template-columns:1fr auto}.wo-optrow.labor{grid-template-columns:1fr 90px 110px 30px}.wo-optrow.parts{grid-template-columns:1fr 64px 84px 90px 30px}
+  .wo-optrow.head input{font-weight:700}
+  .wo-optbtns{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:4px}
+  .wo-law{margin-top:8px;font-size:12.5px;color:#8f2419}
+  .wo-hist{margin-top:14px;font-size:13px}.wo-hist summary{cursor:pointer;color:var(--muted)}
+  .wo-end{display:flex;gap:10px;margin-left:auto}#woSheet .toolbar .wo-end button{white-space:nowrap}
+  @media (max-width:760px){.wo-top{flex-wrap:wrap;gap:8px}.wo-top button{padding:6px 11px}.wo-top .pill{margin-right:auto}.wo-who{flex:1 1 40%;order:5}.wo-money{order:6}.wo-state{display:none}#wos-who>div{flex-basis:100%}#woOverlay{padding:0}.wo-head{top:0;border-radius:0}}
 </style>
 </head>
 <body>
@@ -1349,9 +1389,9 @@ function askForm(cfg){
         else if(f.type === "pick"){ const on = el.querySelector(".on"); v = on ? on.dataset.v : ""; }
         else v = el.value.trim();
         if(f.type === "money" || f.type === "number"){
-          const raw = String(v).replace(/[$,\s]/g, "");
-          if(raw === "") v = null;
-          else { v = Number(raw); if(!isFinite(v)) return fail(`${f.label}: that is not a number.`, f); }
+          const r = readNum(v);              /* "1,250" is a number, "1,5" is a slip */
+          if(r.bad) return fail(`${f.label}: that is not a number.`, f);
+          v = r.blank ? null : r.n;
         }
         if(f.required && (v === "" || v == null || v === false)) return fail(`${f.label} is needed.`, f);
         out[f.key] = v;
@@ -1463,14 +1503,23 @@ function partUnpriced(p){
   return p.price === "" || p.price == null;
 }
 function unpricedParts(o){ return (o && o.parts || []).filter(partUnpriced); }
-/* A customer is never invoiced for a part at $0 because nobody priced it. */
-function invoiceBlockedByPrices(o){
+/* A customer is never invoiced for a part at $0 because nobody priced it, or
+   for a figure the program could not read. What is in the way, or "". */
+function invoiceProblem(o){
+  const bad = badNumbers(o);
+  if (bad.length) return "These numbers need fixing before this can be invoiced:\n\n" + bad.slice(0, 12).map(b => "• " + b.desc + ": " + b.why).join("\n");
+  const over = orderTotals(o).overDiscount;
+  if (over) return "The discount is " + money(over) + " more than everything on the ticket. Lower it, and it can be invoiced.";
   const u = unpricedParts(o);
-  if (!u.length) return false;
-  alert("This ticket has " + u.length + " part" + (u.length === 1 ? "" : "s") + " with no price yet:\n\n" +
+  if (!u.length) return "";
+  return "This ticket has " + u.length + " part" + (u.length === 1 ? "" : "s") + " with no price yet:\n\n" +
     u.slice(0, 12).map(p => "• " + (p.desc || "part") + (p.qty ? " × " + p.qty : "")).join("\n") + (u.length > 12 ? "\n…" : "") +
-    "\n\nEnter the price you are charging for each (0 if it is free), or remove the lines you did not use. It can be invoiced after that.");
-  return true;
+    "\n\nEnter the price you are charging for each (0 if it is free), or remove the lines you did not use. It can be invoiced after that.";
+}
+function invoiceBlockedByPrices(o){
+  const why = invoiceProblem(o);
+  if (why) alert(why);
+  return !!why;
 }
 const SECTIONS = ["Market Menu","General Labor","Truck & Fleet","BMW M3"];
 
@@ -1845,7 +1894,8 @@ function effRate(line, order){
 }
 function lineHours(line){ return Number(line.billedHours != null ? line.billedHours : line.hours) || 0; }
 function lineAmount(line, order){
-  return line.bill === "F" ? (Number(line.price) || 0) : lineHours(line) * effRate(line, order);
+  const n = line.bill === "F" ? (Number(line.price) || 0) : lineHours(line) * effRate(line, order);
+  return oldRounding(order) ? n : cents(n);
 }
 
 
@@ -1867,6 +1917,18 @@ function lineAmount(line, order){
    last week still prices to the same number. */
 
 function r2(n){ return Math.round((Number(n) || 0) * 100) / 100; }
+/* The same thing done on the number as written, not as the machine stores it.
+   1.5 x $0.15 is $0.225, which is $0.23, but is held as 0.22499999 and r2() makes
+   it $0.22. Labor lines were also added up before rounding, so the lines a
+   customer was shown did not always come to the total under them. Tickets price
+   with cents(), line by line; an invoice finalized before this (no finalized.calc) keeps
+   the arithmetic it was printed with, because a finalized invoice never moves. */
+function cents(n){ n = Number(n) || 0; return Math.sign(n) * Math.round(Number((Math.abs(n) * 100).toPrecision(13))) / 100 || 0; }
+function oldRounding(o){ return !!(o && o.finalized && !(o.finalized.calc >= 2)); }
+/* lines belonging to such an invoice, noted when it is totalled, because a line
+   is often priced by itself afterwards */
+const OLD_ROUND = new WeakSet();
+function lineCents(line, n){ return OLD_ROUND.has(line) ? r2(n) : cents(n); }
 
 /* Statuses. The old books wrote "InProgress" and "Paid"; those are read
    as-is and shown correctly rather than rewritten under the shop's feet. */
@@ -1917,7 +1979,7 @@ function lineTaxable(line, deflt){ return (line && line.taxable != null) ? !!lin
 function partSelling(p){
   /* What the customer pays. Cost and markup are a suggestion engine; once a
      price is on the line it is the price, and editing it never touches cost. */
-  return r2((Number(p.qty) || 0) * (Number(p.price) || 0));
+  return lineCents(p, (Number(p.qty) || 0) * (Number(p.price) || 0));
 }
 function partCost(p){ return r2((Number(p.qty) || 0) * (Number(p.cost) || 0)); }
 function suggestedPrice(cost, markup){
@@ -1930,16 +1992,16 @@ function suggestedPrice(cost, markup){
 function extraAmount(x, base){
   if (x.type === "discount"){
     const v = (x.mode === "percent") ? (base.pre * (Number(x.value) || 0) / 100) : (Number(x.value) || 0);
-    return -r2(v);
+    return -lineCents(x, v);
   }
   if (x.type === "fee"){
     if (x.mode === "percent"){
       const on = x.base === "parts" ? base.parts : x.base === "laborparts" ? (base.labor + base.parts) : base.labor;
-      return r2(on * (Number(x.value) || 0) / 100);
+      return lineCents(x, on * (Number(x.value) || 0) / 100);
     }
-    return r2(Number(x.value) || 0);
+    return lineCents(x, Number(x.value) || 0);
   }
-  return r2((Number(x.qty) || 1) * (Number(x.price) || 0));   /* sublet */
+  return lineCents(x, (Number(x.qty) || 1) * (Number(x.price) || 0));   /* sublet */
 }
 
 /* The whole commercial picture of a ticket, in one pass, with cost kept beside
@@ -1948,24 +2010,31 @@ function orderTotals(o){
   if (!o) return {labor:0,parts:0,sublet:0,fees:0,discounts:0,subtotal:0,tax:0,total:0,paid:0,balance:0,
                   partsCost:0,subletCost:0,laborRevenue:0,partsRevenue:0};
   const cfg = taxCfg(o);
-  const labor = r2((o.labor || []).reduce((s, l) => s + lineAmount(l, o), 0));
-  const parts = r2((o.parts || []).reduce((s, x) => s + partSelling(x), 0));
+  const old = oldRounding(o), R = old ? r2 : cents;
+  if (old) (o.parts || []).concat(o.extras || []).forEach(x => OLD_ROUND.add(x));
+  const labor = R((o.labor || []).reduce((s, l) => s + lineAmount(l, o), 0));
+  const parts = R((o.parts || []).reduce((s, x) => s + partSelling(x), 0));
   const partsCost = r2((o.parts || []).reduce((s, x) => s + partCost(x), 0));
 
   const extras = o.extras || [];
   const sublets = extras.filter(x => x.type === "sublet");
-  const sublet = r2(sublets.reduce((s, x) => s + extraAmount(x, {}), 0));
+  const sublet = R(sublets.reduce((s, x) => s + extraAmount(x, {}), 0));
   const subletCost = r2(sublets.reduce((s, x) => s + (Number(x.cost) || 0), 0));
 
   /* Percentage fees and discounts are taken on what the work actually came to,
      so they are computed after labor, parts and sublet are known. */
-  const base = {labor, parts, sublet, pre: r2(labor + parts + sublet)};
+  const base = {labor, parts, sublet, pre: R(labor + parts + sublet)};
   const feeLines = extras.filter(x => x.type === "fee");
   const discLines = extras.filter(x => x.type === "discount");
-  const fees = r2(feeLines.reduce((s, x) => s + extraAmount(x, base), 0));
-  const discounts = r2(discLines.reduce((s, x) => s + extraAmount(x, base), 0));   /* negative */
+  const fees = R(feeLines.reduce((s, x) => s + extraAmount(x, base), 0));
+  let discounts = R(discLines.reduce((s, x) => s + extraAmount(x, base), 0));   /* negative */
+  /* A discount can bring a ticket to nothing, never below it. The sheet says
+     when that has happened and it cannot be invoiced until it is put right. */
+  const before = R(labor + parts + sublet + fees);
+  const overDiscount = discounts < 0 && before + discounts < -0.004 ? R(Math.min(-discounts, -(before + discounts))) : 0;
+  if (overDiscount && !old) discounts = -Math.max(0, before);
 
-  const subtotal = r2(labor + parts + sublet + fees + discounts);
+  const subtotal = R(labor + parts + sublet + fees + discounts);
 
   let taxable = 0;
   if (cfg.taxLabor) taxable += labor;
@@ -1975,15 +2044,15 @@ function orderTotals(o){
   /* A discount reduces what is taxed, in proportion to how much of the ticket
      was taxable in the first place. Taxing a customer on money they did not
      pay is the kind of error that is noticed. */
-  const preTaxBase = r2(labor + parts + sublet + fees);
+  const preTaxBase = R(labor + parts + sublet + fees);
   if (discounts && preTaxBase > 0) taxable += discounts * (taxable / preTaxBase);
-  taxable = r2(Math.max(0, taxable));
+  taxable = R(Math.max(0, taxable));
 
-  const tax = r2(taxable * (Number(cfg.taxRate) || 0) / 100);
-  const total = r2(subtotal + tax);
-  const paid = r2((o.payments || []).reduce((s, p) => s + (Number(p.amount) || 0), 0));
+  const tax = R(taxable * (Number(cfg.taxRate) || 0) / 100);
+  const total = R(subtotal + tax);
+  const paid = R((o.payments || []).reduce((s, p) => s + (Number(p.amount) || 0), 0));
   return {labor, parts, sublet, fees, discounts, subtotal, taxable, tax, total,
-          paid, balance: r2(total - paid),
+          paid, overDiscount, balance: R(total - paid),
           partsCost, subletCost, laborRevenue: labor, partsRevenue: parts};
 }
 
@@ -2030,7 +2099,7 @@ function finalizeOrder(o){
   if (!o.finalized){
     const s = db.settings;
     o.finalized = {at:new Date().toISOString(), taxRate:Number(s.taxRate) || 0, taxLabor:!!s.taxLabor,
-                   taxParts:s.taxParts !== false, taxFees:!!s.taxFees, laborRate:shopRate()};
+                   taxParts:s.taxParts !== false, taxFees:!!s.taxFees, laborRate:shopRate(), calc:2};
   }
   (o.labor || []).forEach(l => { if (l.rateSource === "shop"){ l.rate = shopRate(); l.rateSource = "locked"; } });
 }
@@ -2051,19 +2120,42 @@ function authorizedTotal(o){
 function needsAdditionalAuth(o){
   const st = (o.auth && o.auth.state) || "Not Requested";
   if (st !== "Approved" && st !== "Partially Approved") return false;
-  return r2(orderTotals(o).total) > r2(authorizedTotal(o)) + 0.005;
+  /* an approval taken before cents() may be a cent or two off for no reason the
+     customer would recognise */
+  const last = (o.auth.entries || []).filter(e => e.decision === "Approved").slice(-1)[0];
+  const slack = last && last.snapshot && last.snapshot.subtotal == null ? 0.05 : 0.005;
+  return r2(orderTotals(o).total) > r2(authorizedTotal(o)) + slack;
 }
-function recordAuthorization(o, decision, who, method, amount, note){
+/* Washington's Auto Repair Act (RCW 46.71.025): the charge, before sales tax,
+   may not pass 110% of the written estimate without a new authorization. The app
+   asks for a new yes at the first dollar over; this says when it is the law.
+   An approval is a figure with tax in it, so the pre-tax part comes from the
+   ticket as it stood then. Older approvals did not store that: "guessed". */
+function authLimit(o, t){
+  const ok = (o.auth && o.auth.entries || []).filter(e => e.decision === "Approved");
+  const sum = authorizedTotal(o);
+  if (!ok.length || !(sum > 0)) return null;
+  t = t || orderTotals(o);
+  const sn = ok[ok.length - 1].snapshot || {};
+  const guessed = sn.subtotal == null;
+  const ratio = guessed ? (t.total > 0 ? t.subtotal / t.total : 1) : (sn.total > 0 ? sn.subtotal / sn.total : 1);
+  const pre = cents(sum * ratio), max = cents(pre * 1.1);
+  return {pre, max, now:t.subtotal, over:t.subtotal > max + 0.004, guessed};
+}
+/* extraOnly: a "no" to the added work alone. The work already approved goes on,
+   so the ticket is not declined. */
+function recordAuthorization(o, decision, who, method, amount, note, extraOnly){
+  const now = orderTotals(o);
   const entry = {at:new Date().toISOString(), decision, who:who || "", method:method || "Other",
                  amount:r2(amount), note:note || "",
-                 snapshot:{total:r2(orderTotals(o).total),
+                 snapshot:{total:r2(now.total), subtotal:r2(now.subtotal),
                            lines:(o.labor || []).map(l => ({id:l.id, desc:l.desc, amount:r2(lineAmount(l, o))}))
                              .concat((o.parts || []).map(x => ({id:x.id, desc:x.desc, amount:partSelling(x)})))}};
   o.auth.entries.push(entry);
-  o.auth.state = decision === "Declined" ? "Declined" : decision;
+  o.auth.state = decision === "Declined" && extraOnly ? "Partially Approved" : decision;
   o.auth.approvedTotal = authorizedTotal(o);
   if (decision === "Approved" && canonStatus(o.status) === "Awaiting Approval") setStatus(o, "Approved", "customer approved");
-  if (decision === "Declined") setStatus(o, "Declined", "customer declined");
+  if (decision === "Declined" && !extraOnly) setStatus(o, "Declined", "customer declined");
   return entry;
 }
 
@@ -2092,6 +2184,56 @@ function recordPayment(o, amount, method, note){
   const pay = {id:uid("pay"), at:new Date().toISOString(), amount:amt, method:method || "Other", note:note || ""};
   o.payments.push(pay);
   return pay;
+}
+/* Money handed back is a payment the other way, so every sum of payments is
+   still what the shop actually holds. */
+function recordRefund(o, amount, method, note){
+  const amt = r2(amount);
+  if (!(amt > 0)) return null;
+  const pay = {id:uid("pay"), at:new Date().toISOString(), amount:-amt, method:method || "Other", type:"refund", note:note || "Refund"};
+  o.payments.push(pay);
+  return pay;
+}
+/* A payment typed by mistake leaves the balance but not the record. */
+function removePayment(o, payId, who, reason){
+  const i = (o.payments || []).findIndex(p => p.id === payId);
+  if (i < 0) return null;
+  const p = o.payments.splice(i, 1)[0];
+  (o.voidedPayments = o.voidedPayments || []).push(Object.assign({}, p, {removedAt:new Date().toISOString(), removedBy:who || "", reason:reason || ""}));
+  audit("payment-removed", ticketNo(o), money(p.amount) + " " + p.method, "removed", who || "", reason || "");
+  if (canonStatus(o.status) === "Paid / Closed" && orderTotals(o).balance > 0.004) setStatus(o, "Invoiced", "payment removed");
+  return p;
+}
+
+/* ---------- numbers as people type them ----------
+   "1,250" and "$40" are numbers; "1,5" and "abc" are not, and are said to be not
+   rather than counted as nothing. Read as typed on the sheet, so what is stored
+   is always plain. */
+const NUM_FIELDS = {labor:["hours","billedHours","rate","price"], parts:["qty","cost","markup","price"], extras:["price","value","cost"]};
+const NUM_NAMES = {hours:"hours", billedHours:"hours", rate:"rate", price:"price", qty:"quantity", cost:"cost", markup:"markup", value:"amount"};
+function readNum(v){
+  const s = String(v == null ? "" : v).replace(/\s+/g, "");
+  if (!s) return {blank:true, n:0};
+  const m = /^(-?)\$?(-?)(\d{1,3}(?:,\d{3})+|\d*)(\.\d*)?%?$/.exec(s);
+  if (!m || !/\d/.test(s) || (m[1] && m[2])) return typeof v === "number" && isFinite(v) ? {n:v} : {bad:true, n:0};
+  return {n:Number((m[1] || m[2]) + (m[3].replace(/,/g, "") || "0") + (m[4] || ""))};
+}
+function plainNum(v){ const r = readNum(v); return r.blank || r.bad || typeof v === "number" || isFinite(Number(v)) ? v : String(r.n); }
+function numProblem(k, f, v, line){
+  const r = readNum(v);
+  if (r.bad) return `"${String(v).trim()}" is not a number`;
+  if (r.n < 0 && k === "extras" && f === "value") return line && line.type === "discount" ? "type a discount without the minus" : "a fee cannot be negative; use a discount";
+  if (r.n < 0 && f !== "markup" && !(f === "price" && k !== "labor")) return NUM_NAMES[f] + " cannot be negative";
+  return "";
+}
+function eachNum(o, fn){
+  Object.keys(NUM_FIELDS).forEach(k => (o[k] || []).forEach((l, i) => NUM_FIELDS[k].forEach(f => { if (l[f] != null && l[f] !== "") fn(l, k, f, i); })));
+}
+function normNumbers(o){ eachNum(o, (l, k, f) => { l[f] = plainNum(l[f]); }); return o; }
+function badNumbers(o){
+  const out = [];
+  eachNum(o, (l, k, f, i) => { const why = numProblem(k, f, l[f], l); if (why) out.push({k, f, i, desc:l.desc || (k === "labor" ? "Labor line" : k === "parts" ? "Part line" : "Fee or discount") + " " + (i + 1), why}); });
+  return out;
 }
 
 
@@ -2635,7 +2777,9 @@ const inspOpenCustom = {};              /* which Other / Custom boxes are open *
 function openInspection(orderId){
   const o = db.orders[orderId] || (cur && cur.id === orderId ? cur : null);
   if(!o) return;
-  if(cur && cur.id === orderId){ pullWO(); db.orders[o.id] = JSON.parse(JSON.stringify(cur)); closeWO(); }
+  if(cur && cur.id === orderId){ pullWO();
+    if(!db.orders[o.id] && !woDirty()){ alert("Pick a customer and a vehicle for this ticket first."); return; }
+    if(!db.orders[o.id]) ensureNumber(cur, "estimate"); db.orders[o.id] = JSON.parse(JSON.stringify(cur)); closeWO(); }
   const ord = db.orders[orderId];
   let insp = inspectionFor(ord);
   if(!insp){
@@ -3382,7 +3526,12 @@ function describeFinding(f){
    knows what a job costs. */
 function recToOrder(o,rec){
   let line=null;
-  if(rec.serviceId&&SEED_BY_ID[rec.serviceId]){
+  if(rec.lines){
+    /* an option they turned down last time: the same labor and parts, priced now */
+    const c=copyLines(rec.lines.labor,rec.lines.parts);
+    o.labor.push(...c.labor); o.parts.push(...c.parts);
+    line=c.labor[0]||c.parts[0]||null;
+  } else if(rec.serviceId&&SEED_BY_ID[rec.serviceId]){
     const before=(o.labor||[]).length;
     const keep=cur; cur=o;
     addJob(rec.serviceId);
@@ -3596,7 +3745,7 @@ function readdRec(id){
   pullWO();
   const old=db.recommendations[id]; if(!old) return;
   const rec=addRecommendation({vehicleId:old.vehicleId,orderId:cur.id,inspKey:old.inspKey,severity:old.severity,
-    desc:old.desc,reason:old.reason,serviceId:old.serviceId,amount:old.amount,custNote:old.custNote,
+    desc:old.desc,reason:old.reason,serviceId:old.serviceId,amount:old.amount,custNote:old.custNote,lines:old.lines,
     photos:(old.photos||[]).slice(),
     mileage:cur.mileageIn||"",carriedFrom:old.id});
   recToOrder(cur,rec);
@@ -5134,6 +5283,8 @@ function floorTarget(orderId){
 }
 function commitFloor(o, inSheet){
   if (inSheet){
+    /* nothing is written for a ticket that is nobody's yet */
+    if (!db.orders[cur.id] && !cur.customerId){ drawWO(); return; }
     if (!db.orders[cur.id]) ensureNumber(cur, "estimate");
     db.orders[cur.id] = JSON.parse(JSON.stringify(cur));
     save(); drawWO();
@@ -5779,7 +5930,7 @@ function dxSet(id, k, v){
   const d = db.diagnostics[id]; if (!d) return;
   d[k] = v; d.updatedAt = floorNow();
   save();
-  if (k === "recommendedRepair" || k === "rootCause"){ if (cur && $("#woOverlay").classList.contains("on")){ pullWO(); drawWO(); } }
+  if (k === "recommendedRepair" || k === "rootCause"){ if (cur && $("#woOverlay").classList.contains("on")) setTimeout(() => { if (cur){ pullWO(); drawWO(); } }, 0); }   /* after the click or Tab that ended the typing has landed */
 }
 function dxRecommend(id){
   const d = db.diagnostics[id]; if (!d) return;
@@ -5914,7 +6065,7 @@ function comebackBox(c){
   </div>`;
 }
 function cbSet(id, k, v){ const c = db.comebacks[id]; if (!c) return; c[k] = v; c.updatedAt = floorNow(); save(); }
-function openLinkedOrder(id){ if (cur){ pullWO(); if (db.orders[cur.id]) db.orders[cur.id] = JSON.parse(JSON.stringify(cur)); save(); closeWO(); } editOrder(id); }
+function openLinkedOrder(id){ leaveSheetFor(() => editOrder(id)); }
 
 /* ---------- job references and torque ---------- */
 function openRefs(orderId, lineId){
@@ -8470,7 +8621,7 @@ function phoneInit(){
     const b = document.createElement("button");
     b.id = "phoneHome"; b.className = "hbtn"; b.textContent = "⌂ Home";
     b.title = "Vehicles in the shop";
-    b.onclick = () => { if (typeof closeRec === "function") closeRec(); if ($("#woOverlay").classList.contains("on")) closeWO(); inspId = null; go("phone"); };
+    b.onclick = () => { if (typeof closeRec === "function") closeRec(); const home = () => { inspId = null; go("phone"); }; if ($("#woOverlay").classList.contains("on")) askCloseWO(home); else home(); };
     hdr.insertBefore(b, hdr.firstChild);
   }
 }
@@ -11826,9 +11977,13 @@ async function newPODialog(vId){ return once("newpo", async () => {
   save(); openPO(po.id);
 }); }
 function leaveSheetFor(fn){
-  if (cur){ pullWO();
-    if (db.orders[cur.id] || cur.customerId){ ensureNumber(cur, "estimate"); db.orders[cur.id] = JSON.parse(JSON.stringify(cur)); save(); }
-    closeWO(); }
+  if (cur){
+    pullWO();
+    if (!db.orders[cur.id] && !cur.customerId && woDirty()) return askCloseWO(() => leaveSheetFor(fn));
+    /* a blank ticket that was only opened is not a ticket */
+    if (db.orders[cur.id] || cur.customerId || woDirty()) woStore();
+    closeWO();
+  }
   if ($("#recOverlay").classList.contains("on")) closeRec();
   fn();
 }
@@ -13061,55 +13216,62 @@ function delVehicle(id){if(!confirm("Delete this vehicle?"))return;delete db.veh
 /* ---------- work order editor ---------- */
 let cur=null;
 function editOrder(id,preset){
+  if(id&&!db.orders[id]) return;
   cur=id?JSON.parse(JSON.stringify(db.orders[id])):{id:uid("o"),invoiceNo:null,customerId:"",vehicleId:"",date:todayStr(),status:"Estimate",complaint:"",mileageIn:"",mileageOut:"",labor:[],parts:[],extras:[],payments:[],history:[],notes:"",recommendation:"",custNotes:"",internalNotes:""};
   shapeOrder(cur);
   if(!id&&preset){cur.customerId=preset.customerId||"";cur.vehicleId=preset.vehicleId||"";const pv=db.vehicles[cur.vehicleId];if(pv&&pv.mileage)cur.mileageIn=pv.mileage;}
-  drawWO();$("#woOverlay").classList.add("on");
+  if(!isFinal(cur)) normNumbers(cur);
+  woOpenedAs=JSON.stringify(db.orders[cur.id]||null); $("#woSheet").dataset.order="";
+  $("#woOverlay").classList.add("on"); drawWO(); $("#woOverlay").scrollTop=0;
+  pullWO(); woBlank=woPrint(cur);
+  if(!id&&!cur.customerId&&!PHONE){ const q=$("#o_custq"); if(q) q.focus({preventScroll:true}); }
 }
 function todayStr(){const p=n=>String(n).padStart(2,"0");const dt=new Date();return dt.getFullYear()+"-"+p(dt.getMonth()+1)+"-"+p(dt.getDate());}
-function drawWO(){const o=cur;
-  const custOpts=vals(db.customers).sort((a,b)=>a.name.localeCompare(b.name)).map(c=>`<option value="${c.id}" ${c.id===o.customerId?"selected":""}>${esc(c.name)}</option>`).join("");
-  const vehOpts=vals(db.vehicles).filter(v=>!o.customerId||v.customerId===o.customerId).map(v=>`<option value="${v.id}" ${v.id===o.vehicleId?"selected":""}>${esc(vehLabel(v.id))}${v.plate?" · "+esc(v.plate):""}</option>`).join("");
+function drawWO(){const o=cur; if(!o) return;
+  const spot=woSpot();
   const st=canonStatus(o.status);
   const final=isFinal(o);
   const t=orderTotals(o);
   $("#woSheet").innerHTML=`
-  <div class="sheet-head"><h2>${esc(ticketNo(o))}</h2><span class="pill st-${statusClass(st)}">${esc(st)}</span><div class="grow"></div><button onclick="closeWO()">Close</button></div>
-  <div class="row">
-    <div><label>Customer</label><div style="display:flex;gap:6px"><select id="o_cust" style="flex:1"><option value="">— select —</option>${custOpts}</select><button class="sm" onclick="quickCustomer()">+ New</button></div></div>
-    <div><label>Vehicle</label><div style="display:flex;gap:6px"><select id="o_veh" style="flex:1"><option value="">— select —</option>${vehOpts}</select><button class="sm" onclick="quickVehicle()">+ New</button></div></div>
+  ${woHead(o,st,t)}
+  <div class="row" id="wos-who">
+    <div><label>Customer</label><div style="display:flex;gap:6px">${woComboHtml("cust",o.customerId,o.customerId?custName(o.customerId):"","Type a name, phone, plate or VIN")}<button class="sm" onclick="quickCustomer()">+ New</button></div></div>
+    <div><label>Vehicle</label><div style="display:flex;gap:6px">${woComboHtml("veh",o.vehicleId,db.vehicles[o.vehicleId]?vehLabel(o.vehicleId)+(db.vehicles[o.vehicleId].plate?" · "+db.vehicles[o.vehicleId].plate:""):"","Type a year, make, model, plate or VIN")}<button class="sm" onclick="quickVehicle()">+ New</button></div></div>
   </div>
   <div class="row">
-    <div><label>Date</label><input id="o_date" type="date" value="${esc(o.date)}"></div>
+    <div><label>Date</label><input id="o_date" type="${o.date&&!/^\d{4}-\d\d-\d\d$/.test(o.date)?"text":"date"}" value="${esc(o.date)}"></div>
     <div><label>Status</label><select id="o_status">${STATUSES.map(x=>`<option value="${x}" ${x===st?"selected":""}>${x}</option>`).join("")}</select></div>
     <div><label>Mileage In</label><input id="o_mIn" value="${esc(o.mileageIn)}"></div>
     <div><label>Mileage Out</label><input id="o_mOut" value="${esc(o.mileageOut)}"></div>
   </div>
   <label>Customer concern / work requested</label><textarea id="o_complaint">${esc(o.complaint)}</textarea>
-  ${checkinPanel(o)}
-  ${floorPanel(o)}
-  ${inspectionPanel(o)}
+  ${woFloorPanels(o)}
   ${attsForOrder(o).length ? `<div class="secthead"><h3>Photos</h3><span class="muted" style="font-size:11.5px">${attsForOrder(o).length} on this ticket — click one to see it full size</span></div>${orderPhotosHtml(o)}` : ""}
-  ${diagPanel(o)}
+  ${woFold(o,"diag","Diagnosis",(d=>d?(diagnosed(d)?"root cause recorded":"started, no root cause yet"):"not started")(diagFor(o,false)),diagPanel(o))}
   ${priorDeclinedPanel(o)}
 
-  <div class="secthead"><h3>Labor</h3></div>
+  ${final?`<div class="authbox wait"><b>THIS IS A FINAL INVOICE</b><div class="authline">Settings can no longer change it, but typing here can. Change a line only to correct what the customer was billed.</div></div>`:""}
+  <div id="numWrap">${numBanner(o,t)}</div>
+  <div class="secthead" id="wos-labor"><h3>Labor</h3></div>
   <div class="linerow"><div class="lbl">Description</div><div class="lbl">Hours</div><div class="lbl">Rate/hr</div><div class="lbl right">Amount</div><div></div></div>
   <div id="laborRows"></div>
   <div style="display:flex;gap:8px;align-items:center;margin-top:4px;flex-wrap:wrap"><button class="sm primary" onclick="openJobs()">+ Add job</button><button class="sm" onclick="addLine('labor')">+ Blank line</button>${catSelect('labor')}<button class="sm" onclick="saveLinesToCatalog('labor')">Save lines to catalog</button></div>
   <div id="verifyBanner"></div>
 
-  <div class="secthead"><h3>Parts &amp; materials</h3><span class="muted" style="font-size:11.5px">cost and markup are yours — they never print on a customer document</span></div>
+  <div class="secthead" id="wos-parts"><h3>Parts &amp; materials</h3><span class="muted" style="font-size:11.5px">cost and markup are yours — they never print on a customer document</span></div>
   <div class="linerow parts"><div class="lbl">Part / description</div><div class="lbl">Part #</div><div class="lbl">Qty</div><div class="lbl">Cost ea</div><div class="lbl">MU%</div><div class="lbl">Price ea</div><div class="lbl right">Amount</div><div></div></div>
   <div id="partsRows"></div>
   <div style="display:flex;gap:8px;align-items:center;margin-top:4px;flex-wrap:wrap"><button class="sm primary" onclick="pickPartDialog()">+ From catalog</button><button class="sm" onclick="addLine('parts')">+ One-off part</button><button class="sm" onclick="addLine('parts','tire')">+ Tire</button><button class="sm" onclick="addLine('parts','fluid')">+ Fluid / material</button>${catSelect('parts')}<button class="sm" onclick="saveLinesToCatalog('parts')">Save lines to catalog</button></div>
 
-  <div class="secthead"><h3>Sublet, fees &amp; discounts</h3></div>
+  <div class="secthead" id="wos-fees"><h3>Sublet, fees &amp; discounts</h3></div>
   <div class="linerow extra"><div class="lbl">Type</div><div class="lbl">Description</div><div class="lbl">Amount / %</div><div class="lbl">Taxable</div><div class="lbl right">Amount</div><div></div></div>
   <div id="extraRows"></div>
-  <div style="display:flex;gap:8px;align-items:center;margin-top:4px;flex-wrap:wrap"><button class="sm" onclick="addLine('extras','sublet')">+ Sublet</button><button class="sm" onclick="addLine('extras','fee')">+ Fee</button><button class="sm" onclick="addLine('extras','discount')">+ Discount</button>${(db.settings.fees||[]).filter(f=>f.active).length?`<button class="sm" onclick="applyShopFees()">Apply shop fees</button>`:""}</div>
+  <div style="display:flex;gap:8px;align-items:center;margin-top:4px;flex-wrap:wrap"><button class="sm" onclick="addLine('extras','sublet')">+ Sublet</button><button class="sm" onclick="addLine('extras','fee')">+ Fee</button><button class="sm" onclick="addLine('extras','discount')">+ Discount</button>${(db.settings.fees||[]).filter(f=>f.active).length?`<button class="sm" onclick="applyShopFees()">Apply shop fees</button>`:""}<span id="tireFeeWrap">${tireFeeChip(o)}</span></div>
 
-  <div class="row" style="margin-top:16px">
+  <div class="secthead" id="wos-options"><h3>Optional work</h3></div>
+  <div id="optWrap"></div>
+
+  <div class="row" style="margin-top:16px" id="wos-notes">
     <div><label>Technician findings / cause &amp; correction</label><textarea id="o_notes">${esc(o.notes)}</textarea></div>
     <div><label>Recommendation to customer</label><textarea id="o_recommendation">${esc(o.recommendation||"")}</textarea></div>
   </div>
@@ -13119,8 +13281,8 @@ function drawWO(){const o=cur;
   </div>
 
   <div id="partsWrap">${partsBanner(o)}</div>
-  <div id="authWrap">${authPanel(o,t)}</div>
-  <div id="payWrap">${paymentPanel(o,t)}</div>
+  <div id="wos-auth"><div id="authWrap">${authPanel(o,t)}</div></div>
+  <div id="wos-pay"><div id="payWrap">${paymentPanel(o,t)}</div></div>
 
   <div style="display:flex;align-items:flex-start;margin-top:16px">
     <div class="totbox">
@@ -13132,36 +13294,50 @@ function drawWO(){const o=cur;
       <div class="totrow sub"><span>Subtotal</span><b id="tSub">${money(t.subtotal)}</b></div>
       <div class="totrow"><span>Tax (${taxCfg(o).taxRate}%${final?" — as invoiced":""})</span><b id="tTax">${money(t.tax)}</b></div>
       <div class="totrow grand"><span>Total</span><b id="tTotal">${money(t.total)}</b></div>
-      ${t.paid?`<div class="totrow"><span>Paid</span><b id="tPaid">${money(t.paid)}</b></div>`:""}
-      ${(t.paid||final)?`<div class="totrow bal ${t.balance<=0.004?"clear":""}"><span>Balance due</span><b id="tBal">${money(t.balance)}</b></div>`:""}
+      ${t.paid?`<div class="totrow"><span>${final?"Paid":"Paid so far"}</span><b id="tPaid">${money(t.paid)}</b></div>`:""}
+      ${(t.paid||final)?`<div class="totrow bal ${t.balance<=0.004?"clear":""}"><span id="tBalWord">${t.balance<-0.004?"Credit to the customer":"Balance due"}</span><b id="tBal">${money(Math.abs(t.balance))}</b></div>`:""}
     </div>
   </div>
+  ${woHistory(o)}
 
   <div class="toolbar" style="margin-top:16px">
-    <button class="green" onclick="saveOrder()">Save</button>
+    <button class="green" onclick="saveOrder()">Save and close</button>
     <button onclick="openTechView('${o.id}')">Shop copy</button>
     ${o.vehicleId?`<button onclick="openTechData('${o.vehicleId}','${o.id}')">Technical data</button>`:""}
     <button onclick="printDoc('Estimate')">Print Estimate</button>
     <button onclick="printDoc('RepairOrder')">Print Repair Order</button>
     <button class="primary" onclick="printDoc('Invoice')">Print Invoice</button>
     <div class="grow"></div>
-    ${db.orders[o.id]?`<button class="danger" onclick="delOrder('${o.id}')">Delete</button>`:""}
+    ${db.orders[o.id]?`<span class="wo-end"><button onclick="dupTicket('${o.id}')" title="A new estimate with the same work">Duplicate</button>
+    ${mustKeep(o)?(st==="Cancelled"?"":`<button class="danger" onclick="delOrder('${o.id}')">Cancel ticket…</button>`):`<button class="danger" onclick="delOrder('${o.id}')">Delete</button>`}</span>`:""}
   </div>`;
-  renderLines();
-  $("#o_cust").onchange=e=>{pullWO();cur.customerId=e.target.value;cur.vehicleId="";drawWO();};
+  $("#woSheet").dataset.order=o.id;
+  renderLines(); drawOptions();
+  woCombo("cust"); woCombo("veh");
+  $("#o_cust").onchange=e=>woSetCustomer(e.target.value);
+  $("#o_veh").onchange=e=>woSetVehicle(e.target.value);
   $("#o_status").onchange=e=>{pullWO();changeStatus(e.target.value);};
-  ["o_veh","o_date","o_mIn","o_mOut","o_complaint","o_notes","o_recommendation","o_custNotes","o_internalNotes"].forEach(id=>{const el=$("#"+id);if(el)el.onchange=pullWO;});
+  ["o_date","o_mIn","o_mOut","o_complaint","o_notes","o_recommendation","o_custNotes","o_internalNotes"].forEach(id=>{const el=$("#"+id);if(el)el.onchange=pullWO;});
+  if(typeof syncWOBanner==="function") syncWOBanner();
+  woTouched(); woReturn(spot);
 }
 /* A status change is a real event in the life of a ticket, so it is recorded
    rather than just stored, and it is what hands out RO and invoice numbers. */
 function changeStatus(next){
   const from=canonStatus(cur.status);
+  /* the first status change can hand out a number, so the ticket has to be somebody's */
+  if(!cur.customerId&&!db.orders[cur.id]){ woNeedCustomer(); drawWO(); return; }
   if(isFinal({status:next})&&!isFinal(cur)&&invoiceBlockedByPrices(cur)){ drawWO(); return; }
   if(isFinal(cur)&&!isFinal({status:next})){
     if(!confirm(`This ticket is already ${from}. Moving it back to ${next} keeps the invoice number and the rates it was invoiced at.\n\nContinue?`)){ drawWO(); return; }
   }
+  if(next==="Paid / Closed"&&from!==next){
+    const owed=orderTotals(cur).balance;
+    if(owed>0.004&&!confirm(`${money(owed)} is still owed on this ticket.\n\nMark it Paid / Closed anyway? If you took the money, press Cancel and record the payment instead.`)){ drawWO(); return; }
+  }
   setStatus(cur,next);
-  save(); drawWO();
+  if(!woStore()) save();
+  drawWO();
 }
 /* What the customer agreed to, and whether the work has since grown past it. */
 function authPanel(o,t){
@@ -13179,65 +13355,130 @@ function authPanel(o,t){
       <button class="sm" onclick="askAuthorization('Approved')">Record approval…</button>
       <button class="sm" onclick="askAuthorization('Declined')">Record decline…</button>
     </div>
+    <div class="authline">${estChoiceText(o)} <button class="sm" onclick="askEstChoice()">${o.estChoice?"Change…":"Record their choice…"}</button></div>
     ${need?`<div style="margin-top:8px;color:#8f2419;font-weight:700">ADDITIONAL AUTHORIZATION REQUIRED</div>
       <div class="authline">This ticket now totals ${money(t.total)}. The customer has approved ${money(approved)}.
-      Get approval for the extra ${money(r2(t.total-approved))} before the work goes ahead, then record it above.</div>`:""}
+      Get approval for the extra ${money(r2(t.total-approved))} before the work goes ahead, then record it above, or offer it as optional work.</div>`:""}
+    ${lawLine(o,t)}
     ${entries}
   </div>`;
 }
-function askAuthorization(decision){
+/* Whether the pre-tax total has passed what Washington allows. */
+function lawLine(o,t){
+  const c=o.estChoice||{}, out=[];
+  if(c.choice==="limit"&&c.limit!=null&&t.total>c.limit+0.004) out.push(`<div class="wo-law"><b>OVER THE CUSTOMER'S LIMIT.</b> They asked to be contacted before the price passes ${money(c.limit)}. This ticket is ${money(t.total)}.</div>`);
+  const m=isDead(o)||c.choice==="none"?null:authLimit(o,t);
+  if(m&&m.over) out.push(`<div class="wo-law"><b>OVER 110% OF WHAT WAS APPROVED.</b> Washington's Auto Repair Act (RCW 46.71.025) does not let a shop charge more than 110% of the written estimate, before sales tax, without a new OK from the customer.
+    Approved before tax: ${money(m.pre)}. The most without a new OK: ${money(m.max)}. This ticket before tax: <b>${money(m.now)}</b>.${m.guessed?" The approved figure before tax is worked out from its total, because that approval was recorded by an older version.":""}</div>`);
+  return out.join("");
+}
+function estChoiceText(o){
+  const c=o.estChoice;
+  if(!c) return "Estimate choice: not recorded yet.";
+  return "Estimate choice: "+esc(c.choice==="written"?"wants a written estimate; contact them if it will pass it by more than 10%":c.choice==="limit"?"go ahead, but contact them if it will pass "+money(c.limit):"does not want a written estimate")+
+    (c.returnParts?", <b>wants the old parts back</b>":"")+esc(". "+(c.by?c.by+", ":"")+String(c.at).slice(0,10)+".");
+}
+async function askEstChoice(){
   pullWO();
-  const t=orderTotals(cur);
-  const approved=authorizedTotal(cur);
-  const suggested=decision==="Approved"?r2(t.total-approved):t.total;
-  const c=db.customers[cur.customerId]||{};
-  const who=prompt("Who authorized this?",c.name||"");
-  if(who==null||!who.trim())return;
-  const method=prompt("How? "+AUTH_METHODS.join(" / "),"Phone");
-  if(method==null)return;
-  const m=AUTH_METHODS.find(x=>x.toLowerCase()===String(method).trim().toLowerCase())||"Other";
-  let amount=t.total;
-  if(decision==="Approved"){
-    const raw=prompt(approved?`Amount approved now (the extra over the ${money(approved)} already approved):`:"Amount approved:",String(suggested));
-    if(raw==null)return;
-    amount=Number(raw);
-    if(!isFinite(amount)||amount<0){alert("That is not an amount.");return;}
-  }
-  const note=prompt("Note (optional):","")||"";
-  recordAuthorization(cur,decision,who.trim(),m,amount,note);
-  save(); drawWO();
+  const o=cur, c=o.estChoice||{choice:"written",limit:null,returnParts:false};
+  const v=await askForm({title:"What did the customer choose?",width:560,fields:[
+    {key:"choice",label:"Before the work starts",type:"pick",value:c.choice,options:[{value:"written",label:"Written estimate first"},{value:"limit",label:"Go ahead up to a limit"},{value:"none",label:"No written estimate"}]},
+    {key:"limit",label:"The limit",type:"money",value:c.limit,hint:"Only for \"Go ahead up to a limit\"."},
+    {key:"returnParts",label:"Wants the replaced parts back",type:"checkbox",value:c.returnParts},
+    {key:"by",label:"Who chose",value:c.by||(o.customerId?custName(o.customerId):"")}],
+    validate:x=>x.choice==="limit"&&!(x.limit>0)?"Enter the limit the customer gave.":""});
+  if(!v||cur!==o) return;
+  o.estChoice={choice:v.choice,limit:v.choice==="limit"?r2(v.limit):null,returnParts:v.returnParts,at:new Date().toISOString(),by:v.by};
+  if(!woStore()) save();
+  drawWO();
+}
+async function askAuthorization(decision){
+  pullWO();
+  if(woNeedCustomer()) return;
+  const o=cur, t=orderTotals(o), approved=authorizedTotal(o), yes=decision==="Approved";
+  const f=[{key:"who",label:yes?"Who authorized this?":"Who said no?",value:custName(o.customerId),required:true},
+    {key:"method",label:"How?",type:"pick",options:AUTH_METHODS,value:"Phone"}];
+  if(yes) f.push({key:"amount",label:approved?"Amount approved now, on top of the "+money(approved)+" already approved":"Amount approved, tax included",type:"money",required:true,value:Math.max(0,r2(t.total-approved)).toFixed(2)});
+  else if(approved) f.push({key:"what",label:"What did they say no to?",type:"pick",value:"extra",options:[{value:"extra",label:"Only the added work"},{value:"all",label:"The whole ticket"}]});
+  f.push({key:"note",label:"Note (optional)"});
+  const v=await askForm({title:yes?"Record an approval":"Record a decline",intro:`This ticket totals ${money(t.total)}, tax included.`,ok:"Record it",fields:f,
+    validate:x=>yes&&x.amount<0?"An amount cannot be negative.":""});
+  if(!v||cur!==o) return;
+  const extraOnly=!yes&&v.what==="extra";
+  recordAuthorization(o,decision,v.who,v.method,yes?v.amount:extraOnly?Math.max(0,r2(t.total-approved)):t.total,v.note,extraOnly);
+  woStore(); drawWO();
+  toast(yes?`Approval recorded: ${money(v.amount)} by ${v.who}.`:extraOnly?"Decline recorded. Take the added work off the ticket, or move it to optional work.":"Decline recorded.");
 }
 function paymentPanel(o,t){
-  if(!(o.payments||[]).length && !isFinal(o)) return "";
-  const rows=(o.payments||[]).slice().reverse().map(p=>
-    `<div class="authline">${money(p.amount)} — ${esc(p.method)} on ${esc(String(p.at).slice(0,16).replace("T"," "))}${p.note?" — "+esc(p.note):""}</div>`).join("");
-  const clear=t.balance<=0.004&&t.total>0;
+  const list=o.payments||[], dead=isDead(o);
+  const rows=list.slice().reverse().map(p=>
+    `<div class="authline">${p.amount<0?"Refund "+money(-p.amount):money(p.amount)+(p.type==="deposit"?" deposit":"")} — ${esc(p.method)} on ${esc(String(p.at).slice(0,16).replace("T"," "))}${p.note?" — "+esc(p.note):""} ${p.id?`<button class="sm" onclick="askRemovePayment('${esc(p.id)}')">Remove…</button>`:""}</div>`).join("");
+  const clear=!dead&&t.balance<=0.004&&t.total>0, credit=dead?t.paid:-t.balance;
   return `<div class="authbox ${clear?"ok":""}">
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-      <b>Payments:</b> <span>${money(t.paid)} of ${money(t.total)}</span>
-      ${clear?`<span class="badge b-vehicle">PAID IN FULL</span>`:`<span class="muted">balance ${money(t.balance)}</span>`}
+      <b>Payments:</b> <span>${list.length||isFinal(o)?money(t.paid)+" of "+money(t.total):"none yet"}</span>
+      ${dead?"":credit>0.004?`<span class="badge b-override">CREDIT ${money(credit)}</span>`:clear?`<span class="badge b-vehicle">PAID IN FULL</span>`:list.length||isFinal(o)?`<span class="muted">balance ${money(t.balance)}</span>`:""}
       <div class="grow"></div>
-      <button class="sm" onclick="askPayment()">Record payment…</button>
-      ${clear&&canonStatus(o.status)!=="Paid / Closed"?`<button class="sm primary" onclick="closePaid()">Mark Paid / Closed</button>`:""}
+      ${credit>0.004&&t.paid>0.004?`<button class="sm" onclick="askRefund()">Record refund…</button>`:""}
+      ${dead?"":`<button class="sm" onclick="askPayment()">${isFinal(o)?"Record payment…":"Take a deposit or payment…"}</button>`}
+      ${clear&&(isFinal(o)||canonStatus(o.status)==="Completed")&&canonStatus(o.status)!=="Paid / Closed"?`<button class="sm primary" onclick="closePaid()">Mark Paid / Closed</button>`:""}
     </div>${rows}</div>`;
 }
-function askPayment(){
+/* Taking money no longer turns a ticket into an invoice by itself. It used to,
+   whatever the money was for, so a deposit on an estimate froze it. The person
+   says which this is; only "invoice it now" finalizes. */
+async function askPayment(){
   pullWO();
-  const t=orderTotals(cur);
-  const raw=prompt("Amount received:",String(t.balance>0?t.balance:0));
-  if(raw==null)return;
-  const amt=Number(raw);
-  if(!isFinite(amt)||amt<=0){alert("That is not an amount.");return;}
-  const method=prompt("Method? "+PAY_METHODS.join(" / "),"Card");
-  if(method==null)return;
-  const m=PAY_METHODS.find(x=>x.toLowerCase()===String(method).trim().toLowerCase())||"Other";
-  const note=prompt("Note (optional):","")||"";
-  /* Taking money means the ticket is an invoice, whatever it was a moment ago. */
-  if(!isFinal(cur)){ if(invoiceBlockedByPrices(cur)) return; setStatus(cur,"Invoiced","payment recorded"); }
-  recordPayment(cur,amt,m,note);
-  save(); drawWO();
+  if(woNeedCustomer()) return;
+  const o=cur, t=orderTotals(o), final=isFinal(o), due=Math.max(0,t.balance);
+  const f=[];
+  if(!final) f.push({key:"kind",label:"What is this payment?",type:"pick",value:canonStatus(o.status)==="Completed"?"final":"deposit",options:[{value:"deposit",label:"Deposit: the ticket stays open"},{value:"final",label:"Final payment: invoice it now"}]});
+  f.push({key:"amount",label:"Amount received",type:"money",required:true,value:final&&due?due.toFixed(2):"",hint:`Balance now ${money(due)}.`},
+    {key:"method",label:"How was it paid?",type:"pick",options:PAY_METHODS,value:"Card"},
+    {key:"note",label:"Note (optional)"},
+    {key:"over",label:"It is more than the balance, and the shop is keeping the extra as credit",type:"checkbox"});
+  const isInvoice=v=>final||v.kind==="final";
+  const p=askForm({title:final?"Record a payment":"Take a deposit or payment",width:520,ok:"Record it",fields:f,validate:v=>{
+    if(!(v.amount>0)) return "The amount has to be more than zero.";
+    if(isInvoice(v)&&!final){ const why=invoiceProblem(o); if(why) return why.replace(/\s*\n+\s*/g," ")+" You can still take a deposit."; }
+    if(v.amount>due+0.004&&(isInvoice(v)||t.total>0)&&!v.over&&!(v.method==="Cash"&&isInvoice(v)&&due>0))
+      return `That is ${money(r2(v.amount-due))} more than the ${money(due)} balance. Correct the amount, or tick the box to keep the extra as credit.`;
+    return ""; }});
+  const af=document.getElementById("af_amount"); if(af){ af.focus(); af.select(); }
+  const v=await p;
+  if(!v||cur!==o) return;
+  let amt=r2(v.amount), change=0, note=v.note;
+  /* cash over the counter: the shop keeps what is owed and hands back the rest */
+  if(v.method==="Cash"&&isInvoice(v)&&due>0&&amt>due+0.004&&!v.over){ change=r2(amt-due); note=(note?note+". ":"")+`${money(amt)} handed over, ${money(change)} change`; amt=due; }
+  if(isInvoice(v)&&!final) setStatus(o,"Invoiced","payment recorded");
+  const pay=recordPayment(o,amt,v.method,note);
+  if(pay&&!isInvoice(v)) pay.type="deposit";
+  woStore(); drawWO();
+  if(change) toast(`Change due: ${money(change)}. ${money(amt)} recorded.`,{kind:"warn",ms:12000,action:"OK"});
+  else { const left=orderTotals(o).balance; toast(`${money(amt)} recorded. ${left>0.004?money(left)+" left to pay.":left<-0.004?money(-left)+" credit.":"Paid in full."}`,
+    left<=0.004&&isFinal(o)&&canonStatus(o.status)!=="Paid / Closed"?{action:"Mark Paid / Closed",onAction:()=>{ if(cur===o) closePaid(); }}:{}); }
 }
-function closePaid(){ pullWO(); if(!isFinal(cur)&&invoiceBlockedByPrices(cur)) return; setStatus(cur,"Paid / Closed","balance cleared"); save(); drawWO(); }
+async function askRemovePayment(id){
+  pullWO();
+  const o=cur, p=(o.payments||[]).find(x=>x.id===id); if(!p) return;
+  const v=await askForm({title:`Remove ${p.amount<0?"the refund of "+money(-p.amount):"the "+money(p.amount)+" payment"}?`,
+    intro:"For a payment that was typed by mistake. It leaves the balance, and what it was and why it was removed stay in the ticket history. If you are giving money back, record a refund instead.",ok:"Remove it",danger:true,
+    fields:[{key:"reason",label:"Reason",required:true},{key:"by",label:"Who is removing it?",value:db.settings.lastTech||"",list:"techlist",required:true}]});
+  if(!v||cur!==o) return;
+  removePayment(o,id,v.by,v.reason); woStore(); drawWO();
+  toast(`Payment removed. ${money(orderTotals(o).balance)} is now owed.`);
+}
+async function askRefund(){
+  pullWO();
+  const o=cur, t=orderTotals(o), most=isDead(o)?t.paid:r2(Math.min(t.paid,-t.balance)); if(!(most>0)) return;
+  const v=await askForm({title:"Record a refund",ok:"Record it",fields:[{key:"amount",label:"Amount given back",type:"money",required:true,value:most.toFixed(2)},
+    {key:"method",label:"How?",type:"pick",options:PAY_METHODS,value:"Card"},{key:"note",label:"Reason",required:true}],
+    validate:x=>!(x.amount>0)?"The amount has to be more than zero.":x.amount>most+0.004?`The most there is to give back is ${money(most)}.`:""});
+  if(!v||cur!==o) return;
+  recordRefund(o,v.amount,v.method,v.note); woStore(); drawWO();
+  toast(money(v.amount)+" refund recorded.");
+}
+function closePaid(){ pullWO(); if(!isFinal(cur)&&invoiceBlockedByPrices(cur)) return; setStatus(cur,"Paid / Closed","balance cleared"); if(!woStore()) save(); drawWO(); }
 /* The fees the shop has configured, added to this ticket as real lines it can
    see and edit, rather than an invisible number folded into the total. */
 function applyShopFees(){
@@ -13250,6 +13491,8 @@ function applyShopFees(){
 }
 function renderLines(){const o=cur;
   if(!o||!$("#laborRows")) return;        /* nothing on screen to draw on */
+  const spot=woSpot();
+  if(!isFinal(o)) normNumbers(o);         /* "$1,250" from anywhere becomes 1250 */
   $("#laborRows").innerHTML=(o.labor||[]).map((l,i)=>laborRow(l,i,o)).join("");
   $("#partsRows").innerHTML=(o.parts||[]).map((x,i)=>partRow(x,i,o)).join("");
   $("#extraRows").innerHTML=(o.extras||[]).map((x,i)=>extraRow(x,i,o)).join("");
@@ -13257,7 +13500,7 @@ function renderLines(){const o=cur;
     const handler=()=>{
       const k=inp.dataset.k,i=+inp.dataset.i,f=inp.dataset.f;
       const line=cur[k][i]; if(!line)return;
-      line[f]=(inp.type==="checkbox")?inp.checked:inp.value;
+      line[f]=(inp.type==="checkbox")?inp.checked:NUM_FIELDS[k].indexOf(f)>=0?plainNum(inp.value):inp.value;
       if(k==="labor"&&f==="rate")line.rateSource="manual";
       /* Cost or markup moves the suggested price, but only while the writer has
          not set a price of their own. Their number is never overwritten. */
@@ -13267,12 +13510,12 @@ function renderLines(){const o=cur;
         if(pf)pf.value=line.price;
       }
       if(k==="parts"&&f==="price")line.priceEdited=true;
-      if(k==="extras"&&f==="type")return renderLines(),updateTotals();
+      if(k==="extras"&&(f==="type"||f==="mode"))return renderLines(),updateTotals();
       updateTotals();
     };
     if(inp.type==="checkbox"||inp.tagName==="SELECT")inp.onchange=handler; else inp.oninput=handler;
   });
-  drawVerifyBanner();
+  drawVerifyBanner(); markBadNumbers(); woReturn(spot);
 }
 /* Parts carry cost AND price, always. The difference is the shop's margin and
    the whole basis of any profit reporting later, so a price typed over the top
@@ -13280,7 +13523,8 @@ function renderLines(){const o=cur;
 function partRow(x,i,o){
   const ext=partSelling(x);
   const kind=x.type==="tire"?"Tire":x.type==="fluid"?"Fluid / material":"Part";
-  return `<div class="lineblk">
+  const jobs=(o.labor||[]).filter(l=>l.desc), more=woMoreOpen[x.id]!=null?woMoreOpen[x.id]:!!(x.orderNo||x.expected||x.vendor||x.intNote||x.jobLineId);
+  return `<div class="lineblk" data-lid="${esc(x.id||"")}">
     <div class="linerow parts">
       <input data-k="parts" data-i="${i}" data-f="desc" value="${esc(x.desc)}" placeholder="${esc(kind)}">
       <input data-k="parts" data-i="${i}" data-f="partNo" value="${esc(x.partNo||"")}" placeholder="part #">
@@ -13289,11 +13533,11 @@ function partRow(x,i,o){
       <input data-k="parts" data-i="${i}" data-f="markup" value="${esc(x.markup==null?"":x.markup)}" inputmode="decimal" placeholder="${esc(db.settings.partsMarkup)}">
       <input data-k="parts" data-i="${i}" data-f="price" value="${esc(x.price)}" inputmode="decimal">
       <div class="right">${money(ext)}</div>
-      <button class="x" onclick="delLine('parts',${i})">✕</button>
+      <button class="x" aria-label="Remove line" onclick="delLine('parts',${i})">✕</button>
     </div>
     <div class="linemeta">
       <span class="badge b-manual">${esc(kind.toUpperCase())}</span>
-      ${x.included?`<span class="badge b-vehicle">INCLUDED IN THE JOB'S PRICE</span>`:partUnpriced(x)?`<span class="badge b-verify">PRICE NEEDED</span>`:""}
+      <span data-live="price">${partPriceBadge(x)}</span>
       ${x.seedPart?`<span class="badge b-manual" title="What this job usually needs. Check fitment for the vehicle when ordering.">SHOP SEED — VERIFY FITMENT</span>`:""}
       ${x.unit&&x.unit!=="ea"?`<span class="muted" style="font-size:11.5px">${esc(x.unit)}</span>`:""}
       ${x.note?`<span class="muted" style="font-size:11.5px">${esc(x.note)}</span>`:""}
@@ -13308,16 +13552,18 @@ function partRow(x,i,o){
       ${(x.core&&x.core.required)?`<span class="badge b-override">CORE ${money(x.core.charge)} · ${esc(x.core.status)}</span>
         <button class="sm" onclick="coreDialog(${i})">Core…</button>`:""}
       ${partState(x)!=="Returned"?`<button class="sm" onclick="returnDialog(${i})">Return…</button>`:""}
-      <input value="${esc(x.orderNo||"")}" placeholder="order / ref #" style="max-width:130px;height:24px;font-size:11.5px" onchange="setPartField(${i},'orderNo',this.value)">
-      <input value="${esc(x.expected||"")}" type="date" style="max-width:140px;height:24px;font-size:11.5px" title="expected" onchange="setPartField(${i},'expected',this.value)">
-      ${(Number(x.cost)>0)?(()=>{const gp=r2(ext-partCost(x));const pct=ext>0?Math.round(gp/ext*100):0;
-        return `<span class="gp ${pct<20?"thin":""}">cost ${money(partCost(x))} · margin ${money(gp)} (${pct}%)</span>`;})()
-        :`<span>no cost entered — profit reporting will not see this line</span>`}
+      <span data-live="margin">${partMargin(x)}</span>
       <label style="display:flex;align-items:center;gap:4px;margin:0;font-weight:400"><input type="checkbox" data-k="parts" data-i="${i}" data-f="taxable" ${lineTaxable(x,taxCfg(o).taxParts)?"checked":""} style="width:auto"> taxable</label>
-      <input data-k="parts" data-i="${i}" data-f="vendor" value="${esc(x.vendor||"")}" placeholder="vendor" style="max-width:120px;height:24px;font-size:11.5px">
-      <input data-k="parts" data-i="${i}" data-f="intNote" value="${esc(x.intNote||"")}" placeholder="internal note" style="max-width:180px;height:24px;font-size:11.5px">
-      ${(o.labor||[]).filter(l=>l.desc).length?`<select style="max-width:170px;height:26px;font-size:11.5px" title="which job this part is for" onchange="setPartField(${i},'jobLineId',this.value)">
-        <option value="">for: whole ticket</option>${(o.labor||[]).filter(l=>l.desc).map(l=>`<option value="${l.id}" ${x.jobLineId===l.id?"selected":""}>for: ${esc(String(l.desc).slice(0,40))}</option>`).join("")}</select>`:""}
+      <details class="wo-more" ${more?"open":""} ontoggle="woMoreOpen['${x.id}']=this.open"><summary>More…</summary><div class="wo-morebody">
+        <label>Vendor<input data-k="parts" data-i="${i}" data-f="vendor" value="${esc(x.vendor||"")}" placeholder="vendor" style="max-width:130px"></label>
+        <label>Order / ref #<input value="${esc(x.orderNo||"")}" placeholder="order / ref #" style="max-width:120px" onchange="setPartField(${i},'orderNo',this.value)"></label>
+        <label>Expected<input value="${esc(x.expected||"")}" type="date" style="max-width:140px" title="expected" onchange="setPartField(${i},'expected',this.value)"></label>
+        <label>Internal note<input data-k="parts" data-i="${i}" data-f="intNote" value="${esc(x.intNote||"")}" placeholder="internal note" style="width:200px"></label>
+        ${jobs.length?`<label>For which job<select style="max-width:190px" title="which job this part is for" onchange="setPartField(${i},'jobLineId',this.value)">
+        <option value="">whole ticket</option>${jobs.map(l=>`<option value="${l.id}" ${x.jobLineId===l.id?"selected":""}>${esc(String(l.desc).slice(0,40))}</option>`).join("")}</select></label>`:""}
+        ${optionalBtn("parts",i,o)}
+      </div></details>
+      ${lineTools("parts",i,o)}
     </div>
   </div>`;
 }
@@ -13335,7 +13581,7 @@ function setPartState(i,v){
   if(was==="Installed"){ delete x.installedAt; commitPart(cur,true); return; }
   save(); renderLines(); updateTotals();
 }
-function setPartField(i,f,v){ pullWO(); cur.parts[i][f]=v; save(); }
+function setPartField(i,f,v){ pullWO(); if(cur.parts[i]) cur.parts[i][f]=v; }
 /* If a job cannot be finished because a part is not in the building, the ticket
    should say so in those words rather than sitting silently at In Progress. */
 /* The one thing a technician wants to know before walking to the car: can this
@@ -13365,16 +13611,16 @@ function extraRow(x,i,o){
   const isPct=x.mode==="percent";
   const types=[["sublet","Sublet"],["fee","Fee"],["discount","Discount"]];
   const deflt=x.type==="fee"?taxCfg(o).taxFees:taxCfg(o).taxParts;
-  return `<div class="lineblk">
+  return `<div class="lineblk" data-lid="${esc(x.id||"")}">
     <div class="linerow extra">
       <select data-k="extras" data-i="${i}" data-f="type">${types.map(([v,l])=>`<option value="${v}" ${x.type===v?"selected":""}>${l}</option>`).join("")}</select>
       <input data-k="extras" data-i="${i}" data-f="desc" value="${esc(x.desc||"")}" placeholder="${x.type==="sublet"?"e.g. machine shop — head resurface":x.type==="discount"?"e.g. repeat customer":"e.g. shop supplies"}">
       ${x.type==="sublet"
         ? `<input data-k="extras" data-i="${i}" data-f="price" value="${esc(x.price||"")}" inputmode="decimal" placeholder="charge">`
         : `<input data-k="extras" data-i="${i}" data-f="value" value="${esc(x.value||"")}" inputmode="decimal" placeholder="${isPct?"%":"$"}">`}
-      <label style="display:flex;align-items:center;gap:4px;margin:0;font-size:11.5px"><input type="checkbox" data-k="extras" data-i="${i}" data-f="taxable" ${lineTaxable(x,deflt)?"checked":""} style="width:auto"> taxable</label>
+      ${x.type==="discount"?`<div class="muted" style="font-size:11.5px">before tax</div>`:`<label style="display:flex;align-items:center;gap:4px;margin:0;font-size:11.5px"><input type="checkbox" data-k="extras" data-i="${i}" data-f="taxable" ${lineTaxable(x,deflt)?"checked":""} style="width:auto"> taxable</label>`}
       <div class="right">${money(amt)}</div>
-      <button class="x" onclick="delLine('extras',${i})">✕</button>
+      <button class="x" aria-label="Remove line" onclick="delLine('extras',${i})">✕</button>
     </div>
     <div class="linemeta">
       ${x.type!=="sublet"?`<select data-k="extras" data-i="${i}" data-f="mode" style="max-width:110px;height:24px;font-size:11.5px"><option value="amount" ${!isPct?"selected":""}>flat amount</option><option value="percent" ${isPct?"selected":""}>percent</option></select>`:""}
@@ -13383,6 +13629,7 @@ function extraRow(x,i,o){
         <option value="parts" ${x.base==="parts"?"selected":""}>of parts</option>
         <option value="laborparts" ${x.base==="laborparts"?"selected":""}>of labor + parts</option></select>`:""}
       ${x.type==="sublet"?`<input data-k="extras" data-i="${i}" data-f="cost" value="${esc(x.cost==null?"":x.cost)}" placeholder="what it cost you" style="max-width:150px;height:24px;font-size:11.5px">`:""}
+      ${lineTools("extras",i,o)}
     </div>
   </div>`;
 }
@@ -13396,18 +13643,18 @@ function laborRow(l,i,o){
   const rateCell=fixed
     ? `<input data-k="labor" data-i="${i}" data-f="price" value="${esc(l.price)}" inputmode="decimal" ${locked?"readonly title='Use Override to change a menu price'":""}>`
     : `<input data-k="labor" data-i="${i}" data-f="rate" value="${esc(effRate(l,o))}" inputmode="decimal" ${locked?"readonly title='Hourly lines follow the shop rate'":""}>`;
-  return `<div class="lineblk">
+  return `<div class="lineblk" data-lid="${esc(l.id||"")}">
     <div class="linerow">
       <input data-k="labor" data-i="${i}" data-f="desc" value="${esc(l.desc)}" placeholder="e.g. Replace front brakes">
       ${hoursCell}${rateCell}
       <div class="right">${money(amt)}</div>
-      <button class="x" onclick="delLine('labor',${i})">✕</button>
+      <button class="x" aria-label="Remove line" onclick="delLine('labor',${i})">✕</button>
     </div>
     ${lineMeta(l,i,o)}
   </div>`;
 }
 function lineMeta(l,i,o){
-  if(!l.serviceId && !l.source) return "";
+  if(!l.serviceId && !l.source) return `<div class="linemeta"><span data-live="hours">${laborGapBadge(l)}</span>${optionalBtn("labor",i,o)}${lineTools("labor",i,o)}</div>`;
   if(!l.id) l.id=uid("ln");
   const bits=[];
   const src=l.source||SRC_MANUAL;
@@ -13418,6 +13665,7 @@ function lineMeta(l,i,o){
   if(l.bill==="F") bits.push(`<span>menu price — not multiplied by the door rate</span>`);
   if(l.overlap) bits.push(`<span>overlap ${l.overlap>0?"+":""}${esc(l.overlap)} hr → ${esc(lineHours(l))} hr billed</span>`);
   if(l.override) bits.push(`<span>overridden by ${esc(l.override.who)}: ${esc(l.override.reason)}</span>`);
+  bits.push(`<span data-live="hours">${laborGapBadge(l)}</span>`);
   const js=jobState(l);
   bits.push(`<select class="sm" style="height:26px;font-size:11.5px;max-width:150px" onchange="setJobState(${i},this.value)">
     ${JOB_STATES.map(x=>`<option value="${x}" ${x===js?"selected":""}>${x}</option>`).join("")}</select>`);
@@ -13427,16 +13675,19 @@ function lineMeta(l,i,o){
   bits.push(psBadge(jobPartsState(o,l)));
   if(l.hold) bits.push(`<span class="badge b-verify">HOLD — ${esc(l.hold.reason)}</span><button class="sm" onclick="floorAct('${o.id}','${l.id}','release')">Release hold</button>`);
   else if(JOB_DONE.indexOf(js)<0&&JOB_CLOSED.indexOf(js)<0) bits.push(`<button class="sm" onclick="floorAct('${o.id}','${l.id}','hold')">Hold…</button>`);
-  if(o.vehicleId) bits.push(`<button class="sm" onclick="openJobTech('${o.id}','${l.id}')">Tech data…</button>`);
   if(l.provenance&&l.provenance.providerId&&l.provenance.providerId!=="shop_seed") bits.push(sourceBadge(Object.assign({},l.provenance,{providerName:l.provenance.provider})));
-  bits.push(`<button class="sm" onclick="openRefs('${o.id}','${l.id}')">References${l.refs&&["procedure","spec","torque","wiring","techNote"].some(k=>l.refs[k])?" ✓":""}…</button>`);
-  if(torqueJob(l)||(l.torque||[]).length) bits.push(`<button class="sm" onclick="openTorque('${o.id}','${l.id}')">Wheel torque${(l.torque||[]).length?" ("+l.torque.length+")":""}…</button>`);
   if(l.startedAt) bits.push(`<span class="muted">started ${esc(String(l.startedAt).slice(11,16))}${l.completedAt?" · done "+esc(String(l.completedAt).slice(11,16)):""}</span>`);
   if(l.serviceId){
     bits.push(`<button class="sm" onclick="overrideLine(${i})">Override…</button>`);
     if(l.override) bits.push(`<button class="sm" onclick="clearLineOverride(${i})">Undo override</button>`);
     bits.push(`<span class="muted">${esc(l.serviceId)}</span>`);
   }
+  const more=[], done=(l.torque||[]).length||(l.refs&&Object.keys(l.refs).some(k=>l.refs[k]));
+  if(o.vehicleId) more.push(`<button class="sm" onclick="openJobTech('${o.id}','${l.id}')">Tech data…</button>`);
+  more.push(`<button class="sm" onclick="openRefs('${o.id}','${l.id}')">References${l.refs&&["procedure","spec","torque","wiring","techNote"].some(k=>l.refs[k])?" ✓":""}…</button>`);
+  if(torqueJob(l)||(l.torque||[]).length) more.push(`<button class="sm" onclick="openTorque('${o.id}','${l.id}')">Wheel torque${(l.torque||[]).length?" ("+l.torque.length+")":""}…</button>`);
+  bits.push(`<details class="wo-more" ${(woMoreOpen[l.id]!=null?woMoreOpen[l.id]:done)?"open":""} ontoggle="woMoreOpen['${l.id}']=this.open"><summary>More…</summary><div class="wo-morebody">${more.join("")}${optionalBtn("labor",i,o)}</div></details>`);
+  bits.push(lineTools("labor",i,o));
   return `<div class="linemeta">${bits.join("")}</div>
   ${(l.finding||l.workPerformed)?`<div class="linemeta" style="padding-top:0">${l.finding?`<span><b>Found:</b> ${esc(l.finding)}</span>`:""}${l.workPerformed?`<span><b>Done:</b> ${esc(l.workPerformed)}</span>`:""}</div>`:""}`;
 }
@@ -13449,7 +13700,8 @@ function setJobState(i,v){
   if(v!=="In Progress"&&v!=="Diagnosing") closeSessions(cur,l,"state set to "+v,at);
   if(JOB_DONE.indexOf(v)>=0&&!l.completedAt) l.completedAt=at;
   moveJob(cur,l,v,{at,by:db.settings.lastTech||"",note:"set by hand"});
-  save(); renderLines(); updateTotals();
+  if(!woStore()) save();
+  renderLines(); updateTotals();
 }
 function setJobTech(i,v){ pullWO(); cur.labor[i].tech=v; if(v&&db.settings.techs.indexOf(v)<0)db.settings.techs.push(v); save(); }
 function jobBtn(i,which){
@@ -13474,32 +13726,46 @@ function updateTotals(){
   /* The authorization box has to keep up with the total, not with the next
      full redraw: the moment work is added past what the customer agreed to is
      the moment somebody needs to be told. */
+  const nw=$("#numWrap"); if(nw) nw.innerHTML=numBanner(cur,t);
+  const mw=$("#woMoney"); if(mw) mw.innerHTML=woMoney(cur,t);
+  const tw=$("#tireFeeWrap"); if(tw) tw.innerHTML=tireFeeChip(cur);
+  markBadNumbers(); optPrices();
+  const live=(row,k,html)=>{ const el=row&&row.parentElement.querySelector(`[data-live="${k}"]`); if(el&&el.innerHTML!==html) el.innerHTML=html; };
   const pb=$("#partsWrap"); if(pb) pb.innerHTML=partsBanner(cur);
   const aw=$("#authWrap"); if(aw) aw.innerHTML=authPanel(cur,t);
   const pw=$("#payWrap");  if(pw) pw.innerHTML=paymentPanel(cur,t);
   const set=(id,v)=>{const el=$("#"+id);if(el)el.textContent=money(v);};
-  set("tLabor",t.labor);set("tParts",t.parts);set("tSub",t.subtotal);set("tTax",t.tax);set("tTotal",t.total);set("tPaid",t.paid);set("tBal",t.balance);
+  set("tLabor",t.labor);set("tParts",t.parts);set("tSub",t.subtotal);set("tTax",t.tax);set("tTotal",t.total);set("tPaid",t.paid);set("tBal",Math.abs(t.balance));
+  const bw=$("#tBalWord"); if(bw) bw.textContent=t.balance<-0.004?"Credit to the customer":"Balance due";
   const lrows=$("#laborRows").querySelectorAll(".linerow");
-  cur.labor.forEach((l,i)=>{const row=lrows[i];if(row)row.children[3].textContent=money(lineAmount(l,cur));});
+  cur.labor.forEach((l,i)=>{const row=lrows[i];if(row)row.children[3].textContent=money(lineAmount(l,cur));live(row,"hours",laborGapBadge(l));});
   const prows=$("#partsRows").querySelectorAll(".linerow");
-  cur.parts.forEach((x,i)=>{const row=prows[i];if(row)row.children[6].textContent=money(partSelling(x));});
+  cur.parts.forEach((x,i)=>{const row=prows[i];if(row)row.children[6].textContent=money(partSelling(x));live(row,"price",partPriceBadge(x));live(row,"margin",partMargin(x));});
   const base={labor:t.labor,parts:t.parts,sublet:t.sublet,pre:r2(t.labor+t.parts+t.sublet)};
   const erows=$("#extraRows").querySelectorAll(".linerow");
   (cur.extras||[]).forEach((x,i)=>{const row=erows[i];if(row)row.children[4].textContent=money(extraAmount(x,base));});}
 function addLine(k,kind){pullWO();
-  if(k==="labor")cur.labor.push({id:uid("ln"),type:"manual-labor",desc:"",hours:"",rate:shopRate(),bill:"H",rateSource:"shop",source:SRC_MANUAL});
-  else if(k==="parts")cur.parts.push({id:uid("ln"),type:kind||"part",desc:"",qty:"1",cost:"",markup:db.settings.partsMarkup,price:""});
-  else cur.extras.push({id:uid("ln"),type:kind||"fee",desc:"",mode:"amount",value:"",base:"labor"});
-  renderLines();updateTotals();}
+  const l=k==="labor"?{id:uid("ln"),type:"manual-labor",desc:"",hours:"",rate:shopRate(),bill:"H",rateSource:"shop",source:SRC_MANUAL}
+    :k==="parts"?{id:uid("ln"),type:kind||"part",desc:"",qty:"1",cost:"",markup:db.settings.partsMarkup,price:""}
+    :{id:uid("ln"),type:kind||"fee",desc:"",mode:"amount",value:"",base:"labor"};
+  cur[k].push(l);
+  renderLines();updateTotals();woFocusLine(l.id);}
 function delLine(k,i){pullWO();
-  const gone=cur[k][i];
+  const gone=cur[k][i], o=cur, before={labor:o.labor.slice(),parts:o.parts.slice(),extras:o.extras.slice()};
+  if(!gone) return;
   cur[k].splice(i,1);
   if(k==="labor"&&gone){
     const mine=(cur.parts||[]).filter(p=>p.jobLine===gone.id&&(p.price===""||p.price==null||p.included)&&partState(p)==="Needed");
     if(mine.length&&confirm("Also remove the "+mine.length+" part"+(mine.length===1?"":"s")+" that came with this job (none priced or ordered yet)?"))
       cur.parts=cur.parts.filter(p=>mine.indexOf(p)<0);
   }
-  renderLines();updateTotals();}
+  renderLines();updateTotals();woTouched();
+  /* a slip on a filled-in line should cost one click, not the line */
+  if(gone.desc||gone.price||gone.value) toast(`Removed ${gone.desc||"the line"}.`,{action:"Undo",onAction:()=>{
+    if(cur!==o) return;
+    ["labor","parts","extras"].forEach(x=>{ o[x]=before[x].concat(o[x].filter(l=>before[x].indexOf(l)<0)); });
+    renderLines(); updateTotals(); woTouched(); }});
+}
 function pullWO(){if(!cur)return;const g=id=>{const el=$("#"+id);return el?el.value:undefined;};
   const map={o_cust:"customerId",o_veh:"vehicleId",o_date:"date",o_mIn:"mileageIn",o_mOut:"mileageOut",
              o_complaint:"complaint",o_notes:"notes",o_recommendation:"recommendation",
@@ -13508,14 +13774,567 @@ function pullWO(){if(!cur)return;const g=id=>{const el=$("#"+id);return el?el.va
   pullCheckin();}
 function quickCustomer(){pullWO();editCustomer(null,cid=>{cur.customerId=cid;cur.vehicleId="";drawWO();});}
 function quickVehicle(){pullWO();editVehicle(null,cur.customerId,vid=>{const v=db.vehicles[vid];if(v&&!cur.customerId)cur.customerId=v.customerId;cur.vehicleId=vid;drawWO();});}
-function saveOrder(){pullWO();if(!cur.customerId){alert("Select a customer.");return;}
-  if(sandboxLines(cur).length){alert("This ticket has a line built from SANDBOX test data. Sandbox data can never be saved on a customer document. Remove that line first.");return;}
+function saveOrder(){if(!cur) return; pullWO();
+  if(!woCanSave()) return;
   ensureNumber(cur,"estimate");                     /* every ticket is at least an estimate */
-  freezeIfFinal(cur);
-  db.orders[cur.id]=JSON.parse(JSON.stringify(cur));save();closeWO();render();}
-function delOrder(id){if(!confirm("Delete this work order?"))return;delete db.orders[id];save();closeWO();render();}
-function closeWO(){$("#woOverlay").classList.remove("on");cur=null;
+  if(woStore()){ closeWO(); render(); }}
+/* Puts the sheet away as it is. Anything a person presses goes through
+   askCloseWO(), which asks first when there is something to lose. */
+function closeWO(){$("#woOverlay").classList.remove("on");cur=null;woDraftClear();
   if(typeof syncPresence==="function"){ syncPresence(view==="insp"&&inspId?"inspection:"+inspId:null); if(syncDeferredOrder){ syncDeferredOrder=null; setTimeout(syncPull,50); } }}
+
+/* ---------- the ticket sheet ----------
+   Everything about working on an open ticket that is not one of its lines:
+   what is stored when, leaving without losing anything, finding a customer,
+   keeping the place on the page, and the keyboard.
+
+   What is stored when. `cur` is a copy, so typing changes nothing in the book
+   until Save. An EVENT (a payment, an authorization, a status, an accepted
+   option) is different: it happened, so woStore() writes the ticket there and
+   then. Closing compares the copy with the book and asks if they differ. */
+let woOpenedAs="", woBlank="", woAsking=false;
+/* A ticket reduced to what a person would call its contents: no ids, no empty
+   fields, no blank lines, numbers and their text the same. Two of these are
+   equal when nobody has really changed anything. */
+function woPrint(o){
+  const w=normNumbers(shapeOrder(JSON.parse(JSON.stringify(o||{}))));
+  w.labor=w.labor.filter(l=>l.desc||l.hours||l.serviceId||Number(l.price)||l.recId);
+  w.parts=w.parts.filter(p=>p.desc||p.partNo||p.price||p.cost);
+  w.extras=w.extras.filter(x=>x.desc||x.value||x.price);
+  const flat=v=>{
+    if(v==null||v==="") return undefined;
+    if(Array.isArray(v)){ const a=v.map(flat).filter(x=>x!==undefined); return a.length?a:undefined; }
+    if(typeof v==="object"){ const r={}; Object.keys(v).sort().forEach(k=>{ if(k==="id") return; const x=flat(v[k]); if(x!==undefined) r[k]=x; }); return Object.keys(r).length?r:undefined; }
+    return typeof v==="boolean"?v:String(v).replace(/\r\n/g,"\n");
+  };
+  return JSON.stringify(flat(w)||{});
+}
+function woDirty(){ return !!cur&&woPrint(cur)!==(db.orders[cur.id]?woPrint(db.orders[cur.id]):woBlank); }
+/* What is in the field being typed in counts, even before it has been left. */
+function woFlush(){ const a=document.activeElement; if(a&&a!==document.body&&$("#woSheet").contains(a)){ a.blur(); if(a.isConnected) a.focus({preventScroll:true}); } if(cur) pullWO(); }
+/* Write the open ticket into the book. False when it cannot be a ticket yet. */
+function woStore(){
+  if(!cur||(!cur.customerId&&!db.orders[cur.id])||sandboxLines(cur).length) return false;
+  if(!cur.estimateNo&&!cur.roNo&&!cur.invoiceNo) ensureNumber(cur,"estimate");
+  freezeIfFinal(cur);
+  db.orders[cur.id]=JSON.parse(JSON.stringify(cur));
+  woDraftClear(); save();
+  return true;
+}
+function woCanSave(){
+  if(!cur.customerId){ alert("Select a customer."); const q=$("#o_custq"); if(q) q.focus(); return false; }
+  if(sandboxLines(cur).length){ alert("This ticket has a line built from SANDBOX test data. Sandbox data can never be saved on a customer document. Remove that line first."); return false; }
+  return true;
+}
+function woNeedCustomer(){ if(cur.customerId) return false; alert("Pick a customer for this ticket first."); const q=$("#o_custq"); if(q) q.focus(); return true; }
+/* Ctrl+S and the Save at the top: save and carry on. */
+function saveWO(){
+  if(!cur) return false;
+  woFlush();
+  if(!woCanSave()) return false;
+  ensureNumber(cur,"estimate");
+  if(!woStore()) return false;
+  drawWO();
+  if(storageLocked) alert("Saving is switched off because the book could not be read, so this ticket is NOT saved.");
+  else toast("Saved "+ticketNo(cur));
+  return true;
+}
+/* Close, Escape and a click outside all come here. Nothing typed is ever dropped
+   without being asked about. */
+async function askCloseWO(then){
+  if(!cur||woAsking) return false;
+  woFlush();
+  const o=cur, go2=()=>{ const seen=woOpenedAs!==JSON.stringify(db.orders[o.id]||null); closeWO(); if(seen&&!then) render(); if(then) then(); return true; };
+  if(!woDirty()){
+    if(db.orders[o.id]&&!o.estimateNo&&!o.roNo&&!o.invoiceNo) woStore();
+    return go2();
+  }
+  woAsking=true;
+  const noCust=!o.customerId;
+  const v=await askChoice(db.orders[o.id]?"Save changes to "+ticketNo(o)+"?":"Save this new ticket?",
+    noCust?"It has no customer yet, so it cannot be saved until you pick one.":"You have changes that are not saved yet.",
+    [["discard","Discard","danger"],["save",noCust?"Pick a customer":"Save","green"]],"Keep editing");
+  woAsking=false;
+  if(cur!==o||!v) return false;
+  if(v==="save"){ if(noCust){ const q=$("#o_custq"); if(q) q.focus(); return false; } if(!woCanSave()) return false; woStore(); }
+  return go2();
+}
+/* askForm() with more than one way to say yes. Resolves to the choice, or null. */
+function askChoice(title,intro,choices,cancel){
+  let picked=choices[choices.length-1][0];
+  const p=askForm({title,intro,fields:[],cancel:cancel||"Cancel",ok:choices[choices.length-1][1]});
+  const f=[...document.querySelectorAll(".askform")].pop(), ok=f.querySelector(".afok");
+  ok.className=(choices[choices.length-1][2]||"primary")+" afok";
+  choices.slice(0,-1).forEach(([v,label,cls])=>{ const b=document.createElement("button"); b.type="button"; b.className=cls||""; b.dataset.choice=v; b.textContent=label; b.onclick=()=>{ picked=v; ok.click(); }; ok.before(b); });
+  return p.then(r=>r?picked:null);
+}
+/* The window closing, a crash or a power cut: unsaved typing is kept beside the
+   book in this browser only and offered back the next time the app opens. */
+const WO_DRAFT_KEY="jzd.shop.draft";
+let woTick=null;
+function woDraftClear(){ clearTimeout(woTick); try{ localStorage.removeItem(WO_DRAFT_KEY); }catch(e){} }
+function woDraftKeep(){
+  if(!cur) return;
+  pullWO();
+  const d=woDirty();
+  const tag=$("#woState"); if(tag){ tag.textContent=d?"Not saved":db.orders[cur.id]?"Saved":""; tag.className="wo-state"+(d?" on":""); }
+  try{
+    if(d) localStorage.setItem(WO_DRAFT_KEY,JSON.stringify({at:new Date().toISOString(),order:cur,base:db.orders[cur.id]?woPrint(db.orders[cur.id]):""}));
+    else localStorage.removeItem(WO_DRAFT_KEY);
+  }catch(e){ /* a full browser store must not stop anybody typing */ }
+}
+function woTouched(){ clearTimeout(woTick); woTick=setTimeout(woDraftKeep,300); }
+window.addEventListener("pagehide",()=>{ if(cur&&$("#woOverlay").classList.contains("on")) woDraftKeep(); });
+async function woDraftOffer(){
+  let d=null; try{ d=JSON.parse(localStorage.getItem(WO_DRAFT_KEY)||"null"); }catch(e){}
+  if(!d||!d.order||!d.order.id||storageLocked||cur) return;
+  const now=db.orders[d.order.id];
+  if(now&&woPrint(now)===woPrint(d.order)) return woDraftClear();
+  const moved=(now?woPrint(now):"")!==(d.base||"");
+  const v=await askChoice("Unsaved work was kept",
+    `${now?ticketNo(now):"A new ticket"}${d.order.customerId?" for "+custName(d.order.customerId):""} was still open on ${new Date(d.at).toLocaleString()} when the app closed.`+
+    (moved?" The saved ticket has changed since then, so check it before you save this version over it.":""),
+    [["drop","Throw it away","danger"],["open","Open it","primary"]],"Not now");
+  if(v==="drop") return woDraftClear();
+  if(v==="open"){ editOrder(now?d.order.id:null); cur=shapeOrder(d.order); drawWO(); woDraftKeep(); }
+}
+
+/* ---- keeping the place ---- */
+/* The sheet redraws itself whole. These two remember where the cursor and the
+   page were, by line rather than by position, and put them back. */
+function woSpot(){
+  const s=$("#woSheet"), a=document.activeElement, spot={top:$("#woOverlay").scrollTop,id:s.dataset.order};
+  if(!a||!s.contains(a)||a===s) return spot;
+  const blk=a.closest("[data-lid]");
+  spot.lid=blk?blk.dataset.lid:"";
+  spot.attr=a.id?["id",a.id]:a.dataset.f?["data-f",a.dataset.f]:a.dataset.of?["data-of",a.dataset.of]
+    :["onclick","onchange","placeholder"].map(n=>[n,a.getAttribute(n)]).find(x=>x[1])||null;
+  spot.tag=a.tagName;
+  try{ spot.sel=[a.selectionStart,a.selectionEnd]; }catch(e){}
+  return spot;
+}
+function woReturn(spot){
+  const s=$("#woSheet"), ov=$("#woOverlay");
+  if(!cur||spot.id!==cur.id||!ov.classList.contains("on")) return;
+  if(spot.attr&&!s.contains(document.activeElement)&&!document.querySelector(".askform")){
+    const root=spot.lid?s.querySelector(`[data-lid="${CSS.escape(spot.lid)}"]`):s;
+    const el=root&&[...root.querySelectorAll(spot.tag)].find(e=>e.getAttribute(spot.attr[0])===spot.attr[1]);
+    if(el){ el.focus({preventScroll:true}); if(spot.sel&&spot.sel[0]!=null) try{ el.setSelectionRange(spot.sel[0],spot.sel[1]); }catch(e){} }
+  }
+  ov.scrollTop=spot.top;
+}
+function woFocusLine(lid,f){
+  const el=$("#woSheet").querySelector(`[data-lid="${CSS.escape(lid)}"] [data-f="${f||"desc"}"],[data-lid="${CSS.escape(lid)}"] [data-of="${f||"desc"}"]`);
+  if(!el||!$("#woOverlay").classList.contains("on")) return;
+  el.focus({preventScroll:true}); el.scrollIntoView({block:"nearest"}); if(el.select) el.select();
+}
+
+/* ---- the top of the sheet ---- */
+function woMoney(o,t){
+  const n=isFinal(o)?0:badNumbers(o).length;
+  return `${n?`<button class="sm wo-fix" onclick="woJumpBad()">${n} number${n===1?"":"s"} to fix</button>`:""}<span>Total <b>${money(t.total)}</b></span>`+
+    (t.paid||isFinal(o)?t.balance<-0.004?`<span>Credit <b>${money(-t.balance)}</b></span>`:`<span>Balance <b class="${t.balance>0.004?"owed":"clear"}">${money(t.balance)}</b></span>`:"");
+}
+function woJumpBad(){ const el=$("#woSheet .badnum"); if(el){ el.scrollIntoView({block:"center"}); el.focus({preventScroll:true}); } }
+const WO_JUMPS=[["who","Customer"],["checkin","Check-in"],["floor","Floor"],["insp","Inspection"],["diag","Diagnosis"],["labor","Labor"],["parts","Parts"],["fees","Fees"],["options","Options"],["notes","Notes"],["auth","Approval"],["pay","Payment"]];
+function woHead(o,st,t){
+  const v=db.vehicles[o.vehicleId];
+  return `<div class="wo-head">
+    <div class="sheet-head wo-top"><h2>${esc(ticketNo(o)==="—"?"New ticket":ticketNo(o))}</h2><span class="pill st-${statusClass(st)}">${esc(st)}</span>
+      <div class="wo-who"><b>${o.customerId?esc(custName(o.customerId)):"No customer yet"}</b>${v?`<span>${esc(vehLabel(v.id))}${v.plate?" · "+esc(v.plate):""}</span>`:""}</div>
+      <div class="wo-money" id="woMoney">${woMoney(o,t)}</div>
+      <span class="wo-state" id="woState" role="status"></span>
+      <button class="green" onclick="saveWO()" title="Ctrl+S">Save</button><button onclick="askCloseWO()" title="Esc">Close</button></div>
+    <div class="wo-jump" role="navigation" aria-label="Go to">${WO_JUMPS.map(([k,l])=>`<button onclick="woJump('${k}')">${l}</button>`).join("")}</div>
+  </div>`;
+}
+function woJump(k){
+  const el=$("#wos-"+k); if(!el) return;
+  const d=el.querySelector("details.wofold"); if(d&&!d.open) d.open=true;
+  const ov=$("#woOverlay"), h=$("#woSheet .wo-head").offsetHeight;
+  ov.scrollTo({top:ov.scrollTop+el.getBoundingClientRect().top-h-8,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});
+}
+/* On a plain estimate the car is not on the floor yet: the four floor panels are
+   one line each until somebody opens one. Once work is approved they are simply
+   there, as they always were. */
+const woFoldOpen={}, woMoreOpen={};
+function woFold(o,key,title,sum,html,action){
+  const st=canonStatus(o.status);
+  if(st!=="Estimate"&&st!=="Awaiting Approval") return `<div id="wos-${key}">${html}</div>`;
+  return `<div id="wos-${key}"><details class="wofold" ${woFoldOpen[o.id+key]?"open":""} ontoggle="woFoldOpen['${o.id}${key}']=this.open">
+    <summary><b>${title}</b> <span class="muted">${sum}</span><span class="grow"></span>${action||""}<span class="wf-word"></span></summary>${html}</details></div>`;
+}
+function woFloorPanels(o){
+  const ci=o.checkin||{}, insp=inspectionFor(o), d=diagFor(o,false), rep=o.vehicleId?repeatedConcerns(o.vehicleId).length:0;
+  const sum=insp?inspSummary(insp):null, dmg=(ci.damage||[]).length;
+  return woFold(o,"checkin","Vehicle check-in",(ci.at?`checked in ${esc(String(ci.at).slice(0,16).replace("T"," "))} by ${esc(ci.by||"—")}`:"not checked in yet")+(dmg?` · ${dmg} pre-existing damage`:""),checkinPanel(o))
+    +woFold(o,"floor","On the floor",[o.bay?esc(o.bay):"no bay",o.priority&&o.priority!=="Normal"?esc(o.priority):""].filter(Boolean).join(" · ")+(rep?` <span class="badge b-override">REPEATED CONCERN</span>`:"")+(comebackFor(o)?` <span class="badge b-verify">COMEBACK</span>`:""),floorPanel(o))
+    +woFold(o,"insp","Multipoint inspection",insp?`${esc(insp.state)} · ${sum.Good} good · ${sum.Monitor} monitor · ${sum["Needs Attention"]} attention · ${sum.Urgent} urgent`:"not started",inspectionPanel(o),
+      `<button class="sm" onclick="event.preventDefault();openInspection('${o.id}')">${insp?"Open inspection":"Start inspection"}</button>`);
+}
+
+/* ---- finding a customer or a vehicle by typing ---- */
+function woFindCust(q){
+  const words=q.toLowerCase().split(/\s+/).filter(Boolean), digits=q.replace(/\D/g,"");
+  const cars={}; vals(db.vehicles).forEach(v=>{ (cars[v.customerId]=cars[v.customerId]||[]).push(v); });
+  return vals(db.customers).map(c=>{
+    const mine=cars[c.id]||[];
+    const own=[customerLabel(c),...Object.keys(c).filter(k=>k!=="id"&&typeof c[k]==="string"&&k!=="notes").map(k=>c[k])].join(" ").toLowerCase();
+    const hay=own+" "+mine.map(v=>[vehLabel(v.id),v.plate,v.vin,v.unit].join(" ")).join(" ").toLowerCase();
+    const phone=Object.keys(c).filter(k=>/phone/i.test(k)).map(k=>String(c[k]||"").replace(/\D/g,"")).join(" ");
+    return {id:c.id,label:custName(c.id),sub:[c.phone,mine.map(v=>vehLabel(v.id)+(v.plate?" "+v.plate:"")).join(", ")].filter(Boolean).join(" · "),
+      hit:!words.length||words.every(w=>hay.includes(w))||(digits.length>2&&/^[\d\s().+-]+$/.test(q)&&phone.includes(digits)),
+      rank:String(custName(c.id)).toLowerCase().startsWith(q.toLowerCase())?0:1};
+  }).filter(x=>x.hit).sort((a,b)=>a.rank-b.rank||a.label.localeCompare(b.label));
+}
+function woFindVeh(q){
+  const words=q.toLowerCase().split(/\s+/).filter(Boolean);
+  return vals(db.vehicles).filter(v=>!cur.customerId||v.customerId===cur.customerId).map(v=>({id:v.id,label:vehLabel(v.id)+(v.plate?" · "+v.plate:""),
+    sub:[v.vin,v.unit?"unit "+v.unit:"",cur.customerId?"":custName(v.customerId)].filter(Boolean).join(" · "),
+    hay:[vehLabel(v.id),v.plate,v.vin,v.unit,v.color,custName(v.customerId)].join(" ").toLowerCase()}))
+    .filter(x=>words.every(w=>x.hay.includes(w))).sort((a,b)=>a.label.localeCompare(b.label));
+}
+function woComboHtml(kind,id,label,ph){
+  return `<div class="wo-combo"><input type="hidden" id="o_${kind}" value="${esc(id)}"><input id="o_${kind}q" value="${esc(label)}" placeholder="${ph}" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="o_${kind}list" aria-autocomplete="list"><div class="wo-list" id="o_${kind}list" role="listbox"></div></div>`;
+}
+function woCombo(kind){
+  const inp=$(`#o_${kind}q`), box=$(`#o_${kind}list`), hid=$("#o_"+kind), was=inp.value;
+  let hits=[], at=0, typed=false;
+  const hide=()=>{ box.classList.remove("on"); inp.setAttribute("aria-expanded","false"); };
+  const show=()=>{
+    const q=typed?inp.value.trim():"";
+    const all=kind==="cust"?woFindCust(q):woFindVeh(q);
+    hits=all.slice(0,40); at=Math.min(at,Math.max(0,hits.length-1));
+    box.innerHTML=hits.map((h,i)=>`<div class="wo-opt${i===at?" on":""}" role="option" aria-selected="${i===at}" data-n="${i}"><b>${esc(h.label)}</b>${h.sub?`<span>${esc(h.sub)}</span>`:""}</div>`).join("")+
+      (all.length>40?`<div class="wo-none">${all.length-40} more. Keep typing.</div>`:"")+
+      (hits.length?"":`<div class="wo-none">${kind==="cust"?"No customer matches.":cur.customerId?"No vehicle on file for this customer matches.":"No vehicle matches."}</div>`)+
+      `<div class="wo-opt wo-new" data-n="new">+ New ${kind==="cust"?"customer":"vehicle"}</div>`;
+    box.classList.add("on"); inp.setAttribute("aria-expanded","true");
+    const on=box.querySelector(".on"); if(on) on.scrollIntoView({block:"nearest"});
+  };
+  const pick=n=>{
+    hide(); typed=false;
+    if(n==="new") return kind==="cust"?quickCustomer():quickVehicle();
+    if(!hits[n]) return;
+    hid.value=hits[n].id; hid.onchange({target:hid});
+  };
+  inp.onfocus=()=>{ typed=false; inp.select(); };
+  inp.onclick=()=>{ at=0; show(); };
+  inp.oninput=()=>{ typed=true; at=0; show(); };
+  inp.onkeydown=e=>{
+    const open=box.classList.contains("on");
+    if(e.key==="ArrowDown"||e.key==="ArrowUp"){ e.preventDefault(); if(!open) return show(); at=Math.max(0,Math.min(hits.length-1,at+(e.key==="ArrowDown"?1:-1))); show(); }
+    else if(e.key==="Enter"){ e.preventDefault(); if(open) pick(at); else show(); }
+    else if(e.key==="Escape"&&open){ e.preventDefault(); e.stopPropagation(); hide(); typed=false; inp.value=was; inp.select(); }
+  };
+  inp.onblur=()=>{ hide(); if(typed&&!inp.value.trim()&&hid.value){ hid.value=""; hid.onchange({target:hid}); } else if(inp.isConnected) inp.value=was; typed=false; };
+  box.onmousedown=e=>{ e.preventDefault(); const d=e.target.closest("[data-n]"); if(d) pick(d.dataset.n==="new"?"new":+d.dataset.n); };
+}
+function woSetCustomer(id){
+  pullWO(); cur.customerId=id;
+  const v=db.vehicles[cur.vehicleId];
+  if(!v||v.customerId!==id){
+    const mine=id?vals(db.vehicles).filter(x=>x.customerId===id):[];
+    cur.vehicleId=mine.length===1?mine[0].id:"";
+  }
+  drawWO(); woTouched();
+}
+function woSetVehicle(id){
+  cur.vehicleId=id; pullWO();
+  const v=db.vehicles[id]; if(v&&!cur.customerId&&v.customerId) cur.customerId=v.customerId;
+  drawWO(); woTouched();
+}
+
+/* ---- keyboard ---- */
+document.addEventListener("keydown",e=>{
+  if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&e.key.toLowerCase()==="s"&&cur){
+    e.preventDefault(); if(woOnTop()) saveWO(); return;
+  }
+  if(e.key!=="Escape"||e.defaultPrevented) return;
+  if($("#jobOverlay").classList.contains("on")&&!document.querySelector(".askform")){ e.preventDefault(); closeJobs(); return; }
+  if(cur&&woOnTop()){ e.preventDefault(); askCloseWO(); }
+});
+/* the sheet is what the person is looking at: no popup of any kind over it */
+function woOnTop(){
+  const v=$("#viewer");
+  return $("#woOverlay").classList.contains("on")&&!document.querySelector(".askform,#restoreWrap")&&!(v&&v.classList.contains("on"))&&
+    ![...document.querySelectorAll(".overlay.on")].some(x=>x.id!=="woOverlay");
+}
+$("#woSheet").addEventListener("input",woTouched);
+$("#woSheet").addEventListener("change",woTouched);
+$("#woSheet").addEventListener("keydown",e=>{
+  const a=e.target;
+  if(e.key!=="Enter"||a.tagName!=="INPUT"||a.type==="checkbox"||!a.dataset.k||e.isComposing) return;
+  e.preventDefault();
+  const k=a.dataset.k, i=+a.dataset.i, list=cur[k]||[], next=list[i+1];
+  if(next) return woFocusLine(next.id);
+  const l=list[i]; if(!l||!(l.desc||l.price||l.value||l.hours)) return;
+  addLine(k,l.type);
+});
+
+/* ---- lines ---- */
+/* The buttons every line has. Moving is by one place; the order prints. */
+function lineTools(k,i,o){
+  const n=(o[k]||[]).length;
+  return `<span class="wo-tools">${n>1?`<button class="sm" aria-label="Move line up" title="Move up" ${i?"":"disabled"} onclick="moveLine('${k}',${i},-1)">↑</button><button class="sm" aria-label="Move line down" title="Move down" ${i<n-1?"":"disabled"} onclick="moveLine('${k}',${i},1)">↓</button>`:""}</span>`;
+}
+function optionalBtn(k,i,o){ return isFinal(o)?"":`<button class="sm" title="Take it off the ticket and offer it as optional work" onclick="moveToOption('${k}',${i})">Make optional</button>`; }
+function moveLine(k,i,d){
+  pullWO(); const a=cur[k], j=i+d; if(!a||!a[i]||!a[j]) return;
+  [a[i],a[j]]=[a[j],a[i]]; const id=a[j].id;
+  renderLines(); updateTotals(); woTouched();
+  const b=$("#woSheet").querySelector(`[data-lid="${CSS.escape(id)}"] .wo-tools button[aria-label="Move line ${d<0?"up":"down"}"]`); if(b&&!b.disabled) b.focus({preventScroll:true});
+}
+/* What this line earns, or that nobody has entered what it cost. */
+function partMargin(x){
+  if(!(Number(x.cost)>0)) return `<span>no cost entered — profit reporting will not see this line</span>`;
+  const ext=partSelling(x), gp=r2(ext-partCost(x)), pct=ext>0?Math.round(gp/ext*100):0;
+  return `<span class="gp ${pct<20?"thin":""}">cost ${money(partCost(x))} · margin ${money(gp)} (${pct}%)</span>`;
+}
+function partPriceBadge(x){ return x.included?`<span class="badge b-vehicle">INCLUDED IN THE JOB'S PRICE</span>`:partUnpriced(x)?`<span class="badge b-verify">PRICE NEEDED</span>`:""; }
+function laborGapBadge(l){ return l.desc&&l.bill!=="F"&&readNum(l.billedHours!=null?l.billedHours:l.hours).blank?`<span class="badge b-override">NO HOURS YET</span>`:""; }
+/* A field the program could not read is marked where it is, with the reason. */
+function markBadNumbers(){
+  const final=isFinal(cur);
+  $("#woSheet").querySelectorAll("[data-k],[data-of]").forEach(el=>{
+    let k=el.dataset.k, f=el.dataset.f, line=k&&cur[k][+el.dataset.i];
+    if(!k){ const p=(cur.options||[]).find(x=>x.id===el.dataset.oid); k=el.dataset.ok; f=el.dataset.of; line=p&&k&&p[k][+el.dataset.oi]; }
+    if(!line||!NUM_FIELDS[k]||NUM_FIELDS[k].indexOf(f)<0) return;
+    const why=final?"":numProblem(k,f,line[f],line);
+    el.classList.toggle("badnum",!!why);
+    if(why){ el.title=why; el.setAttribute("aria-invalid","true"); } else if(el.hasAttribute("aria-invalid")){ el.title=""; el.removeAttribute("aria-invalid"); }
+  });
+}
+function numBanner(o,t){
+  const bad=isFinal(o)?[]:badNumbers(o);
+  return (bad.length?`<div class="authbox warn"><b>${bad.length} NUMBER${bad.length===1?"":"S"} TO FIX</b><div class="authline">${bad.map(b=>esc(b.desc+": "+b.why)).join("<br>")}</div><div class="authline">The total is not right until ${bad.length===1?"it is":"they are"} fixed.</div></div>`:"")+
+    (t.overDiscount?`<div class="authbox warn"><b>DISCOUNT IS TOO LARGE</b><div class="authline">It is ${money(t.overDiscount)} more than everything on the ticket. The total stops at $0.00, and it cannot be invoiced until the discount is lowered.</div></div>`:"");
+}
+
+/* ---- the Washington tire fee ----
+   $5 for every NEW replacement tire sold at retail since Jan 1 2026, $10 in
+   all for a studded one, not subject to sales tax; none on used or retreaded
+   tires (WA Dept. of Revenue). Offered, never added by itself. */
+function tireFeeFor(o){
+  let n=0, amount=0;
+  (o.parts||[]).forEach(x=>{
+    if(x.type!=="tire"||/\b(used|retread(ed)?|recap(ped)?)\b/i.test(x.desc||"")||partState(x)==="Returned"||partState(x)==="Cancelled") return;
+    const q=Math.max(0,Math.floor(readNum(x.qty).n)); if(!q||!(x.desc||x.partNo||x.price)) return;
+    n+=q; amount+=q*(/\bstudded\b/i.test(x.desc||"")?10:5);
+  });
+  return {n,amount};
+}
+function tireFeeChip(o){
+  if(isFinal(o)||isDead(o)) return "";
+  const f=tireFeeFor(o), has=(o.extras||[]).filter(x=>x.type==="fee"&&(x.tireFee||/tire fee/i.test(x.desc||"")));
+  if(!has.length) return f.n?`<button class="sm wo-chip" onclick="addTireFee()">+ WA tire fee: ${f.n} new tire${f.n===1?"":"s"}, ${money(f.amount)}</button>
+    <span class="muted" style="font-size:11.5px">$5 a new tire ($10 studded), no sales tax. Not on used or retreaded tires.</span>`:"";
+  const mine=has.find(x=>x.tireFee);
+  return mine&&mine.tireFee!==f.n+"x"+f.amount?`<button class="sm wo-chip" onclick="addTireFee()">Tires changed. Set the WA tire fee to ${money(f.amount)}</button>`:"";
+}
+function addTireFee(){
+  pullWO();
+  const f=tireFeeFor(cur), desc=`WA tire fee, ${f.n} new tire${f.n===1?"":"s"}`;
+  const mine=(cur.extras||[]).find(x=>x.tireFee);
+  if(mine&&!f.n) cur.extras=cur.extras.filter(x=>x!==mine);
+  else if(mine) Object.assign(mine,{desc,value:String(f.amount),tireFee:f.n+"x"+f.amount});
+  else cur.extras.push({id:uid("ln"),type:"fee",desc,mode:"amount",value:String(f.amount),base:"labor",taxable:false,tireFee:f.n+"x"+f.amount});
+  renderLines(); updateTotals(); woTouched();
+}
+
+/* ---------- optional work on the ticket ---------- */
+/* The same labor and parts as new lines: what was sold, never what was done.
+   No clock, no technician, no order, no finding. Hourly work is repriced at
+   today's rate; a menu price stays a menu price. */
+function copyLines(labor,parts){
+  const take=(l,keys)=>{ const n={id:uid("ln")}; keys.forEach(k=>{ if(l[k]!=null) n[k]=JSON.parse(JSON.stringify(l[k])); }); return n; };
+  const map={};
+  const L=(labor||[]).map(l=>{
+    const n=take(l,["type","desc","serviceId","bill","hours","billedHours","overlap","price","source","cls","verify","provenance","override","custNote"]);
+    n.type=n.type||"manual-labor"; n.bill=n.bill==="F"?"F":"H";
+    if(n.bill==="F"){ n.rate=0; n.rateSource="fixed"; } else { n.rate=shopRate(); n.rateSource="shop"; }
+    if(n.verify) n.verified=false;
+    if(l.id) map[l.id]=n.id;
+    return n;
+  });
+  const P=(parts||[]).map(p=>{
+    const n=take(p,["type","partId","desc","partNo","qty","unit","cost","markup","price","priceEdited","priceSource","taxable","vendor","vendorId","included","note","seedPart","source","intNote"]);
+    if(map[p.jobLine]) n.jobLine=map[p.jobLine];
+    if(map[p.jobLineId]) n.jobLineId=map[p.jobLineId];
+    if(p.included) n.procurement="Received";
+    if(p.core&&p.core.required) n.core={required:true,charge:p.core.charge,status:"Core Due",expectedCredit:null,actualCredit:null,at:null};
+    return n;
+  });
+  return {labor:L,parts:P};
+}
+function optById(id){ return (cur&&cur.options||[]).find(x=>x.id===id); }
+function optState(p){ return p.state||"Offered"; }
+function optionsPanel(o){
+  const final=isFinal(o), list=o.options||[];
+  const inp=(p,k,i,f,v,ph,num)=>`<input data-oid="${esc(p.id)}" ${k?`data-ok="${k}" data-oi="${i}"`:""} data-of="${f}" value="${esc(v==null?"":v)}" placeholder="${ph}" ${num?'inputmode="decimal"':""} aria-label="${ph}">`;
+  const card=p=>{
+    const st=optState(p), open=st==="Offered"&&!final;
+    if(!open) return `<div class="wo-optcard done" data-lid="${esc(p.id)}"><b>${esc(p.title||"Optional work")}</b> <span class="badge ${st==="Accepted"?"b-vehicle":"b-manual"}">${esc(st.toUpperCase())}</span>
+      <span class="muted">${p.total!=null?money(p.total):st==="Offered"?money(optionTotal(o,p)):""}${p.decidedAt?" · "+esc(String(p.decidedAt).slice(0,10)):""}${p.by?" · "+esc(p.by):""}</span>
+      ${st==="Declined"&&!final?`<button class="sm" onclick="offerAgain('${p.id}')">Offer it again</button>`:""}</div>`;
+    return `<div class="wo-optcard" data-lid="${esc(p.id)}">
+      <div class="wo-optrow head">${inp(p,"",0,"title",p.title,"What you are offering, e.g. Rear brakes while it is in")}<b class="right" data-optprice="${esc(p.id)}">+ ${money(optionTotal(o,p))}</b></div>
+      ${inp(p,"",0,"note",p.note,"Why, in the customer's words (prints on the estimate)")}
+      ${p.labor.map((l,i)=>`<div class="wo-optrow labor" data-lid="${esc(l.id||"")}">${inp(p,"labor",i,"desc",l.desc,"Labor")}
+        ${l.bill==="F"?`<span class="muted">menu price</span>${inp(p,"labor",i,"price",l.price,"Price",1)}`:`${inp(p,"labor",i,l.billedHours!=null?"billedHours":"hours",l.billedHours!=null?l.billedHours:l.hours,"Hours",1)}<span class="muted">× ${money(effRate(l,o))}/hr</span>`}
+        <button class="x" aria-label="Remove line" onclick="delOptLine('${p.id}','labor',${i})">✕</button></div>`).join("")}
+      ${p.parts.map((x,i)=>`<div class="wo-optrow parts" data-lid="${esc(x.id||"")}">${inp(p,"parts",i,"desc",x.desc,"Part")}${inp(p,"parts",i,"qty",x.qty,"Qty",1)}${inp(p,"parts",i,"cost",x.cost,"Cost",1)}${inp(p,"parts",i,"price",x.price,x.included?"Included":"Price",1)}
+        <button class="x" aria-label="Remove line" onclick="delOptLine('${p.id}','parts',${i})">✕</button></div>`).join("")}
+      <div class="wo-optbtns"><button class="sm" onclick="openJobs('${p.id}')">+ Job from catalog</button><button class="sm" onclick="addOptLine('${p.id}','labor')">+ Labor</button><button class="sm" onclick="addOptLine('${p.id}','parts')">+ Part</button>
+        <span class="grow"></span><button class="sm" onclick="delOption('${p.id}')">Remove</button><button class="sm" onclick="declineOption('${p.id}')">Declined</button><button class="sm green" onclick="acceptOption('${p.id}')">Accepted</button></div></div>`;
+  };
+  return list.map(card).join("")+(final?(list.length?"":`<div class="muted wo-hint">None offered.</div>`)
+    :`<div class="wo-optbtns"><button class="sm" onclick="addOption()">+ Optional work</button>${list.length?"":`<span class="muted wo-hint">Offer extra work with its own price. It is not in the total until the customer says yes.</span>`}</div>`);
+}
+function drawOptions(){
+  const w=$("#optWrap"); if(!w||!cur) return;
+  const spot=woSpot();
+  w.innerHTML=optionsPanel(cur);
+  w.querySelectorAll("[data-of]").forEach(el=>el.oninput=()=>{
+    const p=optById(el.dataset.oid); if(!p) return;
+    const k=el.dataset.ok, f=el.dataset.of, t=k?p[k][+el.dataset.oi]:p; if(!t) return;
+    t[f]=k&&NUM_FIELDS[k].indexOf(f)>=0?plainNum(el.value):el.value;
+    if(k==="parts"&&f==="price") t.priceEdited=true;
+    if(k==="parts"&&f==="cost"&&!t.priceEdited){ t.price=suggestedPrice(t.cost,t.markup!=null&&t.markup!==""?t.markup:db.settings.partsMarkup); const pf=el.parentElement.querySelector('[data-of="price"]'); if(pf) pf.value=t.price; }
+    optPrices(); markBadNumbers();
+  });
+  markBadNumbers(); woReturn(spot);
+}
+function optPrices(){ document.querySelectorAll("[data-optprice]").forEach(b=>{ const p=optById(b.dataset.optprice); if(p) b.textContent="+ "+money(optionTotal(cur,p)); }); }
+function newOption(title,labor,parts){ const p={id:uid("opt"),title:title||"",note:"",labor:labor||[],parts:parts||[],state:"Offered",at:new Date().toISOString()}; (cur.options=cur.options||[]).push(p); return p; }
+function addOption(){ pullWO(); if(isFinal(cur)) return; const p=newOption(); drawOptions(); woTouched(); woFocusLine(p.id,"title"); }
+function addOptLine(id,k){
+  const p=optById(id); if(!p) return;
+  const l=k==="labor"?{id:uid("ln"),type:"manual-labor",desc:"",hours:"",rate:shopRate(),bill:"H",rateSource:"shop",source:SRC_MANUAL}
+    :{id:uid("ln"),type:"part",desc:"",qty:"1",cost:"",markup:db.settings.partsMarkup,price:""};
+  p[k].push(l); drawOptions(); woTouched(); woFocusLine(l.id);
+}
+function delOptLine(id,k,i){ const p=optById(id); if(!p) return; p[k].splice(i,1); drawOptions(); woTouched(); }
+function delOption(id){
+  const o=cur, i=(o.options||[]).findIndex(x=>x.id===id); if(i<0) return;
+  const p=o.options.splice(i,1)[0]; drawOptions(); woTouched();
+  toast("Optional work removed.",{action:"Undo",onAction:()=>{ if(cur===o){ o.options.splice(i,0,p); drawOptions(); woTouched(); } }});
+}
+/* A line already on the ticket becomes an offer. Work that has started, or a
+   part that is on order, is past being optional. */
+function moveToOption(k,i){
+  pullWO();
+  const l=cur[k][i]; if(!l||isFinal(cur)) return;
+  const busy=p=>["Needed","Quote Requested"].indexOf(partState(p))<0&&!p.included&&!(p.partId&&partState(p)==="Received")||p.poId;
+  if(k==="labor"&&(l.startedAt||jobState(l)!=="Not Started"||(db.timeSessions||[]).some(s=>s.lineId===l.id))){ alert("This job has already been started, so it cannot become optional."); return; }
+  if(k==="parts"&&busy(l)){ alert("This part is already ordered or fitted, so it cannot become optional."); return; }
+  const own=k==="labor"?cur.parts.filter(p=>(p.jobLine===l.id||p.jobLineId===l.id)&&!busy(p)):[];
+  cur[k].splice(i,1); cur.parts=cur.parts.filter(p=>own.indexOf(p)<0);
+  newOption(l.desc,k==="labor"?[l]:[],k==="labor"?own:[l]);
+  renderLines(); updateTotals(); drawOptions(); woTouched();
+  toast("Moved to optional work"+(own.length?" with its "+own.length+" part"+(own.length===1?"":"s"):"")+".");
+}
+async function acceptOption(id){
+  pullWO();
+  const o=cur, p=optById(id); if(!p||isFinal(o)||optState(p)!=="Offered") return;
+  if(!p.labor.length&&!p.parts.length){ alert("There is nothing in this option yet. Add its labor or parts first."); return; }
+  const bad=badNumbers({labor:p.labor,parts:p.parts}); if(bad.length){ alert(bad[0].desc+": "+bad[0].why+"."); return; }
+  if(woNeedCustomer()) return;
+  const extra=optionTotal(o,p), name=p.title||(p.labor[0]||p.parts[0]).desc||"Optional work";
+  /* Once a customer has approved an amount, more work needs its own yes. */
+  let ok=null;
+  if(["Approved","Partially Approved"].indexOf(o.auth.state)>=0){
+    ok=await askForm({title:"Accept: "+name,intro:`This adds ${money(extra)} to a ticket the customer has already approved.`,ok:"Accept",fields:[
+      {key:"who",label:"Who said yes?",value:custName(o.customerId),required:true},
+      {key:"method",label:"How?",type:"pick",options:AUTH_METHODS,value:"Phone"},
+      {key:"rec",label:`Record it as approval for the extra ${money(extra)}`,type:"checkbox",value:true}]});
+    if(!ok||cur!==o||optState(p)!=="Offered") return;
+  }
+  p.labor.concat(p.parts).forEach(l=>{ l.optionId=p.id; });
+  o.labor=o.labor.filter(l=>l.desc||l.hours||l.price||l.serviceId).concat(p.labor);
+  o.parts=o.parts.filter(x=>x.desc||x.partNo||x.price||x.cost).concat(p.parts);
+  p.labor=[]; p.parts=[]; p.state="Accepted"; p.total=extra; p.decidedAt=new Date().toISOString(); p.by=ok?ok.who:"";
+  const st=canonStatus(o.status);
+  o.history.push({at:p.decidedAt,from:st,to:st,note:`optional work accepted: ${name}, ${money(extra)}`});
+  if(ok&&ok.rec) recordAuthorization(o,"Approved",ok.who,ok.method,extra,"Optional work: "+name);
+  woStore(); drawWO();
+  toast(`${name} is on the ticket, ${money(extra)}.`);
+}
+/* A no is kept, and kept against the car, so it comes up at the next visit the
+   same way as anything else the customer turned down. */
+function declineOption(id){
+  pullWO();
+  const o=cur, p=optById(id); if(!p||isFinal(o)||optState(p)!=="Offered") return;
+  if(woNeedCustomer()) return;
+  const at=new Date().toISOString(), name=p.title||((p.labor[0]||p.parts[0]||{}).desc)||"Optional work";
+  p.total=optionTotal(o,p); p.state="Declined"; p.decidedAt=at;
+  if(o.vehicleId){
+    const w=Object.assign({},o,{labor:o.labor.concat(p.labor),parts:o.parts.concat(p.parts)});
+    p.recId=addRecommendation({vehicleId:o.vehicleId,orderId:o.id,severity:"Monitor",desc:name,reason:p.note||"",amount:cents(orderTotals(w).subtotal-orderTotals(o).subtotal),
+      mileage:o.mileageIn||"",status:"Declined",decidedAt:at,decidedBy:db.settings.lastTech||"",optionId:p.id,lines:JSON.parse(JSON.stringify({labor:p.labor,parts:p.parts}))}).id;
+  }
+  const st=canonStatus(o.status);
+  o.history.push({at,from:st,to:st,note:"optional work declined: "+name});
+  woStore(); drawWO();
+  toast(o.vehicleId?"Declined. It will come up again at this vehicle's next visit.":"Declined and kept on this ticket. Pick a vehicle for it to come up next visit.");
+}
+function offerAgain(id){
+  pullWO(); const p=optById(id); if(!p||isFinal(cur)) return;
+  if(p.recId) delete db.recommendations[p.recId];
+  delete p.recId; delete p.decidedAt; delete p.total; p.state="Offered";
+  woStore(); drawWO();
+}
+
+/* ---------- the same work again ----------
+   A new estimate with this ticket's labor, parts and fees, for the same customer
+   and vehicle. Nothing that happened on the old one comes along. */
+function dupTicket(id){
+  const go2=()=>{
+    const s=db.orders[id]; if(!s) return;
+    const src=shapeOrder(JSON.parse(JSON.stringify(s)));
+    editOrder(null,{customerId:src.customerId,vehicleId:src.vehicleId});
+    const c=copyLines(src.labor,src.parts);
+    cur.labor=c.labor; cur.parts=c.parts;
+    cur.extras=src.extras.map(x=>{ const n=JSON.parse(JSON.stringify(x)); n.id=uid("ln"); return n; });
+    cur.complaint=src.complaint||""; cur.copiedFrom=ticketNo(src);
+    normNumbers(cur); drawWO(); woDraftKeep(); $("#woOverlay").scrollTop=0;
+    toast(`Copied from ${ticketNo(src)}. Hourly labor is at today's rate, ${money(shopRate())}. Save to keep it.`,{ms:6000});
+  };
+  if(cur) askCloseWO(go2); else go2();
+}
+
+/* ---------- not deleted, cancelled ---------- */
+/* A ticket that has a number in the customer's hands or money against it is a
+   record. It can be cancelled, with a reason; it cannot disappear. */
+function mustKeep(o){ return !!(o&&(o.invoiceNo||(o.payments||[]).length||(o.voidedPayments||[]).length)); }
+async function delOrder(id){
+  const o=db.orders[id]; if(!o) return;
+  if(mustKeep(o)||(cur&&cur.id===id&&mustKeep(cur))) return cancelTicket(id);
+  const did=[(db.timeSessions||[]).some(s=>s.orderId===id)?"clock time":"",inspectionFor(o)?"an inspection":"",(o.parts||[]).some(p=>p.poId||partState(p)==="Installed")?"parts ordered or fitted":""].filter(Boolean);
+  if(did.length&&!await askConfirm("Delete "+ticketNo(o)+"?","This ticket has "+did.join(", ")+". To keep that on record, set the status to Cancelled instead.","Delete it",true)) return;
+  if(db.orders[id]!==o) return;
+  delete db.orders[id]; save(); if(cur&&cur.id===id) closeWO(); render();
+  toast("Deleted "+ticketNo(o)+".",{action:"Undo",onAction:()=>{ db.orders[id]=o; save(); render(); toast("Restored "+ticketNo(o)+"."); }});
+}
+async function cancelTicket(id){
+  if(!cur||cur.id!==id) return;
+  woFlush();
+  const o=cur, t=orderTotals(o);
+  const v=await askForm({title:"Cancel "+ticketNo(o),intro:`${o.invoiceNo?"It has an invoice number":"It has money recorded on it"}, so it stays in the book marked Cancelled instead of being deleted.${t.paid>0.004?" "+money(t.paid)+" has been taken on it; record a refund if you give that back.":""}`,
+    ok:"Cancel the ticket",cancel:"Leave it as it is",danger:true,fields:[{key:"reason",label:"Reason",required:true},{key:"by",label:"Who is cancelling it?",value:db.settings.lastTech||"",list:"techlist"}]});
+  if(!v||cur!==o) return;
+  const from=canonStatus(o.status);
+  setStatus(o,"Cancelled",v.reason);
+  o.cancelled={at:new Date().toISOString(),by:v.by,reason:v.reason};
+  audit("ticket-cancelled",ticketNo(o),from,"Cancelled",v.by,v.reason);
+  woStore(); drawWO(); toast(ticketNo(o)+" is cancelled.");
+}
+function woHistory(o){
+  const rows=(o.history||[]).map(h=>({at:h.at,text:(h.from===h.to?h.note||h.to:h.from+" → "+h.to+(h.note?": "+h.note:""))}))
+    .concat((o.voidedPayments||[]).map(p=>({at:p.removedAt,text:`payment of ${money(p.amount)} (${p.method}) removed${p.removedBy?" by "+p.removedBy:""}: ${p.reason}`})))
+    .sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+  return rows.length||o.copiedFrom?`<details class="wo-hist"><summary>Ticket history (${rows.length})</summary>${rows.map(r=>`<div class="authline">${esc(String(r.at).slice(0,16).replace("T"," "))} — ${esc(r.text)}</div>`).join("")}${o.copiedFrom?`<div class="authline">Copied from ${esc(o.copiedFrom)}</div>`:""}</details>`:"";
+}
 
 /* ---------- print invoice / estimate ---------- */
 function printDoc(kind){
@@ -13745,10 +14564,11 @@ function auditCard(){
    The whole point of the VIN is this screen: the vehicle is known, so the
    catalog arrives already sorted by how well each job fits THIS car, and the
    writer types what the customer actually said. */
-let jobQuery="", jobTab="Recommended";
-function openJobs(){ pullWO(); jobQuery=""; jobTab="Recommended"; drawJobs(); $("#jobOverlay").classList.add("on");
+let jobQuery="", jobTab="Recommended", jobOption=null;
+/* With an option's id the job goes on that option instead of the ticket. */
+function openJobs(optId){ pullWO(); jobOption=optId||null; jobQuery=""; jobTab="Recommended"; drawJobs(); $("#jobOverlay").classList.add("on");
   setTimeout(()=>{const q=$("#jobSearch"); if(q) q.focus();},30); }
-function closeJobs(){ $("#jobOverlay").classList.remove("on"); }
+function closeJobs(){ $("#jobOverlay").classList.remove("on"); jobOption=null; }
 function setJobTab(t){ jobTab=t; drawJobs(); setTimeout(()=>{const q=$("#jobSearch"); if(q){q.focus(); q.setSelectionRange(q.value.length,q.value.length);} },10); }
 function currentProfile(){ return vehicleProfile(db.vehicles[cur&&cur.vehicleId]); }
 function drawJobs(){
@@ -13758,13 +14578,13 @@ function drawJobs(){
   const head=p?`<span class="badge b-vehicle">${SRC_VEHICLE}</span> <b>${esc([p.year,p.make,p.model,p.series].filter(Boolean).join(" "))}</b>`
               :`<span class="muted">No vehicle selected — showing the catalog unfiltered. Pick a vehicle for jobs matched to it.</span>`;
   $("#jobSheet").innerHTML=`
-  <div class="sheet-head"><h2>Add a job</h2><div class="grow"></div><button onclick="closeJobs()">Close</button></div>
+  <div class="sheet-head"><h2>${jobOption?"Add a job to the optional work":"Add a job"}</h2><div class="grow"></div><button onclick="closeJobs()">Close</button></div>
   <div style="margin-bottom:4px">${head}</div>
   <input id="jobSearch" value="${esc(jobQuery)}" placeholder="Search — oil change, LOF, brakes, plugs, rod bearings, MENU-TIRE-001…" autocomplete="off">
   <div class="tabs">${tabs.map(t=>`<button class="${t===jobTab?"on":""}" onclick="setJobTab('${t.replace(/'/g,"")}')">${esc(t)}</button>`).join("")}</div>
   <div class="linerow" style="font-size:11px;color:var(--muted)"><div>Service</div><div>Hours</div><div>Price</div><div class="right">Add</div></div>
   <div style="max-height:52vh;overflow:auto;border:1px solid var(--line);border-radius:8px">
-    ${res.length?res.map(r=>jobRowHtml(r)).join(""):`<div class="empty">Nothing in the catalog matches that${p?" for this vehicle":""}.</div>`}
+    ${res.length?res.map(r=>jobRowHtml(r)).join(""):`<div class="empty">Nothing in the catalog matches that${p?" for this vehicle":""}.${jobQuery.trim()?`<br><button class="sm" style="margin-top:8px" onclick="addTypedJob()">Add “${esc(jobQuery.trim())}” as your own line</button>`:""}</div>`}
   </div>
   <div class="muted" style="font-size:11.5px;margin-top:10px">
     ${res.length} of ${SEED.length} catalog jobs${p?" match this vehicle":""}. Times and menu prices are this shop own curated catalog —
@@ -13772,6 +14592,14 @@ function drawJobs(){
   </div>`;
   const q=$("#jobSearch");
   q.oninput=()=>{ jobQuery=q.value; const at=q.selectionStart; drawJobs(); const n=$("#jobSearch"); n.focus(); n.setSelectionRange(at,at); };
+  q.onkeydown=e=>{ if(e.key!=="Enter") return; e.preventDefault(); if(!jobQuery.trim()) return; if(res.length) addJob(res[0].row.id); else addTypedJob(); };
+}
+function addTypedJob(){
+  const desc=jobQuery.trim(), l={id:uid("ln"),type:"manual-labor",desc,hours:"",rate:shopRate(),bill:"H",rateSource:"shop",source:SRC_MANUAL};
+  const opt=jobOption&&optById(jobOption);
+  if(opt){ opt.labor.push(l); if(!opt.title) opt.title=desc; closeJobs(); drawOptions(); }
+  else { cur.labor.push(l); closeJobs(); renderLines(); updateTotals(); }
+  woTouched(); woFocusLine(l.id,"hours");
 }
 function jobRowHtml(r){
   const row=r.row, e=effectiveSeed(row), fixed=isFixed(row);
@@ -13813,10 +14641,15 @@ function addJob(serviceId){
                 notes:row.note, confidence:row.conf, reference:row.src, fetchedAt:new Date().toISOString()}
   };
   if(e.override) line.override={who:e.override.who, reason:e.override.reason, at:e.override.at, scope:"catalog"};
+  const opt=jobOption&&cur&&optById(jobOption);
+  if(opt){
+    opt.labor.push(line); addJobParts(opt,line,serviceId); if(!opt.title) opt.title=row.svc;
+    closeJobs(); drawOptions(); woTouched(); return;
+  }
   cur.labor=(cur.labor||[]).filter(l=>l.desc||l.hours||l.price||l.serviceId);
   cur.labor.push(line);
   addJobParts(cur, line, serviceId);
-  renderLines(); updateTotals(); closeJobs();
+  renderLines(); updateTotals(); closeJobs(); woTouched();
 }
 function addJobParts(o, line, serviceId){
   const rows = jobPartsFor(serviceId);
@@ -13835,22 +14668,29 @@ function addJobParts(o, line, serviceId){
 /* Overriding a catalog number is allowed and expected — the catalog is a
    starting point, not a court order. It just may not happen anonymously. */
 async function overrideLine(i){
-  let l=cur.labor[i]; if(!l) return;
-  const oid=cur.id, lid=l.id;
+  pullWO();
+  const l=cur.labor[i]; if(!l) return;
   const fixed=l.bill==="F";
   const cur_v=fixed?l.price:lineHours(l);
-  const raw=prompt(fixed?"Menu price for this job ($):":"Billed hours for this job:", String(cur_v));
-  if(raw==null) return;
-  const n=Number(raw);
-  if(!isFinite(n)||n<0){ alert("That is not a number."); return; }
-  const auth=await requireAuthorization(fixed?"change this menu price":"change this labor time");
-  if(!auth.ok||!cur||cur.id!==oid) return;
-  if(!(l=cur.labor.find(x=>x.id===lid))) return;       /* the line as it is now, not as it was before the form */
+  const o=cur, s=db.settings, why=s.requireOverrideReason;
+  const f=[{key:"n",label:fixed?"Menu price for this job":"Billed hours for this job",type:fixed?"money":"number",value:cur_v,required:true}];
+  if(why){
+    if(s.managerPin) f.push({key:"pin",label:"Manager PIN",required:true});
+    f.push({key:"who",label:"Who is authorizing this?",value:s.lastTech||"",list:"techlist",required:true},{key:"reason",label:"Reason (kept with the record)",required:true});
+  }
+  const pr=askForm({title:"Override: "+(l.desc||l.serviceId),intro:`It is ${fixed?money(cur_v):cur_v+" hr"} now.`,ok:"Override",fields:f,
+    validate:v=>v.n<0?"It cannot be negative.":v.pin!=null&&String(v.pin)!==String(s.managerPin)?"That PIN does not match. Nothing was changed.":""});
+  const pin=document.getElementById("af_pin"); if(pin) pin.type="password";
+  const v=await pr;
+  if(!v||cur!==o||o.labor.indexOf(l)<0) return;
+  const n=v.n, auth={who:why?v.who:(s.lastTech||"shop"),reason:v.reason||""};
+  if(why) s.lastTech=v.who;
   if(fixed){ l.price=n; } else { l.billedHours=n; l.overlap=+(n-(Number(l.hours)||0)).toFixed(2); }
   l.source=SRC_OVERRIDE;
   l.override={who:auth.who, reason:auth.reason, at:new Date().toISOString(), scope:"line", from:cur_v, to:n};
   audit("labor-override", (cur.invoiceNo?"#"+cur.invoiceNo+" ":"")+(l.serviceId||l.desc), cur_v, n, auth.who, auth.reason);
-  save(); renderLines(); updateTotals();
+  if(!woStore()) save();
+  renderLines(); updateTotals();
 }
 function clearLineOverride(i){
   const l=cur.labor[i]; if(!l||!l.serviceId) return;
@@ -13858,11 +14698,11 @@ function clearLineOverride(i){
   const e=effectiveSeed(row);
   if(l.bill==="F") l.price=e.price; else { l.billedHours=e.hours; l.overlap=0; }
   l.source=e.source; delete l.override;
-  renderLines(); updateTotals();
+  renderLines(); updateTotals(); woTouched();
 }
 
 /* close overlays on backdrop click */
-$("#woOverlay").addEventListener("mousedown",e=>{if(e.target===$("#woOverlay"))closeWO();});
+$("#woOverlay").addEventListener("mousedown",e=>{if(e.target===$("#woOverlay"))askCloseWO();});
 $("#recOverlay").addEventListener("mousedown",e=>{if(e.target===$("#recOverlay"))closeRec();});
 $("#jobOverlay").addEventListener("mousedown",e=>{if(e.target===$("#jobOverlay"))closeJobs();});
 
@@ -13882,7 +14722,7 @@ async function boot(){
      indicator that lies is worse than none, because it is exactly what a shop
      owner glances at before closing the lid. */
   if(storageLocked){ markSaveState("blocked"); showStorageAlarm(); }
-  else markSaveState("saved");
+  else { markSaveState("saved"); woDraftOffer(); }
   drawNotices();
   /* once the first screen is up; then every half hour, for a program left open overnight */
   if(DESKTOP && !PHONE){ setTimeout(secondCopyTick, 15000); setInterval(secondCopyTick, 30 * 60000); }
