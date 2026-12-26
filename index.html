@@ -5937,7 +5937,8 @@ function staleBanner(){
 
 /* ---------- the shop floor screen ---------- */
 let floorTab = "board", queueTech = "", prodFrom = "", prodTo = "";
-function renderBoard(){
+function renderBoard(){ return drawing(drawBoard); }
+function drawBoard(){
   const tabs = [["board","Board"],["bays","Bays"],["dispatch","Dispatch"],["queue","Tech queue"],["production","Production"]];
   let body = "";
   if (floorTab === "bays") body = baysTab();
@@ -11383,9 +11384,10 @@ function customerMoney(orders){
   ["billed","owes","estTotal"].forEach(k => { out[k] = r2(out[k]); });
   return out;
 }
+const SHORT_DATE = new Intl.DateTimeFormat(undefined, {month:"short", day:"numeric", year:"numeric"});
 function shortDate(iso){
   const d = new Date(String(iso || "") + "T12:00:00");
-  return isNaN(d) ? "—" : d.toLocaleDateString(undefined, {month:"short", day:"numeric", year:"numeric"});
+  return isNaN(d) ? "—" : SHORT_DATE.format(d);
 }
 
 /* ---------- appointments ---------- */
@@ -12380,18 +12382,29 @@ function vendorName(id){ const v = db.vendors[id]; return v ? v.name : ""; }
 
 /* ---------- stock ----------
    Committed is derived from live tickets every time it is asked for. */
-function partCommitted(partId){
-  let n = 0;
+function partCommitted(partId){ return ((drawOnce && (drawOnce.committed = drawOnce.committed || partsCommitted())) || partsCommitted(partId))[partId] || 0; }
+function partsCommitted(only){
+  const n = {};
   vals(db.orders).forEach(o => {
-    if (isDead(o) || canonStatus(o.status) === "Paid / Closed") return;
-    (o.parts || []).forEach(x => {
-      if (x.partId !== partId) return;
+    if (!(o.parts || []).length || isDead(o) || canonStatus(o.status) === "Paid / Closed") return;
+    o.parts.forEach(x => {
+      if (!x.partId || (only && x.partId !== only)) return;
       const st = partState(x);
       if (st === "Installed" || st === "Cancelled" || st === "Returned") return;
-      n += partStillOn(x);
+      n[x.partId] = (n[x.partId] || 0) + partStillOn(x);
     });
   });
-  return r2(n);
+  Object.keys(n).forEach(k => { n[k] = r2(n[k]); });
+  return n;
+}
+/* Drawing a screen asks the same question about hundreds of parts, and nothing
+   changes while it draws. So the answer is worked out once per drawing, and
+   thrown away before anybody can click again. */
+let drawOnce = null;
+function drawing(fn){
+  if (drawOnce) return fn();
+  drawOnce = {};
+  try { return fn(); } finally { drawOnce = null; }
 }
 /* How many of a line are still on the job after any that went back. */
 function partStillOn(x){ return Math.max(0, r2((Number(x.qty) || 0) - (Number(x.returnedQty) || 0))); }
@@ -12744,7 +12757,8 @@ function searchPOs(q){
    convenience, not security: there are no logins in this program and it does
    not pretend there are. */
 let partsTab = "dash", partsQ = "", poId = null, vendorId = null;
-function renderParts(){
+function renderParts(){ return drawing(drawParts); }
+function drawParts(){
   const tabs = [["dash","Overview"],["order","To order"],["catalog","Catalog"],["pos","Purchase Orders"],["count","Count"],["vendors","Vendors"],["moves","Movements"]];
   const toOrder = orderNeeds().length;
   $("#app").innerHTML = `
@@ -13541,7 +13555,8 @@ function goNow(v){view=v;if(typeof syncPresence==="function"&&v!=="insp")syncPre
 $("#newWO").onclick=()=>editOrder(null);
 $("#brandTop").onclick=()=>go("dash");
 
-function render(){
+function render(){ return drawing(renderView); }
+function renderView(){
   const wr=document.querySelector(".wrap"); if(wr) wr.classList.toggle("wide",view==="board");
   let dl=document.getElementById("techlistGlobal");
   if(!dl){ dl=document.createElement("div"); dl.id="techlistGlobal"; document.body.appendChild(dl); }
@@ -14150,18 +14165,21 @@ function renderReports(){
 function repPeriod(p){ if(p==="custom"&&rep.period!=="custom"){ const R=repRange(); rep.from=R.from; rep.to=R.to; } rep.period=p; rep.show={}; renderReports(); }
 
 /* ---------- customers ---------- */
-let custFilter="", custArchived=false;
+let custFilter="", custArchived=false, custShow=200, vehShow=200;
+/* A long list is drawn a piece at a time; searching always looks at all of it. */
+function listMore(n,shown,more){ return n>shown?`<div class="ordmorebar"><span class="muted">Showing ${shown} of ${n}. Search looks at all of them.</span><button class="ordmore" onclick="${more}">Show more</button></div>`:""; }
 function renderCustomers(){const cs=vals(db.customers).sort(byLabel);const f=custFilter.toLowerCase().trim();
   const match=cs.filter(c=>!f||f.split(/\s+/).every(w=>(customerLabel(c)+" "+(c.name||"")+" "+(c.phone||"")+" "+(c.phone2||"")+" "+(c.email||"")+" "+(c.company||"")+" "+(c.city||"")).toLowerCase().includes(w))
     ||(digits(f).length>=3&&[digits(c.phone),digits(c.phone2)].some(x=>x&&x.indexOf(digits(f))>=0)));
   const list=match.filter(c=>custArchived||!c.archived), hidden=match.length-list.length, archived=cs.filter(c=>c.archived).length;
   const byCust={}; vals(db.orders).forEach(o=>{(byCust[o.customerId]=byCust[o.customerId]||[]).push(o);});
+  const cars={}; vals(db.vehicles).forEach(v=>{cars[v.customerId]=(cars[v.customerId]||0)+1;});
   $("#app").innerHTML=`<div class="card"><div class="toolbar"><h2 style="margin:0">Customers</h2><span class="muted">${cs.length-archived}</span><input class="search" id="cf" placeholder="Name, phone or email" value="${esc(custFilter)}">${archived?`<label class="fr-check"><input type="checkbox" ${custArchived?"checked":""} onchange="custArchived=this.checked;renderCustomers()"> Show archived (${archived})</label>`:""}<div class="grow"></div><button class="primary" onclick="editCustomer(null)">+ Add Customer</button></div>
   ${list.length?`<table><thead><tr><th>Name</th><th>Phone</th><th>Email</th><th>Vehicles</th><th>Last visit</th><th class="right">Owes</th><th></th></tr></thead><tbody>
-  ${list.map(c=>{const m=customerMoney(byCust[c.id]||[]);return `<tr class="clk ${c.archived?"fr-arch":""}" onclick="openCustomer('${c.id}')"><td><b>${esc(customerLabel(c))}</b>${isBusiness(c)?` <span class="badge b-vehicle">BUSINESS</span>`:""}${c.archived?`<span class="fr-tag">archived</span>`:""}</td><td class="fr-acts">${esc(c.phone||"")}</td><td>${esc(c.email||"")}</td><td>${vehiclesOf(c.id).length}</td><td class="fr-acts">${m.last?esc(shortDate(m.last)):""}</td><td class="right">${m.owes?`<b>${money(m.owes)}</b>`:""}</td><td class="right fr-acts">${c.archived?`<button class="sm" onclick="event.stopPropagation();setArchived('customers','${c.id}',false)">Restore</button>`:`<button class="sm" onclick="event.stopPropagation();newAppointmentFor('${c.id}')">Book</button><button class="sm" onclick="event.stopPropagation();editCustomer('${c.id}')">Edit</button>`}</td></tr>`;}).join("")}
-  </tbody></table>`:`<div class="empty">${f?"Nobody matches that.":cs.length?"Everyone is archived.":"No customers yet. Add the first one, then their car."}</div>`}
+  ${list.slice(0,custShow).map(c=>{const m=customerMoney(byCust[c.id]||[]);return `<tr class="clk ${c.archived?"fr-arch":""}" onclick="openCustomer('${c.id}')"><td><b>${esc(customerLabel(c))}</b>${isBusiness(c)?` <span class="badge b-vehicle">BUSINESS</span>`:""}${c.archived?`<span class="fr-tag">archived</span>`:""}</td><td class="fr-acts">${esc(c.phone||"")}</td><td>${esc(c.email||"")}</td><td>${cars[c.id]||0}</td><td class="fr-acts">${m.last?esc(shortDate(m.last)):""}</td><td class="right">${m.owes?`<b>${money(m.owes)}</b>`:""}</td><td class="right fr-acts">${c.archived?`<button class="sm" onclick="event.stopPropagation();setArchived('customers','${c.id}',false)">Restore</button>`:`<button class="sm" onclick="event.stopPropagation();newAppointmentFor('${c.id}')">Book</button><button class="sm" onclick="event.stopPropagation();editCustomer('${c.id}')">Edit</button>`}</td></tr>`;}).join("")}
+  </tbody></table>${listMore(list.length,custShow,"custShow+=400;renderCustomers()")}`:`<div class="empty">${f?"Nobody matches that.":cs.length?"Everyone is archived.":"No customers yet. Add the first one, then their car."}</div>`}
   ${hidden?`<p class="muted" style="margin:10px 0 0">${hidden} archived customer${hidden===1?"":"s"} ${f?"also match"+(hidden===1?"es":""):"not shown"}. <button class="sm" onclick="custArchived=true;renderCustomers()">Show</button></p>`:""}</div>`;
-  $("#cf").oninput=e=>{custFilter=e.target.value;const s=e.target.selectionStart;renderCustomers();const el=$("#cf");el.focus();el.setSelectionRange(s,s);};
+  $("#cf").oninput=e=>{custFilter=e.target.value;custShow=200;const s=e.target.selectionStart;renderCustomers();const el=$("#cf");el.focus();el.setSelectionRange(s,s);};
 }
 
 /* ---------- vehicles ---------- */
@@ -14171,10 +14189,10 @@ function renderVehicles(){const vs=vals(db.vehicles).sort((a,b)=>[a.make,a.model
   const list=match.filter(v=>vehArchived||!vehicleArchived(v)), hidden=match.length-list.length, archived=vs.filter(vehicleArchived).length;
   $("#app").innerHTML=`<div class="card"><div class="toolbar"><h2 style="margin:0">Vehicles</h2><span class="muted">${vs.length-archived}</span><input class="search" id="vf" placeholder="Make, owner, VIN or plate" value="${esc(vehFilter)}">${archived?`<label class="fr-check"><input type="checkbox" ${vehArchived?"checked":""} onchange="vehArchived=this.checked;renderVehicles()"> Show archived (${archived})</label>`:""}<div class="grow"></div><button class="primary" onclick="editVehicle(null)">+ Add Vehicle</button></div>
   ${list.length?`<table><thead><tr><th>Vehicle</th><th>Owner</th><th>VIN</th><th>Plate</th><th>Mileage</th><th></th></tr></thead><tbody>
-  ${list.map(v=>`<tr class="clk ${vehicleArchived(v)?"fr-arch":""}" onclick="openVehicle('${v.id}')"><td><b>${esc(vehLabel(v.id))}</b>${v.color?' · '+esc(v.color):''}${v.unit?` <span class="fr-tag">${esc(v.unit)}</span>`:""}${v.archived?`<span class="fr-tag">archived</span>`:vehicleArchived(v)?`<span class="fr-tag">owner archived</span>`:""}</td><td>${db.customers[v.customerId]?esc(custName(v.customerId)):`<span class="muted">no owner</span>`}</td><td class="muted">${esc(v.vin||"")}</td><td>${esc(v.plate||"")}</td><td>${esc(v.mileage||"")}</td><td class="right fr-acts">${v.archived?`<button class="sm" onclick="event.stopPropagation();setArchived('vehicles','${v.id}',false)">Restore</button>`:`<button class="sm" onclick="event.stopPropagation();newTicketFor('${v.id}')">New ticket</button>`}</td></tr>`).join("")}
-  </tbody></table>`:`<div class="empty">${f?"No vehicle matches that.":vs.length?"Every vehicle is archived.":"No vehicles yet. Add a customer first, then their car."}</div>`}
+  ${list.slice(0,vehShow).map(v=>`<tr class="clk ${vehicleArchived(v)?"fr-arch":""}" onclick="openVehicle('${v.id}')"><td><b>${esc(vehLabel(v.id))}</b>${v.color?' · '+esc(v.color):''}${v.unit?` <span class="fr-tag">${esc(v.unit)}</span>`:""}${v.archived?`<span class="fr-tag">archived</span>`:vehicleArchived(v)?`<span class="fr-tag">owner archived</span>`:""}</td><td>${db.customers[v.customerId]?esc(custName(v.customerId)):`<span class="muted">no owner</span>`}</td><td class="muted">${esc(v.vin||"")}</td><td>${esc(v.plate||"")}</td><td>${esc(v.mileage||"")}</td><td class="right fr-acts">${v.archived?`<button class="sm" onclick="event.stopPropagation();setArchived('vehicles','${v.id}',false)">Restore</button>`:`<button class="sm" onclick="event.stopPropagation();newTicketFor('${v.id}')">New ticket</button>`}</td></tr>`).join("")}
+  </tbody></table>${listMore(list.length,vehShow,"vehShow+=400;renderVehicles()")}`:`<div class="empty">${f?"No vehicle matches that.":vs.length?"Every vehicle is archived.":"No vehicles yet. Add a customer first, then their car."}</div>`}
   ${hidden?`<p class="muted" style="margin:10px 0 0">${hidden} archived vehicle${hidden===1?"":"s"} ${f?"also match"+(hidden===1?"es":""):"not shown"}. <button class="sm" onclick="vehArchived=true;renderVehicles()">Show</button></p>`:""}</div>`;
-  $("#vf").oninput=e=>{vehFilter=e.target.value;const s=e.target.selectionStart;renderVehicles();const el=$("#vf");el.focus();el.setSelectionRange(s,s);};
+  $("#vf").oninput=e=>{vehFilter=e.target.value;vehShow=200;const s=e.target.selectionStart;renderVehicles();const el=$("#vf");el.focus();el.setSelectionRange(s,s);};
 }
 function newTicketFor(vehicleId){const v=db.vehicles[vehicleId];if(v)editOrder(null,{customerId:v.customerId||"",vehicleId});}
 function openVehicle(id){detailVeh=id;go("vehDetail");}
