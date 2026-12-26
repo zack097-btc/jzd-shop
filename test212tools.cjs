@@ -11,8 +11,8 @@ const BOOK = { settings: { shopName: 'Werksform', addr: '1 Main St', laborRate: 
   const page = await browser.newPage({ viewport: { width: 1366, height: 768 }, timezoneId: 'America/Los_Angeles', acceptDownloads: true });
   page.on('pageerror', e => errs.push(e.message)); page.on('dialog', d => d.accept()); await page.clock.setFixedTime(new Date('2026-12-20T20:00:00Z'));
   await page.route('**/*', r => r.request().url().startsWith('http') ? r.abort() : r.continue());
-  await page.addInitScript(t => { if (!localStorage.getItem('jzd.shop.db')) localStorage.setItem('jzd.shop.db', t); }, JSON.stringify(BOOK));
-  await page.goto(APP); await page.waitForTimeout(300);
+  await page.goto(APP); await page.evaluate(t => localStorage.setItem('jzd.shop.db', t), JSON.stringify(BOOK)); await page.reload();   /* seeded like this, not by an init script: see test211sync */
+  await page.waitForTimeout(300);
   const ev = (f, a) => page.evaluate(f, a), wait = () => page.waitForTimeout(80), app = () => page.innerText('#app');
   const fill = async v => { for (const k of Object.keys(v)) { const el = page.locator('#af_' + k), tag = await el.evaluate(e => e.tagName); if (tag === 'SELECT') await el.selectOption(v[k]); else if (tag === 'DIV') await el.locator(`[data-v="${v[k]}"]`).click(); else await el.fill(String(v[k])); } };
   const form = async v => { await fill(v); await page.click('.askform .afok'); await wait(); };
@@ -95,7 +95,7 @@ const BOOK = { settings: { shopName: 'Werksform', addr: '1 Main St', laborRate: 
   check('deleting takes its photos, keeps the torque record, and can be undone', await ev(i => !db.tools[i] && !Object.keys(db.attachments).length && /^1\/2/.test(db.orders.o1.labor[0].torque[1].toolName), id));
   await page.click('.toast >> text=Undo'); await wait(); check('all of it back', await ev(i => !!db.tools[i] && Object.keys(db.attachments).length === 1, id));
   await page.setViewportSize({ width: 390, height: 800 }); r = await ev(i => { const w = []; go('tools'); w.push(document.querySelector('#app').scrollWidth); openTool(i); w.push(document.querySelector('#app').scrollWidth); return w; }, id); check('it fits a phone', r.every(x => x <= 390), r);
-  await page.waitForTimeout(300); await page.reload(); await page.waitForTimeout(300); check('and it is all in the saved book', await ev(i => db.tools[i].careLog.length === 3, id));
+  await page.waitForTimeout(300); await page.reload(); await page.waitForFunction(() => window.__booted); check('and it is all in the saved book', await ev(i => db.tools[i].careLog.length === 3, id));
   check('nothing threw', !errs.length, errs);
   await browser.close(); console.log(fails.length ? '\n' + fails.length + ' CHECK(S) FAILED' : '\nALL ' + n + ' TOOLS CHECKS PASSED'); process.exit(fails.length ? 1 : 0);
 })().catch(e => { console.error('stopped: ' + (e.stack || e)); process.exit(1); });

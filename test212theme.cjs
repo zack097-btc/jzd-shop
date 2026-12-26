@@ -22,6 +22,11 @@ const book = () => {
     recommendations: { r1: { id: 'r1', at: '2026-01-02T00:00:00Z', status: 'Declined', vehicleId: 'v1', orderId: 'o8', desc: 'Rear shocks', severity: 'Monitor', photos: [] } },
     catalog: { labor: { cl1: { id: 'cl1', desc: 'Brake job', hours: '2', rate: '125' } }, parts: {}, overrides: {}, disabled: {} }, audit: [{ at: fin.at, action: 'override', ref: 'X', from: '1', to: '2', who: 'Sam', reason: 'Rust' }]
   };
+  /* one of each new thing, late or overdue so the warning colours show */
+  db.projects = { b1: { id: 'b1', name: 'Engine rebuild', customerId: 'c1', vehicleId: 'v1', state: 'Active', budget: 100, arrived: day(-20), stages: [{ id: 's1', name: 'Strip down', state: 'Done' }, { id: 's2', name: 'Machine work', state: 'In progress', finish: day(-3) }, { id: 's3', name: 'Assembly', state: 'On hold' }], log: [{ id: 'e1', at: fin.at, day: day(-2), author: 'Sam', text: 'Apart.', visible: true }], decisions: [{ id: 'd1', question: 'New pump?', due: day(-1), askedAt: fin.at, state: 'Waiting' }] } };
+  db.tools = { t1: { id: 't1', name: 'Torque wrench', kind: 'Torque wrench', care: [{ id: 'k1', kind: 'Calibration', name: '', months: 12 }], careLog: [{ id: 'g1', careId: 'k1', what: 'Calibration', on: day(-500), by: 'Lab', at: fin.at }], moves: [] }, t2: { id: 't2', name: 'Jack', kind: 'Lift', out: true, outWhy: 'Leaks', care: [], careLog: [], moves: [] } };
+  db.carSetups = { s1: { id: 's1', kind: 'setup', vehicleId: 'v1', customerId: 'c1', date: day(-9), createdAt: fin.at, title: 'Street', units: { toe: 'deg', height: 'in', weight: 'lb', pressure: 'psi', clicks: 'hard', spring: 'lb/in' }, before: {}, after: { weight_LF: '870', weight_RF: '860', weight_LR: '800', weight_RR: '820' } } };
+  db.packages = { k1: { id: 'k1', name: 'Front brakes', labor: [{ id: 'kl', desc: 'Pads and rotors', hours: '2' }], parts: [], createdAt: fin.at } };
   STATES.forEach((st, i) => { const id = 'o' + (i + 1), done = i === 6 || i === 7;
     db.orders[id] = { id, customerId: i % 2 ? 'c2' : 'c1', vehicleId: i % 2 ? 'v2' : 'v1', date: day(-45 + i), status: st, estimateNo: 200 + i, roNo: 100 + i, complaint: 'Squeal from the front', mileageIn: '81000', promised: day(-1), priority: i === 3 ? 'Urgent' : i === 4 ? 'High' : 'Normal', bay: i === 3 ? 'Bay 1' : '',
       labor: [{ id: 'l' + i, type: 'manual-labor', desc: 'Front brakes', hours: '2', billedHours: 2, rate: 125, bill: 'H', rateSource: 'manual', source: 'MANUAL', tech: 'Sam' }],
@@ -44,6 +49,8 @@ const MORE = [
   ['job picker', () => { editOrder('o1'); openJobs(); }], ['customer form', () => editCustomer('c1')], ['vehicle form', () => editVehicle('v1')], ['part form', () => editPart('p1')], ['vendor form', () => editVendor('n1')],
   ['quality check', () => openQC('o4', 'l3')], ['road test', () => openRoadTest('o4', 'Post-Repair')], ['torque', () => openTorque('o4', 'l3')], ['measurement', () => openMeasurement('o4')], ['trouble code', () => openDTC('o4')], ['times', () => openTimes('o4', 'l3')],
   ['find anything', () => { openQuick(); }], ['shortcuts', () => showShortcuts()], ['a question', () => { askConfirm('Close without saving?', 'What you typed has not been saved.', 'Close', true); }], ['move a car', () => { quickFloor('o4'); }],
+  ['a build', () => openBuild('b1')], ['a tool', () => openTool('t1')], ['scorecard', () => openReports('score', 'quarter')], ['packages', () => { go('services'); [...document.querySelectorAll('#app button')].find(b => /^Packages/.test(b.textContent)).click(); }],
+  ['build form', () => { go('builds'); buildForm('v1'); }], ['tool form', () => { go('tools'); editTool('t1'); }], ['tire quote', () => csQuote({ vehicleId: 'v1' })], ['car sheet form', () => csEditCar('v1')], ['setup sheet', () => csSetup('v1', 's1')], ['tire math', () => csFit('v1')],
   ['messages', () => { toast('Saved.', { action: 'Undo', onAction(){} }); toast('Careful.', { kind: 'warn' }); toast('Stopped.', { kind: 'bad' }); }],
   ['data alarm', () => { storageLocked = 'test'; showStorageAlarm(); storageLocked = ''; }]
 ];

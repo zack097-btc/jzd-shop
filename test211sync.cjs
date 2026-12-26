@@ -57,9 +57,12 @@ const STUB = book => {
     p.net = []; await p.route('**/*', r => { const u = r.request().url(); if (/^https?:/.test(u)){ p.net.push(u); return r.abort(); } return r.continue(); });
     const text = typeof book === 'string' ? book : JSON.stringify(book);
     if (desktop) await p.addInitScript(STUB, text);
-    else await p.addInitScript(t => { if (!sessionStorage.x){ sessionStorage.x = 1; localStorage.setItem('jzd.shop.db', t); } }, text);
     if (opts && opts.init) await p.addInitScript(opts.init);
-    await p.goto(APP, { waitUntil: 'load' }); await p.waitForFunction(() => window.__booted); await wait(100);
+    await p.goto(APP, { waitUntil: 'load' });
+    /* Not with an init script: a file: page whose storage was first written by one finds it empty after about a third of
+       reloads, whether or not the app wrote anything (45 of 134 against 0 of 400 seeded like this). */
+    if (!desktop){ await p.evaluate(t => localStorage.setItem('jzd.shop.db', t), text); await p.reload({ waitUntil: 'load' }); }
+    await p.waitForFunction(() => window.__booted); await wait(100);
     return p;
   };
   const text = (p, sel) => p.evaluate(s => (document.querySelector(s) || {}).innerText || '', sel);

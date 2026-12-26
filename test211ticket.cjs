@@ -154,6 +154,10 @@ function exact(o, cfg){
       cur.parts[0].qty = '2'; updateTotals(); const stale = $('#tireFeeWrap').innerText;
       return { chip, silent, fee: t.fees, tax: t.tax - before.tax, stale }; });
     check('6c. the tire fee is offered, never added alone: $5 a new tire, $10 studded, none on used, no sales tax', r.silent === 0 && /7 new tires, \$45\.00/.test(r.chip) && r.fee === 45 && r.tax === 0 && /\$35\.00/.test(r.stale), r);
+    r = await ev(() => { const f = d => tireFeeFor({ parts: [{ type: 'tire', desc: d, qty: '1', price: '100' }] }).amount; return ['Non-studded winter', 'Unstudded', 'not studded', 'Studded', 'Non-studded, studded by us'].map(f).join(); });
+    check('6d. non-studded is not studded', r === '5,5,5,10,10', r);
+    r = await ev(() => { const o = p => shapeOrder({ id: 'z' + p, status: 'Paid / Closed', invoiceNo: 1, labor: [{ id: 'l', desc: 'X', hours: '1', rate: 100, bill: 'H' }], payments: p ? [{ id: 'y', amount: 10, method: 'Cash', at: '2026-01-01' }] : [] }); return [customerMoney([o(0)]).owes, customerMoney([o(1)]).owes > 0, customerMoney([o(0)]).billed > 0]; });
+    check('6e. the customer page counts what is owed the way the dashboard and reports do', r[0] === 0 && r[1] && r[2], r);
 
     /* ---------- 7. numbers as typed ---------- */
     r = await ev(() => [['1,250', 1250], ['$40', 40], ['.5', .5], ['$1,234,567.89', 1234567.89], [' 12 ', 12], ['-5', -5], ['8%', 8], ['7.', 7], [3, 3]].filter(([a, b]) => { const x = readNum(a); return x.bad || x.n !== b; })
@@ -213,7 +217,7 @@ function exact(o, cfg){
     r = await ev(() => { const ov = $('#woOverlay'); ov.scrollTop = 500; const el = $('[data-k="parts"][data-i="1"][data-f="price"]'); el.focus({ preventScroll: true }); el.setSelectionRange(1, 1); const top = ov.scrollTop; drawWO(); const a = document.activeElement; return { top, now: ov.scrollTop, f: a.dataset.f, i: a.dataset.i, s: a.selectionStart }; });
     check('9e. a redraw keeps the page and the cursor where they were', r.top > 0 && r.now === r.top && r.f === 'price' && r.i === '1' && r.s === 1, r);
     r = await ev(() => { $('#woOverlay').scrollTop = 1200; const h = $('.wo-head').getBoundingClientRect(); return { y: h.top, folds: document.querySelectorAll('.wofold').length, open: document.querySelectorAll('.wofold[open]').length, more: document.querySelectorAll('#partsRows .wo-more[open]').length }; });
-    check('9f. the header stays at the top; the floor panels and rare fields are folded on an estimate', Math.abs(r.y) < 1 && r.folds === 4 && r.open === 0 && r.more === 0, r);
+    check('9f. the header stays at the top; the floor panels and rare fields are folded on an estimate', Math.abs(r.y) < 1 && r.folds === 5 && r.open === 0 && r.more === 0, r);
     r = await ev(() => { cur.parts[0].vendor = 'NAPA'; renderLines(); return $('#partsRows [data-k="parts"][data-i="0"][data-f="vendor"]').closest('details').open; });
     check('9g. More opens by itself when there is something in it', r === true);
     await ev(() => { closeWO(); editOrder('o1'); addJob('GEN-BRK-001'); }); const li = await ev(() => { overrideLine(cur.labor.length - 1); return cur.labor.length - 1; });
