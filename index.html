@@ -928,8 +928,39 @@
   .fu-dstrip span{display:block;font-family:var(--mono);font-size:6.6pt;color:#55555a;text-transform:uppercase}.fu-dstrip b{font-size:7.4pt}.fu-doc .fu-dm td{border-bottom:1.5px solid var(--wf-ink);padding-top:7px;break-after:avoid}.fu-doc .fu-db{font-size:7.8pt;color:#55555a}.fu-doc tr{break-inside:avoid}.fu-doc .a{text-align:right}.fu-doc .total{margin-left:auto}
   /* ===== end 2.12 followups ===== */
   /* ===== 2.12 scorecard: scorecard, targets, ticket profit ===== */
+  .sc-head,.sc-row{display:grid;grid-template-columns:minmax(0,1fr) 150px 190px 250px;gap:18px}
+  .sc-head{font-size:11.5px;font-weight:700;color:var(--muted);padding:0 0 6px}
+  .sc-row{border-top:1px solid var(--line);padding:12px 0;align-items:start}
+  .sc-row h3{margin:0 0 2px;font-size:14.5px}.sc-what{font-size:13px}.sc-moves{font-size:12.5px;margin-top:3px;max-width:70ch}.sc-row button.sm{margin-top:6px}
+  .sc-miss{font-size:12.5px;color:var(--bad);margin-top:2px}
+  .sc-val b{display:block;font-size:22px;line-height:1.25;font-weight:800;font-variant-numeric:tabular-nums}.sc-val span{font-size:12.5px}
+  .sc-goal label{margin:0 0 3px}.sc-goal input{max-width:130px;padding:6px 9px;font-variant-numeric:tabular-nums}
+  #rep_scoremoney th,#rep_scorework th{white-space:normal;vertical-align:bottom}
+  .sc-state{font-size:12.5px;font-weight:600;margin-top:5px;padding-left:8px;border-left:4px solid #9a9aa0}.sc-state.ok{border-left-color:var(--accent2);color:var(--accent2)}.sc-state.bad{border-left-color:var(--accent);color:var(--bad)}
+  .sc-spark svg{display:block;width:100%;height:54px}.sc-spark .hit{fill:transparent}.sc-spark .b{fill:#a9a9ae}.sc-spark .on .b{fill:var(--ink)}.sc-spark g:hover .b{fill:#55555b}
+  .sc-spark .base{stroke:#9a9aa0}.sc-spark .goal{stroke:var(--accent);stroke-width:1.5;stroke-dasharray:5 4;vector-effect:non-scaling-stroke}.sc-none{font-size:12.5px;padding-top:16px}
+  .sc-foot{font-size:12.5px;margin:8px 0 0;border-top:1px solid var(--line);padding-top:10px}
+  .sc-set{display:flex;gap:14px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:9px 0}.sc-set button{white-space:nowrap}
+  @media (max-width:1000px){.sc-head{display:none}.sc-row{grid-template-columns:1fr 1fr;gap:10px 14px}.sc-row>:first-child,.sc-spark{grid-column:1/-1}}
+  .st-quiet{background:#fdf3e2;color:#7a4b00;white-space:nowrap}
+  .pf-strip>summary{flex-wrap:wrap;gap:4px 14px}.pf-n{color:var(--bad);font-weight:700}.pf-body{padding:4px 12px 12px;border-top:1px solid var(--line)}
+  .pf-cells{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:8px 0}.pf-cells>div{display:flex;flex-direction:column}.pf-cells b{font-size:18px;font-variant-numeric:tabular-nums}.pf-cells span,.pf-cells small{font-size:12px}
+  .pf-body td,.pf-body th{padding:5px 8px;font-size:12.5px}.pf-bad{color:var(--bad)}.pf-foot{font-size:12.5px;margin-top:8px}
+  .pf-warn{margin-top:10px;font-size:12.5px}.pf-warn button{display:block;border:0;background:transparent;padding:3px 0;font-size:12.5px;text-align:left;text-decoration:underline;color:var(--bad)}
+  body.phone .pf-strip{display:none}
+  @media (max-width:600px){.pf-strip{display:none}.sc-set{align-items:flex-start}}
+  @media print{.pf-strip{display:none!important}}
   /* ===== end 2.12 scorecard ===== */
   /* ===== 2.12 tools: tools and equipment ===== */
+  .tl-st{display:inline-block;font-size:12.5px;font-weight:600;padding-left:8px;border-left:4px solid #9a9aa0}.tl-st.over{border-left-color:var(--accent);color:var(--bad)}.tl-st.soon,.tl-st.none{border-left-color:var(--warn);color:#7a4b00}.tl-st.ok{border-left-color:var(--accent2)}.tl-st.off{font-weight:400;color:var(--muted)}
+  .tl-due,.tl-care{display:grid;grid-template-columns:minmax(0,1fr) 210px auto;gap:14px;align-items:center;border-top:1px solid var(--line);padding:8px 0}.tl-care>:nth-child(2):last-child{grid-column:2/-1}
+  .tl-name{display:flex;flex-direction:column;border:0;background:transparent;text-align:left;padding:2px 0}.tl-name:hover b{text-decoration:underline}
+  .tl-acts,.tl-cert{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.tl-care .muted{font-size:12.5px}
+  .tl-two{display:grid;grid-template-columns:3fr 2fr;gap:14px;align-items:start}.tl-two h3{margin:16px 0 6px;font-size:13.5px}
+  .tl-facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}.tl-facts>div{display:flex;flex-direction:column;overflow-wrap:anywhere}.tl-facts span{font-size:12px}
+  .tl-log{font-size:13px;display:grid;gap:5px;overflow-wrap:anywhere}
+  @media (max-width:760px){.tl-two{grid-template-columns:minmax(0,1fr);gap:0}.tl-due,.tl-care{grid-template-columns:minmax(0,1fr) auto;gap:8px}.tl-care>*,.tl-due>.tl-name{grid-column:1/-1!important}
+    .tl-table thead{display:none}.tl-table tbody,.tl-table tr,.tl-table td{display:block}.tl-table tr{border-top:1px solid var(--line);padding:8px 0}.tl-table td{border:0;padding:2px 0;font-size:13.5px}.tl-table td:empty{display:none}.tl-table td[data-l]::before{content:attr(data-l) ": ";color:var(--muted)}}
   /* ===== end 2.12 tools ===== */
   /* ===== 2.12 packages: one-click jobs, parts counting, PO freight ===== */
   /* ===== end 2.12 packages ===== */
@@ -1415,7 +1446,9 @@ const DEFAULT={settings:{shopName:"Werksform",lastBackupAt:"",legalLine:"",tagli
      starting numbers, not rules - every tier is editable in Settings. */
   markupMatrix:[{upTo:10,pct:100},{upTo:25,pct:80},{upTo:50,pct:65},{upTo:100,pct:55},{upTo:250,pct:45},{upTo:500,pct:35},{upTo:null,pct:28}],
   inventoryUnits:["each","quart","gallon","liter","ounce","foot","set","pair"],
-  bays:["Bay 1","Bay 2","Bay 3","Alignment Rack","Diagnostic","Outside","Detail","Waiting Area"],qcRequired:true,timerWarnHours:10,dueSoonMiles:1000,dueSoonDays:30,maintItems:DEFAULT_MAINT_ITEMS,dayStart:8,dayEnd:18,slotMinutes:30,thresholds:{treadMonitor:5,treadUrgent:3,padMonitor:4,padUrgent:2,moistureMonitor:2,moistureUrgent:3},terms:"Thank you for your business. Payment due on receipt.",waEstimateNotice:true,
+  bays:["Bay 1","Bay 2","Bay 3","Alignment Rack","Diagnostic","Outside","Detail","Waiting Area"],qcRequired:true,timerWarnHours:10,
+  scoreTargets:{},techHoursWeek:null,marginFloor:null,staleDays:{},   /* the shop's own; empty means not set, see the scorecard */
+  dueSoonMiles:1000,dueSoonDays:30,maintItems:DEFAULT_MAINT_ITEMS,dayStart:8,dayEnd:18,slotMinutes:30,thresholds:{treadMonitor:5,treadUrgent:3,padMonitor:4,padUrgent:2,moistureMonitor:2,moistureUrgent:3},terms:"Thank you for your business. Payment due on receipt.",waEstimateNotice:true,
   /* Follow-ups: when somebody comes up, and the shop's own wording. */
   followUp:{days:{estimateDays:3,owedDays:30,confirmDays:1,pickupDays:3,pickupUntil:14,declinedDays:60,urgentDays:14,goneMonths:9,againDays:2},texts:{
     hello:"Hi {first}, this is {shop}.",
@@ -1428,7 +1461,7 @@ const DEFAULT={settings:{shopName:"Werksform",lastBackupAt:"",legalLine:"",tagli
     owed:"There is a balance of {amount} open on {work}. Let us know if you have any questions about it.",
     promise:"Your {car} is taking longer than the time we gave you, and we are sorry about that. We will let you know the new time.",
     bye:"Reply here or call {phone}."}},
-  requireOverrideReason:true,managerPin:"",providers:{vehicle:"nhtsa",labor:"seed",motor:{enabled:false,baseUrl:"",keyRef:""},mitchell:{enabled:false},alldata:{enabled:false,openUrl:""}}},customers:{},vehicles:{},orders:{},appointments:{},recommendations:{},parts:{},vendors:{},purchaseOrders:{},movements:[],catalog:{labor:{},parts:{},overrides:{},disabled:{}},vinCache:{},audit:[],inspections:{},attachments:{},timeSessions:[],qcRecords:{},roadTests:{},diagnostics:{},comebacks:{},maintenance:{records:[],overrides:{}},oemMaint:{schedules:{},history:[],profiles:{},manual:{}},providerHub:{}};
+  requireOverrideReason:true,managerPin:"",providers:{vehicle:"nhtsa",labor:"seed",motor:{enabled:false,baseUrl:"",keyRef:""},mitchell:{enabled:false},alldata:{enabled:false,openUrl:""}}},customers:{},vehicles:{},orders:{},appointments:{},recommendations:{},parts:{},vendors:{},purchaseOrders:{},movements:[],catalog:{labor:{},parts:{},overrides:{},disabled:{}},vinCache:{},audit:[],inspections:{},attachments:{},timeSessions:[],qcRecords:{},roadTests:{},diagnostics:{},comebacks:{},projects:{},carSetups:{},packages:{},tools:{},followUps:{},maintenance:{records:[],overrides:{}},oemMaint:{schedules:{},history:[],profiles:{},manual:{}},providerHub:{}};
 let db = JSON.parse(JSON.stringify(DEFAULT));  /* replaced by loadDb() in boot() */
 /* ---------- where the book actually lives ----------------------------------
 
@@ -5698,6 +5731,7 @@ function floorTarget(orderId){
   return {o, inSheet};
 }
 function commitFloor(o, inSheet){
+  o.updatedAt = floorNow();
   if (inSheet){
     /* nothing is written for a ticket that is nobody's yet */
     if (!db.orders[cur.id] && !cur.customerId){ drawWO(); return; }
@@ -6512,7 +6546,7 @@ function openTorque(orderId, lineId){
   $("#recSheet").innerHTML = `<div class="sheet-head"><h2>Wheel torque — ${esc(l.desc || "job")}</h2><div class="grow"></div><button onclick="closeRec()">Close</button></div>
     ${(l.torque || []).length ? `<table><thead><tr><th>Position</th><th>Specification</th><th>Source</th><th>Actual</th><th>Confirmed</th><th>Tech</th><th>When</th></tr></thead><tbody>
       ${l.torque.map(t => `<tr><td>${esc(t.position)}</td><td>${t.specUnknown ? `<span class="badge b-verify">SPEC UNKNOWN / VERIFY</span>` : "<b>" + esc(t.spec) + "</b> " + esc(t.unit)}</td>
-        <td class="muted">${esc(t.specSource || "—")}</td><td>${esc(t.actual || "—")}</td><td>${t.confirmed ? "yes" : "no"}</td><td>${esc(t.tech)}</td><td class="muted">${esc(whenLocal(t.at))}</td></tr>`).join("")}</tbody></table>` : `<div class="muted">Nothing recorded yet.</div>`}
+        <td class="muted">${esc(t.specSource || "—")}</td><td>${esc(t.actual || "—")}${torqueToolText(t)}</td><td>${t.confirmed ? "yes" : "no"}</td><td>${esc(t.tech)}</td><td class="muted">${esc(whenLocal(t.at))}</td></tr>`).join("")}</tbody></table>` : `<div class="muted">Nothing recorded yet.</div>`}
     <div class="verifynote">This program does not supply torque figures. Enter the specification from your service information, or leave it as SPEC UNKNOWN / VERIFY.</div>
     <div class="row">
       <div><label>Position</label><select id="tq_pos">${["All wheels","LF","RF","LR","RR","Front axle","Rear axle","Other"].map(p => `<option>${p}</option>`).join("")}</select></div>
@@ -6525,6 +6559,7 @@ function openTorque(orderId, lineId){
       <div><label>Technician</label><input id="tq_tech" value="${esc(l.tech || db.settings.lastTech || "")}" list="techlist"></div>
       <div><label>&nbsp;</label><label style="display:flex;align-items:center;gap:8px;margin:0"><input type="checkbox" id="tq_ok" style="width:auto"> Torqued and confirmed</label></div>
     </div>
+    ${torqueToolField()}
     <div class="toolbar" style="margin-top:14px"><button class="green" onclick="saveTorque('${o.id}','${l.id}')">Record torque</button></div>`;
   $("#recOverlay").classList.add("on");
 }
@@ -6535,7 +6570,7 @@ function saveTorque(orderId, lineId){
   if (!tech){ alert("Which technician?"); return; }
   const spec = $("#tq_spec").value.trim();
   recordTorque(l, {position:$("#tq_pos").value, spec, unit:$("#tq_unit").value, specSource:spec ? $("#tq_src").value.trim() : "",
-    specUnknown:!spec, actual:$("#tq_actual").value.trim(), confirmed:$("#tq_ok").checked, tech});
+    specUnknown:!spec, actual:$("#tq_actual").value.trim(), confirmed:$("#tq_ok").checked, tech, ...torqueToolUsed()});
   closeRec();
   commitFloor(o, inSheet);
 }
@@ -11541,6 +11576,7 @@ function quickSearch(q, opt){
         {kind:"Part", label:p.desc || p.sku || "Part", sub:[p.sku, p.brand, partOnHand(p.id) + " on hand"].filter(Boolean).join(" · "), run:() => { go("parts"); editPart(p.id); }});
     });
     buildSearch(put, has, named, words);
+    toolSearch(put, named, has, k);
     quickCommands().forEach(c => put(named(c.label, 640) || (words.every(w => (c.label + " " + c.words).toLowerCase().split(" ").some(p => p.indexOf(w) === 0)) ? 310 : 0), c));
   }
   return out.sort((a, b) => b.score - a.score || (b.at || "").localeCompare(a.at || "") || a.label.localeCompare(b.label));
@@ -12138,7 +12174,7 @@ function openSearch(q){ searchQ = q || ""; go("search"); setTimeout(()=>{const e
 let searchBest = [];
 function renderSearch(){
   const r = searchEverything(searchQ);
-  const top = quickSearch(searchQ), best = top.filter(x => x.score >= 880).slice(0, 5), parts = top.filter(x => x.kind === "Part"), builds = top.filter(x => x.kind === "Build");
+  const top = quickSearch(searchQ), best = top.filter(x => x.score >= 880).slice(0, 5), parts = top.filter(x => x.kind === "Part" || x.kind === "Tool"), builds = top.filter(x => x.kind === "Build");
   const rank = {}; top.forEach((x, i) => { if (x.customerId && x.kind === "Customer") rank[x.customerId] = i; if (x.vehicleId) rank[x.vehicleId] = i; });
   const byRank = (a, b) => (rank[a.id] == null ? 1e6 : rank[a.id]) - (rank[b.id] == null ? 1e6 : rank[b.id]);
   r.customers.sort(byRank); r.vehicles.sort(byRank); r.orders.sort((a, b) => String(b.date).localeCompare(String(a.date)));
@@ -12150,7 +12186,7 @@ function renderSearch(){
   </div>
   ${searchQ.trim()==="" ? `<div class="card"><div class="empty">Type a name, a phone number, a plate or part of a VIN.</div></div>` :
    none ? `<div class="card"><div class="empty">Nothing matches “${esc(searchQ)}”.</div></div>` : `
-  ${[["Best match", best, 0], ["Builds", builds, best.length], ["Parts", parts.slice(0, 20), best.length + builds.length]].map(([name, l, at]) => l.length ? `<div class="card"><div class="toolbar"><h2 style="margin:0">${name}</h2></div>
+  ${[["Best match", best, 0], ["Builds", builds, best.length], ["Parts and tools", parts.slice(0, 20), best.length + builds.length]].map(([name, l, at]) => l.length ? `<div class="card"><div class="toolbar"><h2 style="margin:0">${name}</h2></div>
     ${l.map((x, i) => `<div class="fr-hit" onclick="searchBest[${at + i}].run()"><span class="fr-kind">${esc(x.kind)}</span><b>${esc(x.label)}</b><span class="muted">${esc(x.sub)}</span></div>`).join("")}</div>` : "").join("")}
   ${r.customers.length?`<div class="card"><div class="toolbar"><h2 style="margin:0">Customers</h2><span class="muted">${r.customers.length}</span></div>
     <table><thead><tr><th>Customer</th><th>Phone</th><th>Email</th><th>Vehicles</th></tr></thead><tbody>
@@ -13528,6 +13564,7 @@ function dashAttention(){
   buildAttention(add);
   /* No date at all may only mean an older version did the export, so a brand-new
      book is not nagged about it. */
+  staleAttention(add,groups,open); toolAttention(add);
   const last=localDay(db.settings.lastBackupAt), oldest=os.reduce((m,o)=>o.date&&(!m||o.date<m)?o.date:m,"");
   if(last?ageDays(last)>=14:(oldest&&ageDays(oldest)>=14))
     add("","Backup","",[{view:"settings",who:last?`Last backup was ${ageDays(last)} days ago`:"No backup on record",why:"Export one in Settings and keep it off this computer"}]);
@@ -13612,7 +13649,7 @@ function balanceCell(o,t){
   return t.paid>0.004?`<span class="muted">${money(t.paid)} held</span>`:"—";
 }
 const ROW_KEYS=`tabindex="0" onkeydown="if(event.key==='Enter')this.click()"`;
-function statusCell(o){ return `<span class="pill st-${statusClass(o.status)}">${esc(canonStatus(o.status))}</span>${needsAdditionalAuth(o)&&!isDead(o)?` <span class="badge b-verify">AUTH</span>`:""}`; }
+function statusCell(o){ return `<span class="pill st-${statusClass(o.status)}">${esc(canonStatus(o.status))}</span>${needsAdditionalAuth(o)&&!isDead(o)?` <span class="badge b-verify">AUTH</span>`:""}${staleBadge(o)}`; }
 function boardTable(list){
   return `<table class="ordtable"><thead><tr><th>#</th><th>Customer</th><th>Vehicle</th><th>Status</th><th class="right">Total</th><th class="right">Balance</th><th>Updated</th></tr></thead><tbody>
   ${list.map(o=>{const t=orderTotals(o);
@@ -14027,7 +14064,7 @@ function repWork(rows,R){
 function renderReports(){
   const R=repRange(), rows=repData();
   repTables={};
-  const f={overview:repOverview,tax:repTax,owed:repOwed,payments:repPayments,estimates:repEstimates,work:repWork}[rep.tab]||repOverview;
+  const f={score:repScore,overview:repOverview,tax:repTax,owed:repOwed,payments:repPayments,estimates:repEstimates,work:repWork}[rep.tab]||repOverview;
   const lost=rows.filter(r=>r.fin&&!r.day), owed=rep.tab==="owed";
   $("#app").innerHTML=`<div class="card rep-top"><div class="toolbar" style="margin:0"><h2 style="margin:0">Reports</h2><span class="muted" id="repRange">${esc(owed?"As of "+repNice(todayStr()):rangeText(R.from,R.to))}</span>
       <div class="grow"></div><button onclick="repPrint()">Print this report</button></div>
@@ -14294,6 +14331,7 @@ function renderSettings(){const s=db.settings; const kept=settingsKept();
   ${floorSettingsCard()}
   ${thresholdCard()}
   ${fuSettingsCard()}
+  ${scoreSettingsCard()}
   ${feeCard()}
   ${shopSyncCard()}
   ${providerCard()}
@@ -15096,6 +15134,7 @@ function drawWO(){const o=cur; if(!o) return;
       ${(t.paid||final)?`<div class="totrow bal ${t.balance<=0.004?"clear":""}"><span id="tBalWord">${t.balance<-0.004?"Credit to the customer":"Balance due"}</span><b id="tBal">${money(Math.abs(t.balance))}</b></div>`:""}
     </div>
   </div>
+  <div id="profitWrap">${profitStrip(o,t)}</div>
   ${woHistory(o)}
 
   <div class="toolbar" style="margin-top:16px">
@@ -15531,7 +15570,7 @@ function updateTotals(){
   const nw=$("#numWrap"); if(nw) nw.innerHTML=numBanner(cur,t);
   const mw=$("#woMoney"); if(mw) mw.innerHTML=woMoney(cur,t);
   const tw=$("#tireFeeWrap"); if(tw) tw.innerHTML=tireFeeChip(cur);
-  markBadNumbers(); optPrices();
+  markBadNumbers(); optPrices(); profitRefresh(cur,t);
   const live=(row,k,html)=>{ const el=row&&row.parentElement.querySelector(`[data-live="${k}"]`); if(el&&el.innerHTML!==html) el.innerHTML=html; };
   const pb=$("#partsWrap"); if(pb) pb.innerHTML=partsBanner(cur);
   const aw=$("#authWrap"); if(aw) aw.innerHTML=authPanel(cur,t);
@@ -15622,7 +15661,7 @@ function woFlush(){ const a=document.activeElement; if(a&&a!==document.body&&$("
 function woStore(){
   if(!cur||(!cur.customerId&&!db.orders[cur.id])||sandboxLines(cur).length) return false;
   if(!cur.estimateNo&&!cur.roNo&&!cur.invoiceNo) ensureNumber(cur,"estimate");
-  freezeIfFinal(cur);
+  freezeIfFinal(cur); stampChange(cur);
   db.orders[cur.id]=JSON.parse(JSON.stringify(cur));
   woDraftClear(cur.id); save();
   return true;
@@ -16175,7 +16214,7 @@ function commitTicket(o){
   if(sandboxLines(o).length){ alert("This ticket has a line built from SANDBOX test data, so no customer document can be printed from it."); return false; }
   return true;
 }
-function storeTicket(o){ freezeIfFinal(o); db.orders[o.id]=JSON.parse(JSON.stringify(o)); woDraftClear(); save(); }
+function storeTicket(o){ freezeIfFinal(o); stampChange(o); db.orders[o.id]=JSON.parse(JSON.stringify(o)); woDraftClear(); save(); }
 /* An invoice is a decision, so it is asked for once, in one place, with
    anything worth a second look spelled out. Resolves true once o is final. */
 let docAsking=false;
@@ -18916,10 +18955,478 @@ function fuPlanPrint(vehicleId){ const v = db.vehicles[vehicleId]; if (!v || !fu
 /* ===== end 2.12 followups ===== */
 
 /* ===== 2.12 scorecard: scorecard, targets, ticket profit ===== */
+/* One page of the numbers that say how the shop is doing, each beside the
+   shop's own target. It works nothing out twice: money comes from repSum, the
+   win rate from the Estimates tab's own table and the hours from the Work
+   tab's, so it cannot disagree with them. A figure that is not known says so. */
+REP_TABS.splice(1,0,["score","Scorecard"]);
+const SCORE=[
+  {k:"avg",l:"Average ticket",t:"money",dir:1,moves:"Inspect every car and quote all of what it needs, not only what it came in for."},
+  {k:"cars",l:"Car count",t:"num",dir:1,per:"cars a month",moves:"Bookings, reminders, and calling back about work that was put off."},
+  {k:"hpt",l:"Hours sold per ticket",t:"num",dir:1,per:"hours",moves:"Fuller inspections, and a labor time on every job that takes time."},
+  {k:"elr",l:"Effective labor rate",t:"money",dir:1,per:"an hour",moves:"Fewer discounts and hand-typed rates below the shop rate."},
+  {k:"pgp",l:"Parts gross profit",t:"pct",dir:1,moves:"The markup tiers in Settings, what the vendor charges, and entering every cost."},
+  {k:"gph",l:"Gross profit per hour sold",t:"money",dir:1,per:"an hour",moves:"Labor rate and parts margin together. This is what pays for the building."},
+  {k:"win",l:"Estimate win rate",t:"pct",dir:1,moves:"Quick answers, photos with the estimate, and one follow-up call."},
+  {k:"eff",l:"Technician efficiency",t:"pct",dir:1,moves:"Parts on hand before the job starts, and fair labor times on the ticket."},
+  {k:"prod",l:"Technician productivity",t:"pct",dir:1,moves:"Work lined up for the next bay, less waiting on parts and approvals."},
+  {k:"back",l:"Comeback rate",t:"pct",dir:-1,moves:"Quality checks and road tests before the keys go back."},
+  {k:"days",l:"Average days in shop",t:"num",dir:-1,per:"days",moves:"Ordering parts early, quick approvals, and calling when a car is ready."}
+];
+/* Published by AutoZone for its shop customers, checked against the handbook. Only ever offered. */
+const SCORE_AZ={avg:400,hpt:3.5,elr:100,pgp:60,win:60,eff:100,prod:90}, SCORE_AZ_NAME="AutoZone KPI Handbook";
+const r1=n=>Math.round((Number(n)||0)*10)/10;
+function scoreTargets(){ return db.settings.scoreTargets||{}; }
+function scoreTargetOf(k){ const v=scoreTargets()[k]; return costMissing(v)?null:Number(v); }
+
+/* Labor split the honest way. A job sold at a menu price has no hours, so it
+   would push the hourly rate up for nothing: it is left out and named. A ticket
+   discount comes off labor in the share labor had of that ticket. */
+function laborSplit(o,t){
+  let h=0, menu=0, menuN=0;
+  (o.labor||[]).forEach(l=>{ const n=lineHours(l), a=lineAmount(l,o); h+=n; if(!(n>0)&&a){ menu+=a; menuN++; } });
+  const pre=t.labor+t.parts+t.sublet+t.fees, share=a=>pre>0?t.discounts*a/pre:0, hourly=t.labor-menu;
+  return {h, menu, menuN, hourly, off:share(hourly), offMenu:share(menu)};
+}
+/* The figures another tab already works out, read from that tab's own table. */
+function scoreFrom(tab,id,rows,R){
+  const keep=repTables; repTables={};
+  try{ tab(rows,R); return repTables[id]||null; } finally{ repTables=keep; }
+}
+/* How many months a stretch covers: Jan 1 to Jan 31 is 1, half of June is 0.5. */
+function scoreMonths(a,b){
+  let n=0, d=a.slice(0,7)+"-01";
+  while(d<=b){ const end=repShift(d,1), last=shiftDate(end,-1), days=ageBetween(d,end);
+    n+=(ageBetween(a>d?a:d,b<last?b:last)+1)/days; d=end; }
+  return n;
+}
+function scoreCalc(rows,a,b){
+  const s=repSum(rows,a,b), R={from:a,to:b}, L={h:0,menu:0,menuN:0,hourly:0,off:0,offMenu:0}, plural=(n,w)=>n+" "+w+(n===1?"":"s");
+  let lines=0, noCost=0; const stays=[];
+  rows.forEach(r=>{
+    const o=r.o, out=o.deliveredAt||(o.finalized&&o.finalized.at);
+    if(!isDead(o)&&out&&o.checkin&&o.checkin.at){ const d=localDay(out); if(d>=a&&d<=b) stays.push((Date.parse(out)-Date.parse(o.checkin.at))/86400000); }
+    if(!r.fin||!r.day||r.day<a||r.day>b) return;
+    const x=laborSplit(o,r.t); Object.keys(L).forEach(k=>L[k]+=x[k]);
+    repCostLines(o).forEach(x=>{ if(x.type==="sublet") return; lines++; if(costMissing(x.cost)) noCost++; });
+  });
+  ["h","menu","hourly","off","offMenu"].forEach(k=>L[k]=r2(L[k]));
+  L.net=r2(L.hourly+L.off); L.all=r2(s.labor+L.off+L.offMenu);
+  const est=scoreFrom(repEstimates,"est",rows,R), won=est&&est.rows.length?est.rows[0].c[1]:0, lost=est&&est.rows.length?est.rows[1].c[1]:0;
+  const tech=scoreFrom(repWork,"techs",rows,R).foot, sold=tech[2], clock=tech[3], all=tech[5];
+  const week=Number(db.settings.techHoursWeek)||0, end=b<todayStr()?b:todayStr(), avail=week>0&&a<=end?r1(week/7*(ageBetween(a,end)+1)):null;
+  const back=vals(db.comebacks).filter(c=>{ const d=localDay(c.at); return d&&d>=a&&d<=b; }), other=back.filter(c=>c.finding==="Unrelated issue").length;
+  const miss=s.missing?`${s.missing} of ${s.lines} part and sublet lines have no cost, so the real figure is lower`:"";
+  const per=(x,y)=>y>0?x/y:null, out={s,L,avail};
+  const put=(k,v,d,bad)=>out[k]={v:v==null||!isFinite(v)?null:v,d,bad:bad||""};
+  put("avg",s.avg,s.paidFor?`${money(s.sub)} before tax on ${plural(s.paidFor,"invoice")}`:"No invoices");
+  put("cars",s.n,`Every invoice is one visit. ${plural(s.cars,"different car")}`);
+  put("hpt",s.n?r2(L.h/s.n):null,s.n?`${r2(L.h)} hours on ${plural(s.n,"invoice")}${L.menuN?`. ${plural(L.menuN,"menu-priced job")} had no hours`:""}`:"No invoices");
+  put("elr",L.h>0?r2(L.net/L.h):null,L.h>0?`${money(L.net)} after discounts over ${L.h} hours${L.menuN?`. ${money(L.menu)} of menu-priced work left out`:""}`:L.menuN?"Only menu-priced work, which has no hours":"No labor hours sold");
+  put("pgp",s.parts>0?r1((s.parts-s.cost)/s.parts*100):null,s.parts>0?`${money(s.parts)} sold, ${money(s.cost)} cost`:"No parts sold",noCost?`${noCost} of ${plural(lines,"part line")} ${noCost===1?"has":"have"} no cost, so the real figure is lower`:"");
+  put("gph",L.h>0?r2(s.gp/L.h):null,L.h>0?`${money(s.gp)} gross profit over ${L.h} hours`:"No labor hours sold",miss);
+  put("win",won+lost?r1(won/(won+lost)*100):null,won+lost?`${won} of ${won+lost} answered`:"No estimates answered");
+  put("eff",tech[4],clock>0?`${sold} sold hours, ${clock} on the clock`:"No clock time on finished jobs");
+  put("prod",avail>0?r1(all/avail*100):null,avail>0?`${all} on the clock of about ${avail} available`:"Hours available are not known");
+  put("back",s.n?r1(back.length/s.n*100):null,s.n?`${plural(back.length,"comeback")}, ${plural(s.n,"invoice")}${other?`. ${other} turned out to be unrelated`:""}`:"No invoices");
+  put("days",stays.length?r1(stays.reduce((x,y)=>x+y,0)/stays.length):null,stays.length?`${plural(stays.length,"car")} checked in and handed back or invoiced`:"No car was both checked in and handed back");
+  return out;
+}
+/* Words first; the colour only repeats them. */
+function scoreState(m,c,R){
+  const goal=scoreTargetOf(m.k);
+  if(c.v==null) return {tone:"",text:"Not known"};
+  if(goal==null) return {tone:"",text:"No target set"};
+  const need=m.k==="cars"?r1(goal*scoreMonths(R.from,R.to)):goal, gap=r2(Math.abs(c.v-need)), ok=m.dir*(c.v-need)>=-1e-9;
+  const words=m.t==="money"?money(gap):m.t==="pct"?r1(gap)+" points":String(gap), by=m.k==="cars"?` (${need} needed for these dates)`:"";
+  return {tone:ok?"ok":"bad",text:(ok?"On target"+(gap?`, ${words} ${m.dir>0?"above":"under"}`:""):`${m.dir>0?"Below":"Over"} target by ${words}`)+by+(ok&&c.bad?". Costs are missing, so check":"")};
+}
+function scoreSpark(m,months){
+  const v=months.map(x=>x.c[m.k].v), goal=scoreTargetOf(m.k), max=Math.max(goal||0,...v.map(x=>x||0));
+  if(!(max>0)) return `<div class="muted sc-none">No figures yet</div>`;
+  const W=240,H=44,slot=W/12,y=n=>H-1-(H-4)*Math.max(0,n)/max;
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(m.l+", last 12 months: "+months.map((x,i)=>x.name+" "+(v[i]==null?"not known":repText(v[i],m.t))).join(", "))}">
+    ${months.map((x,i)=>`<g class="${x.on?"on":""}"><title>${esc(x.name+": "+(v[i]==null?"not known":repText(v[i],m.t)))}</title><rect class="hit" x="${slot*i}" y="0" width="${slot}" height="${H}"/>${v[i]==null?"":`<rect class="b" x="${slot*i+3}" y="${Math.min(H-2,y(v[i]))}" width="${slot-6}" height="${Math.max(1,H-1-y(v[i]))}"/>`}</g>`).join("")}
+    <line class="base" x1="0" x2="${W}" y1="${H-.5}" y2="${H-.5}"/>${goal==null?"":`<line class="goal" x1="0" x2="${W}" y1="${y(goal)}" y2="${y(goal)}"/>`}</svg>`;
+}
+let scoreNow=null;
+/* The same rows for the spreadsheet and the paper, kept in step with the targets. */
+function scoreTable(){
+  const {R,now,was}=scoreNow, cell=(v,m)=>v==null?{v:"Not known",t:"text"}:{v,t:m.t};
+  repTables.score={title:"Scorecard",asOf:false,foot:null,cols:[["Measure","text"],["This period","num"],["Before","num"],["Target","num"],["Where it stands","text"],["Made up of","text"]],
+    note:`Compared with ${rangeText(R.pf,R.pt)}. Figures are before tax. Gross profit is sales less what parts and sublet work cost; wages and overheads are not taken off.`,
+    rows:SCORE.map(m=>{ const g=scoreTargetOf(m.k), c=now[m.k]; return {c:[m.l,cell(c.v,m),cell(was[m.k].v,m),g==null?{v:"Not set",t:"text"}:{v:g,t:m.t},scoreState(m,c,R).text,c.d+(c.bad?". "+c.bad:"")+"."]}; })};
+}
+function repScore(rows,R){
+  const [y,mo]=R.to.split("-").map(Number), months=[];
+  for(let i=11;i>=0;i--){ const a=repYmd(y,mo-1-i,1), b=repYmd(y,mo-i,0); months.push({a,name:REP_MONTHS[+a.slice(5,7)-1]+" "+a.slice(0,4),on:a.slice(0,7)>=R.from.slice(0,7),c:scoreCalc(rows,a,b)}); }
+  const now=scoreCalc(rows,R.from,R.to), was=scoreCalc(rows,R.pf,R.pt), L=now.L, s=now.s;
+  scoreNow={R,now,was}; scoreTable();
+  /* a target half typed when the page is drawn again is put back */
+  const a=document.activeElement, half=a&&/^sc_/.test(a.id)&&fieldChanged(a)?[a.id,a.value,a.selectionStart]:null;
+  if(half) queueMicrotask(()=>{ const el=$("#"+half[0]); if(el){ el.focus({preventScroll:true}); el.value=half[1]; el.setSelectionRange(half[2],half[2]); } });
+  const card=`<div class="card rep-card" id="rep_score"><div class="toolbar"><h2 style="margin:0">Scorecard</h2><span class="muted">compared with ${esc(rangeText(R.pf,R.pt))}</span><div class="grow"></div>
+      <button class="sm" onclick="scoreOffer()">Suggested targets…</button><button class="sm" onclick="repCsv('score')">Export CSV</button><button class="sm" onclick="repPrint(['score'])">Print</button></div>
+    <div class="sc-head" aria-hidden="true"><span>Measure</span><span>This period</span><span>Your target</span><span>${esc(months[0].name)} to ${esc(months[11].name)}</span></div>
+    ${SCORE.map(m=>{ const c=now[m.k], p=was[m.k].v, g=scoreTargetOf(m.k), st=scoreState(m,c,R);
+      return `<div class="sc-row" data-score="${m.k}"><div><h3>${esc(m.l)}</h3><div class="sc-what">${esc(c.d)}.</div>${c.bad?`<div class="sc-miss"><b>Incomplete.</b> ${esc(c.bad)}.</div>`:""}
+          <div class="muted sc-moves"><b>What moves this:</b> ${esc(m.moves)}</div>${m.k==="prod"?`<button class="sm" onclick="scoreHours()">${now.avail==null?"Enter hours available…":"Change hours available…"}</button>`:""}</div>
+        <div class="sc-val"><b>${c.v==null?"Not known":esc(repText(c.v,m.t))}</b><span class="muted">before: ${p==null?"not known":esc(repText(p,m.t))}</span></div>
+        <div class="sc-goal"><label for="sc_${m.k}">${m.dir>0?"At least":"No more than"} <span>${m.t==="pct"?"%":m.t==="money"?"$"+(m.per?" "+m.per:""):m.per||""}</span></label>
+          <input id="sc_${m.k}" inputmode="decimal" aria-label="Target for ${esc(m.l.toLowerCase())}" placeholder="not set" value="${g==null?"":g}" onchange="scoreSetTarget('${m.k}')">
+          <div class="sc-state ${st.tone}" role="status">${esc(st.text)}</div></div>
+        <div class="sc-spark">${scoreSpark(m,months)}</div></div>`; }).join("")}
+    <p class="muted sc-foot">Dark bars are inside the period you picked. The dashed line is your target. Targets save as you leave each box.</p></div>`;
+  const trend=(id,title,ks)=>repTable(id,title,[["Month","code"]].concat(ks.map(k=>SCORE.find(m=>m.k===k)).map(m=>[m.l,m.t])),months.map(x=>({c:[x.name].concat(ks.map(k=>x.c[k].v))})),{note:"A dash means it was not known that month."+(id==="scoremoney"&&months.some(x=>x.c.s.missing)?" Months with missing part costs show more profit than there really was: "+months.filter(x=>x.c.s.missing).map(x=>x.name).join(", ")+".":"")});
+  return card+repTable("scorerate","How the labor rate was worked out",[["","text"],["Amount","money"]],[
+      {c:["Labor sales, as on Overview",s.labor]},{c:[`Less menu-priced jobs, which have no hours (${L.menuN})`,-L.menu]},{c:["Less labor's share of ticket discounts",L.off]},{c:["Hourly labor after discounts",L.net]},
+      {c:["Hours sold, as on Work",{v:L.h,t:"num"}]},{c:["Effective labor rate",now.elr.v]},{c:["The same with menu-priced jobs counted in",L.h>0?r2(L.all/L.h):null]}],
+      {note:"Menu-priced jobs are sold at one price with no hours, so counting their money would make the hourly rate look better than it is. A ticket discount is shared across labor, parts, sublet and fees by size."})
+    +trend("scoremoney","12 months: sales and profit",["avg","cars","hpt","elr","pgp","gph"])+trend("scorework","12 months: work",["win","eff","prod","back","days"]);
+}
+/* One target, one field in the book. */
+function scoreSetTarget(k){
+  const el=$("#sc_"+k), m=SCORE.find(x=>x.k===k), r=readNum(el.value);
+  if(r.bad||r.n<0){ toast("That target is not a number, so it was left as it was.",{kind:"warn"}); el.value=el.defaultValue; return; }
+  const T=db.settings.scoreTargets=db.settings.scoreTargets||{};
+  if(r.blank) delete T[k]; else T[k]=r.n;
+  save(); el.value=el.defaultValue=r.blank?"":r.n;
+  if(!scoreNow) return;
+  scoreTable();
+  const st=scoreState(m,scoreNow.now[k],scoreNow.R), box=document.querySelector(`[data-score="${k}"] .sc-state`);
+  if(box){ box.textContent=st.text; box.className="sc-state "+st.tone; }
+}
+async function scoreOffer(){ return once("scoreOffer",async()=>{
+  const ms=SCORE.filter(m=>m.k in SCORE_AZ);
+  const v=await askForm({title:"Suggested targets",ok:"Use the ticked ones",width:520,intro:`Goals published in the ${SCORE_AZ_NAME}. They are a general starting point for repair shops, not worked out from yours. Nothing changes until you press the button.`,
+    fields:ms.map(m=>{ const g=scoreTargetOf(m.k); return {key:m.k,type:"checkbox",value:g==null,label:`${m.l}: ${repText(SCORE_AZ[m.k],m.t)} or more`,hint:g==null?"":`Yours is ${repText(g,m.t)} now.`}; })
+      .concat({key:"n",type:"warn",label:"It also gives 70 to 75% gross profit on labor. This program does not know wages, so that one cannot be scored here. Its closing ratio counts single repairs; the win rate here counts whole tickets."})});
+  if(!v) return;
+  const T=db.settings.scoreTargets=db.settings.scoreTargets||{}, was={}, set=ms.filter(m=>v[m.k]);
+  if(!set.length) return;
+  set.forEach(m=>{ was[m.k]=T[m.k]; T[m.k]=SCORE_AZ[m.k]; });
+  save(); render();
+  toast(`${set.length} target${set.length===1?"":"s"} set from the ${SCORE_AZ_NAME}.`,{action:"Undo",onAction:()=>{ const T=db.settings.scoreTargets||{}; set.forEach(m=>{ if(was[m.k]==null) delete T[m.k]; else T[m.k]=was[m.k]; }); save(); render(); }});
+}); }
+async function scoreHours(){ return once("scoreHours",async()=>{
+  const was=Number(db.settings.techHoursWeek)||null;
+  const v=await askForm({title:"Hours available in a normal week",intro:"Add up everybody who works on cars. One technician working five 8-hour days is 40. Productivity is time on the clock divided by this.",
+    fields:[{key:"n",label:"Technician hours a week",type:"number",value:was,hint:"Leave it empty if you do not want this scored."}],validate:v=>v.n!=null&&(v.n<=0||v.n>2000)?"Enter the hours in one week.":""});
+  if(!v||v.n===was) return;
+  db.settings.techHoursWeek=v.n; save(); render(); toast(v.n==null?"Productivity will say not known.":"Hours saved.");
+}); }
+
+/* ---------- ticket profit ----------
+   For the owner, on the ticket only. Never on paper, on the shop copy, on the
+   phone or on a narrow screen. */
+let profitOpen=false;
+function marginFloor(){ const v=db.settings.marginFloor; return costMissing(v)?null:Number(v); }
+function profitCalc(o,t){
+  const L=laborSplit(o,t), floor=marginFloor(), warn=[];
+  const gp=r2(t.subtotal-t.partsCost-t.subletCost);
+  repCostLines(o).forEach(x=>{
+    const sub=x.type==="sublet", sell=sub?extraAmount(x,{}):partSelling(x), cost=sub?r2(Number(x.cost)||0):partCost(x), name=x.desc||(sub?"Sublet":"Part");
+    if(costMissing(x.cost)) return void warn.push({id:x.id,none:true,text:`${name}: no cost entered`});
+    if(floor==null||x.included||!cost) return;
+    const pct=sell>0?r1((sell-cost)/sell*100):null;
+    if(pct==null) warn.push({id:x.id,text:`${name}: costs ${money(cost)} and is not charged for`});
+    else if(pct<floor) warn.push({id:x.id,text:`${name}: ${pct}% margin, your floor is ${floor}%`});
+  });
+  const jobs=(o.labor||[]).filter(l=>l.desc||lineHours(l)||lineAmount(l,o)).map(l=>({l,sold:lineHours(l),clock:clockHours(o,l),amt:lineAmount(l,o)}));
+  const clock=jobs.reduce((s,j)=>s+j.clock,0);
+  return {L,gp,warn,jobs,clock,none:warn.filter(w=>w.none).length,pm:t.parts>0?r1((t.parts-t.partsCost)/t.parts*100):null,elr:L.h>0?r2((L.hourly+L.off)/L.h):null,gph:L.h>0?r2(gp/L.h):null};
+}
+function profitStrip(o,t){
+  if(PHONE||view==="techview"||!o) return "";
+  const p=profitCalc(o,t), dash=(v,f)=>v==null?"—":f(v), pc=v=>v+"%", more=p.none?" (incomplete)":"";
+  const cell=(v,l,s)=>`<div><b>${v}</b><span>${l}</span>${s?`<small class="muted">${esc(s)}</small>`:""}</div>`, h=n=>r2(n)+" hr";
+  return `<details class="wofold pf-strip" ${profitOpen?"open":""} ontoggle="profitOpen=this.open"><summary><b>Ticket profit</b> <span class="muted">shop only</span>
+      <span>Parts margin <b>${dash(p.pm,pc)}</b></span><span>Labor <b>${dash(p.elr,money)}</b>/hr</span><span>Gross profit <b>${money(p.gp)}</b>${more}</span>${p.warn.length?`<span class="pf-n">${p.warn.length} to check</span>`:""}<span class="grow"></span><span class="wf-word"></span></summary>
+    <div class="pf-body"><div class="pf-cells">
+      ${cell(dash(p.pm,pc),"Parts margin",t.parts?`${money(t.partsCost)} cost, ${money(t.parts)} sold`:"No parts yet")}
+      ${cell(dash(p.elr,money),"Effective labor rate",p.elr==null?"No labor hours yet":`${h(p.L.h)}, after discounts${p.L.menuN?", menu-priced jobs left out":""}`)}
+      ${cell(money(p.gp),"Gross profit"+more,"Before tax and wages")}
+      ${cell(dash(p.gph,money),"Gross profit per hour sold",p.gph==null?"No labor hours yet":"")}</div>
+    ${p.jobs.length?`<table><thead><tr><th>Job</th><th class="right">Sold</th><th class="right">Clock</th><th>So far</th></tr></thead><tbody>
+      ${p.jobs.map(j=>{ const d=r2(j.sold-j.clock); return `<tr><td>${esc(j.l.desc||"Labor")}</td><td class="right">${j.sold>0?h(j.sold):"menu"}</td><td class="right">${j.clock?h(j.clock):"—"}</td><td>${!j.clock?`<span class="muted">No clock time yet</span>`:!(j.sold>0)?`<span class="muted">Sold at ${money(j.amt)}</span>`:d<0?`<b class="pf-bad">${h(-d)} over</b>`:d>0?h(d)+" under":"Even"}</td></tr>`; }).join("")}
+      <tr class="rep-foot"><td>Total</td><td class="right">${h(p.L.h)}</td><td class="right">${h(p.clock)}</td><td></td></tr></tbody></table>`:""}
+    ${p.warn.length?`<div class="pf-warn"><b>Worth checking</b>${p.warn.map(w=>`<button type="button" onclick="woFocusLine('${w.id}','cost')">${esc(w.text)}</button>`).join("")}</div>`:""}
+    <div class="muted pf-foot">${marginFloor()==null?"No margin floor is set.":`Lines under ${marginFloor()}% margin are pointed out, before any ticket discount.`} <button class="sm" onclick="setMarginFloor()">${marginFloor()==null?"Set a margin floor…":"Change…"}</button></div></div></details>`;
+}
+async function setMarginFloor(){ return once("marginFloor",async()=>{
+  const was=marginFloor();
+  const v=await askForm({title:"Margin floor",intro:"A part or sublet line that earns less than this is pointed out on the ticket, to you only. It never stops a sale.",fields:[{key:"n",label:"Lowest margin (%)",type:"number",value:was,hint:"Margin is profit out of the selling price: cost $60, sold at $100 is 40%. Leave it empty for no floor."}],
+    validate:v=>v.n!=null&&(v.n<0||v.n>=100)?"Use a number from 0 to 99.":""});
+  if(!v||v.n===was) return;
+  db.settings.marginFloor=v.n; save();
+  if(cur) updateTotals(); else render();
+}); }
+function profitRefresh(o,t){ const el=$("#profitWrap"); if(el) el.innerHTML=profitStrip(o,t); }
+
+/* ---------- tickets nobody has touched ----------
+   Each status has its own patience. A change is anything the book has a date
+   for: a status, a saved edit, a payment, an approval, a clock, a photo, a part. */
+const STALE_DAYS={"Estimate":14,"Awaiting Approval":5,"Approved":5,"In Progress":3,"Waiting on Parts":5,"Completed":3};
+function staleLimit(st){ const v=(db.settings.staleDays||{})[st]; return costMissing(v)?(STALE_DAYS[st]||0):Math.max(0,Number(v)); }
+/* A ticket being stored says when, but only if something on it is different. */
+function stampChange(o){ if(!db.orders[o.id]||woPrint(o)!==woPrint(db.orders[o.id])) o.updatedAt=new Date().toISOString(); }
+let staleIdx=null;
+function staleIndex(){
+  if(staleIdx) return staleIdx;
+  const m=staleIdx={}, put=(id,...at)=>{ if(id) at.forEach(x=>{ const d=localDay(x); if(d&&!(m[id]>=d)) m[id]=d; }); };
+  (db.timeSessions||[]).forEach(s=>put(s.orderId,s.start,s.end||todayStr()));
+  vals(db.attachments).forEach(a=>put(a.orderId,a.at));
+  vals(db.inspections).forEach(i=>put(i.orderId,i.startedAt,i.completedAt,i.updatedAt));
+  [db.diagnostics,db.roadTests,db.qcRecords,db.comebacks].forEach(c=>vals(c).forEach(x=>put(x.orderId,x.at,x.createdAt,x.updatedAt)));
+  queueMicrotask(()=>{ staleIdx=null; });       /* good for one drawing, never longer */
+  return m;
+}
+function lastChange(o){
+  const at=[staleIndex()[o.id],o.date,o.updatedAt,o.checkin&&o.checkin.at,o.deliveredAt];
+  [o.history,o.payments,o.auth&&o.auth.entries].forEach(l=>(l||[]).forEach(x=>at.push(x.at)));
+  (o.labor||[]).forEach(l=>{ at.push(l.startedAt,l.completedAt); (l.stateHistory||[]).concat(l.torque||[]).forEach(x=>at.push(x.at)); });
+  (o.parts||[]).forEach(p=>at.push(p.orderedAt,p.receivedAt,p.installedAt));
+  return at.map(localDay).filter(d=>/^\d{4}-\d\d-\d\d$/.test(d)).sort().pop()||"";
+}
+function staleDays(o){
+  if(isDead(o)||isFinal(o)) return 0;
+  const lim=staleLimit(canonStatus(o.status)); if(!lim) return 0;
+  const n=ageDays(lastChange(o)); return n>=lim?n:0;
+}
+function staleBadge(o){ const n=staleDays(o); return n?` <span class="badge st-quiet" title="No change on this ticket for ${n} days">NO CHANGE ${n} DAYS</span>`:""; }
+ORD_CHIPS.splice(ORD_CHIPS.findIndex(c=>c[0]==="shop"),0,["stale","No change lately",o=>staleDays(o)>0]);
+/* A ticket already on the dashboard for a better reason is not listed twice. */
+function staleAttention(add,groups,open){
+  const seen=new Set(); groups.forEach(g=>g.items.forEach(x=>{ if(x.o) seen.add(x.o.id); }));
+  add("warn","No change lately","stale",open.filter(o=>!seen.has(o.id)).map(o=>({o,n:staleDays(o)})).filter(x=>x.n).sort((a,b)=>b.n-a.n).map(x=>({o:x.o,why:`${canonStatus(x.o.status)}, no change for ${x.n} days`})));
+}
+async function setStaleDays(){ return once("staleDays",async()=>{
+  const ks=Object.keys(STALE_DAYS), key=i=>"d"+i, was=ks.map(staleLimit);
+  const v=await askForm({title:"When is a ticket quiet too long?",intro:"Days with no change before a ticket is pointed out on the dashboard and in Work Orders. Use 0 to leave a status out.",
+    fields:ks.map((k,i)=>({key:key(i),label:k+" (days)",type:"number",value:was[i],required:true})),validate:v=>ks.some((k,i)=>v[key(i)]<0||v[key(i)]!==Math.floor(v[key(i)]))?"Use whole days, 0 or more.":""});
+  if(!v) return;
+  const S=db.settings.staleDays=db.settings.staleDays||{}; let n=0;
+  ks.forEach((k,i)=>{ if(v[key(i)]!==was[i]){ S[k]=v[key(i)]; n++; } });
+  if(n){ save(); render(); toast("Days saved."); }
+}); }
+function scoreSettingsCard(){
+  const n=Object.keys(scoreTargets()).length, f=marginFloor(), w=Number(db.settings.techHoursWeek)||0;
+  const row=(b,t,btn,fn)=>`<div class="sc-set"><div><b>${b}</b><div class="fr-hint">${t}</div></div><button class="sm" onclick="${fn}">${btn}</button></div>`;
+  return `<div class="card"><h2>Targets and reminders</h2>
+    ${row("Scorecard targets",n?n+" set. They are on Reports, Scorecard.":"None set yet. They are on Reports, Scorecard.","Open the scorecard","openReports('score')")}
+    ${row("Technician hours a week",w?w+" hours, used for productivity.":"Not entered, so productivity says not known.","Change…","scoreHours()")}
+    ${row("Margin floor",f==null?"Not set.":"Part and sublet lines under "+f+"% are pointed out on the ticket.","Change…","setMarginFloor()")}
+    ${row("Quiet tickets",esc(Object.keys(STALE_DAYS).map(k=>k+" "+(staleLimit(k)?staleLimit(k)+" days":"off")).join(", "))+".","Change…","setStaleDays()")}</div>`;
+}
 /* ===== end 2.12 scorecard ===== */
 
 /* ===== 2.12 tools: tools and equipment ===== */
-function renderTools(){ $("#app").innerHTML=""; }
+/* What the shop owns to work with, who has it, and what is due on it. Every
+   interval is typed by the shop: this program does not know what a maker or an
+   inspector asks for, and says so. The date something was last done is read
+   from the log, so two computers writing it down at once both count. */
+const TOOL_KINDS=["Torque wrench","Hand tool","Power tool","Scan tool","Meter or gauge","Lift","Jack or stand","Tire and wheel","Alignment","Specialty tool","Fluid and air","Welding","Other"];
+const TOOL_CARE=["Calibration","Inspection","Service"];
+let toolId=null, toolQ="", toolChip="all";
+QUICK_GO.push(["Tools and equipment","tools"]);
+function toolLabel(t){ return t.name||[t.brand,t.kind].filter(Boolean).join(" ")||"Tool"; }
+function toolSoonDays(){ const n=Number(db.settings.dueSoonDays); return n>=0&&isFinite(n)?n:30; }
+/* One row for each thing the shop does to a tool: when last, when next, in words. */
+function toolCare(t){
+  const today=todayStr();
+  return (t.care||[]).map(c=>{
+    const done=(t.careLog||[]).filter(x=>x.careId===c.id&&/^\d{4}-\d\d-\d\d$/.test(x.on||"")).sort((a,b)=>a.on.localeCompare(b.on)||String(a.at).localeCompare(String(b.at))).pop()||null;
+    const m=Number(c.months)||0, r={c,done,due:"",state:"off",text:"No interval set"};
+    if(!(m>0)) return r;
+    if(!done) return Object.assign(r,{state:"none",text:"No date recorded yet"});
+    r.due=repShift(done.on,m);
+    const n=ageBetween(today,r.due);
+    return Object.assign(r,n<0?{state:"over",text:`Overdue since ${repNice(r.due)}`}:n<=toolSoonDays()?{state:"soon",text:n?`Due ${repNice(r.due)}`:"Due today"}:{state:"ok",text:`Good until ${repNice(r.due)}`});
+  });
+}
+const TOOL_RANK={over:0,none:1,soon:2,ok:3,off:4};
+function toolWorst(t){ return toolCare(t).sort((a,b)=>TOOL_RANK[a.state]-TOOL_RANK[b.state]||a.due.localeCompare(b.due))[0]||null; }
+function toolNeeds(t){ return t.out?[]:toolCare(t).filter(x=>TOOL_RANK[x.state]<3); }
+function toolsDue(){
+  const out=[]; vals(db.tools).forEach(t=>toolNeeds(t).forEach(x=>out.push(Object.assign({t},x))));
+  return out.sort((a,b)=>TOOL_RANK[a.state]-TOOL_RANK[b.state]||a.due.localeCompare(b.due)||toolLabel(a.t).localeCompare(toolLabel(b.t)));
+}
+function toolAttention(add){
+  const row=x=>({view:"tools",who:toolLabel(x.t),why:x.c.kind+": "+x.text.charAt(0).toLowerCase()+x.text.slice(1)}), due=toolsDue();
+  add("bad","Tool care overdue","",due.filter(x=>x.state==="over").map(row));
+  add("warn","Tool care due","",due.filter(x=>x.state!=="over").map(row));
+}
+function toolState(x){ return `<span class="tl-st ${x.state}">${esc(x.text)}</span>`; }
+function toolHay(t){ return [t.name,t.kind,t.brand,t.serial,t.home,t.holder,t.notes].filter(Boolean).join(" "); }
+function toolSearch(put,named,has,k){
+  vals(db.tools).forEach(t=>{ const exact=t.serial&&flat(t.serial)&&flat(t.serial)===k;
+    put(exact?945:named(toolLabel(t),390)||(has(toolHay(t))?270:0),{kind:"Tool",label:toolLabel(t),sub:[t.brand,t.serial,t.out?"out of service":t.holder?t.holder+" has it":t.home].filter(Boolean).join(" · "),run:()=>openTool(t.id)}); });
+}
+
+/* ---------- the list ---------- */
+const TOOL_CHIPS=[["all","All",()=>true],["due","Care due",t=>toolNeeds(t).length>0],["held","Checked out",t=>!!t.holder],["out","Out of service",t=>!!t.out]];
+function openTool(id){ toolId=id; go("tool"); }
+function renderTools(){
+  if(view==="tool") return renderTool();
+  const all=vals(db.tools), due=toolsDue(), f0=$("#tq"), was=f0&&document.activeElement===f0?[f0.selectionStart,f0.selectionEnd]:null;
+  $("#app").innerHTML=`<div class="toolbar"><h2 style="margin:0">Tools and equipment</h2><div class="grow"></div>
+      ${all.length?`<button class="sm" onclick="toolExport()">Export CSV</button><button class="sm" onclick="toolPrint()">Print list for insurance</button>`:""}<button class="primary" onclick="editTool()">+ Add tool</button></div>
+    ${due.length?`<div class="card"><div class="toolbar"><h2 style="margin:0">Care due</h2><span class="muted">${due.length}</span></div>
+      ${due.map(x=>`<div class="tl-due"><button type="button" class="tl-name" onclick="openTool('${x.t.id}')"><b>${esc(toolLabel(x.t))}</b><span class="muted">${esc([x.c.kind,x.c.name].filter(Boolean).join(", "))}</span></button>${toolState(x)}<button class="sm" onclick="toolDone('${x.t.id}','${x.c.id}')">Mark done…</button></div>`).join("")}</div>`:""}
+    <div class="card">${all.length?`<div class="toolbar"><input class="search" id="tq" style="flex:1;max-width:520px" aria-label="Search tools" placeholder="Name, brand, serial, place or person" value="${esc(toolQ)}"></div><div id="toolRows"></div>`
+      :`<div class="empty">No tools yet. Click <b>+ Add tool</b> to start with the ones that need calibration or would hurt most to lose.</div>`}</div>`;
+  const f=$("#tq"); if(!f) return;
+  toolDraw(); f.oninput=()=>{ toolQ=f.value; toolDraw(); };
+  if(was){ f.focus(); f.setSelectionRange(was[0],was[1]); }
+}
+function toolDraw(){
+  const box=$("#toolRows"); if(!box) return;
+  const words=toolQ.toLowerCase().split(/\s+/).filter(Boolean), chip=TOOL_CHIPS.find(c=>c[0]===toolChip)||TOOL_CHIPS[0];
+  const hit=vals(db.tools).filter(t=>{ const h=toolHay(t).toLowerCase(), g=flat(h); return words.every(w=>h.indexOf(w)>=0||(flat(w)&&g.indexOf(flat(w))>=0)); });
+  const list=hit.filter(chip[2]).sort((a,b)=>toolLabel(a).localeCompare(toolLabel(b),undefined,{sensitivity:"base",numeric:true}));
+  box.innerHTML=`<div class="ordchips">${TOOL_CHIPS.map(c=>`<button type="button" class="ordchip ${c===chip?"on":""}" aria-pressed="${c===chip}" onclick="toolChip='${c[0]}';toolDraw()">${c[1]} <b>${hit.filter(c[2]).length}</b></button>`).join("")}</div>
+  ${list.length?`<table class="ordtable tl-table"><thead><tr><th>Tool</th><th>Kind</th><th>Serial</th><th>Lives in</th><th>Who has it</th><th>Care</th></tr></thead><tbody>
+    ${list.map(t=>{ const w=toolWorst(t); return `<tr class="clk" ${ROW_KEYS} onclick="openTool('${t.id}')"><td><b>${esc(toolLabel(t))}</b>${t.brand?`<div class="muted">${esc(t.brand)}</div>`:""}</td><td data-l="Kind">${esc(t.kind||"")}</td><td data-l="Serial">${esc(t.serial||"")}</td><td data-l="Lives in">${esc(t.home||"")}</td><td data-l="Who has it">${t.holder?`<b>${esc(t.holder)}</b>`:`<span class="muted">In its place</span>`}</td>
+      <td data-l="Care">${t.out?`<span class="tl-st over">Out of service</span>`:w?toolState(w):`<span class="muted">None set</span>`}</td></tr>`; }).join("")}</tbody></table>`
+  :`<div class="empty">No tools match that. <button class="sm" onclick="toolQ='';toolChip='all';renderTools()">Show all tools</button></div>`}`;
+}
+/* The whole list, whatever the page is showing: an insurer wants all of it. */
+function toolTable(full){
+  const list=vals(db.tools).sort((a,b)=>String(a.kind).localeCompare(String(b.kind))||toolLabel(a).localeCompare(toolLabel(b))), none=list.filter(t=>costMissing(t.value)).length;
+  const total=r2(list.reduce((s,t)=>s+(Number(t.value)||0),0)), care=t=>toolCare(t).map(x=>[x.c.kind,x.c.name].filter(Boolean).join(", ")+": "+x.text).join("; ");
+  const base=[["Tool","text"],["Kind","text"],["Brand","text"],["Serial","text"],["Lives in","text"],["Bought","date"],["Value","money"]];
+  repTables.tools={title:"Tools and equipment",asOf:true,cols:full?base.concat([["Who has it","text"],["In service","text"],["Care","text"],["Notes","text"]]):base,
+    rows:list.map(t=>{ const c=[toolLabel(t),t.kind||"",t.brand||"",t.serial||"",t.home||"",t.boughtOn||null,costMissing(t.value)?null:Number(t.value)]; return {c:full?c.concat([t.holder||"",t.out?"No"+(t.outWhy?": "+t.outWhy:""):"Yes",care(t),t.notes||""]):c}; }),
+    foot:full?null:["Total, "+list.length+" item"+(list.length===1?"":"s"),"","","","",{v:"",t:"text"},total],
+    note:`${db.settings.shopName||"Shop"}${db.settings.addr?", "+db.settings.addr:""}. Values are what the shop entered.${none?` ${none} item${none===1?" has":"s have"} no value entered, so the total is short by ${none===1?"it":"them"}.`:""}`};
+}
+function toolExport(){ toolTable(true); repCsv("tools"); }
+function toolPrint(){ toolTable(false); repPrint(["tools"]); }
+
+/* ---------- one tool ---------- */
+function renderTool(){
+  const t=db.tools[toolId];
+  if(!t){ goNow("tools"); return; }
+  const care=toolCare(t), log=(t.careLog||[]).slice().sort((a,b)=>String(b.on).localeCompare(String(a.on))||String(b.at).localeCompare(String(a.at))), moves=(t.moves||[]).slice().sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+  const fact=(l,v)=>v?`<div><span class="muted">${l}</span><b>${esc(v)}</b></div>`:"";
+  const said={out:m=>`${m.who} took it`,in:m=>`${m.who||"Someone"} brought it back`,off:()=>"Out of service",on:()=>"Back in service"};
+  $("#app").innerHTML=`<div class="toolbar"><button onclick="go('tools')">← Tools</button><h2 style="margin:0">${esc(toolLabel(t))}</h2>${t.out?`<span class="badge b-verify">OUT OF SERVICE</span>`:""}<div class="grow"></div>
+      <button class="sm" onclick="editTool('${t.id}')">Edit</button><button class="sm" onclick="toolService('${t.id}')">${t.out?"Back in service":"Out of service…"}</button><button class="sm danger" onclick="delTool('${t.id}')">Delete</button></div>
+    ${t.out?`<div class="rep-warn"><b>Do not use.</b> ${esc(t.outWhy||"Marked out of service.")}</div>`:""}
+    <div class="tl-two"><div class="card"><div class="tl-facts">${fact("Kind",t.kind)}${fact("Brand",t.brand)}${fact("Serial",t.serial)}${fact("Lives in",t.home)}${fact("Bought",t.boughtOn?repNice(t.boughtOn):"")}${fact("Value",costMissing(t.value)?"":money(t.value))}</div>
+      ${t.notes?`<p style="white-space:pre-wrap;margin:10px 0 0">${esc(t.notes)}</p>`:""}<h3>Photos</h3>${photoStrip("tool",t.id)}</div>
+    <div class="card"><h2>${t.holder?esc(t.holder)+" has it":"In its place"}</h2><p class="muted" style="margin:0 0 10px">${t.holder?`Since ${esc(whenLocal(t.holderSince))}`:t.home?esc(t.home):"No place entered yet."}</p>
+      <div class="toolbar" style="margin:0"><button class="${t.holder?"":"primary"}" ${t.out?"disabled title='It is out of service'":""} onclick="toolOut('${t.id}')">${t.holder?"Hand to someone else…":"Check out…"}</button>${t.holder?`<button class="primary" onclick="toolBack('${t.id}')">Return it</button>`:""}</div>
+      ${moves.length?`<h3>History</h3><div class="tl-log">${moves.slice(0,20).map(m=>`<div><span class="muted">${esc(whenLocal(m.at))}</span> ${esc((said[m.type]||said.out)(m))}${m.note?`<span class="muted">, ${esc(m.note)}</span>`:""}</div>`).join("")}${moves.length>20?`<div class="muted">and ${moves.length-20} earlier</div>`:""}</div>`:""}</div></div>
+    <div class="card"><div class="toolbar"><h2 style="margin:0">Scheduled care</h2><div class="grow"></div><button class="sm" onclick="editCare('${t.id}')">+ Add care</button></div>
+      <p class="muted" style="margin:-6px 0 8px;font-size:12.5px">You set how often. Check the maker's instructions and any rule that applies to your shop.</p>
+      ${care.length?care.map(x=>`<div class="tl-care"><div><b>${esc(x.c.kind)}</b>${x.c.name?` ${esc(x.c.name)}`:""}<div class="muted">${Number(x.c.months)>0?`Every ${x.c.months} month${Number(x.c.months)===1?"":"s"}`:"No interval set"}${x.done?`. Last done ${esc(repNice(x.done.on))}${x.done.by?" by "+esc(x.done.by):""}`:""}</div></div>${toolState(x)}
+        <div class="tl-acts"><button class="sm" onclick="toolDone('${t.id}','${x.c.id}')">Mark done…</button><button class="sm" onclick="editCare('${t.id}','${x.c.id}')">Edit</button><button class="sm" onclick="delCare('${t.id}','${x.c.id}')">Remove</button></div></div>`).join("")
+      :`<div class="empty">Nothing scheduled. Click <b>+ Add care</b> for a calibration, inspection or service.</div>`}
+      ${log.length?`<h3>Done</h3>${log.map(x=>`<div class="tl-care"><div><b>${esc(x.what||"Care")}</b> ${esc(repNice(x.on))}<div class="muted">${esc([x.by,x.note].filter(Boolean).join(". "))}</div></div><div class="tl-cert"><span class="muted">Certificate</span>${photoStrip("toolcert",x.id)}</div></div>`).join("")}`:""}</div>`;
+}
+/* Only what was changed on the form is written: another computer may have changed the rest. */
+function toolWrite(t,was,v,map){
+  let n=0; map.forEach(k=>{ const a=was[k]==null?"":was[k], b=v[k]==null?"":v[k]; if(String(a)!==String(b)){ t[k]=v[k]; n++; } });
+  if(n) t.updatedAt=new Date().toISOString();
+  return n;
+}
+async function editTool(id){ return once("tool"+(id||""),async()=>{
+  const old=id?db.tools[id]:null; if(id&&!old) return;
+  const ks=["name","kind","brand","serial","home","value","boughtOn","notes"], was={}; ks.forEach(k=>was[k]=old?old[k]:null);
+  const v=await askForm({title:old?"Edit tool":"Add a tool",ok:old?"Save":"Add tool",width:520,fields:[
+      {key:"name",label:"Name",required:true,value:was.name,placeholder:"1/2 in. torque wrench"},
+      {key:"kind",label:"Kind",type:"select",value:was.kind||"Other",options:TOOL_KINDS.concat(was.kind&&TOOL_KINDS.indexOf(was.kind)<0?[was.kind]:[])},
+      {key:"brand",label:"Brand",value:was.brand},{key:"serial",label:"Serial number",value:was.serial},
+      {key:"home",label:"Where it lives",value:was.home,placeholder:"Red toolbox, drawer 3"},
+      {key:"value",label:"Value (optional)",type:"money",value:was.value},{key:"boughtOn",label:"Date bought (optional)",type:"date",value:was.boughtOn},
+      {key:"notes",label:"Notes",type:"textarea",value:was.notes}],validate:v=>v.value<0?"The value cannot be below zero.":""});
+  if(!v) return;
+  if(old){ const t=db.tools[id]; if(!t){ toast("That tool was deleted on another computer, so nothing was saved.",{kind:"warn",ms:8000}); render(); return; }
+    if(toolWrite(t,was,v,ks)) save(); render(); return; }
+  const at=new Date().toISOString(), t=Object.assign({id:uid("tool"),holder:"",holderSince:"",out:false,outWhy:"",care:[],careLog:[],moves:[],createdAt:at,updatedAt:at},v);
+  db.tools[t.id]=t; save(); openTool(t.id); toast(toolLabel(t)+" added.");
+}); }
+/* Finds it again after a form has been open, or says why not. */
+function toolStill(id){ const t=db.tools[id]; if(!t){ toast("That tool was deleted on another computer, so nothing was saved.",{kind:"warn",ms:8000}); render(); } return t||null; }
+function toolLog(t,list,x){ (t[list]=t[list]||[]).push(Object.assign({id:uid("tl"),at:new Date().toISOString()},x)); t.updatedAt=new Date().toISOString(); return t[list][t[list].length-1]; }
+async function editCare(id,cid){ return once("care"+id,async()=>{
+  const t0=db.tools[id], c0=t0&&cid?(t0.care||[]).find(c=>c.id===cid):null; if(!t0||(cid&&!c0)) return;
+  const was={kind:c0?c0.kind:"Calibration",name:c0?c0.name:"",months:c0?c0.months:null};
+  const v=await askForm({title:c0?"Edit care":"Add scheduled care",intro:toolLabel(t0),fields:[
+      {key:"kind",label:"What",type:"pick",options:TOOL_CARE,value:was.kind},{key:"name",label:"Details (optional)",value:was.name,placeholder:"Sent to the calibration lab"},
+      {key:"months",label:"How often, in months",type:"number",required:true,value:was.months,hint:"Your own interval. This program does not suggest one."}].concat(c0?[]:[{key:"on",label:"Last done (if you know)",type:"date"},{key:"by",label:"Done by",list:"techlist"}]),
+    validate:v=>v.months<1||v.months>240||v.months!==Math.floor(v.months)?"Use whole months, from 1 to 240.":v.on>todayStr()?"Last done cannot be in the future.":""});
+  if(!v) return; const t=toolStill(id); if(!t) return;
+  if(c0){ const c=(t.care||[]).find(c=>c.id===cid); if(!c){ toast("That care was removed on another computer.",{kind:"warn"}); render(); return; }
+    if(toolWrite(c,was,v,["kind","name","months"])) save(); render(); return; }
+  const c={id:uid("care"),kind:v.kind,name:v.name,months:v.months}; (t.care=t.care||[]).push(c); t.updatedAt=new Date().toISOString();
+  if(v.on) toolLog(t,"careLog",{careId:c.id,what:c.kind,on:v.on,by:v.by,note:""});
+  save(); render();
+}); }
+function delCare(id,cid){
+  const t=db.tools[id], i=t?(t.care||[]).findIndex(c=>c.id===cid):-1; if(i<0) return;
+  const c=t.care[i]; t.care.splice(i,1); save(); render();
+  toast(c.kind+" removed. What was done stays on record.",{action:"Undo",onAction:()=>{ const t=db.tools[id]; if(t&&!(t.care||[]).some(x=>x.id===cid)){ (t.care=t.care||[]).splice(i,0,c); save(); render(); } }});
+}
+async function toolDone(id,cid){ return once("tooldone"+id,async()=>{
+  const t0=db.tools[id], c0=t0&&(t0.care||[]).find(c=>c.id===cid); if(!c0) return;
+  const v=await askForm({title:c0.kind+" done",intro:toolLabel(t0),ok:"Mark done",fields:[{key:"on",label:"Date it was done",type:"date",required:true,value:todayStr()},{key:"by",label:"Who did it",required:true,value:db.settings.lastTech||"",list:"techlist",placeholder:"A person or a lab"},{key:"note",label:"Result or certificate number (optional)"}],
+    validate:v=>v.on>todayStr()?"That date is in the future.":""});
+  if(!v) return; const t=toolStill(id); if(!t) return;
+  toolLog(t,"careLog",{careId:cid,what:c0.kind,on:v.on,by:v.by,note:v.note}); save();
+  if(view==="tool") render(); else openTool(id);
+  const x=toolCare(t).find(x=>x.c.id===cid); toast(`${c0.kind} saved. ${x?x.text+". ":""}You can add a photo of the certificate below.`,{ms:6000});
+}); }
+async function toolOut(id){ return once("toolout"+id,async()=>{
+  const t0=db.tools[id]; if(!t0||t0.out) return;
+  const had=t0.holder||"";
+  const v=await askForm({title:"Check out "+toolLabel(t0),intro:had?had+" has it now.":"",ok:"Check out",fields:[{key:"who",label:"Who is taking it",required:true,value:had?"":db.settings.lastTech||"",list:"techlist"},{key:"note",label:"Note (optional)",placeholder:"Which car, or when it is coming back"}],validate:v=>had&&v.who===had?had+" already has it.":""});
+  if(!v) return; const t=toolStill(id); if(!t) return;
+  if(t.out){ toast("It was marked out of service on another computer, so it was not checked out.",{kind:"warn",ms:8000}); render(); return; }
+  const m=toolLog(t,"moves",{type:"out",who:v.who,note:v.note}); t.holder=v.who; t.holderSince=m.at; save(); render(); toast(`${v.who} has the ${toolLabel(t)}.`);
+}); }
+function toolBack(id){
+  const t=db.tools[id]; if(!t||!t.holder) return;
+  const who=t.holder, since=t.holderSince, m=toolLog(t,"moves",{type:"in",who,note:""}); t.holder=""; t.holderSince=""; save(); render();
+  toast(toolLabel(t)+" is back.",{action:"Undo",onAction:()=>{ const t=db.tools[id]; if(!t||t.holder) return; const i=(t.moves||[]).findIndex(x=>x.id===m.id); if(i>=0) t.moves.splice(i,1); t.holder=who; t.holderSince=since; save(); render(); }});
+}
+async function toolService(id){ return once("toolsvc"+id,async()=>{
+  const t0=db.tools[id]; if(!t0) return;
+  if(t0.out){ t0.out=false; t0.outWhy=""; toolLog(t0,"moves",{type:"on",who:"",note:""}); save(); render(); toast(toolLabel(t0)+" is back in service."); return; }
+  const v=await askForm({title:"Take it out of service?",intro:toolLabel(t0)+" will say do not use, and its care stops asking until it is back.",ok:"Out of service",fields:[{key:"why",label:"What is wrong with it",required:true}]});
+  if(!v) return; const t=toolStill(id); if(!t) return;
+  t.out=true; t.outWhy=v.why; toolLog(t,"moves",{type:"off",who:"",note:v.why}); save(); render();
+}); }
+async function delTool(id){
+  const t=db.tools[id]; if(!t) return;
+  if(!await askConfirm("Delete "+toolLabel(t)+"?","Its care record and history go with it. If it is only broken, mark it out of service instead.","Delete",true)||!db.tools[id]) return;
+  const logs=(db.tools[id].careLog||[]).map(x=>x.id), pics=vals(db.attachments).filter(a=>(a.ctx==="tool"&&a.ctxId===id)||(a.ctx==="toolcert"&&logs.indexOf(a.ctxId)>=0));
+  removeRecords([["tools",id]].concat(pics.map(a=>["attachments",a.id])),toolLabel(t));
+}
+
+/* ---------- which wrench tightened the wheels ----------
+   Optional. The name is kept with the record, so it still reads right after the
+   tool is renamed or gone. */
+function calibrationOf(t){
+  const c=toolCare(t).filter(x=>x.c.kind==="Calibration").sort((a,b)=>TOOL_RANK[a.state]-TOOL_RANK[b.state])[0];
+  return !c?{warn:false,text:"No calibration is scheduled for this one in Tools."}:c.state==="over"?{warn:true,over:true,text:`Calibration ${c.text.charAt(0).toLowerCase()+c.text.slice(1)}. Check the wrench before you rely on the reading.`}
+    :c.state==="none"?{warn:true,text:"No calibration date is recorded for this wrench."}:{warn:false,text:`Calibration: ${c.text.charAt(0).toLowerCase()+c.text.slice(1)}.`};
+}
+function torqueToolField(){
+  const list=vals(db.tools).filter(t=>t.kind==="Torque wrench"&&!t.out).sort((a,b)=>toolLabel(a).localeCompare(toolLabel(b)));
+  if(!list.length) return `<div class="muted" style="font-size:12.5px;margin-top:8px">Add your torque wrenches in Tools to note which one was used.</div>`;
+  return `<div class="row"><div><label for="tq_tool">Torque wrench used (optional)</label><select id="tq_tool" onchange="torqueToolSay()"><option value="">Not recorded</option>${list.map(t=>`<option value="${t.id}">${esc(toolLabel(t)+(t.serial?", "+t.serial:""))}</option>`).join("")}</select><div id="tq_toolsay" role="status"></div></div></div>`;
+}
+function torqueToolSay(){
+  const t=db.tools[$("#tq_tool").value], c=t&&calibrationOf(t); $("#tq_toolsay").innerHTML=c?`<div class="${c.warn?"verifynote":"afhint"}">${esc(c.text)}</div>`:"";
+}
+function torqueToolUsed(){
+  const el=$("#tq_tool"), t=el&&db.tools[el.value]; if(!t) return {};
+  const c=calibrationOf(t); if(c.warn) toast(toolLabel(t)+": "+c.text,{kind:"warn",ms:8000});
+  return {toolId:t.id,toolName:toolLabel(t)+(t.serial?", "+t.serial:""),toolOverdue:!!c.over};
+}
+function torqueToolText(t){ return t.toolName?`<div class="muted" style="font-size:12px">with ${esc(t.toolName)}${t.toolOverdue?` <b class="pf-bad">calibration was overdue</b>`:""}</div>`:""; }
 /* ===== end 2.12 tools ===== */
 
 /* ===== 2.12 packages: one-click jobs, parts counting, PO freight ===== */
