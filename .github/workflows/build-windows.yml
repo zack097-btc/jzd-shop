@@ -1,4 +1,6 @@
-# Builds the installable Windows version of JZD Shop Manager.
+# Builds the installable Windows version of Werksform OS. The installer file and
+# the installed program keep the name JZD Shop Manager: changing it would put a
+# second copy beside the one already on the shop's computers.
 #
 # Push a tag like v10.0.0 and this produces a signed-ready .exe installer and a
 # .msi, attaches both to a GitHub Release, and leaves them downloadable. Run it
@@ -74,8 +76,14 @@ jobs:
         run: |
           npm install --no-save playwright
           npx playwright install chromium
+          # test211docs reads the printed PDFs back with pdftotext and pdfinfo
+          choco install poppler --yes --no-progress --limit-output
+          pdfinfo -v
+          if ($LASTEXITCODE -ne 0) { Write-Output "::error::poppler did not install"; exit 1 }
           $env:SHOPHUB_SIM = "$PWD/desktop/shophub/target/debug/shophub-sim.exe"
-          foreach ($t in 'testsave','testvin','testflow','testshop','testphoto','testfront','testparts','testfloor','testdata','testmpi','testmaint','testsync','testvinscan','testphone','testjobparts','testoffline') {
+          # a new suite named test21x<area>.cjs is picked up by itself
+          $new = @(Get-ChildItem test21*.cjs | Sort-Object Name | ForEach-Object { $_.BaseName })
+          foreach ($t in @('testsave','testvin','testflow','testshop','testphoto','testfront','testparts','testfloor','testdata','testmpi','testmaint','testsync','testvinscan','testphone','testjobparts','testoffline','testvinlive','testintake','testticketphotos') + $new) {
             node "$t.cjs" 2>&1 | Tee-Object -FilePath "$t.log"
             $code = $LASTEXITCODE
             Get-Content "$t.log" | Where-Object { $_ -match 'measured|FAIL|stopped|Error' } | Select-Object -First 12 | ForEach-Object { Write-Output ("::notice title=$t::" + ($_.Trim() -replace '::', ': :')) }
@@ -142,9 +150,9 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           draft: false
-          name: JZD Shop Manager ${{ github.ref_name }}
+          name: Werksform OS ${{ github.ref_name }}
           body: |
-            Windows installer for JZD Shop Manager.
+            Windows installer for Werksform OS (it updates JZD Shop Manager in place).
 
             Download `JZD Shop Manager_<version>_x64-setup.exe`, run it, and the app
             installs for the current user — no administrator rights needed.

@@ -69,9 +69,18 @@ await p.evaluate(()=>{
 const before = dialogs.length;
 await p.evaluate(()=>{ db.customers["c2"]={id:"c2",name:"Silent failure check"}; save(); });
 await p.waitForTimeout(700);
-out.failedWriteRaised = dialogs.length > before;
-out.failedWriteMsg = dialogs[dialogs.length-1] || "";
+out.failedWriteMsg = await p.evaluate(()=>(document.getElementById("saveBar")||{}).textContent||"");
+out.failedWriteRaised = await p.isVisible('#saveBar button:has-text("Retry now")') && await p.isVisible('#saveBar button:has-text("Export backup")');
+out.noDialogs = dialogs.length === before;
 out.indicatorAfterFail = await p.textContent('#saveState');
+out.stillMarkedUnsaved = await p.evaluate(()=>dirty);
+
+// --- 5. when the disk comes back, the work lands and the bar goes away --
+await p.evaluate(()=>{ localStorage.setItem = window.__origSet; });
+await p.click('#saveBar button:has-text("Retry now")');
+await p.waitForTimeout(300);
+out.afterRetry = await p.evaluate(()=>({bar:!!document.getElementById("saveBar"), dirty,
+  stored:!!JSON.parse(localStorage.getItem("jzd.shop.db")).customers.c2, says:document.getElementById("saveState").textContent}));
 
 out.errors = errs;
 console.log(JSON.stringify(out,null,1));
@@ -83,7 +92,9 @@ const pass =
   out.lockedOnCorrupt && out.alarmShown && out.corruptStoreLeftAlone &&
   /NOT SAVING/.test(out.indicatorWhenLocked) &&
   !out.recovered.locked && out.recovered.labor===1 && out.recovered.parts===1 &&
-  out.failedWriteRaised && /NOT SAVED/.test(out.failedWriteMsg) &&
+  out.failedWriteRaised && /NOT SAVED/.test(out.failedWriteMsg) && out.noDialogs &&
+  /FAILED/.test(out.indicatorAfterFail) && out.stillMarkedUnsaved &&
+  !out.afterRetry.bar && !out.afterRetry.dirty && out.afterRetry.stored && /saved/.test(out.afterRetry.says) &&
   errs.length===0;
 console.log(pass ? "ALL PERSISTENCE CHECKS PASSED" : "FAIL");
 await b.close(); process.exit(pass?0:1);

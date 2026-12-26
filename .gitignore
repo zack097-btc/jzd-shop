@@ -8,3 +8,4 @@ node_modules/
 # Credentials never belong in this repository.
 *.env
 .env*
+desktop/shophub/target/

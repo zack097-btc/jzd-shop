@@ -21,6 +21,13 @@ pub fn now_ms() -> u64 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis() as u64).unwrap_or(0)
 }
 
+/// A version number another computer says it runs, or "" when it is not one.
+/// It is shown on screen, so it is held to digits and dots.
+pub fn clean_version(v: &str) -> String {
+    let v = v.trim();
+    if !v.is_empty() && v.len() <= 20 && v.bytes().all(|b| b.is_ascii_digit() || b == b'.') { v.to_string() } else { String::new() }
+}
+
 /// Addresses the hub will talk to: this computer and the private address
 /// ranges a shop's own network uses. Anything else is refused at the door.
 pub fn private_peer(ip: &std::net::IpAddr) -> bool {

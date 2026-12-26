@@ -18,6 +18,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod hub;
+mod keep;
 mod sync;
 
 use serde::{Deserialize, Serialize};
@@ -27,11 +28,6 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use sync::SyncState;
 use tauri::Manager;
-
-/// How many previous copies of the book to keep. A shop that edits all day
-/// still gets weeks of history out of this, and the whole folder is a few
-/// megabytes at most.
-const KEEP_BACKUPS: usize = 60;
 
 /// The largest single attachment we will take. A photograph off a phone is a
 /// few megabytes; anything past this is either a mistake or something that does
@@ -253,14 +249,37 @@ fn db_load(app: tauri::AppHandle, state: tauri::State<'_, SyncState>) -> Result<
     }
 }
 
+/// `fs::rename` over the old book, tried again for a moment: on Windows a virus
+/// scanner or a backup program that has the file open refuses it for an instant.
+fn replace_file(tmp: &Path, p: &Path) -> std::io::Result<()> {
+    let mut tries = 0;
+    loop {
+        match fs::rename(tmp, p) {
+            Err(_) if tries < 8 => {
+                tries += 1;
+                std::thread::sleep(std::time::Duration::from_millis(60));
+            }
+            r => return r,
+        }
+    }
+}
+
 /// Write the book safely. Order matters, and every step here exists because
 /// the obvious version of this function loses data:
 ///   1. copy the current book aside, so this write can be undone;
 ///   2. write the new book to a temporary file and flush it to the disk;
 ///   3. rename it over the real name, which is atomic on every OS we ship to;
 ///   4. read it back and check it matches what we meant to write.
-#[tauri::command]
-fn db_save(app: tauri::AppHandle, state: tauri::State<'_, SyncState>, text: String) -> Result<Saved, String> {
+///
+/// It runs off the window's own thread (a large book takes a moment), one save
+/// at a time; `load` and `n` number the page's saves so a late one never lands
+/// on top of a newer one.
+#[tauri::command(async)]
+fn db_save(app: tauri::AppHandle, state: tauri::State<'_, SyncState>, keep: tauri::State<'_, keep::Keep>, text: String, load: Option<String>, n: Option<u64>) -> Result<Saved, String> {
+    let mut last = keep.save.lock().unwrap_or_else(|p| p.into_inner());
+    if keep::out_of_date(&mut last, &load.unwrap_or_default(), n.unwrap_or(0)) {
+        return Ok(Saved { bytes: 0, path: String::new(), backup: None, sync: None });
+    }
     if text.trim().is_empty() {
         return Err("refusing to write an empty book".into());
     }
@@ -279,10 +298,16 @@ fn db_save(app: tauri::AppHandle, state: tauri::State<'_, SyncState>, text: Stri
             // Only worth a copy if something actually changed.
             if prev != text.as_bytes() {
                 let bdir = backup_dir(&app)?;
-                let name = format!("shop-{}.json", stamp());
+                // a book that could not be read is put aside under its own
+                // name, where nothing ever clears it away
+                let kind = if serde_json::from_slice::<serde::de::IgnoredAny>(&prev).is_ok() { "shop" } else { "unreadable" };
+                let name = format!("{kind}-{}.json", stamp());
                 let bpath = bdir.join(&name);
                 if fs::write(&bpath, &prev).is_ok() {
                     backup = Some(name);
+                } else {
+                    // half a copy is worse than none: it would be offered in Restore
+                    let _ = fs::remove_file(&bpath);
                 }
                 prune_backups(&bdir);
             }
@@ -299,7 +324,7 @@ fn db_save(app: tauri::AppHandle, state: tauri::State<'_, SyncState>, text: Stri
         // still lose the work.
         f.sync_all().map_err(|e| format!("cannot commit {} to disk: {e}", tmp.display()))?;
     }
-    fs::rename(&tmp, &p).map_err(|e| format!("cannot replace {}: {e}", p.display()))?;
+    replace_file(&tmp, &p).map_err(|e| format!("cannot replace {}: {e}", p.display()))?;
 
     // Read it back. If this does not match, the save did NOT happen, whatever
     // the operating system said.
@@ -316,24 +341,10 @@ fn db_save(app: tauri::AppHandle, state: tauri::State<'_, SyncState>, text: Stri
 }
 
 fn prune_backups(dir: &Path) {
-    let mut files: Vec<_> = match fs::read_dir(dir) {
-        Ok(rd) => rd
-            .filter_map(|e| e.ok())
-            .filter(|e| {
-                e.file_name()
-                    .to_string_lossy()
-                    .starts_with("shop-")
-            })
-            .collect(),
-        Err(_) => return,
-    };
-    if files.len() <= KEEP_BACKUPS {
-        return;
-    }
-    files.sort_by_key(|e| e.file_name());
-    let drop = files.len() - KEEP_BACKUPS;
-    for e in files.into_iter().take(drop) {
-        let _ = fs::remove_file(e.path());
+    let Ok(rd) = fs::read_dir(dir) else { return };
+    let names: Vec<String> = rd.filter_map(|e| e.ok()).map(|e| e.file_name().to_string_lossy().to_string()).collect();
+    for name in keep::copies_to_drop(&names, stamp()) {
+        let _ = fs::remove_file(dir.join(name));
     }
 }
 
@@ -344,7 +355,7 @@ fn db_backups(app: tauri::AppHandle) -> Result<Vec<BackupInfo>, String> {
     if let Ok(rd) = fs::read_dir(&dir) {
         for e in rd.filter_map(|e| e.ok()) {
             let name = e.file_name().to_string_lossy().to_string();
-            if !name.starts_with("shop-") {
+            if !keep::is_copy_name(&name) {
                 continue;
             }
             let md = e.metadata().ok();
@@ -359,14 +370,15 @@ fn db_backups(app: tauri::AppHandle) -> Result<Vec<BackupInfo>, String> {
         }
     }
     // Newest first — the one a panicking shop owner wants is at the top.
-    out.sort_by(|a, b| b.name.cmp(&a.name));
+    let when = |b: &BackupInfo| b.name.rsplit('-').next().and_then(|t| t.trim_end_matches(".json").parse::<u64>().ok()).unwrap_or(0);
+    out.sort_by_key(|b| std::cmp::Reverse(when(b)));
     Ok(out)
 }
 
 #[tauri::command]
 fn db_read_backup(app: tauri::AppHandle, name: String) -> Result<String, String> {
     // Never let a name walk out of the backup folder.
-    if name.contains('/') || name.contains('\\') || name.contains("..") {
+    if !keep::is_copy_name(&name) {
         return Err("bad backup name".into());
     }
     let p = backup_dir(&app)?.join(&name);
@@ -789,10 +801,11 @@ fn secret_clear(provider: String, field: String) -> Result<bool, String> {
 }
 
 /// Open a subscription portal in the shop's normal browser, where the shop logs
-/// in itself. This program never sees or types a portal password.
+/// in itself. This program never sees or types a portal password. The same
+/// door opens a message to a customer in the shop's own mail or texting app.
 #[tauri::command]
 fn open_external(url: String) -> Result<(), String> {
-    if !hub::safe_external_url(&url) {
+    if !hub::safe_external_url(&url) && !hub::safe_message_url(&url) {
         return Err("that address cannot be opened".into());
     }
     #[cfg(windows)]
@@ -803,7 +816,7 @@ fn open_external(url: String) -> Result<(), String> {
             .arg(&url)
             .creation_flags(0x0800_0000)
             .spawn()
-            .map_err(|e| format!("could not open the browser: {e}"))?;
+            .map_err(|e| format!("could not open it: {e}"))?;
         Ok(())
     }
     #[cfg(not(windows))]
@@ -838,6 +851,7 @@ fn main() {
             let handle = app.handle().clone();
             let state = SyncState::open(&handle, data_dir(&handle)?, att_dir(&handle)?);
             app.manage(state);
+            app.manage(keep::Keep::default());
             sync::listen_for_second_copy(handle.clone());
 
             let w = tauri::WebviewWindowBuilder::new(
@@ -845,7 +859,7 @@ fn main() {
                 "main",
                 tauri::WebviewUrl::App("index.html".into()),
             )
-            .title("JZD Shop Manager")
+            .title("Werksform OS by JZD Inc.")
             .inner_size(1280.0, 860.0)
             .min_inner_size(900.0, 600.0)
             .visible(!background)
@@ -857,20 +871,15 @@ fn main() {
             // In the notification area: open the window, or quit (which stops
             // the Shop Hub on a host).
             use tauri::menu::{Menu, MenuItem};
-            let open = MenuItem::with_id(app, "open", "Open JZD Shop Manager", true, None::<&str>)?;
+            let open = MenuItem::with_id(app, "open", "Open Werksform OS", true, None::<&str>)?;
             let quit = MenuItem::with_id(app, "quit", "Quit (stops the Shop Hub on this computer)", true, None::<&str>)?;
             let menu = Menu::with_items(app, &[&open, &quit])?;
             let mut tray = tauri::tray::TrayIconBuilder::with_id("main")
-                .tooltip("JZD Shop Manager")
+                .tooltip("Werksform OS")
                 .menu(&menu)
                 .on_menu_event(|app, event| match event.id.as_ref() {
                     "open" => show_main_window(app),
-                    "quit" => {
-                        if let Some(s) = app.state::<SyncState>().shell.clone() {
-                            s.sync.shutdown();
-                        }
-                        app.exit(0);
-                    }
+                    "quit" => keep::close_when_saved(app, true),
                     _ => {}
                 })
                 .on_tray_icon_event(|tray, event| {
@@ -892,6 +901,10 @@ fn main() {
                 if host {
                     api.prevent_close();
                     let _ = window.hide();
+                } else if !keep::may_close(window.app_handle()) {
+                    // the last thing typed is written before the window goes
+                    api.prevent_close();
+                    keep::close_when_saved(window.app_handle(), false);
                 }
             }
         })
@@ -901,6 +914,13 @@ fn main() {
             db_backups,
             db_read_backup,
             db_where,
+            keep::db_safety_copy,
+            keep::backup_write,
+            keep::backup_places,
+            keep::second_copy_status,
+            keep::second_copy_set,
+            keep::second_copy_run,
+            keep::close_answer,
             att_save,
             att_read,
             att_exists,
@@ -952,7 +972,7 @@ fn main() {
             sync::sync_autostart_set
         ])
         .build(tauri::generate_context!())
-        .expect("JZD Shop Manager could not start");
+        .expect("Werksform OS could not start");
     app.run(|handle, event| {
         if let tauri::RunEvent::Exit = event {
             // let every sync thread finish writing and release the databases
@@ -1015,22 +1035,10 @@ mod tests {
     /// A backup name must never be able to reach outside the backup folder.
     #[test]
     fn backup_names_cannot_escape_the_folder() {
-        for bad in ["../shop.json", "a/b.json", "..\\win.json", ".."] {
-            let unsafe_name =
-                bad.contains('/') || bad.contains('\\') || bad.contains("..");
-            assert!(unsafe_name, "{bad} should be rejected by db_read_backup");
+        for bad in ["../shop.json", "a/b.json", "..\\win.json", "..", "C:shop-1.json"] {
+            assert!(!keep::is_copy_name(bad), "{bad} should be rejected by db_read_backup");
         }
-        assert!(
-            !("shop-1700000000.json".contains('/')
-                || "shop-1700000000.json".contains('\\')
-                || "shop-1700000000.json".contains("..")),
-            "a normal backup name must still be allowed"
-        );
-    }
-
-    #[test]
-    fn we_keep_enough_history_to_be_useful() {
-        assert!(KEEP_BACKUPS >= 30, "a shop editing all day needs real history");
+        assert!(keep::is_copy_name("shop-1700000000.json"), "a normal backup name must still be allowed");
     }
 
     /// A photograph goes out as text and must come back as the same bytes. If

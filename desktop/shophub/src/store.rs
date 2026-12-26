@@ -88,6 +88,9 @@ pub struct Device {
     /// "" for a computer, "phone" for a phone whose replica the hub keeps.
     #[serde(default)]
     pub kind: String,
+    /// The version it last said it runs; "" from a build too old to say.
+    #[serde(default)]
+    pub version: String,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, Default)]
@@ -103,6 +106,7 @@ pub struct ImportReport {
 pub struct HubStore {
     db: Database,
     dir: PathBuf,
+    counted: std::sync::Mutex<Option<(std::time::Instant, usize)>>,
 }
 
 fn e<E: std::fmt::Display>(x: E) -> String {
@@ -163,7 +167,7 @@ impl HubStore {
             w.open_table(ATTS).map_err(e)?;
             w.commit().map_err(e)?;
         }
-        Ok(HubStore { db, dir: dir.to_path_buf() })
+        Ok(HubStore { db, dir: dir.to_path_buf(), counted: std::sync::Mutex::new(None) })
     }
 
     pub fn dir(&self) -> &Path {
@@ -371,6 +375,18 @@ impl HubStore {
         Ok((false, seq, out))
     }
 
+    /// How many fields the shop has, for the status screen. Counting a big shop
+    /// takes most of a second and the screen asks every three, so the count is
+    /// up to five minutes old.
+    pub fn field_count(&self) -> usize {
+        let mut c = self.counted.lock().unwrap();
+        let fresh = c.map(|(at, _)| at.elapsed() < std::time::Duration::from_secs(300)).unwrap_or(false);
+        if !fresh {
+            *c = Some((std::time::Instant::now(), self.leaves().map(|l| l.len()).unwrap_or(0)));
+        }
+        c.map(|(_, n)| n).unwrap_or(0)
+    }
+
     pub fn leaves(&self) -> Result<Leaves, String> {
         let r = self.db.begin_read().map_err(e)?;
         let lt = r.open_table(LEAVES).map_err(e)?;
@@ -456,6 +472,25 @@ impl HubStore {
     }
 
     // ---------------- numbers
+
+    /// Take today's devices, and any number counter that is further on, from the
+    /// hub this restored one replaces.
+    pub fn carry_over(&self, now: &HubStore) -> Result<(), String> {
+        for d in now.devices()? {
+            self.put_device(&d)?;
+        }
+        let (then, now) = (self.book()?, now.book()?);
+        let n = |b: &Value, k: &str| b["settings"][k].as_u64().or_else(|| b["settings"][k].as_str().and_then(|s| s.trim().parse().ok())).unwrap_or(0);
+        for k in ["nextEstimate", "nextRO", "nextInvoice", "nextInspection", "nextPO"] {
+            let mut short = n(&now, k).saturating_sub(n(&then, k).max(1));
+            while short > 0 {
+                let step = short.min(500);
+                self.reserve_numbers("restore", k, step)?;
+                short -= step;
+            }
+        }
+        Ok(())
+    }
 
     /// Hand a device a block of numbers of one kind (estimate, RO, invoice,
     /// inspection, PO). The shop's counter moves past the whole block in the

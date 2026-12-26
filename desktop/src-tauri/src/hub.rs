@@ -995,6 +995,68 @@ pub fn safe_external_url(url: &str) -> bool {
         && url.bytes().all(|b| b > 0x20 && b < 0x7f && !matches!(b, b'"' | b'<' | b'>' | b'`' | b'|' | b'^' | b'\\'))
 }
 
+/// A message the page wrote, handed to the person's own mail or texting app
+/// (`mailto:` or `sms:`). Nothing is sent by this program. One plain address or
+/// number, and only a subject and a body: no cc, no bcc, and no attach field,
+/// which some mail programs would use to pick up a file from this computer.
+pub fn safe_message_url(url: &str) -> bool {
+    // calling someone back: a number and nothing else
+    if let Some(n) = url.strip_prefix("tel:") {
+        let digits = n.strip_prefix('+').unwrap_or(n);
+        return (7..=15).contains(&digits.len()) && digits.bytes().all(|b| b.is_ascii_digit());
+    }
+    let (mail, rest) = if let Some(r) = url.strip_prefix("mailto:") {
+        (true, r)
+    } else if let Some(r) = url.strip_prefix("sms:") {
+        (false, r)
+    } else {
+        return false;
+    };
+    if url.len() > 2000 {
+        return false;
+    }
+    let (to, query) = rest.split_once('?').unwrap_or((rest, ""));
+    let to_ok = if mail {
+        match to.split_once('@') {
+            Some((name, host)) => {
+                !name.is_empty()
+                    && name.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_' | b'+' | b'-'))
+                    && host.contains('.')
+                    && host.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'-'))
+            }
+            None => false,
+        }
+    } else {
+        let digits = to.strip_prefix('+').unwrap_or(to);
+        (7..=15).contains(&digits.len()) && digits.bytes().all(|b| b.is_ascii_digit())
+    };
+    to_ok
+        && (query.is_empty()
+            || query.split('&').all(|pair| match pair.split_once('=') {
+                Some((k, v)) => (k == "body" || (mail && k == "subject")) && percent_encoded(v),
+                None => false,
+            }))
+}
+
+/// Letters, digits, `-._~` and whole %XX escapes, none of them a zero byte.
+fn percent_encoded(v: &str) -> bool {
+    let b = v.as_bytes();
+    let mut i = 0;
+    while i < b.len() {
+        if b[i] == b'%' {
+            match b.get(i + 1..i + 3) {
+                Some(x) if x.iter().all(|c| c.is_ascii_hexdigit()) && x != b"00" => i += 3,
+                _ => return false,
+            }
+        } else if b[i].is_ascii_alphanumeric() || matches!(b[i], b'-' | b'.' | b'_' | b'~') {
+            i += 1;
+        } else {
+            return false;
+        }
+    }
+    true
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1545,5 +1607,43 @@ mod tests {
         ] {
             assert!(!safe_external_url(bad), "{bad} must be refused");
         }
+    }
+
+    #[test]
+    fn a_message_opens_with_one_recipient_and_nothing_else() {
+        for good in [
+            "sms:+15095550101?body=Hi%20Sample%2C%20your%20estimate%20is%20%24548.27.",
+            "sms:5095550101",
+            "tel:+15095550101",
+            "mailto:a.b+c@example.com?subject=Estimate%20EST-2001&body=Hello%2C%0D%0A%0D%0AThanks%20%F0%9F%9A%97",
+        ] {
+            assert!(safe_message_url(good), "{good} must open");
+        }
+        let long = format!("sms:+15095550101?body={}", "a".repeat(2000));
+        for bad in [
+            "mailto:a@example.com?attach=C%3A%5CUsers%5Cshop.json",
+            "mailto:a@example.com?subject=x&bcc=evil%40example.com",
+            "mailto:a@example.com,b@example.com?body=x",
+            "mailto:a@b@example.com",
+            "mailto:?body=x",
+            "mailto:a@example.com?body=a b",
+            "mailto:a@example.com?body=\"&calc",
+            "mailto:a@example.com?body=%2",
+            "mailto:a@example.com?body=%00",
+            "sms:+1509555010x?body=x",
+            "sms:+15095550101?subject=x",
+            "sms:911",
+            "tel:+15095550101?x=1",
+            "tel:911;ext=1",
+            "SMS:+15095550101",
+            "file:///C:/Windows/System32/calc.exe",
+            "https://example.com/",
+            "ms-settings:",
+            long.as_str(),
+        ] {
+            assert!(!safe_message_url(bad), "{bad} must be refused");
+        }
+        // and the browser check has not grown to take them
+        assert!(!safe_external_url("mailto:a@example.com"));
     }
 }

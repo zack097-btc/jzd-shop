@@ -49,6 +49,9 @@ struct St {
     uploading: Option<String>,
     upload_error: String,
     latency_ms: u64,
+    /// What the hub said it runs; None until it answered. A hub from before
+    /// 2.11 never says, which is known once it has answered something else.
+    hub_version: Option<String>,
 }
 
 pub struct ClientInner {
@@ -61,6 +64,7 @@ pub struct ClientInner {
     /// Development harness only: behave as if the network cable were pulled.
     paused: AtomicBool,
     att_dir: PathBuf,
+    version: Mutex<String>,
 }
 
 #[derive(Clone)]
@@ -117,11 +121,11 @@ pub fn discover(wait: Duration) -> Vec<Value> {
 /// Pairing, from the new computer's side. `on_verify` is called with the six
 /// digits the person must see on the host too; the call returns once the host
 /// approves or refuses.
-pub fn pair(address: &str, code: &str, device_name: &str, secrets: &dyn SecretStore, on_verify: &dyn Fn(&str, &str)) -> Result<Link, String> {
+pub fn pair(address: &str, code: &str, device_name: &str, version: &str, secrets: &dyn SecretStore, on_verify: &dyn Fn(&str, &str)) -> Result<Link, String> {
     let mut ws = ws_connect(address)?;
     let keys = crypto::pair_keys();
     let client_pub = keys.public.clone();
-    ws.send(Message::Text(json!({"t": "pair1", "code": code.trim().replace(' ', ""), "pk": b64(&client_pub), "name": device_name}).to_string()))
+    ws.send(Message::Text(json!({"t": "pair1", "code": code.trim().replace(' ', ""), "pk": b64(&client_pub), "name": device_name, "ver": version}).to_string()))
         .map_err(|e| e.to_string())?;
     let msg = read_text(&mut ws, Duration::from_secs(10))?;
     if msg["t"] == "pair-refused" {
@@ -171,7 +175,12 @@ fn read_text(ws: &mut Ws, wait: Duration) -> Result<Value, String> {
 
 impl Client {
     pub fn new(engine: Arc<Engine>, secrets: Arc<dyn SecretStore>, att_dir: PathBuf, emit: Emit) -> Client {
-        Client { inner: Arc::new(ClientInner { engine, secrets, link: Mutex::new(None), st: Mutex::new(St::default()), emit, stop: AtomicBool::new(false), paused: AtomicBool::new(false), att_dir }) }
+        Client { inner: Arc::new(ClientInner { engine, secrets, link: Mutex::new(None), st: Mutex::new(St::default()), emit, stop: AtomicBool::new(false), paused: AtomicBool::new(false), att_dir, version: Mutex::new(String::new()) }) }
+    }
+
+    /// The version of the program on this computer, told to the hub on connect.
+    pub fn set_version(&self, v: &str) {
+        *self.inner.version.lock().unwrap() = util::clean_version(v);
     }
 
     pub fn set_link(&self, link: Option<Link>) {
@@ -222,7 +231,9 @@ impl Client {
             "shopName": link.as_ref().map(|l| l.shop_name.clone()).unwrap_or_default(),
             "address": link.as_ref().map(|l| l.address.clone()).unwrap_or_default(),
             "photosWaiting": uploading, "uploading": st.uploading, "uploadError": st.upload_error,
-            "lastSeq": e.last_seq(), "latencyMs": st.latency_ms
+            "lastSeq": e.last_seq(), "latencyMs": st.latency_ms,
+            // null: not known yet; "": a hub too old to say
+            "hubVersion": st.hub_version, "refused": e.refused()
         })
     }
 
@@ -314,6 +325,8 @@ impl Client {
             since = 0;
         }
         let send = |ws: &mut Ws, sess: &mut Session, v: Value| -> Result<(), String> { ws.send(Message::Binary(sess.seal(v.to_string().as_bytes()))).map_err(|e| format!("lost the Shop Hub: {e}")) };
+        let version = self.inner.version.lock().unwrap().clone();
+        send(&mut ws, &mut sess, json!({"t": "about", "ver": version}))?;
         send(&mut ws, &mut sess, json!({"t": "sync", "since": since}))?;
         send(&mut ws, &mut sess, json!({"t": "devices"}))?;
         {
@@ -324,6 +337,7 @@ impl Client {
             st.connected_ms = util::now_ms();
             st.last_heard_ms = util::now_ms();
             st.presence_dirty = true;
+            st.hub_version = None;
         }
         (self.inner.emit)("status", self.status());
         let _ = ws.get_ref().set_read_timeout(Some(Duration::from_millis(15)));
@@ -355,7 +369,19 @@ impl Client {
                             st.last_heard_ms = util::now_ms();
                         }
                         match msg["t"].as_str().unwrap_or("") {
+                            "about" => {
+                                self.inner.st.lock().unwrap().hub_version = Some(util::clean_version(msg["ver"].as_str().unwrap_or("")));
+                                (self.inner.emit)("status", self.status());
+                            }
                             "changes" => {
+                                {
+                                    // the hub answers in order: this without an answer
+                                    // to "about" means it is too old to have one
+                                    let mut st = self.inner.st.lock().unwrap();
+                                    if st.hub_version.is_none() && msg["last"].as_bool().unwrap_or(true) {
+                                        st.hub_version = Some(String::new());
+                                    }
+                                }
                                 let full = msg["full"].as_bool().unwrap_or(false);
                                 let to = msg["to"].as_u64().unwrap_or(0);
                                 let part: Vec<Change> = serde_json::from_value(msg["c"].clone()).unwrap_or_default();
@@ -439,7 +465,7 @@ impl Client {
                                                 engine.att_queue(&u.0, &json!({"id": u.0, "ext": u.3, "sha": u.4, "size": u.2.len(), "state": "refused", "why": why}))?;
                                                 upload = None;
                                             } else {
-                                                let off = u.1 as usize;
+                                                let off = (u.1 as usize).min(u.2.len());
                                                 let end = (off + ATT_CHUNK).min(u.2.len());
                                                 send(&mut ws, &mut sess, json!({"t": "attPut", "id": u.0, "ext": u.3, "sha": u.4, "size": u.2.len(), "off": off, "data": b64(&u.2[off..end])}))?;
                                             }
@@ -574,7 +600,7 @@ fn read_local(dir: &std::path::Path, id: &str, ext: &str) -> Option<Vec<u8>> {
 /// its own: written aside, flushed, renamed.
 pub fn store_local(dir: &std::path::Path, id: &str, ext: &str, bytes: &[u8]) -> Result<(), String> {
     use std::io::Write;
-    if !crate::server::safe_id(id) {
+    if !crate::server::safe_id(id) || !["jpg", "jpeg", "png", "webp", "gif", "pdf", "txt"].contains(&ext) {
         return Err("bad id".into());
     }
     std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;

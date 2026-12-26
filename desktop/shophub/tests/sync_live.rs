@@ -39,6 +39,7 @@ fn node_at(dir: PathBuf) -> (Arc<ShopSync>, PathBuf, Events) {
         discovery: false,
         assets: None,
         https_port: None,
+        version: "2.11.0".into(),
     })
     .unwrap();
     (s, dir, events)
@@ -138,6 +139,16 @@ fn a_shop_on_three_computers() {
     let lap_book: Value = serde_json::from_str(&lap.load_book().unwrap().unwrap()).unwrap();
     assert_eq!(lap_book["vehicles"]["v1"]["vin"], "19XFA1F57AE000001");
     assert!(lap_events.lock().unwrap().iter().any(|(n, _)| n == "reload"));
+
+    // ---------------- each knows what the other runs
+    wait("the laptop learns the hub's version", 5, || lap.status()["client"]["hubVersion"] == "2.11.0");
+    wait("the hub lists the laptop's version", 5, || {
+        desk.status()["hub"]["devices"].as_array().unwrap().iter().any(|d| d["name"] == "Shop Laptop" && d["version"] == "2.11.0")
+    });
+    // names that are not one of this program's own backups go nowhere
+    for bad in ["C:evil", "../x", "a.b", ""] {
+        assert!(desk.verify_backup(bad).unwrap_err().contains("bad backup name"), "{bad}");
+    }
 
     // ---------------- 1-2. laptop changes an inspection status; the desktop sees it
     wait("laptop online", 10, || lap.status()["client"]["online"] == true);
@@ -260,7 +271,11 @@ fn a_shop_on_three_computers() {
     // ---------------- backup, verify, restore
     let b = desk.backup_now().unwrap();
     assert_eq!(b["verify"]["verified"], true);
-    edit(&lap, |b| b["customers"]["c1"]["phone"] = json!("509-555-9999"));
+    apply_patches(&lap);
+    edit(&lap, |b| {
+        b["customers"]["c1"]["phone"] = json!("509-555-9999");
+        b["settings"]["nextInvoice"] = json!(7654);
+    });
     wait("phone synced", 5, || lap.status()["client"]["pending"] == 0);
     let name = b["backup"]["name"].as_str().unwrap().to_string();
     let r = desk.restore_backup(&name).unwrap();
@@ -270,5 +285,12 @@ fn a_shop_on_three_computers() {
         let (b, _) = apply_patches(&lap);
         b["customers"]["c1"]["phone"] == "509-555-0142"
     });
+    wait("invoice numbers do not go back", 10, || apply_patches(&desk).0["settings"]["nextInvoice"].as_u64().unwrap_or(0) >= 7654);
+    // the very first backup was taken before any computer was registered
+    let first = desk.backups().unwrap().as_array().unwrap().iter().filter(|b| b["reason"] == "pre-first-use").last().unwrap()["name"].as_str().unwrap().to_string();
+    desk.restore_backup(&first).unwrap();
+    wait("host back up after restoring the first backup", 15, || desk.status()["client"]["online"] == true);
+    wait("laptop still belongs to the shop", 20, || lap.status()["client"]["online"] == true);
+    assert!(desk.status()["hub"]["devices"].as_array().unwrap().iter().any(|d| d["id"] == tab_id.as_str() && d["revoked"] == true), "a revoked device stays revoked");
     println!("LIVE: whole scenario in {:?}", t0.elapsed());
 }

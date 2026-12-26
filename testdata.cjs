@@ -632,9 +632,8 @@ function check(name, cond, detail){
     await openProviderPortal('mitchell_prodemand');
     await openProviderPortal('partstech');
     let refused = false;
-    const was = window.alert; window.alert = () => { refused = true; };
     await openOfficialUrl('https://evil.example/phish');
-    window.alert = was;
+    refused = Array.from(document.querySelectorAll('.toast')).some(t => /not an official source/.test(t.textContent));
     await openOfficialUrl('https://static.nhtsa.gov/odi/tsbs/2025/MC-11011501-0001.pdf');
     const v = db.vehicles.m3;
     return { opened: window.__hubOpened.slice(), refused, ctx: vehicleContextText(v),
@@ -757,7 +756,7 @@ function check(name, cond, detail){
     window.__hubTestSecretStore = { 'motor_daas/publicKey': 'p', 'motor_daas/privateKey': 'k' };
     ['tecrmi', 'dataone', 'autodata'].forEach(id => { providerConfig(id).credentialsConfigured = {}; providerConfig(id).lastTest = null; });   /* a machine that never had them */
     const m = providerConfig('motor_daas'); m.environment = 'sandbox'; m.enabled = true; m.lastTest = null;
-    go('providers'); await new Promise(r => setTimeout(r, 900));
+    go('providers'); document.querySelectorAll('#app details').forEach(d => { d.open = true; }); await new Promise(r => setTimeout(r, 900));
     const rows = {};
     document.querySelectorAll('#capMatrix tr[data-row]').forEach(tr => { const c = {}; tr.querySelectorAll('td.cm').forEach(td => c[td.getAttribute('data-cap')] = td.textContent); rows[tr.getAttribute('data-row')] = { cells: c, text: tr.innerText }; });
     return rows;
@@ -790,7 +789,7 @@ function check(name, cond, detail){
 
   results.screens = await page.evaluate(async () => {
     const seen = {};
-    go('providers'); await new Promise(r => setTimeout(r, 300));
+    go('providers'); document.querySelectorAll('#app details').forEach(d => { d.open = true; }); await new Promise(r => setTimeout(r, 300));
     seen.providers = document.getElementById('app').innerText;
     for (const id of ['motor_daas', 'mitchell_api', 'bmw_techinfo', 'dataone', 'tecrmi', 'autodata', 'partstech', 'nhtsa_mfrcomms']){
       if (!PROVIDER_BY_ID[id].blocked){ await configureProvider(id); seen['cfg_' + id] = document.getElementById('recSheet').innerText.length; closeRec(); }

@@ -50,6 +50,9 @@ pub struct Options {
     /// The port a phone reaches the hub on over HTTPS, so it can keep the app
     /// for use with no signal. None: no HTTPS (the test harnesses).
     pub https_port: Option<u16>,
+    /// The version of the program, exchanged with the other computers so a
+    /// computer that was not updated shows up as one.
+    pub version: String,
 }
 
 #[derive(Default, Clone)]
@@ -111,6 +114,7 @@ impl ShopSync {
         match cfg.mode.as_str() {
             "host" => {
                 let hub = Hub::open_with(&self.hub_dir(), self.o.secrets.clone(), self.o.assets.clone())?;
+                hub.set_version(&self.o.version);
                 let port = if cfg.port == 0 { DEFAULT_PORT } else { cfg.port };
                 let bind: SocketAddr = format!("{}:{}", self.o.bind_ip, port).parse().map_err(e)?;
                 let addr = hub.serve(bind, self.o.discovery)?;
@@ -160,6 +164,7 @@ impl ShopSync {
         let engine = Arc::new(Engine::open(&self.replica_dir())?);
         let c = Client::new(engine, self.o.secrets.clone(), self.o.att_dir.clone(), self.o.emit.clone());
         c.set_link(link);
+        c.set_version(&self.o.version);
         c.start();
         *self.client.lock().unwrap() = Some(c);
         Ok(())
@@ -248,7 +253,7 @@ impl ShopSync {
 
     pub fn status(&self) -> Value {
         let cfg = self.cfg.lock().unwrap().clone();
-        let mut out = json!({"mode": self.mode(), "port": if cfg.port == 0 { DEFAULT_PORT } else { cfg.port }, "initializedAt": cfg.initialized_at, "migration": cfg.migration});
+        let mut out = json!({"mode": self.mode(), "port": if cfg.port == 0 { DEFAULT_PORT } else { cfg.port }, "version": util::clean_version(&self.o.version), "initializedAt": cfg.initialized_at, "migration": cfg.migration});
         if let Some(c) = self.client() {
             out["client"] = c.status();
             out["numbers"] = json!(c.inner.engine.numbers());
@@ -260,7 +265,7 @@ impl ShopSync {
             out["hub"] = json!({
                 "running": true, "address": hub.inner.addr.lock().unwrap().map(|a| a.to_string()), "addresses": local_addresses(),
                 "shopId": store.shop_id(), "shopName": hub.shop_name(), "schema": crate::store::SCHEMA_VERSION, "seq": store.seq().unwrap_or(0),
-                "fields": store.leaves().map(|l| l.len()).unwrap_or(0), "devices": hub.devices(), "connected": hub.connected_count(),
+                "fields": store.field_count(), "devices": hub.devices(), "connected": hub.connected_count(),
                 "photosStored": atts.iter().filter(|a| a["state"] == "stored").count(), "lastBackup": backups.first().cloned(),
                 "pairing": hub.pairing_code().map(|(c, exp)| json!({"code": format!("{} {}", &c[..3], &c[3..]), "expiresMs": exp})),
                 "pairRequests": hub.pair_requests(), "backupsDir": backup::backups_dir(store).display().to_string(),
@@ -406,7 +411,7 @@ impl ShopSync {
                 j.verify = v.into();
                 j.shop_name = shop.into();
             };
-            match client::pair(&address, &code, &name, me.o.secrets.as_ref(), &on_verify) {
+            match client::pair(&address, &code, &name, &util::clean_version(&me.o.version), me.o.secrets.as_ref(), &on_verify) {
                 Ok(link) => {
                     let replica = me.replica_dir();
                     if replica.exists() {
@@ -456,7 +461,7 @@ impl ShopSync {
 
     pub fn verify_backup(&self, name: &str) -> Result<Value, String> {
         let hub = self.hub()?;
-        if name.contains('/') || name.contains('\\') || name.contains("..") {
+        if !safe_backup_name(name) {
             return Err("bad backup name".into());
         }
         backup::verify(&backup::backups_dir(hub.store()).join(name))
@@ -470,7 +475,7 @@ impl ShopSync {
     /// taken first, and the current store is kept aside, not deleted.
     pub fn restore_backup(self: &Arc<Self>, name: &str) -> Result<Value, String> {
         let hub = self.hub()?;
-        if name.contains('/') || name.contains('\\') || name.contains("..") {
+        if !safe_backup_name(name) {
             return Err("bad backup name".into());
         }
         let src = backup::backups_dir(hub.store()).join(name);
@@ -478,11 +483,24 @@ impl ShopSync {
         backup::create(hub.store(), "pre-restore")?;
         let tmp = self.o.data_dir.join("shophub").join(format!("hub-restoring-{}", util::rand_hex(3)));
         let result = backup::restore_into(&src, &tmp)?;
+        // Who may connect, and which numbers are used up, are as of now, not as
+        // of the backup: otherwise the first backup of all (taken before any
+        // computer was registered) shuts everyone out, an older one lets a
+        // revoked device back in, and invoice numbers are handed out twice.
+        if let Err(x) = crate::store::HubStore::open(&tmp).and_then(|s| s.carry_over(hub.store())) {
+            let _ = std::fs::remove_dir_all(&tmp);
+            return Err(format!("the backup could not be made ready, so the shop was left as it was: {x}"));
+        }
         drop(hub);
         self.shutdown();
         let aside = self.o.data_dir.join("shophub").join(format!("hub-replaced-{}", now_iso().replace(':', "")));
         std::fs::rename(self.hub_dir(), &aside).map_err(|x| format!("could not move the current hub aside: {x}"))?;
-        std::fs::rename(&tmp, self.hub_dir()).map_err(e)?;
+        if let Err(x) = std::fs::rename(&tmp, self.hub_dir()) {
+            // put the shop back rather than leave this computer with none
+            let _ = std::fs::rename(&aside, self.hub_dir());
+            let _ = self.start();
+            return Err(format!("the backup could not be put in place, so the shop was left as it was: {x}"));
+        }
         self.start()?;
         Ok(json!({"restore": result, "previousHubKeptAt": aside.display().to_string()}))
     }
@@ -538,6 +556,12 @@ impl ShopSync {
             std::thread::sleep(Duration::from_millis(20));
         }
     }
+}
+
+/// A backup is named by this program: digits, letters and dashes. Anything else
+/// (a separator, a drive letter, a dot) could name a folder somewhere else.
+fn safe_backup_name(n: &str) -> bool {
+    !n.is_empty() && n.len() <= 100 && n.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-')
 }
 
 /// This computer's addresses on private networks, for the host screen.

@@ -286,6 +286,51 @@ pub fn diff(old: &Leaves, new: &Leaves) -> Vec<(String, Option<Value>)> {
     out
 }
 
+/// The same answer as `diff(&flatten(old), &flatten(new))`, but a part of the
+/// book that did not change is only compared, never taken apart. One typed
+/// field in a book of five thousand tickets touches one ticket.
+pub fn diff_values(old: &Value, new: &Value) -> Vec<(String, Option<Value>)> {
+    let mut out = Vec::new();
+    diff_walk(old, new, &mut Vec::new(), &mut out);
+    out
+}
+
+fn diff_walk(old: &Value, new: &Value, path: &mut Vec<String>, out: &mut Vec<(String, Option<Value>)>) {
+    if old == new {
+        return;
+    }
+    if let (Value::Object(a), Value::Object(b)) = (old, new) {
+        if !a.is_empty() && !b.is_empty() {
+            for (k, v) in b {
+                path.push(key_seg(k));
+                match a.get(k) {
+                    Some(was) => diff_walk(was, v, path, out),
+                    None => {
+                        let mut l = Leaves::new();
+                        walk(v, path, &mut l);
+                        out.extend(l.into_iter().map(|(p, v)| (p, Some(v))));
+                    }
+                }
+                path.pop();
+            }
+            for (k, v) in a {
+                if !b.contains_key(k) {
+                    path.push(key_seg(k));
+                    let mut l = Leaves::new();
+                    walk(v, path, &mut l);
+                    out.extend(l.into_keys().map(|p| (p, None)));
+                    path.pop();
+                }
+            }
+            return;
+        }
+    }
+    let (mut a, mut b) = (Leaves::new(), Leaves::new());
+    walk(old, path, &mut a);
+    walk(new, path, &mut b);
+    out.extend(diff(&a, &b));
+}
+
 /// The part of a path the page can address directly: every object key up to
 /// the first array segment. A change inside an array is delivered as the whole
 /// array, so the page never needs to know how elements are keyed.
@@ -360,6 +405,31 @@ mod tests {
         assert!(leaves.keys().any(|k| k.contains("tires.tire.LF")));
         let back = unflatten(leaves.iter());
         assert_eq!(canonical(&back), canonical(&book));
+    }
+
+    #[test]
+    fn comparing_books_directly_finds_exactly_what_comparing_their_fields_does() {
+        let a = json!({"settings": {"x": 1, "gone": {"a": 1, "b": []}, "~t": null}, "orders": {"o1": {"id": "o1", "labor": [{"id": "l1", "h": 1}, {"id": "l2"}], "parts": [], "n": null}, "o2": {"id": "o2"}}, "e": {}, "arr": [1, 2, 2]});
+        let mut cases = vec![a.clone(), json!({}), json!({"e": {"now": 1}}), json!({"orders": [], "settings": 4, "arr": {}})];
+        let mut b = a.clone();
+        b["orders"]["o1"]["labor"][1]["desc"] = json!("new");
+        b["orders"]["o1"]["parts"] = json!([{"id": "p1", "q": 1}]);
+        b["orders"]["o1"]["n"] = json!("5");
+        b["orders"]["o3"] = json!({"id": "o3", "newer": {"deep": [1, {"k": "v"}]}});
+        b["orders"].as_object_mut().unwrap().remove("o2");
+        b["settings"].as_object_mut().unwrap().remove("gone");
+        b["e"] = json!({"k": {}});
+        b["arr"] = json!([2, 1, 2]);
+        cases.push(b);
+        for x in &cases {
+            for y in &cases {
+                let mut slow = diff(&flatten(x), &flatten(y));
+                let mut fast = diff_values(x, y);
+                slow.sort_by(|p, q| p.0.cmp(&q.0));
+                fast.sort_by(|p, q| p.0.cmp(&q.0));
+                assert_eq!(slow, fast, "{x} -> {y}");
+            }
+        }
     }
 
     #[test]
