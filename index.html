@@ -700,6 +700,20 @@
   @media (max-width:900px){.setwrap{grid-template-columns:minmax(0,1fr)}.setidx{flex-direction:row;overflow-x:auto;top:54px;background:var(--bg);z-index:14}.setidx button{white-space:nowrap;border-left:none;border-bottom:3px solid var(--line)}.setidx button.on{border-bottom-color:var(--accent)}.fr-keeps{grid-template-columns:1fr}}
   @media (max-width:1420px){body:not(.phone) header{gap:9px;padding:0 12px}body:not(.phone) header>*{flex:none}header #nav{margin-left:0;gap:0;flex:0 1 auto!important;min-width:0;overflow-x:auto;scrollbar-width:none}header>.grow{flex:1 1 0!important}nav button{padding:8px 7px;letter-spacing:.02em}}
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+  /* ===== 2.12 theme: look and frame ===== */
+  /* ===== end 2.12 theme ===== */
+  /* ===== 2.12 builds: long projects ===== */
+  /* ===== end 2.12 builds ===== */
+  /* ===== 2.12 carsheet: car specs, setups, tire quotes ===== */
+  /* ===== end 2.12 carsheet ===== */
+  /* ===== 2.12 followups: who to call, service plans ===== */
+  /* ===== end 2.12 followups ===== */
+  /* ===== 2.12 scorecard: scorecard, targets, ticket profit ===== */
+  /* ===== end 2.12 scorecard ===== */
+  /* ===== 2.12 tools: tools and equipment ===== */
+  /* ===== end 2.12 tools ===== */
+  /* ===== 2.12 packages: one-click jobs, parts counting, PO freight ===== */
+  /* ===== end 2.12 packages ===== */
 </style>
 </head>
 <body>
@@ -715,6 +729,9 @@
     <button data-view="parts">Parts</button>
     <button data-view="services" title="Ready-made jobs with hours or menu prices">Services</button>
     <button data-view="catalog" title="Your own labor and part lines, saved to reuse">Saved</button>
+    <button data-view="builds" title="Long projects: stages, budget, build log, billing by stage">Builds</button>
+    <button data-view="followups" title="Who to call today, and why">Follow-ups</button>
+    <button data-view="tools" title="Tools and equipment: calibration, inspections, who has it">Tools</button>
     <button data-view="reports">Reports</button>
     <button data-view="settings">Settings</button>
   </nav>
@@ -1183,7 +1200,7 @@ let db = JSON.parse(JSON.stringify(DEFAULT));  /* replaced by loadDb() in boot()
      * every write is read back, and a write that did not land says so loudly
        instead of pretending.
 */
-const JZD_VERSION = "2.11.0";
+const JZD_VERSION = "2.12.0";
 const DESKTOP = !!(window.__TAURI__ && window.__TAURI__.core);
 const LS_KEY = "jzd.shop.db";
 const invoke = (cmd, args) => window.__TAURI__.core.invoke(cmd, args);
@@ -1225,6 +1242,11 @@ function shapeDb(d){
     roadTests: d.roadTests || {},
     diagnostics: d.diagnostics || {},
     comebacks: d.comebacks || {},
+    projects: d.projects || {},        /* builds: long jobs made of several tickets */
+    carSetups: d.carSetups || {},      /* alignment, corner weights, tires: one dated sheet each */
+    packages: d.packages || {},        /* the shop's own one-click jobs: labor and parts together */
+    tools: d.tools || {},              /* tools and equipment, with what is due on them */
+    followUps: d.followUps || {},      /* who was contacted about what, and when to try again */
     maintenance: Object.assign({}, m, {records: Array.isArray(m.records) ? m.records : [], overrides: m.overrides || {}}),
     oemMaint: shapeOemMaint(d.oemMaint),
     /* configuration only: which providers are enabled, environments, subscription
@@ -13141,7 +13163,7 @@ function audit(action, ref, from, to, who, reason){
   if (db.audit.length > 2000) db.audit = db.audit.slice(-2000);
 }
 
-const NAV_PARENT={custProfile:"customers",appt:"schedule",po:"parts",vendor:"parts",vehDetail:"vehicles",techdata:"vehicles",providers:"settings",shopsync:"settings"};
+const NAV_PARENT={custProfile:"customers",appt:"schedule",po:"parts",vendor:"parts",vehDetail:"vehicles",techdata:"vehicles",build:"builds",tool:"tools",setup:"vehicles",providers:"settings",shopsync:"settings"};
 /* Back to a long list lands where it was left; every other screen starts at its top. */
 const listScroll={customers:0,vehicles:0};
 function go(v){if(!mayLeave(v))return;const was=view;if(was in listScroll)listScroll[was]=scrollY;goNow(v);
@@ -13158,6 +13180,9 @@ function render(){
   dl.innerHTML=`<datalist id="techlist">${allTechs().map(t=>`<option value="${esc(t)}">`).join("")}</datalist>`;
   if(!$("#brandLogo").src) $("#brandLogo").src=WF_LOGO.dark;
   if(view==="insp")return renderInspection();
+  if(view==="builds"||view==="build")return renderBuilds();
+  if(view==="followups")return renderFollowUps();
+  if(view==="tools"||view==="tool")return renderTools();
   if(view==="phone")return renderPhoneHome();
   if(view==="schedule")return renderSchedule();
   if(view==="appt")return renderAppointment();
@@ -16787,6 +16812,30 @@ async function restoreHubBackup(name, when){
     dirty = false; location.reload();
   } catch(e){ t.remove(); toast("Not restored: " + ((e && e.message) || e), {kind:"bad", ms:12000}); }
 }
+
+/* ===== 2.12 theme: look and frame ===== */
+/* ===== end 2.12 theme ===== */
+
+/* ===== 2.12 builds: long projects ===== */
+function renderBuilds(){ $("#app").innerHTML=""; }
+/* ===== end 2.12 builds ===== */
+
+/* ===== 2.12 carsheet: car specs, setups, tire quotes ===== */
+/* ===== end 2.12 carsheet ===== */
+
+/* ===== 2.12 followups: who to call, service plans ===== */
+function renderFollowUps(){ $("#app").innerHTML=""; }
+/* ===== end 2.12 followups ===== */
+
+/* ===== 2.12 scorecard: scorecard, targets, ticket profit ===== */
+/* ===== end 2.12 scorecard ===== */
+
+/* ===== 2.12 tools: tools and equipment ===== */
+function renderTools(){ $("#app").innerHTML=""; }
+/* ===== end 2.12 tools ===== */
+
+/* ===== 2.12 packages: one-click jobs, parts counting, PO freight ===== */
+/* ===== end 2.12 packages ===== */
 </script>
 </body>
 </html>
