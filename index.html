@@ -705,6 +705,52 @@
   /* ===== 2.12 builds: long projects ===== */
   /* ===== end 2.12 builds ===== */
   /* ===== 2.12 carsheet: car specs, setups, tire quotes ===== */
+  #recSheet:has(.cs-wide){max-width:980px!important}
+  .cs-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px 26px}
+  .cs-cols h3{margin:0 0 4px}.cs-cols table{table-layout:fixed}.cs-cols th,.cs-cols td{padding:5px 8px 5px 0;font-size:13px;vertical-align:top;overflow-wrap:anywhere}.cs-cols th:first-child,.cs-cols td:first-child{width:34%;color:var(--muted)}
+  .cs-who{display:block;font-size:11px;color:var(--muted)}
+  .cs-none{color:var(--muted);font-size:13px;padding:4px 0}
+  .cs-scroll{overflow-x:auto}
+  .cs-tight td,.cs-tight th{padding:7px 8px 7px 0}
+  .cs-acts{white-space:nowrap;text-align:right}.cs-acts button+button{margin-left:4px}
+  .cs-sec{margin:18px 0 6px;border-top:1px solid var(--line);padding-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .cs-sec h3{margin:0}.cs-sec select{width:auto;padding:4px 8px;font-size:12.5px}
+  .cs-ax{display:grid;grid-template-columns:130px minmax(0,1fr) minmax(0,1fr);gap:6px 10px;align-items:center;font-size:13px}.cs-ax .h{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+  .cs-ax input{padding:6px 8px}
+  .cs-r{display:grid;grid-template-columns:128px 1fr 1fr;gap:6px 16px;align-items:center;margin:5px 0;font-size:13px}
+  .cs-q{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.cs-q input{padding:6px 5px;text-align:center;font-variant-numeric:tabular-nums}.cs-q .two{grid-column:span 2}.cs-q .four{grid-column:span 4}
+  .cs-r.h{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}.cs-r.h .cs-q{text-align:center}.cs-r.h b{color:var(--ink);grid-column:span 4;text-align:left}
+  .cs-side{display:none}
+  .cs-out{font-size:12.5px;min-height:18px}.cs-out .bad{color:var(--bad)}
+  #recSheet input.badnum{border-color:var(--bad);background:#fdf3f2}
+  .cs-cmp td:first-child,.cs-cmp th:first-child{padding-left:10px}
+  tr.cs-diff td{background:#fdf3f2}tr.cs-diff td:first-child{box-shadow:inset 3px 0 0 var(--wf-red)}tr.cs-diff .right{font-weight:700}
+  .cs-num{font-variant-numeric:tabular-nums}
+  .cs-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:8px}
+  .cs-choice{border:1px solid var(--line);border-top:3px solid var(--ink);border-radius:6px;padding:10px 12px;display:flex;flex-direction:column;min-width:0}
+  .cs-choice .toolbar{margin:0}.cs-choice table{margin:8px 0 0}.cs-choice td{padding:3px 0;border:0;font-size:12.5px;vertical-align:top}.cs-choice tr.t td{border-top:1px solid var(--line);padding-top:5px}
+  .cs-choice .otd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;background:var(--ink);color:#fff;border-radius:4px;padding:8px 10px;margin:8px 0}.cs-choice .otd b{font-size:19px;font-variant-numeric:tabular-nums}
+  .cs-choice .grow{flex:1}.cs-add{border:1px dashed var(--line);background:transparent;min-height:120px;border-radius:6px;color:var(--muted)}
+  .cs-check{display:inline-flex!important;gap:7px;align-items:center;margin:6px 16px 0 0!important;font-size:13px!important;color:var(--ink)!important}.cs-check input{width:auto}
+  .cs-touch{display:none!important}
+  #csRoot label:has(>input,>select,>textarea){margin-bottom:0}#csRoot label>input,#csRoot label>select,#csRoot label>textarea{font:400 14px/1.4 var(--body);letter-spacing:0;color:var(--ink);margin-top:3px}
+  #csRoot .cs-check{font-family:var(--body);letter-spacing:0}#csRoot .cs-check input{margin:0}
+  .cs-tab td,.cs-tab th{overflow-wrap:normal!important}
+  .cs-two{display:grid;grid-template-columns:1fr 1fr;gap:16px}.cs-two>div{border:1px solid var(--line);border-top:3px solid var(--ink);border-radius:6px;padding:10px 12px}
+  .cs-two label input,.cs-two label select{display:block;margin-top:3px}
+  .inv table.cs-doc{table-layout:fixed;margin-top:.1in}.inv table.cs-doc th,.inv table.cs-doc td{text-align:center;padding:1.5px 3px;overflow-wrap:anywhere}.inv table.cs-doc td{font-family:var(--mono);font-size:8.2pt;line-height:1.25}.inv table.cs-doc th:first-child,.inv table.cs-doc td:first-child{text-align:left;font-family:var(--body)}
+  .inv table.cs-doc tr.cs-sect td{font-family:var(--mono)!important;font-size:7pt;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding-top:6px;border-bottom:1.5px solid var(--wf-ink);break-after:avoid}
+  .inv table.cs-doc .cs-b{border-left:2px solid var(--wf-ink)}
+  .inv table.cs-quote{table-layout:fixed}.inv table.cs-quote td,.inv table.cs-quote th{padding:5px 10px 5px 0}.inv table.cs-quote td+td,.inv table.cs-quote th+th{text-align:right;padding:5px 10px;border-left:1px solid #cfcfd3}
+  .inv table.cs-quote th b{display:block;font:700 10.5pt/1.25 var(--body);letter-spacing:0;text-transform:none;color:var(--wf-ink);overflow-wrap:anywhere}
+  .inv table.cs-quote td+td{font-family:var(--mono);font-size:8.9pt}.inv table.cs-quote td.cs-txt{font-family:var(--body);text-align:left;overflow-wrap:anywhere}
+  .inv table.cs-quote tr.cs-otd td{background:#0D0D0F;color:#fff;font-weight:700;padding:9px 10px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.inv table.cs-quote tr.cs-otd td+td{font-size:12.5pt}
+  @media (max-width:760px){
+    .cs-r{grid-template-columns:1fr;gap:3px;margin:10px 0}.cs-r.h{display:none}.cs-l{font-weight:700}.cs-side{display:block;grid-column:span 4;font-size:11px;color:var(--muted)}
+    .cs-choices,.cs-two{grid-template-columns:1fr}.cs-ax{grid-template-columns:92px minmax(0,1fr) minmax(0,1fr)}
+    #recOverlay:has(.cs-wide){padding:0}#recSheet:has(.cs-wide){border-radius:0;padding:14px 12px 40px}
+    .cs-hide{display:none}.cs-acts{white-space:normal}.cs-acts button{margin:2px 0!important}
+  }
   /* ===== end 2.12 carsheet ===== */
   /* ===== 2.12 followups: who to call, service plans ===== */
   /* ===== end 2.12 followups ===== */
@@ -4510,6 +4556,7 @@ function vehicleTimeline(vehicleId){
     push(r.at, "Road test", r.kind + " road test", [r.symptoms, r.notes, r.result].filter(Boolean).join(" · "), {orderId:r.orderId, tech:r.tech, mileage:r.mileageStart || ""}));
   vals(db.attachments).filter(a => a.vehicleId === vehicleId).forEach(a =>
     push(a.at, "Photo", a.caption || a.name, a.custVisible ? "customer-visible" : "internal", {orderId:a.orderId || ""}));
+  csTimeline(vehicleId, push);
   return ev.sort((a, b) => b.at.localeCompare(a.at));
 }
 function searchVehicleHistory(vehicleId, q){
@@ -8391,6 +8438,7 @@ function inspPatchCounters(){
 
 /* ---------- conflicts ---------- */
 function syncFieldLabel(path){
+  if (path[0] === "carSetups" || path[2] === "carSheet") return csSyncLabel(path);
   if (path[0] === "inspections"){
     const insp = db.inspections[path[1]];
     const key = path[3] || "";
@@ -11233,7 +11281,7 @@ function searchEverything(q){
 const QUICK_GO = [["Dashboard","dash"],["Work orders","orders"],["Schedule","schedule"],["Shop floor","board"],["Customers","customers"],["Vehicles","vehicles"],["Parts","parts"],["Services","services"],["Saved lines","catalog"],["Settings","settings"]];
 function quickCommands(){
   return [["New ticket", "work order estimate job", () => editOrder(null)], ["New customer", "add", () => editCustomer(null, id => openCustomer(id))],
-    ["New appointment", "book schedule", () => newAppointmentFor()], ["New vehicle", "add car", () => editVehicle(null, "", id => openVehicle(id))], ["Walk-in", "check in new", () => newWalkIn()]]
+    ["New appointment", "book schedule", () => newAppointmentFor()], ["New vehicle", "add car", () => editVehicle(null, "", id => openVehicle(id))], ["Walk-in", "check in new", () => newWalkIn()]].concat(csCommands())
     .map(([label, words, run]) => ({kind:"Do", label, words, run}))
     .concat(QUICK_GO.map(([label, v]) => ({kind:"Go to", label, words:"screen page", run:() => go(v)})),
       [{kind:"Do", label:"Keyboard shortcuts", words:"help keys", run:() => showShortcuts()}]);
@@ -13827,6 +13875,7 @@ function renderVehicleDetail(id){const v=db.vehicles[id];if(!v){go("vehicles");r
   ${photoStrip("vehicle",id)}
   </div>
   ${vehicleDeclinedPanel(id)}
+  ${csVehicleCards(id)}
   ${vehicleTechPanels(id)}
   <div class="card"><h2 style="margin-top:0">Service History</h2>
   ${hist.length?`<table><thead><tr><th>#</th><th>Date</th><th>Mileage</th><th>Work performed</th><th>Status</th><th class="right">Total</th></tr></thead><tbody>
@@ -14791,7 +14840,7 @@ function drawWO(){const o=cur; if(!o) return;
   <div class="secthead" id="wos-parts"><h3>Parts &amp; materials</h3><span class="muted" style="font-size:11.5px">cost and markup are yours — they never print on a customer document</span></div>
   <div class="linerow parts"><div class="lbl">Part / description</div><div class="lbl">Part #</div><div class="lbl">Qty</div><div class="lbl">Cost ea</div><div class="lbl">MU%</div><div class="lbl">Price ea</div><div class="lbl right">Amount</div><div></div></div>
   <div id="partsRows"></div>
-  <div style="display:flex;gap:8px;align-items:center;margin-top:4px;flex-wrap:wrap"><button class="sm primary" onclick="pickPartDialog()">+ From catalog</button><button class="sm" onclick="addLine('parts')">+ One-off part</button><button class="sm" onclick="addLine('parts','tire')">+ Tire</button><button class="sm" onclick="addLine('parts','fluid')">+ Fluid / material</button>${catSelect('parts')}<button class="sm" onclick="saveLinesToCatalog('parts')">Save these lines to reuse</button></div>
+  <div style="display:flex;gap:8px;align-items:center;margin-top:4px;flex-wrap:wrap"><button class="sm primary" onclick="pickPartDialog()">+ From catalog</button><button class="sm" onclick="addLine('parts')">+ One-off part</button><button class="sm" onclick="addLine('parts','tire')">+ Tire</button><button class="sm" onclick="addLine('parts','fluid')">+ Fluid / material</button>${catSelect('parts')}<button class="sm" onclick="saveLinesToCatalog('parts')">Save these lines to reuse</button>${csTicketBits(o)}</div>
 
   <div class="secthead" id="wos-fees"><h3>Sublet, fees &amp; discounts</h3></div>
   <div class="linerow extra"><div class="lbl">Type</div><div class="lbl">Description</div><div class="lbl">Amount / %</div><div class="lbl">Taxable</div><div class="lbl right">Amount</div><div></div></div>
@@ -15016,13 +15065,12 @@ function closePaid(){ pullWO(); if(!isFinal(cur)&&invoiceBlockedByPrices(cur)) r
   setStatus(cur,"Paid / Closed","balance cleared"); if(!woStore()) save(); drawWO(); }
 /* The fees the shop has configured, added to this ticket as real lines it can
    see and edit, rather than an invisible number folded into the total. */
-function applyShopFees(){
-  pullWO();
+function applyShopFees(){ pullWO(); shopFeesOnto(cur); renderLines(); updateTotals(); woTouched(); }
+function shopFeesOnto(o){
   (db.settings.fees||[]).filter(f=>f.active).forEach(f=>{
-    if((cur.extras||[]).some(x=>x.feeId===f.id))return;
-    cur.extras.push({id:uid("ln"),type:"fee",feeId:f.id,desc:f.name,mode:f.mode,value:f.value,base:f.base||"labor",taxable:f.taxable});
+    if((o.extras||[]).some(x=>x.feeId===f.id))return;
+    o.extras.push({id:uid("ln"),type:"fee",feeId:f.id,desc:f.name,mode:f.mode,value:f.value,base:f.base||"labor",taxable:f.taxable});
   });
-  renderLines(); updateTotals(); woTouched();
 }
 function renderLines(){const o=cur;
   if(!o||!$("#laborRows")) return;        /* nothing on screen to draw on */
@@ -15696,14 +15744,13 @@ function tireFeeChip(o){
   const mine=has.find(x=>x.tireFee);
   return mine&&mine.tireFee!==f.n+"x"+f.amount?`<button class="sm wo-chip" onclick="addTireFee()">Tires changed. Set the WA tire fee to ${money(f.amount)}</button>`:"";
 }
-function addTireFee(){
-  pullWO();
-  const f=tireFeeFor(cur), desc=`WA tire fee, ${f.n} new tire${f.n===1?"":"s"}`;
-  const mine=(cur.extras||[]).find(x=>x.tireFee);
-  if(mine&&!f.n) cur.extras=cur.extras.filter(x=>x!==mine);
+function addTireFee(){ pullWO(); tireFeeOnto(cur); renderLines(); updateTotals(); woTouched(); }
+function tireFeeOnto(o){
+  const f=tireFeeFor(o), desc=`WA tire fee, ${f.n} new tire${f.n===1?"":"s"}`;
+  const mine=(o.extras||[]).find(x=>x.tireFee);
+  if(mine&&!f.n) o.extras=o.extras.filter(x=>x!==mine);
   else if(mine) Object.assign(mine,{desc,value:String(f.amount),tireFee:f.n+"x"+f.amount});
-  else cur.extras.push({id:uid("ln"),type:"fee",desc,mode:"amount",value:String(f.amount),base:"labor",taxable:false,tireFee:f.n+"x"+f.amount});
-  renderLines(); updateTotals(); woTouched();
+  else o.extras.push({id:uid("ln"),type:"fee",desc,mode:"amount",value:String(f.amount),base:"labor",taxable:false,tireFee:f.n+"x"+f.amount});
 }
 
 /* ---------- optional work on the ticket ---------- */
@@ -16821,6 +16868,709 @@ function renderBuilds(){ $("#app").innerHTML=""; }
 /* ===== end 2.12 builds ===== */
 
 /* ===== 2.12 carsheet: car specs, setups, tire quotes ===== */
+/* Three things about one car. What is on it lives on the vehicle itself
+   (vehicle.carSheet, optional): f[key]={v,by,at} for each fact and mods[] for
+   each modification. Setup sheets and tire quotes are dated records in
+   db.carSetups, told apart by `kind` ("setup" or "quote").
+
+   Everything here is a number or a word somebody at the shop typed. Nothing is
+   looked up and nothing is a manufacturer's figure. */
+const CS_AXLES = [["F","Front"],["R","Rear"]], CS_POS = ["LF","RF","LR","RR"];
+const CS_GROUPS = [
+  ["wheels","Wheels",[["brand","Brand"],["model","Model"],["dia","Size","in",1],["width","Width","in",1],["et","Offset","mm",1],["bolt","Bolt pattern"],["cb","Center bore","mm",1],["spacer","Spacer","mm",1],["finish","Finish"]]],
+  ["tires","Tires",[["brand","Brand"],["model","Model"],["size","Size"],["load","Load and speed"],["dot","DOT week"],["tread","Tread","/32 in",1],["fitted","Date fitted"]]],
+  ["brakes","Brakes",[["pads","Pads"],["rotors","Rotors"],["calipers","Calipers"],["lines","Brake lines"]]]
+];
+const CS_FLUIDS = [["fluid_oil","Engine oil"],["fluid_coolant","Coolant"],["fluid_brake","Brake fluid"],["fluid_trans","Transmission"],["fluid_diff","Differential"],["fluid_ps","Power steering"],["fluid_other","Other"]];
+const csClone = x => x === undefined ? undefined : JSON.parse(JSON.stringify(x));
+const csSame = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const csTidy = n => String(Math.round(n * 1e4) / 1e4);          /* 0.30000000000000004 is 0.3 */
+let csShowWho = false;
+
+/* A measurement as people write one: a plus or minus, a unit left on the end,
+   a fraction of an inch. What it cannot read it says so about. */
+function csNum(x, tread){
+  let t = String(x == null ? "" : x).trim().replace(/[\u2212\u2013]/g, "-").replace(/^\+\s*/, "").replace(tread ? /\s*\/\s*32\s*(in|")?$/i : /$^/, "").replace(/\s*(°|"|mm|in|lbs?|kg|psi|bar|deg)\.?$/i, "").trim();
+  if (!t) return {blank:true, n:0, text:""};
+  const f = /^(-?)(?:(\d+)[ -])?(\d+)\/(\d+)$/.exec(t);
+  if (f && Number(f[4])){ const n = (f[1] ? -1 : 1) * ((Number(f[2]) || 0) + f[3] / f[4]); return {n, text:csTidy(n)}; }
+  if (/[%$]/.test(t)) return {bad:true, n:0, text:t};
+  const r = readNum(t);
+  return r.bad ? {bad:true, n:0, text:t} : {n:r.n, text:/^-?\d+(\.\d+)?$/.test(t) ? t : csTidy(r.n)};
+}
+/* Writes only what was changed on this form since it was opened, so a change
+   that came from another computer to something else stays. */
+function csWrite(rec, was, now){
+  let n = 0;
+  const obj = x => x && typeof x === "object" && !Array.isArray(x);
+  new Set(Object.keys(was || {}).concat(Object.keys(now))).forEach(k => {
+    const a = (was || {})[k], b = now[k];
+    if (csSame(a, b)) return;
+    if (b === undefined){ if (k in rec){ delete rec[k]; n++; } return; }
+    if (Array.isArray(b) && Array.isArray(rec[k])){
+      const old = a || [];
+      b.forEach(x => { const r = rec[k].find(y => y.id === x.id), w = old.find(y => y.id === x.id);
+        if (r) n += csWrite(r, w, x); else if (!w || !csSame(w, x)){ rec[k].push(csClone(x)); n++; } });
+      old.forEach(w => { const i = b.some(x => x.id === w.id) ? -1 : rec[k].findIndex(y => y.id === w.id); if (i >= 0){ rec[k].splice(i, 1); n++; } });
+    } else if (obj(b) && obj(rec[k])) n += csWrite(rec[k], a, b);
+    else if (!csSame(rec[k], b)){ rec[k] = csClone(b); n++; }
+  });
+  return n;
+}
+/* Puts the form's draft into the book. st = {id, was, now}: was is null for a new one. */
+function csStore(st){
+  const at = new Date().toISOString(), there = db.carSetups[st.id];
+  if (!there){
+    db.carSetups[st.id] = Object.assign(csClone(st.now), {id:st.id, createdAt:st.now.createdAt || at, updatedAt:at});
+    if (st.was) toast("It was deleted on another computer while it was open here. What you have here was kept.", {kind:"warn", ms:9000});
+  } else if (csWrite(there, st.was, st.now)) there.updatedAt = at;
+  if (st.now.by) db.settings.lastTech = st.now.by;
+  save();
+  st.now = csClone(db.carSetups[st.id]); st.was = csClone(st.now);
+}
+const csBy = v => `<div><label for="cs_by">Your name</label><input id="cs_by" list="techlist" value="${esc(v || db.settings.lastTech || "")}" autocomplete="off"></div>`;
+function csSheet(html, wide){ const s = $("#recSheet"); s.innerHTML = `<div class="${wide === false ? "" : "cs-wide"}" id="csRoot">${html}<input class="cs-touch" id="cs_touch" tabindex="-1" aria-hidden="true" value=""></div>`; $("#recOverlay").classList.add("on"); return $("#csRoot"); }
+function csTouch(on){ const t = $("#cs_touch"); if (t) t.value = on === false ? "" : "1"; }
+function csBad(el, why){ const e = $("#cs_err"); if (e){ e.textContent = why; e.style.display = why ? "" : "none"; } if (el){ el.classList.add("badnum"); el.focus(); el.scrollIntoView({block:"center"}); } }
+const csErr = `<div class="verifynote" id="cs_err" role="alert" style="display:none"></div>`;
+const csHead = (title, buttons) => `<div class="sheet-head"><h2>${title}</h2><div class="grow"></div>${buttons || ""}<button type="button" onclick="closeRecSafe()">Close</button></div>`;
+
+/* ---------- the car sheet ---------- */
+function csFact(v, key){ const f = v && v.carSheet && v.carSheet.f && v.carSheet.f[key]; return f && f.v != null ? String(f.v) : ""; }
+function csMods(v){ return ((v && v.carSheet && v.carSheet.mods) || []).filter(m => m && m.id); }
+function csFieldName(key){
+  const one = {lockkey:"Wheel lock key", prefs:"Customer preferences"}[key] || (CS_FLUIDS.find(x => x[0] === key) || [])[1];
+  if (one) return one;
+  const [g, ax, k] = String(key).split("_"), G = CS_GROUPS.find(x => x[0] === g), f = G && G[2].find(x => x[0] === k);
+  return f ? (ax === "F" ? "Front " : "Rear ") + G[1].toLowerCase() + ": " + f[1].toLowerCase() : key;
+}
+/* "week 14 of 2023", from the four digits on the sidewall */
+function csDot(x){ const m = /^(\d\d)(\d\d)$/.exec(String(x || "").trim()); return m && +m[1] >= 1 && +m[1] <= 53 ? `week ${+m[1]} of 20${m[2]}` : ""; }
+function csValue(key, val, unit){
+  if (/_dot$/.test(key) && csDot(val)) return esc(val) + ` <span class="muted">${csDot(val)}</span>`;
+  if (/_fitted$/.test(key)) return esc(repNice(val));
+  return esc(val) + (unit ? (unit[0] === "/" ? "" : " ") + esc(unit) : "");
+}
+/* The wheel and tire someone has typed for one end of the car, as one line. */
+function csFitText(v, ax){
+  const g = k => csFact(v, "wheels_" + ax + "_" + k), t = k => csFact(v, "tires_" + ax + "_" + k);
+  const wheel = [g("brand"), g("model"), [g("dia"), g("width")].filter(Boolean).join("x"), g("et") ? "ET" + g("et") : ""].filter(Boolean).join(" ");
+  return [wheel, [t("brand"), t("model"), t("size")].filter(Boolean).join(" ")].filter(Boolean).join(", ");
+}
+function csVehicleCards(id){
+  const v = db.vehicles[id]; if (!v) return "";
+  const who = key => { const f = v.carSheet.f[key]; return csShowWho && f ? `<span class="cs-who">${esc([f.by, f.at ? repNice(localDay(f.at)) : ""].filter(Boolean).join(", "))}</span>` : ""; };
+  const cell = (key, unit) => { const x = csFact(v, key); return x === "" ? `<span class="muted">—</span>` : csValue(key, x, unit) + who(key); };
+  const group = ([g, name, fields]) => {
+    const rows = fields.filter(f => CS_AXLES.some(a => csFact(v, g + "_" + a[0] + "_" + f[0]) !== ""));
+    return `<div><h3>${name}</h3>${rows.length ? `<table><thead><tr><th></th><th>Front</th><th>Rear</th></tr></thead><tbody>${rows.map(f => `<tr><td>${f[1]}</td>${CS_AXLES.map(a => `<td>${cell(g + "_" + a[0] + "_" + f[0], f[2])}</td>`).join("")}</tr>`).join("")}</tbody></table>`
+      : `<div class="cs-none">Not recorded.</div>`}</div>`;
+  };
+  const list = (name, keys) => { const has = keys.filter(k => csFact(v, k[0]) !== "");
+    return `<div><h3>${name}</h3>${has.length ? `<table><tbody>${has.map(k => `<tr><td>${k[1]}</td><td style="white-space:pre-wrap">${cell(k[0])}</td></tr>`).join("")}</tbody></table>` : `<div class="cs-none">Not recorded.</div>`}</div>`; };
+  const facts = Object.keys((v.carSheet || {}).f || {}).filter(k => csFact(v, k) !== ""), mods = csMods(v).sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+  const clash = CS_AXLES.map(a => { const t = csTire(csFact(v, "tires_" + a[0] + "_size")), w = csNum(csFact(v, "wheels_" + a[0] + "_dia")); return t && !w.blank && !w.bad && t.rim !== w.n ? `The ${a[1].toLowerCase()} tire is for a ${t.rim} in wheel and the wheel is typed as ${esc(w.text)} in. Check which is right.` : ""; }).filter(Boolean);
+  const sets = csSetups(id), quotes = csQuotes(id);
+  return `<div class="card" id="csCar"><div class="toolbar"><h2 style="margin:0">Car sheet</h2><div class="grow"></div>
+      ${facts.length ? `<button class="sm" aria-pressed="${csShowWho}" onclick="csShowWho=!csShowWho;render()">${csShowWho ? "Hide" : "Show"} who and when</button>` : ""}<button class="sm" onclick="csFit('${id}')">Wheel and tire math…</button><button class="sm primary" onclick="csEditCar('${id}')">Edit car sheet</button></div>
+    ${facts.length ? `${clash.map(t => `<div class="verifynote">${t}</div>`).join("")}<div class="cs-cols">${CS_GROUPS.map(group).join("")}${list("Fluids used", CS_FLUIDS)}${list("Good to know", [["lockkey","Wheel lock key"],["prefs","Preferences"]])}</div>`
+      : `<div class="empty">Wheels, tires, brakes, fluids and where the lock key lives. Press Edit car sheet to write down what is on this car.</div>`}
+    <div class="cs-sec"><h3>Modifications</h3><span class="muted">${mods.length || ""}</span><div class="grow"></div><button class="sm" onclick="csModFromTicket('${id}')">Add from tickets…</button><button class="sm" onclick="csModEdit('${id}')">+ Modification</button></div>
+    ${mods.length ? `<div class="cs-scroll"><table class="cs-tight"><thead><tr><th>Part</th><th>Fitted</th><th>By</th><th class="cs-hide">Notes</th><th></th></tr></thead><tbody>${mods.map(m => { const o = db.orders[m.orderId];
+      return `<tr><td><b>${esc(m.part)}</b>${o ? ` <button class="sm" onclick="editOrder('${o.id}')">${esc(ticketNo(o))}</button>` : ""}${csShowWho ? `<span class="cs-who">${esc([m.who, m.at ? repNice(localDay(m.at)) : ""].filter(Boolean).join(", "))}</span>` : ""}</td>
+        <td>${m.date ? esc(repNice(m.date)) : `<span class="muted">not recorded</span>`}</td><td>${esc(m.by || "—")}</td><td class="cs-hide" style="white-space:pre-wrap">${esc(m.notes || "")}</td>
+        <td class="cs-acts"><button class="sm" onclick="csModEdit('${id}','${m.id}')">Edit</button><button class="sm" onclick="csModDrop('${id}','${m.id}')">Remove</button></td></tr>`; }).join("")}</tbody></table></div>`
+      : `<div class="cs-none">None recorded. Parts fitted on this shop's tickets can be added without typing them again.</div>`}
+  </div>
+  <div class="card" id="csSetups"><div class="toolbar"><h2 style="margin:0">Setup sheets</h2><span class="muted">${sets.length || ""}</span><div class="grow"></div>
+      ${sets.length ? `<button class="sm" onclick="csCompare('${id}')">Compare…</button><button class="sm" onclick="csSetupFromLast('${id}')">Start from the last one</button>` : ""}<button class="sm primary" onclick="csSetup('${id}')">+ New setup sheet</button></div>
+    ${sets.length ? `<div class="cs-scroll"><table class="ordtable cs-tab"><thead><tr><th>Date</th><th>For</th><th class="cs-hide">Mileage</th><th class="cs-hide">By</th><th class="cs-hide">What is on it</th><th></th></tr></thead><tbody>${sets.map(s => `<tr class="clk" onclick="csSetup('${id}','${s.id}')"><td class="nw">${esc(repNice(s.date))}</td><td><b>${esc(s.title || "Setup sheet")}</b></td><td class="cs-hide">${esc(docMiles(s.mileage) || "—")}</td><td class="cs-hide">${esc(s.by || "—")}</td><td class="muted cs-hide">${esc(csSetupSays(s))}</td>
+      <td class="cs-acts"><button class="sm" onclick="event.stopPropagation();csSetupPrint('${s.id}')">Print</button></td></tr>`).join("")}</tbody></table></div>`
+      : `<div class="empty">Alignment, ride height, corner weights and damper settings, before and after. Press + New setup sheet to start the first one.</div>`}
+  </div>
+  <div class="card" id="csQuotes"><div class="toolbar"><h2 style="margin:0">Tire quotes</h2><span class="muted">${quotes.length || ""}</span><div class="grow"></div><button class="sm primary" onclick="csQuote({vehicleId:'${id}'})">+ New tire quote</button></div>
+    ${quotes.length ? csQuoteTable(quotes) : `<div class="empty">No quotes yet. Press + New tire quote to price up to three tires side by side.</div>`}</div>`;
+}
+/* Tires this shop fitted, off the tickets, ready to drop into the car sheet. */
+function csTicketTires(vehicleId){
+  return installedParts(vehicleId).map(p => { const o = db.orders[p.orderId], l = o && (o.parts || []).find(x => x.id === p.lineId); return l && l.type === "tire" ? {p, l} : null; }).filter(Boolean).slice(0, 4).map(({p, l}) => {
+    const m = /(?:P|LT)?\d{2,3}(?:\/\d{2,3})?\s*(?:ZR|R|-)\s*\d{2}(?:\.\d)?|\d{2}x\d{1,2}(?:\.\d+)?R\d{2}/i.exec(l.desc || "");
+    const size = l.tireSize || (m ? m[0] : ""), brand = l.brand || p.brand || "";
+    const model = l.tireModel || String(l.desc || "").replace(size, " ").replace(/,?\s*\b(front|rear)\b/i, " ").replace(brand, " ").replace(/\s+/g, " ").trim();
+    return {brand, model, size, fitted:/^\d{4}-\d\d-\d\d$/.test(p.date) ? p.date : "", ticket:p.ticket, desc:l.desc};
+  });
+}
+function csEditCar(id){
+  const v = csClone(db.vehicles[id]); if (!v) return;                          /* as it is now: what is typed is held against this */
+  const f = (key, type) => `<input id="cs_${key}" data-key="${key}" type="${type || "text"}" value="${esc(csFact(v, key))}" aria-label="${esc(csFieldName(key))}" autocomplete="off" ${/^(brakes|fluid)/.test(key) ? 'list="cs_hist"' : ""}>`;
+  const tires = csTicketTires(id), names = Array.from(new Set(installedParts(id).map(p => [p.brand && p.desc.indexOf(p.brand) < 0 ? p.brand : "", p.desc, p.partNo].filter(Boolean).join(" ")))).slice(0, 200);
+  const root = csSheet(`${csHead("Car sheet", `<button type="button" class="green" id="cs_save">Save</button>`)}
+    <div class="row"><div style="flex:2"><b>${esc(vehLabel(id))}</b><div class="muted">Type only what you have seen on this car. Leave the rest blank.</div></div>${csBy()}</div>
+    ${csErr}
+    ${CS_GROUPS.map(([g, name, fields]) => `<div class="cs-sec"><h3>${name}</h3><div class="grow"></div>${g === "brakes" ? "" : `<button type="button" class="sm" data-copy="${g}">Rear same as front</button>`}</div>
+      ${g === "tires" && tires.length ? `<div class="cs-none">Fitted here:</div>${tires.map((t, i) => `<div class="toolbar" style="margin:0 0 6px"><span>${esc(t.desc)} <span class="muted">${esc([t.ticket, t.fitted ? repNice(t.fitted) : ""].filter(Boolean).join(", "))}</span></span><button type="button" class="sm" data-tire="${i}" data-ax="F">Use for front</button><button type="button" class="sm" data-tire="${i}" data-ax="R">Use for rear</button></div>`).join("")}` : ""}
+      <div class="cs-ax"><span></span><span class="h">Front</span><span class="h">Rear</span>${fields.map(x => `<span>${x[1]}${x[2] ? ` <span class="muted">${x[2]}</span>` : ""}</span>${CS_AXLES.map(a => f(g + "_" + a[0] + "_" + x[0], x[0] === "fitted" ? "date" : "")).join("")}`).join("")}</div>
+      ${g === "tires" ? `<div class="afhint">DOT week is the last four digits of the DOT number, like 1423.</div>` : ""}`).join("")}
+    <div class="cs-sec"><h3>Fluids used</h3></div><div class="row">${CS_FLUIDS.map(x => `<div style="min-width:200px"><label for="cs_${x[0]}">${x[1]}</label>${f(x[0])}</div>`).join("")}</div>
+    ${names.length ? `<div class="afhint">Brakes and fluids suggest what is already on this car's tickets as you type.</div>` : ""}
+    <div class="cs-sec"><h3>Good to know</h3></div>
+    <label for="cs_lockkey">Where the wheel lock key is</label>${f("lockkey")}
+    <label for="cs_prefs">Customer preferences</label><textarea id="cs_prefs" data-key="prefs">${esc(csFact(v, "prefs"))}</textarea>
+    <datalist id="cs_hist">${names.map(n => `<option value="${esc(n)}">`).join("")}</datalist>`);
+  root.querySelectorAll("[data-copy]").forEach(b => b.onclick = () => CS_GROUPS.find(g => g[0] === b.dataset.copy)[2].forEach(x => { $("#cs_" + b.dataset.copy + "_R_" + x[0]).value = $("#cs_" + b.dataset.copy + "_F_" + x[0]).value; }));
+  root.querySelectorAll("[data-tire]").forEach(b => b.onclick = () => { const t = tires[+b.dataset.tire]; ["brand","model","size","fitted"].forEach(k => { $("#cs_tires_" + b.dataset.ax + "_" + k).value = t[k]; }); ["load","dot","tread"].forEach(k => { $("#cs_tires_" + b.dataset.ax + "_" + k).value = ""; }); });
+  $("#cs_save").onclick = () => {
+    root.querySelectorAll(".badnum").forEach(e => e.classList.remove("badnum")); csBad(null, "");
+    const by = $("#cs_by").value.trim(), out = {};
+    for (const el of root.querySelectorAll("[data-key]")){
+      const key = el.dataset.key, [g, , k] = key.split("_"), G = CS_GROUPS.find(x => x[0] === g), spec = G && G[2].find(x => x[0] === k);
+      let t = el.value.trim();
+      if (t === csFact(v, key)) continue;                                      /* as it was when this opened */
+      if (spec && spec[3]){ const n = csNum(t, k === "tread"); if (n.bad) return csBad(el, csFieldName(key) + ": “" + t + "” is not a number."); t = n.text; }
+      if (k === "dot" && t && !csDot(t)) return csBad(el, csFieldName(key) + ": type the four digits, the week and then the year, like 1423.");
+      out[key] = t;
+    }
+    if (!Object.keys(out).length){ closeRec(); return; }
+    if (!by) return csBad($("#cs_by"), "Type your name, so the sheet says who wrote this down.");
+    const now = db.vehicles[id];
+    if (!now) return csBad(null, "This car was deleted on another computer, so there is nothing to save this on. Copy anything you need before you close.");
+    const at = new Date().toISOString(), sheet = now.carSheet = now.carSheet || {}, all = sheet.f = sheet.f || {};
+    Object.keys(out).forEach(key => {
+      const was = csFact(now, key); if (was === out[key]) return;
+      if (was) audit("car-sheet", vehLabel(id) + ", " + csFieldName(key), was, out[key] || "(blank)", by, "changed on the car sheet");
+      if (!out[key]) delete all[key]; else all[key] = {v:out[key], by, at};
+    });
+    db.settings.lastTech = by; now.updatedAt = at;
+    save(); closeRec(); render(); toast("Car sheet saved.");
+  };
+}
+async function csModEdit(id, modId, from){
+  const v = db.vehicles[id]; if (!v) return;
+  const m = csMods(v).find(x => x.id === modId) || from || {};
+  const r = await askForm({title:modId ? "Modification" : "Add a modification", ok:"Save", width:520, fields:[
+    {key:"part", label:"What was fitted", value:m.part || "", required:true, placeholder:"Brand and part"}, {key:"date", label:"When", type:"date", value:m.date || "", hint:"Leave it blank if nobody knows."},
+    {key:"by", label:"Who fitted it", value:m.by || "", list:"techlist", placeholder:"This shop, the owner, another shop"}, {key:"notes", label:"Notes", type:"textarea", value:m.notes || ""},
+    {key:"who", label:"Your name", value:db.settings.lastTech || "", list:"techlist", required:true}]});
+  if (!r) return;
+  const now = db.vehicles[id]; if (!now) return void toast("This car was deleted on another computer, so it was not saved.", {kind:"bad", ms:8000});
+  const at = new Date().toISOString(), sheet = now.carSheet = now.carSheet || {}, mods = sheet.mods = sheet.mods || [];
+  const next = {part:r.part, date:r.date, by:r.by, notes:r.notes}, there = modId && mods.find(x => x.id === modId);
+  if (there){ let n = 0; Object.keys(next).forEach(k => { if ((m[k] || "") !== next[k]){ there[k] = next[k]; n++; } }); if (n){ there.who = r.who; there.at = at; } }
+  else mods.push(Object.assign({id:uid("mod")}, m.orderId ? {orderId:m.orderId, lineId:m.lineId} : {}, next, {who:r.who, at}));
+  db.settings.lastTech = r.who; save(); render(); toast("Saved.");
+}
+/* Parts this shop already recorded as fitted: picked, not typed again. */
+async function csModFromTicket(id){
+  const v = db.vehicles[id]; if (!v) return;
+  const have = csMods(v).map(m => m.lineId).filter(Boolean), list = installedParts(id).filter(p => have.indexOf(p.lineId) < 0);
+  if (!list.length) return void toast(installedParts(id).length ? "Every part on this car's tickets is already on the list." : "No fitted parts on this car's tickets yet. Use + Modification to type one.", {kind:"warn", ms:6000});
+  const r = await askPick({title:"Add from tickets", intro:"Parts this shop fitted to this car.", placeholder:"Part, brand or ticket",
+    search:q => { const w = q.toLowerCase().split(/\s+/).filter(Boolean); return list.filter(p => { const h = [p.desc, p.brand, p.partNo, p.ticket, p.job].join(" ").toLowerCase(); return w.every(x => h.indexOf(x) >= 0); })
+      .map(p => ({value:p.lineId, label:p.desc, sub:[p.brand, p.partNo, p.job].filter(Boolean).join(" · "), right:[p.ticket, p.date].filter(Boolean).join("  ")})); }});
+  const p = r && list.find(x => x.lineId === r.value); if (!p) return;
+  const o = db.orders[p.orderId] || {}, l = (o.parts || []).find(x => x.id === p.lineId) || {}, job = (o.labor || []).find(x => x.id === (l.jobLineId || l.jobLine));
+  return csModEdit(id, null, {part:[p.brand && p.desc.indexOf(p.brand) < 0 ? p.brand : "", p.desc, p.partNo ? "(" + p.partNo + ")" : ""].filter(Boolean).join(" "), date:/^\d{4}-\d\d-\d\d$/.test(p.date) ? p.date : "",
+    by:(job && job.tech) || db.settings.shopName || "", notes:p.mileage ? "Fitted at " + docMiles(p.mileage) + " miles" : "", orderId:p.orderId, lineId:p.lineId});
+}
+function csModDrop(id, modId){
+  const mods = ((db.vehicles[id] || {}).carSheet || {}).mods || [], i = mods.findIndex(m => m.id === modId); if (i < 0) return render();
+  const gone = mods.splice(i, 1)[0]; save(); render();
+  toast("Removed " + gone.part + ".", {action:"Undo", onAction:() => { const v = db.vehicles[id]; if (!v) return; const s = v.carSheet = v.carSheet || {}; s.mods = s.mods || []; if (!s.mods.some(m => m.id === gone.id)) s.mods.splice(Math.min(i, s.mods.length), 0, gone); save(); render(); }});
+}
+function csTimeline(vehicleId, push){
+  csMods(db.vehicles[vehicleId]).forEach(m => push(m.date || m.at, "Modification", m.part, [m.by, m.notes].filter(Boolean).join(" · "), {orderId:db.orders[m.orderId] ? m.orderId : ""}));
+  csSetups(vehicleId).forEach(s => push(s.date, "Setup sheet", s.title || "Setup sheet", csSetupSays(s), {tech:s.by || "", mileage:s.mileage || ""}));
+}
+/* A field of these records named for a person, when two computers changed it. */
+function csSyncLabel(path){
+  if (path[0] === "vehicles") return ("Car sheet, " + (path[3] === "f" ? csFieldName(path[4]) + (path[5] === "by" ? " (who)" : path[5] === "at" ? " (when)" : "") : "modification " + (path[path.length - 1] || ""))).toUpperCase();
+  const side = path[2] === "before" || path[2] === "after", bits = String(path[3] || "").split("_"), row = side && csRow(bits[0]);
+  return ((path[2] === "choices" || !row ? "Setup or tire quote, " + path.slice(2).filter(x => !/^[@#]/.test(x)).join(" ") : row[1] + " " + (bits[1] || "") + " " + path[2])).toUpperCase();
+}
+
+/* ---------- setup sheets ----------
+   before and after hold the same keys, row_position: camber_LF, toe_RR. A box
+   nobody filled in has no key at all, so "not measured" is never a zero.
+   shape: 4 = each wheel, F = front wheels only, A = front and rear, 1 = the car. */
+const CS_SETUP = [
+  ["Alignment","toe",[["camber","Camber","4","°"],["caster","Caster","F","°"],["toe","Toe","4"],["total","Total toe","A"],["thrust","Thrust angle","1","°"]]],
+  ["Ride height","height",[["height","Ride height","4"]]],
+  ["Corner weights","weight",[["weight","Corner weight","4"]]],
+  ["Tire pressures","pressure",[["cold","Cold","4"],["hot","Hot","4"]]],
+  ["Damper clicks","clicks",[["reb","Rebound","4"],["bump","Bump","4"],["hsb","High-speed bump","4"]]],
+  ["Sway bars","",[["bar","Setting","A","","text"]]],
+  ["Springs","spring",[["spring","Rate","A"]]]
+];
+const CS_UNITS = {toe:[["deg","degrees"],["in","inches"],["mm","mm"]], height:[["in","inches"],["mm","mm"]], weight:[["lb","lb"],["kg","kg"]], pressure:[["psi","psi"],["bar","bar"]],
+  clicks:[["","counted from: not said"],["hard","from full hard"],["soft","from full soft"]], spring:[["lb/in","lb/in"],["N/mm","N/mm"],["kg/mm","kg/mm"]]};
+const CS_UNIT0 = {toe:"deg", height:"in", weight:"lb", pressure:"psi", clicks:"", spring:"lb/in"};
+/* settings somebody dialled in, as against readings somebody took */
+const CS_DIALLED = ["reb","bump","hsb","bar","spring"];
+const csSpots = shape => shape === "4" ? CS_POS : shape === "F" ? ["LF","RF"] : shape === "A" ? ["F","R"] : ["car"];
+const csSpotName = p => ({F:"Front", R:"Rear", car:""})[p] == null ? p : ({F:"Front", R:"Rear", car:""})[p];
+function csRow(k){ for (const g of CS_SETUP){ const r = g[2].find(x => x[0] === k); if (r) return r; } return null; }
+function csUnit(s, group){ const u = (s.units || {})[group]; return u == null ? CS_UNIT0[group] || "" : u; }
+function csUnitText(s, g, row){ if (row[3] != null) return row[3]; const u = csUnit(s, g[1]); return g[1] === "clicks" ? "" : u === "deg" ? "°" : u; }
+function csSetups(vehicleId){ return vals(db.carSetups).filter(s => s.kind === "setup" && s.vehicleId === vehicleId).sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")) || String(b.createdAt || "").localeCompare(String(a.createdAt || ""))); }
+const csHas = side => Object.keys(side || {}).some(k => side[k] !== "" && side[k] != null);
+/* LF+RF+LR+RR. Cross weight is the right front and left rear together. Nothing
+   at all until all four are there: three corners say nothing about balance. */
+function csCorners(side){
+  const w = CS_POS.map(p => csNum((side || {})["weight_" + p]));
+  if (w.some(x => x.blank || x.bad || !(x.n > 0))) return null;
+  const [lf, rf, lr, rr] = w.map(x => x.n), total = lf + rf + lr + rr, pct = n => Math.round(n / total * 1000) / 10;
+  return {total:Math.round(total * 10) / 10, front:pct(lf + rf), left:pct(lf + lr), cross:pct(rf + lr)};
+}
+function csCornerText(c, unit){ return `Total ${c.total.toLocaleString("en-US")} ${unit}, front ${c.front.toFixed(1)}%, left ${c.left.toFixed(1)}%, cross ${c.cross.toFixed(1)}%`; }
+/* Total toe is the two wheels added up, unless somebody typed the machine's own figure. */
+function csTotalToe(side, ax){
+  const own = csNum((side || {})["total_" + ax]); if (!own.blank && !own.bad) return {n:own.n, text:own.text, typed:true};
+  const two = (ax === "F" ? ["LF","RF"] : ["LR","RR"]).map(p => csNum((side || {})["toe_" + p]));
+  if (two.some(x => x.blank || x.bad)) return null;
+  const n = Math.round((two[0].n + two[1].n) * 1e4) / 1e4, places = Math.min(4, Math.max(...two.map(x => (x.text.split(".")[1] || "").length)));
+  return {n, text:n.toFixed(places), typed:false};
+}
+function csSetupSays(s){
+  const side = csHas(s.after) ? s.after : s.before, c = csCorners(side), has = CS_SETUP.filter(g => g[2].some(r => csSpots(r[2]).some(p => ["before","after"].some(k => (s[k] || {})[r[0] + "_" + p])))).map(g => g[0].toLowerCase());
+  const t = has.join(", ") + (c ? `; cross ${c.cross.toFixed(1)}%` : "");
+  return t ? t.charAt(0).toUpperCase() + t.slice(1) : "Nothing filled in yet";
+}
+async function csSetupFromLast(id){
+  const last = csSetups(id)[0]; if (!last) return csSetup(id);
+  const how = await askWhich("Start from " + (last.title ? last.title + ", " : "") + repNice(last.date) + "?", "The numbers go into the Before side of the new sheet.",
+    [{value:"dialled", label:"Settings only: clicks, sway bars and springs. Measure the rest again.", primary:true}, {value:"all", label:"Everything on it, measurements too"}]);
+  if (how) csSetup(id, null, {from:last.id, how});
+}
+function csSetup(vehicleId, setupId, opt){
+  const v = db.vehicles[vehicleId], old = setupId && db.carSetups[setupId]; if (!v && !old) return;
+  if (setupId && !old) return void toast("That setup sheet is gone. It was deleted.", {kind:"warn"});
+  const last = csSetups(vehicleId)[0], from = opt && db.carSetups[opt.from], st = {id:setupId || uid("set")};
+  st.was = old ? csClone(old) : null;
+  st.now = old ? csClone(old) : {id:st.id, kind:"setup", vehicleId, customerId:v.customerId || "", date:todayStr(), mileage:"", title:"", by:db.settings.lastTech || "", units:Object.assign({}, CS_UNIT0, (last || vals(db.carSetups).filter(s => s.kind === "setup").sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)))[0] || {}).units), before:{}, after:{}, driver:"", fuel:"", notes:"", shopNotes:""};
+  if (from){
+    const src = Object.assign({}, from.before, from.after);
+    Object.keys(src).forEach(k => { if (src[k] !== "" && (opt.how === "all" || CS_DIALLED.indexOf(k.split("_")[0]) >= 0)) st.now.before[k] = src[k]; });
+    st.now.driver = from.driver || ""; st.now.fuel = from.fuel || ""; st.now.fromId = from.id;
+  }
+  const s = st.now;
+  const box = (side, row, p) => `<input class="${row[2] === "A" ? "two" : row[2] === "1" ? "four" : ""}" id="cs_${side}_${row[0]}_${p}" data-side="${side}" data-k="${row[0]}_${p}" value="${esc((s[side] || {})[row[0] + "_" + p] || "")}" ${row[4] ? "" : 'inputmode="text"'} placeholder="${row[2] === "A" ? csSpotName(p) : row[2] === "1" ? "" : p}" aria-label="${row[1]} ${csSpotName(p)} ${side}" autocomplete="off">`;
+  const line = (g, row) => `<div class="cs-r"><div class="cs-l">${row[1]} <span class="muted" data-unit="${row[3] == null ? g[1] : ""}">${esc(csUnitText(s, g, row))}</span></div>${["before","after"].map(side => `<div class="cs-q"><span class="cs-side">${side === "before" ? "Before" : "After"}</span>${csSpots(row[2]).map(p => box(side, row, p)).join("")}</div>`).join("")}</div>`;
+  const plain = (k, label, extra) => `<div><label for="cs_${k}">${label}</label><input id="cs_${k}" data-top="${k}" value="${esc(s[k] || "")}" ${extra || ""} autocomplete="off"></div>`;
+  const root = csSheet(`${csHead("Setup sheet", `<button type="button" class="green" id="cs_save">Save</button>`)}
+    <div class="muted" style="margin-bottom:4px">${esc([vehLabel(s.vehicleId), custName(s.customerId)].filter(x => x && x !== "—").join(" · "))}</div>${csErr}
+    <div class="row">${plain("title", "What it is for", 'placeholder="Street alignment, track day"')}${plain("date", "Date", 'type="date"')}${plain("mileage", "Mileage", 'inputmode="numeric"')}${plain("by", "Done by", 'list="techlist"')}</div>
+    <div class="row">${plain("driver", "Driver weight in the car", 'placeholder="180 lb, or no driver"')}${plain("fuel", "Fuel load", 'placeholder="Half a tank"')}</div>
+    ${CS_SETUP.map((g, i) => `<div class="cs-sec"><h3>${g[0]}</h3>${CS_UNITS[g[1]] ? `<select data-units="${g[1]}" id="cs_unit_${g[1]}" aria-label="${g[1] === "clicks" ? "How the clicks are counted" : g[0] + " unit"}">${CS_UNITS[g[1]].map(u => `<option value="${u[0]}" ${csUnit(s, g[1]) === u[0] ? "selected" : ""}>${u[1]}</option>`).join("")}</select>` : ""}
+      ${g[1] === "toe" ? `<span class="muted" style="font-size:12px">The unit is for toe. Toe in is plus, toe out is minus.</span>` : ""}</div>
+      ${i === 0 || g[2][0][2] === "4" ? `<div class="cs-r h"><span></span>${["Before","After"].map(t => `<div class="cs-q">${i === 0 ? `<b>${t}</b>` : ""}${CS_POS.map(p => `<span>${p}</span>`).join("")}</div>`).join("")}</div>` : ""}
+      ${g[2].map(r => line(g, r)).join("")}${g[1] === "toe" || g[1] === "weight" ? `<div class="cs-out" data-out="${g[1]}" aria-live="polite"></div>` : ""}`).join("")}
+    <div class="cs-sec"><h3>Notes</h3></div>
+    <label for="cs_notes">Notes, printed on the sheet</label><textarea id="cs_notes" data-top="notes">${esc(s.notes || "")}</textarea>
+    <label for="cs_shopNotes">Shop notes, never printed</label><textarea id="cs_shopNotes" data-top="shopNotes">${esc(s.shopNotes || "")}</textarea>
+    <div class="toolbar" style="margin:16px 0 0">${old ? `<button type="button" class="danger" id="cs_del">Delete</button>` : ""}<div class="grow"></div><button type="button" id="cs_print">Save and print</button><button type="button" class="green" id="cs_save2">Save</button></div>`);
+  if (from) csTouch();                                                          /* filled in from the last one is not nothing */
+  const read = () => { const d = csClone(st.now); d.before = {}; d.after = {}; d.units = {};
+    root.querySelectorAll("[data-top]").forEach(e => { d[e.dataset.top] = e.value.trim(); });
+    root.querySelectorAll("[data-units]").forEach(e => { d.units[e.dataset.units] = e.value; });
+    root.querySelectorAll("[data-side]").forEach(e => { const t = e.value.trim(); if (t) d[e.dataset.side][e.dataset.k] = t; });
+    return d; };
+  const live = () => {
+    const d = read();
+    root.querySelectorAll("[data-unit]").forEach(e => { const g = e.dataset.unit; if (g && g !== "clicks") e.textContent = csUnit(d, g) === "deg" ? "°" : csUnit(d, g); });
+    const w = [["before","Before"],["after","After"]].map(([k, n]) => { const c = csCorners(d[k]); return c ? `<b>${n}:</b> ${esc(csCornerText(c, csUnit(d, "weight")))}` : CS_POS.some(p => d[k]["weight_" + p]) ? `<b>${n}:</b> fill in all four corners to see the balance.` : ""; }).filter(Boolean);
+    root.querySelector('[data-out="weight"]').innerHTML = w.join("<br>");
+    const slack = {deg:0.02, in:0.01, mm:0.2}[csUnit(d, "toe")] || 0.02, toe = [];
+    [["before","before"],["after","after"]].forEach(([k, n]) => { const sum = []; CS_AXLES.forEach(a => {
+      const t = csTotalToe(d[k], a[0]); if (!t) return;
+      const rest = Object.assign({}, d[k]); delete rest["total_" + a[0]]; const add = csTotalToe(rest, a[0]);
+      if (!t.typed) sum.push(`${a[1].toLowerCase()} <b>${esc(t.text)}</b>`);
+      else if (add && Math.abs(add.n - t.n) > slack) toe.push(`<span class="bad">${a[1]} total toe ${n} is typed as ${esc(t.text)}, but the two wheels add up to ${esc(add.text)}.</span>`);
+    }); if (sum.length) toe.push(`Total toe ${n}, added up: ${sum.join(", ")}`); });
+    root.querySelector('[data-out="toe"]').innerHTML = toe.join("<br>");
+  };
+  root.oninput = live; root.onchange = live; live();
+  const keep = () => {
+    root.querySelectorAll(".badnum").forEach(e => e.classList.remove("badnum")); csBad(null, "");
+    const d = read();
+    for (const e of root.querySelectorAll("[data-side]")){
+      const row = csRow(e.dataset.k.split("_")[0]); if (!e.value.trim() || row[4]) continue;
+      const n = csNum(e.value); if (n.bad) return csBad(e, `${e.getAttribute("aria-label")}: “${e.value.trim()}” is not a number.`), false;
+      if (n.n < 0 && ["camber","caster","toe","total","thrust"].indexOf(row[0]) < 0) return csBad(e, `${e.getAttribute("aria-label")} cannot be below zero.`), false;
+      d[e.dataset.side][e.dataset.k] = n.text;
+    }
+    if (!/^\d{4}-\d\d-\d\d$/.test(d.date)) return csBad($("#cs_date"), "Pick a date."), false;
+    if (!d.by) return csBad($("#cs_by"), "Type who did the setup."), false;
+    st.now = d; csStore(st); return true;
+  };
+  $("#cs_save").onclick = $("#cs_save2").onclick = () => { if (keep()){ closeRec(); render(); toast("Setup sheet saved."); } };
+  $("#cs_print").onclick = () => { if (keep()){ closeRec(); render(); csSetupPrint(st.id); } };
+  if (old) $("#cs_del").onclick = async () => { if (await askConfirm("Delete this setup sheet?", repNice(old.date) + (old.title ? ", " + old.title : "") + ".", "Delete", true) && db.carSetups[st.id]) removeRecords([["carSetups", st.id]], "Setup sheet"); };
+}
+/* Every line a sheet's side says, with what adds up worked out: [key, words, value, unit, number or null]. */
+function csLines(s, side){
+  const d = s[side] || {}, out = [];
+  CS_SETUP.forEach(g => {
+    g[2].forEach(r => csSpots(r[2]).forEach(p => {
+      const k = r[0] + "_" + p, unit = csUnitText(s, g, r);
+      if (r[0] === "total"){ const t = csTotalToe(d, p); if (t) out.push([k, (p === "F" ? "Front" : "Rear") + " total toe", t.text, unit, t.n]); return; }
+      if (d[k] == null || d[k] === "") return;
+      const n = r[4] ? {bad:true} : csNum(d[k]);
+      out.push([k, r[0] === "bar" ? "Sway bar " + csSpotName(p).toLowerCase() : r[0] === "spring" ? "Spring rate " + csSpotName(p).toLowerCase() : [r[1], csSpotName(p)].filter(Boolean).join(" "), d[k], unit || (g[1] === "clicks" ? {hard:"from hard", soft:"from soft"}[csUnit(s, "clicks")] || "" : ""), n.bad ? null : n.n]);
+    }));
+    if (g[1] === "weight"){ const c = csCorners(d); if (c) out.push(["w_total","Total weight",String(c.total),csUnit(s, "weight"),c.total],["w_front","Front weight",c.front.toFixed(1),"%",c.front],["w_left","Left weight",c.left.toFixed(1),"%",c.left],["w_cross","Cross weight",c.cross.toFixed(1),"%",c.cross]); }
+  });
+  [["driver","Driver weight"],["fuel","Fuel load"]].forEach(([k, w]) => { if (s[k]) out.push([k, w, s[k], "", null]); });
+  return out;
+}
+/* A and B line by line. gap is B minus A, only where both are numbers in the same unit. */
+function csDiff(a, sideA, b, sideB){
+  const A = csLines(a, sideA), B = csLines(b, sideB), order = csLines({units:{}, driver:"x", fuel:"x", before:CS_SETUP.reduce((o, g) => { g[2].forEach(r => csSpots(r[2]).forEach(p => { o[r[0] + "_" + p] = "1"; })); return o; }, {})}, "before").map(x => x[0]);
+  return order.map(k => {
+    const x = A.find(l => l[0] === k), y = B.find(l => l[0] === k); if (!x && !y) return null;
+    const both = x && y, units = both && x[3] !== y[3], num = both && !units && x[4] != null && y[4] != null;
+    return {key:k, label:(x || y)[1], a:x ? x[2] : "", ua:x ? x[3] : "", b:y ? y[2] : "", ub:y ? y[3] : "", units, gap:num ? Math.round((y[4] - x[4]) * 1e4) / 1e4 : null, differs:!both || units || (num ? Math.abs(y[4] - x[4]) > 1e-9 : x[2] !== y[2])};
+  }).filter(Boolean);
+}
+const csWithUnit = (t, u) => t === "" ? "—" : t + (u && u !== "°" && u !== "%" ? " " : "") + (u || "");
+function csCompare(id){
+  const opts = []; csSetups(id).forEach(s => ["after","before"].forEach(side => { if (csHas(s[side])) opts.push({v:s.id + "|" + side, t:repNice(s.date) + (s.title ? ", " + s.title : "") + " (" + side + ")", s:s.id}); }));
+  if (opts.length < 2) return void toast("There is only one set of numbers so far. Fill in a second sheet, or both Before and After, to compare.", {kind:"warn", ms:6000});
+  const b = opts[0], a = opts.find(o => o.s !== b.s) || opts[1], st = {a:a.v, b:b.v, only:false};
+  const draw = () => {
+    const get = x => { const [i, side] = x.split("|"); return [db.carSetups[i], side]; }, [sa, da] = get(st.a), [sb, dbs] = get(st.b);
+    const pick = (k, name) => `<label>${name}<select data-cmp="${k}">${opts.map(o => `<option value="${esc(o.v)}" ${o.v === st[k] ? "selected" : ""}>${esc(o.t)}</option>`).join("")}</select></label>`;
+    const rows = sa && sb ? csDiff(sa, da, sb, dbs) : [], n = rows.filter(r => r.differs).length, show = st.only ? rows.filter(r => r.differs) : rows;
+    const root = csSheet(`${csHead("Compare setups")}<div class="cs-two">${pick("a", "First")}${pick("b", "Second")}</div>
+      <div class="toolbar" style="margin:12px 0 4px"><b>${n ? n + (n === 1 ? " difference" : " differences") : "No differences"}</b><label class="cs-check" style="margin:0!important"><input type="checkbox" data-only ${st.only ? "checked" : ""}> Show only what differs</label></div>
+      ${!sa || !sb ? `<div class="verifynote">One of these sheets was deleted on another computer. Close this and compare again.</div>` : ""}
+      ${show.length ? `<table class="cs-tight cs-cmp"><thead><tr><th></th><th class="right">First</th><th class="right">Second</th><th class="right">Change</th></tr></thead><tbody>${show.map(r => `<tr class="${r.differs ? "cs-diff" : ""}"><td>${esc(r.label)}</td><td class="right cs-num">${esc(csWithUnit(r.a, r.ua))}</td><td class="right cs-num">${esc(csWithUnit(r.b, r.ub))}</td>
+        <td class="right cs-num">${!r.differs ? `<span class="muted">same</span>` : r.units ? "different units" : r.gap != null ? (r.gap > 0 ? "+" : "") + csTidy(r.gap) : r.a === "" ? "added" : r.b === "" ? "not recorded" : "changed"}</td></tr>`).join("")}</tbody></table>` : `<div class="empty">${rows.length ? "Both are the same." : "Nothing to compare."}</div>`}`);
+    root.querySelectorAll("[data-cmp]").forEach(e => e.onchange = () => { st[e.dataset.cmp] = e.value; draw(); $(`#recSheet [data-cmp="${e.dataset.cmp}"]`).focus(); });
+    root.querySelector("[data-only]").onchange = e => { st.only = e.target.checked; draw(); $("#recSheet [data-only]").focus(); };
+  };
+  draw();
+}
+function csSetupDoc(s){
+  const sides = ["before","after"].filter(k => csHas(s[k])), has = (r, p) => sides.some(k => (r[0] === "total" ? csTotalToe(s[k], p) : (s[k] || {})[r[0] + "_" + p]));
+  const cell = (k, r, p) => esc(r[0] === "total" ? (csTotalToe(s[k], p) || {text:""}).text : (s[k] || {})[r[0] + "_" + p] || "");
+  const cells = (k, r) => r[2] === "4" ? CS_POS.map((p, i) => `<td${i ? "" : ' class="cs-b"'}>${cell(k, r, p)}</td>`).join("") : r[2] === "F" ? `<td class="cs-b">${cell(k, r, "LF")}</td><td>${cell(k, r, "RF")}</td><td></td><td></td>`
+    : r[2] === "A" ? ["F","R"].map((p, i) => `<td${i ? "" : ' class="cs-b"'} colspan="2">${cell(k, r, p) ? `<span class="fine">${csSpotName(p).toLowerCase()}</span> ${cell(k, r, p)}` : ""}</td>`).join("") : `<td class="cs-b" colspan="4">${cell(k, r, "car")}</td>`;
+  const unitWord = {deg:"degrees", in:"inches"};
+  const body = CS_SETUP.map(g => {
+    const rows = g[2].filter(r => csSpots(r[2]).some(p => has(r, p))); if (!rows.length) return "";
+    const u = csUnit(s, g[1]), corners = g[1] === "weight" && sides.map(k => csCorners(s[k]));
+    const name = g[0] + (g[1] === "clicks" ? u ? ", counted from full " + u : "" : u ? (g[1] === "toe" ? ", toe in " : ", ") + (unitWord[u] || u) : "");
+    return `<tr class="cs-sect"><td colspan="${1 + sides.length * 4}">${esc(name)}</td></tr>${rows.map(r => `<tr><td>${r[1]}${r[3] ? " " + r[3] : ""}</td>${sides.map(k => cells(k, r)).join("")}</tr>`).join("")}
+      ${corners && corners.some(Boolean) ? `<tr><td>Balance</td>${corners.map(c => ["total","front","left","cross"].map((k, i) => `<td${i ? "" : ' class="cs-b"'}>${c ? `<span class="fine">${k}</span><br>${i ? c[k].toFixed(1) + "%" : c.total.toLocaleString("en-US")}` : ""}</td>`).join("")).join("")}</tr>` : ""}`;
+  }).join("");
+  const sections = body && `<table class="cs-doc"><colgroup><col style="width:1.45in">${sides.map(() => "<col><col><col><col>").join("")}</colgroup><thead><tr><th></th>${sides.map(k => `<th class="cs-b" colspan="4">${k === "before" ? "Before" : "After"}</th>`).join("")}</tr><tr><th></th>${sides.map(() => CS_POS.map((p, i) => `<th${i ? "" : ' class="cs-b"'}>${p}</th>`).join("")).join("")}</tr></thead><tbody>${body}</tbody></table>`;
+  const o = {customerId:s.customerId, vehicleId:s.vehicleId, date:s.date, mileageIn:s.mileage || " "};
+  return `<div class="inv">${docHead(o, "Setup Sheet", "")}
+    <h4>The setup</h4>${specGrid([[["For", s.title, 1.6], ["Done by", s.by], ["Driver weight", s.driver], ["Fuel load", s.fuel]]])}
+    ${sections || `<div class="note">Nothing has been filled in yet.</div>`}
+    ${s.notes ? `<h4>Notes</h4><div class="note">${esc(s.notes)}</div>` : ""}
+    <div class="foot">LF is left front, RF right front, LR left rear, RR right rear, seen from the driver's seat. Toe in is plus, toe out is minus. Cross is right front plus left rear. These are the numbers measured and set at this shop on the date above.</div></div>`;
+}
+async function csSetupPrint(id){ const s = db.carSetups[id]; if (s) await printPaper(csSetupDoc(s), docTitle("Setup Sheet", s.date || "", s)); }
+
+/* ---------- wheel and tire math ----------
+   Geometry and nothing else: no fitment table, no clearance, no opinion. */
+/* 255/35R19, P225/45ZR17, LT275/70R18, 200/580-15 (mm across), 31x10.50R15 (inches). */
+function csTire(size){
+  const t = String(size || "").trim();
+  let m = /^(?:P|LT|ST)?\s*(\d{3})\s*\/\s*(\d{2,3})\s*(?:Z?RF?|B|D|-|\s)\s*(\d{2}(?:\.\d)?)(?!\d)/i.exec(t);
+  if (m){
+    const w = +m[1], a = +m[2], rim = +m[3], mm = a >= 300 ? a : rim * 25.4 + 2 * w * a / 100;
+    return rim < 10 || rim > 30 || (a < 300 && a > 95) || mm <= rim * 25.4 ? null : {width:w, rim, mm, inches:mm / 25.4, wall:(mm - rim * 25.4) / 2};
+  }
+  m = /^(\d{2}(?:\.\d+)?)\s*[xX×]\s*(\d{1,2}(?:\.\d+)?)\s*(?:Z?R|-)\s*(\d{2}(?:\.\d)?)(?!\d)/i.exec(t);
+  return m && +m[1] > +m[3] ? {width:m[2] * 25.4, rim:+m[3], mm:m[1] * 25.4, inches:+m[1], wall:(m[1] - m[3]) * 12.7} : null;
+}
+const csRevs = tire => 63360 / (Math.PI * tire.inches);                          /* inches in a mile over the distance round */
+/* mm from the hub face to each edge of the wheel. Offset is how far the hub face
+   sits outboard of the wheel's middle, so more offset pulls the wheel in, and a
+   spacer pushes it back out. */
+function csEdges(width, offset, spacer){ const half = width * 25.4 / 2; return {out:half - offset + (spacer || 0), in:half + offset - (spacer || 0)}; }
+function csFitMath(a, b){
+  const r = {ta:csTire(a.size), tb:csTire(b.size)}, num = x => { const n = csNum(x); return n.blank || n.bad ? null : n.n; };
+  if (r.ta && r.tb){ r.dia = (r.tb.mm / r.ta.mm - 1) * 100; r.at60 = 60 * r.tb.mm / r.ta.mm; r.height = (r.tb.mm - r.ta.mm) / 2; }
+  const w = [a, b].map(x => [num(x.width), num(x.et), num(x.spacer) || 0]);
+  if (w.every(x => x[0] > 0 && x[1] != null)){ const e = w.map(x => csEdges(x[0], x[1], x[2])); r.out = e[1].out - e[0].out; r.in = e[1].in - e[0].in; }
+  return r;
+}
+function csFit(vehicleId){
+  const v = db.vehicles[vehicleId], st = {ax:"F", a:{}, b:{}}, F = [["size","Tire size","255/35R19"],["width","Wheel width, in","9"],["et","Offset, mm","25"],["spacer","Spacer, mm","0"]];
+  const load = () => { st.a = {size:csFact(v, "tires_" + st.ax + "_size"), width:csFact(v, "wheels_" + st.ax + "_width"), et:csFact(v, "wheels_" + st.ax + "_et"), spacer:csFact(v, "wheels_" + st.ax + "_spacer")}; };
+  const mm = n => `${Math.abs(n).toFixed(1)} mm (${(Math.abs(n) / 25.4).toFixed(2)} in)`, zero = n => Math.abs(n) < 0.05;
+  const answer = () => {
+    const r = csFitMath(st.a, st.b), row = (w, x, y) => `<tr><td>${w}</td><td class="right cs-num">${x}</td><td class="right cs-num">${y}</td></tr>`, t = [r.ta, r.tb], on = f => t.map(x => x ? f(x) : "—");
+    const bad = [["a","current"],["b","new"]].map(([k, n]) => [st[k].size && !csTire(st[k].size) ? `Could not read the ${n} tire size. Write it like 255/35R19.` : "", ...["width","et","spacer"].map(f => csNum(st[k][f]).bad ? `The ${n} ${F.find(x => x[0] === f)[1].split(",")[0].toLowerCase()} is not a number.` : "")]).flat().filter(Boolean);
+    const say = [];
+    if (r.dia != null) say.push(zero(r.height) ? "The new tire is the same height." : `The new tire is ${mm(r.height * 2)} ${r.height > 0 ? "taller" : "shorter"} overall, so the car sits ${mm(r.height)} ${r.height > 0 ? "higher" : "lower"} on that end.`,
+      Math.abs(r.dia) < 0.05 ? "The speedometer does not change." : `If the speedometer is right now, the car will go ${Math.abs(r.dia).toFixed(1)}% ${r.dia > 0 ? "faster" : "slower"} than it says: <b>${r.at60.toFixed(1)}</b> when it shows 60.`);
+    if (r.out != null) say.push(zero(r.out) ? "The outer edge of the wheel does not move." : `The outer edge of the wheel sits <b>${mm(r.out)} further ${r.out > 0 ? "out" : "in"}</b>.`,
+      zero(r.in) ? "The inner edge of the wheel does not move." : `The inner edge sits <b>${mm(r.in)} ${r.in > 0 ? "closer to" : "further from"}</b> the suspension.`);
+    $("#cs_fitout").innerHTML = bad.map(b => `<div class="verifynote">${esc(b)}</div>`).join("") + (r.ta || r.tb ? `<table class="cs-tight"><thead><tr><th></th><th class="right">Current</th><th class="right">New</th></tr></thead><tbody>
+      ${row("Overall diameter", ...on(x => `${x.inches.toFixed(2)} in (${x.mm.toFixed(1)} mm)`))}${row("Sidewall height", ...on(x => `${(x.wall / 25.4).toFixed(2)} in (${x.wall.toFixed(1)} mm)`))}${row("Turns per mile", ...on(x => csRevs(x).toFixed(0)))}</tbody></table>` : "")
+      + (say.length ? `<ul class="fr-plan" style="margin-top:10px">${say.map(x => `<li>${x}</li>`).join("")}</ul>` : `<div class="empty">Type both tire sizes for height and speedometer. Type both widths and offsets for where the wheel sits.</div>`);
+  };
+  const draw = () => {
+    const side = (k, name) => `<div><h3>${name}</h3>${F.map(f => `<label>${f[1]}<input data-w="${k}" data-f="${f[0]}" value="${esc(st[k][f[0]] || "")}" placeholder="${f[2]}" autocomplete="off"></label>`).join("")}</div>`;
+    const root = csSheet(`${csHead("Wheel and tire math")}${v ? `<div class="toolbar" style="margin:0 0 10px"><b>${esc(vehLabel(vehicleId))}</b><div class="tabs" style="margin:0">${CS_AXLES.map(a => `<button type="button" class="${st.ax === a[0] ? "on" : ""}" aria-pressed="${st.ax === a[0]}" data-ax="${a[0]}">${a[1]}</button>`).join("")}</div><span class="muted">Current comes from the car sheet.</span></div>` : ""}
+      <div class="cs-two">${side("a", "Current")}${side("b", "New")}</div><div id="cs_fitout" style="margin-top:12px" aria-live="polite"></div>
+      <div class="verifynote">This is math from the numbers above, not a promise that anything fits. It knows nothing about brakes, fenders, suspension or how wide a tire really is on the wheel. Test fit before you order.</div>`);
+    root.oninput = e => { const x = e.target.dataset; if (x.w){ st[x.w][x.f] = e.target.value.trim(); answer(); } };
+    root.querySelectorAll("[data-ax]").forEach(b => b.onclick = () => { st.ax = b.dataset.ax; load(); draw(); $(`#recSheet [data-ax="${st.ax}"]`).focus(); });
+    answer();
+  };
+  load(); draw(); const first = $("#recSheet [data-w=" + (st.a.size ? "b" : "a") + "]"); if (first) first.focus();
+}
+
+/* ---------- tire quotes ----------
+   A quote is what was typed: sizes, how many, which menu jobs, and up to three
+   tires. Its money is never worked out here: each choice is laid out as a real
+   ticket (csTicket) and orderTotals() prices it, so the figure on the quote is
+   the figure on the ticket. Menu prices are kept on the quote (menu), the way a
+   ticket keeps them, so one that was handed over does not drift. */
+const CS_JOB = {mount:[["MENU-TIRE-002",15,18],["MENU-TIRE-003",19,20],["MENU-TIRE-004",21,24]], per:[["runflat","MENU-TIRE-005","Run-flat or low-profile handling"],["roadforce","MENU-TIRE-006","Road-force balance"],["disposal","MENU-TIRE-007","Dispose of the old tires"]], relearn:"MENU-TPMS-002", sensor:"MENU-TPMS-001", align:"MENU-ALIGN-001"};
+const csJobOn = id => !!SEED_BY_ID[id] && !db.catalog.disabled[id];
+function csQuotes(vehicleId){ return vals(db.carSetups).filter(q => q.kind === "quote" && (!vehicleId || q.vehicleId === vehicleId)).sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")) || String(b.createdAt || "").localeCompare(String(a.createdAt || ""))); }
+const csQty = x => { const n = readNum(x); return n.bad || n.blank || n.n < 1 || Math.floor(n.n) !== n.n ? 0 : n.n; };
+const csAxles = q => [["F", q.sizeF, csQty(q.qtyF), q.split ? "front" : ""]].concat(q.split ? [["R", q.sizeR, csQty(q.qtyR), "rear"]] : []).filter(a => a[2]);
+function csMenuPrice(q, id){ return q.menu && q.menu[id] != null ? Number(q.menu[id]) || 0 : Number(effectiveSeed(SEED_BY_ID[id]).price) || 0; }
+function csMount(q, ax){ const own = q["mount" + ax]; if (own) return own === "none" ? "" : own; const t = csTire(q["size" + ax]), j = t && CS_JOB.mount.find(m => t.rim >= m[1] && t.rim <= m[2]); return j && csJobOn(j[0]) ? j[0] : null; }
+/* every menu job on the quote, with how many: [[id, n]] */
+function csJobs(q){
+  const out = [], add = (id, n) => { if (!id || !n) return; const j = out.find(x => x[0] === id); if (j) j[1] += n; else out.push([id, n]); }, ax = csAxles(q), all = ax.reduce((s, a) => s + a[2], 0);
+  ax.forEach(a => add(csMount(q, a[0]), a[2]));
+  CS_JOB.per.forEach(p => { if (q[p[0]]) add(p[1], all); });
+  if (q.tpms === "relearn") add(CS_JOB.relearn, 1);
+  if (q.tpms === "sensors") add(CS_JOB.sensor, csQty(q.sensorQty));
+  if (q.align) add(CS_JOB.align, 1);
+  return out.filter(j => SEED_BY_ID[j[0]]);
+}
+const csChoiceName = c => [c.brand, c.model].map(x => String(x || "").trim()).filter(Boolean).join(" ");
+const csPriced = c => !!(csChoiceName(c) || String(c.priceF || c.priceR || "").trim());
+/* One choice as a ticket: the same lines Add job and + Tire would have made. */
+function csTicket(q, c){
+  const o = shapeOrder({id:"scratch", status:"Estimate", customerId:q.customerId || "", vehicleId:q.vehicleId || "", labor:[], parts:[], extras:[]});
+  const part = x => Object.assign({id:uid("ln"), partNo:"", cost:"", markup:db.settings.partsMarkup, priceEdited:true, quoteId:q.id}, x);
+  csAxles(q).forEach(a => o.parts.push(part({type:"tire", desc:[csChoiceName(c) || "Tire", String(a[1] || "").trim(), c.studded && !/\bstudded\b/i.test(csChoiceName(c)) ? "studded" : ""].filter(Boolean).join(" ") + (a[3] ? ", " + a[3] : ""),
+    qty:String(a[2]), price:plainNum(String((a[0] === "R" ? c.priceR : c.priceF) || "").trim()), brand:String(c.brand || "").trim(), tireModel:String(c.model || "").trim(), tireSize:String(a[1] || "").trim()})));
+  csJobs(q).forEach(([id, n]) => {
+    const row = SEED_BY_ID[id], e = effectiveSeed(row), each = csMenuPrice(q, id);
+    const l = {id:uid("ln"), type:"catalog-labor", desc:row.svc.replace(/ — (per tire|each)$/, "") + (/ — (per tire|each)$/.test(row.svc) ? " x " + n : ""), serviceId:row.id, bill:"F", hours:"", billedHours:null, overlap:0, rate:0, rateSource:"fixed", price:cents(each * n),
+      source:e.source, cls:(classifyRow(row, vehicleProfile(db.vehicles[q.vehicleId])) || {}).cls || CLS.UNIVERSAL, verify:!!row.ver, verified:false, quoteId:q.id,
+      provenance:{provider:"Shop seed catalog", operationId:row.id, sourceType:e.source, sourceHours:row.hrs, sourcePrice:row.fix, section:row.sec, scope:row.scope, notes:row.note, confidence:row.conf, reference:row.src, fetchedAt:new Date().toISOString()}};
+    if (e.override) l.override = {who:e.override.who, reason:e.override.reason, at:e.override.at, scope:"catalog"};
+    o.labor.push(l);
+    /* the job's usual parts come too; one with no price typed for it is not on the quote */
+    const at = o.parts.length; addJobParts(o, l, id);
+    o.parts = o.parts.filter((p, i) => { if (i < at) return true; p.quoteId = q.id; if (p.included) return true;
+      if (id !== CS_JOB.sensor || p.desc !== "TPMS sensor") return false;
+      p.qty = String(n); p.price = plainNum(String(q.sensorPrice || "").trim()); p.priceEdited = true; return true; });
+  });
+  const stems = csAxles(q).reduce((s, a) => s + a[2], 0);
+  if (String(q.stemPrice || "").trim() && stems) o.parts.push(part({type:"part", desc:"Valve stems or TPMS service kits", qty:String(stems), price:plainNum(String(q.stemPrice).trim())}));
+  if (q.fee !== false && tireFeeFor(o).n) tireFeeOnto(o);
+  if (q.shopFees) shopFeesOnto(o);
+  return o;
+}
+/* What stops this being shown to a customer: [what to say, the box to go to]. */
+function csQuoteProblems(q){
+  const out = [], list = q.choices.filter(csPriced), num = (v, what, sel) => { const n = readNum(v); if (n.bad) out.push([what + " is not a number.", sel]); else if (n.n < 0) out.push([what + " cannot be below zero.", sel]); return !n.bad && !n.blank; };
+  (q.split ? ["F","R"] : ["F"]).forEach(a => { const n = a === "F" ? q.split ? "Front " : "" : "Rear ";
+    if (!csQty(q["qty" + a])) out.push([(n + "quantity").replace(/^q/, "Q") + " must be a whole number, 1 or more.", `[data-p="qty${a}"]`]);
+    if (!String(q["size" + a] || "").trim()) out.push([(n + "tire size is needed.").replace(/^t/, "T"), `[data-p="size${a}"]`]);
+    else if (csMount(q, a) === null) out.push([`No menu price covers mounting ${csTire(q["size" + a]) ? "a " + csTire(q["size" + a]).rim + " in tire" : "that size"}. Pick one under Mount and balance, or leave it off.`, `[data-p="mount${a}"]`]); });
+  if (!list.length) out.push(["Type at least one tire and its price.", "[data-c]"]);
+  if (q.tpms === "sensors"){ if (!csQty(q.sensorQty)) out.push(["Type how many sensors.", '[data-p="sensorQty"]']); if (!num(q.sensorPrice, "The sensor price", '[data-p="sensorPrice"]') && !readNum(q.sensorPrice).bad) out.push(["Type a price for the sensors.", '[data-p="sensorPrice"]']); }
+  num(q.stemPrice, "The valve stem price", '[data-p="stemPrice"]');
+  list.forEach(c => { const at = k => `[data-c="${c.id}"][data-p="${k}"]`, name = csChoiceName(c) || "Choice " + (q.choices.indexOf(c) + 1);
+    if (!csChoiceName(c)) out.push([name + " needs a brand or model.", at("brand")]);
+    if (!c.studded && /\bstudded\b/i.test(csChoiceName(c))) out.push([`${name}: tick Studded, or take the word “studded” out of the name. The tire fee goes by it.`, at("studded")]);
+    (q.split ? ["priceF","priceR"] : ["priceF"]).forEach(k => { const w = "The " + (q.split ? k === "priceF" ? "front " : "rear " : "") + "price for " + name; if (!num(c[k], w, at(k)) && !readNum(c[k]).bad) out.push([w + " is missing.", at(k)]); }); });
+  return out;
+}
+/* The lines of one choice for reading: [key, words, small print, amount]. */
+function csRows(o){
+  const t = orderTotals(o), base = {labor:t.labor, parts:t.parts, sublet:t.sublet, pre:r2(t.labor + t.parts + t.sublet)}, out = [];
+  o.parts.filter(p => p.type === "tire").forEach((p, i, l) => out.push(["tire" + i, "Tires" + (l.length > 1 ? i ? ", rear" : ", front" : ""), `${p.qty} x ${money(p.price)}`, partSelling(p)]));
+  o.labor.forEach(l => out.push([l.serviceId, l.desc, "", lineAmount(l, o)]));
+  o.parts.filter(p => p.type !== "tire" && !p.included).forEach(p => out.push([p.desc, p.desc, `${p.qty} x ${money(p.price)}`, partSelling(p)]));
+  o.extras.forEach(x => out.push([x.tireFee ? "tirefee" : x.feeId || x.id, x.desc, x.mode === "percent" ? x.value + "%" : "", extraAmount(x, base)]));
+  return {rows:out, t};
+}
+function csUsedOn(q){ return vals(db.orders).filter(o => !isDead(o) && (o.parts || []).some(p => p.quoteId === q.id)); }
+function csQuoteTable(list, withCar){
+  return `<div class="cs-scroll"><table class="ordtable cs-tab"><thead><tr><th>Date</th>${withCar ? "<th>Car</th>" : ""}<th>Size</th><th>Tires, out the door</th><th>Ticket</th></tr></thead><tbody>${list.map(q => { const used = csUsedOn(q);
+    return `<tr class="clk" onclick="csQuote({id:'${q.id}'})"><td class="nw">${esc(repNice(q.date))}</td>${withCar ? `<td>${esc([db.vehicles[q.vehicleId] ? vehLabel(q.vehicleId) : "No car", q.customerId ? custName(q.customerId) : ""].filter(x => x && x !== "—").join(", "))}</td>` : ""}<td>${esc([q.sizeF, q.split ? q.sizeR : ""].filter(Boolean).join(" and ") || "—")}</td>
+      <td>${(q.choices || []).filter(csPriced).map(c => esc(csChoiceName(c) || "Tire") + (q.totals && q.totals[c.id] != null ? ` <b class="nw">${money(q.totals[c.id])}</b>` : ` <span class="muted">not finished</span>`)).join("<br>") || `<span class="muted">Nothing priced yet</span>`}</td>
+      <td class="nw">${used.map(o => `<button class="sm" onclick="event.stopPropagation();leaveSheetFor(()=>editOrder('${o.id}'))">${esc(ticketNo(o))}</button>`).join(" ") || `<span class="muted">Not used yet</span>`}</td></tr>`; }).join("")}</tbody></table></div>`;
+}
+function csQuoteList(){
+  const l = csQuotes();
+  csSheet(`${csHead("Tire quotes", `<button type="button" class="primary" onclick="csQuote({})">+ New tire quote</button>`)}${l.length ? csQuoteTable(l.slice(0, 200), true) : `<div class="empty">No quotes yet. Press + New tire quote to make the first one.</div>`}`);
+}
+/* From the ticket: this car's quotes if it has any, otherwise a new one. */
+async function csFromTicket(){
+  if (!cur) return; pullWO();
+  const o = cur, l = o.vehicleId ? csQuotes(o.vehicleId) : [], fresh = {customerId:o.customerId, vehicleId:o.vehicleId};
+  if (!l.length) return csQuote(fresh);
+  const r = await askPick({title:"Tire quotes for this car", placeholder:"Tire or size", search:q => l.filter(x => (x.sizeF + " " + x.choices.map(csChoiceName).join(" ")).toLowerCase().indexOf(q.toLowerCase()) >= 0)
+    .map(x => ({value:x.id, label:x.choices.map(csChoiceName).filter(Boolean).join(", ") || "Nothing priced yet", sub:[x.sizeF, x.split ? x.sizeR : ""].filter(Boolean).join(" and "), right:repNice(x.date)})), extra:[{value:"+", label:"+ New tire quote"}]});
+  if (r && cur === o) csQuote(r.value === "+" ? fresh : {id:r.value});
+}
+function csTicketBits(o){
+  const key = csFact(db.vehicles[o.vehicleId], "lockkey");
+  return `${isFinal(o) || isDead(o) ? "" : `<button class="sm" onclick="csFromTicket()">Tire quote…</button>`}${key ? `<span class="muted" style="font-size:12px">Wheel lock key: <b>${esc(key)}</b></span>` : ""}`;
+}
+function csCommands(){
+  return [["New tire quote", "tires price", () => csQuote(view === "vehDetail" && db.vehicles[detailVeh] ? {vehicleId:detailVeh} : {})], ["Tire quotes", "list tires saved", () => csQuoteList()], ["Wheel and tire math", "offset fitment diameter speedometer size", () => csFit(view === "vehDetail" ? detailVeh : "")]];
+}
+/* opt = {id} to reopen one, or {vehicleId, customerId} for a new one. */
+function csQuote(opt){
+  const old = opt.id && db.carSetups[opt.id];
+  if (opt.id && !old) return void toast("That quote is gone. It was deleted.", {kind:"warn"});
+  const st = {id:old ? old.id : uid("quo"), was:old ? csClone(old) : null, base:""}, choice = () => ({id:uid("ch"), brand:"", model:"", priceF:"", priceR:"", studded:false, notes:""});
+  const sizes = q => { const v = db.vehicles[q.vehicleId], f = csFact(v, "tires_F_size"), r = csFact(v, "tires_R_size"); if (!v || q.sizeF || q.sizeR || !(f || r)) return; q.sizeF = f || r; if (f && r && f.toLowerCase() !== r.toLowerCase()){ q.split = true; q.sizeR = r; q.qtyF = "2"; q.qtyR = "2"; } };
+  if (old) st.now = Object.assign(csClone(old), {choices:csClone(old.choices || [])});
+  else {
+    const v = db.vehicles[opt.vehicleId];
+    st.now = {id:st.id, kind:"quote", vehicleId:v ? v.id : "", customerId:opt.customerId || (v && v.customerId) || "", date:todayStr(), until:"", by:db.settings.lastTech || "", split:false, sizeF:"", qtyF:"4", sizeR:"", qtyR:"2", mountF:"", mountR:"", runflat:false, roadforce:false, disposal:csJobOn(CS_JOB.per[2][1]), tpms:"", sensorQty:"4", sensorPrice:"", stemPrice:"", align:false, fee:true, shopFees:false, choices:[choice(), choice()], notes:"", menu:{}, totals:{}};
+    sizes(st.now);
+  }
+  const q = st.now; if (!q.choices.length) q.choices.push(choice());
+  st.base = JSON.stringify(q);
+  const drift = () => Object.keys(q.menu || {}).filter(id => SEED_BY_ID[id] && csJobs(q).some(j => j[0] === id) && cents(q.menu[id]) !== cents(effectiveSeed(SEED_BY_ID[id]).price));
+  const inp = (k, more) => `<input data-p="${k}" value="${esc(q[k] == null ? "" : q[k])}" autocomplete="off" ${more || ""}>`, chk = (k, label, on) => `<label class="cs-check"><input type="checkbox" data-p="${k}" ${on ? "checked" : ""}> ${label}</label>`;
+  const name = id => `${money(csMenuPrice(q, id))} each, ${SEED_BY_ID[id].scope.toLowerCase()}`;
+  const mountAuto = ax => { const auto = csMount(Object.assign({}, q, {["mount" + ax]:""}), ax); return auto ? "Auto: " + money(csMenuPrice(q, auto)) + " each" : "Pick by hand for this size"; };
+  const mountPick = ax => { const own = q["mount" + ax] || "";
+    return `<select data-p="mount${ax}"><option value="" ${own ? "" : "selected"}>${esc(mountAuto(ax))}</option>${CS_JOB.mount.filter(m => csJobOn(m[0]) || own === m[0]).map(m => `<option value="${m[0]}" ${own === m[0] ? "selected" : ""}>${esc(name(m[0]))}</option>`).join("")}<option value="none" ${own === "none" ? "selected" : ""}>Not included</option></select>`; };
+  const card = (c, i) => { const f = (k, more) => `<input data-c="${c.id}" data-p="${k}" value="${esc(c[k] || "")}" autocomplete="off" ${more || ""}>`;
+    return `<div class="cs-choice"><div class="toolbar"><h3 style="margin:0">Choice ${i + 1}</h3><div class="grow"></div>${q.choices.length > 1 ? `<button type="button" class="x" data-drop="${c.id}" aria-label="Remove choice ${i + 1}">✕</button>` : ""}</div>
+      <div class="row"><div style="min-width:90px"><label>Brand${f("brand")}</label></div><div style="min-width:90px"><label>Model${f("model")}</label></div></div>
+      <div class="row"><div style="min-width:90px"><label>${q.split ? "Front, price each" : "Price each"}${f("priceF", 'inputmode="decimal"')}</label></div>${q.split ? `<div style="min-width:90px"><label>Rear, price each${f("priceR", 'inputmode="decimal"')}</label></div>` : ""}</div>
+      <label class="cs-check"><input type="checkbox" data-c="${c.id}" data-p="studded" ${c.studded ? "checked" : ""}> Studded</label>
+      <label>Notes for the customer<textarea data-c="${c.id}" data-p="notes" style="min-height:44px" maxlength="300">${esc(c.notes || "")}</textarea></label>
+      <div class="grow"></div><div data-sum="${c.id}"></div><button type="button" class="primary" data-use="${c.id}">Use this one</button></div>`; };
+  const sums = () => {
+    q.choices.forEach(c => { const el = $(`#recSheet [data-sum="${c.id}"]`); if (!el) return;
+      const ready = csPriced(c) && !badNumbers(csTicket(q, c)).length && !unpricedParts(csTicket(q, c)).length && csAxles(q).length, r = ready ? csRows(csTicket(q, c)) : null;
+      el.innerHTML = r ? `<table><tbody>${r.rows.map(x => `<tr><td>${esc(x[1])}${x[2] ? ` <span class="muted">${esc(x[2])}</span>` : ""}</td><td class="right cs-num">${money(x[3])}</td></tr>`).join("")}<tr class="t"><td>Subtotal</td><td class="right cs-num">${money(r.t.subtotal)}</td></tr><tr><td>Sales tax (${esc(taxCfg(null).taxRate)}%)</td><td class="right cs-num">${money(r.t.tax)}</td></tr></tbody></table><div class="otd"><span>Out the door</span><b>${money(r.t.total)}</b></div>`
+        : `<div class="cs-none">${csPriced(c) ? "Fill in the size and prices to see the total." : "Type a tire and its price."}</div>`; });
+    ["F","R"].forEach(a => { const x = $(`#recSheet [data-p="mount${a}"]`); if (x) x.options[0].textContent = mountAuto(a); });
+    csTouch(JSON.stringify(q) !== st.base);
+  };
+  const draw = focus => {
+    const v = db.vehicles[q.vehicleId], had = $("#recSheet").parentElement.scrollTop, gone = drift(), moved = old && q.choices.filter(c => q.totals && q.totals[c.id] != null && !csQuoteProblems(q).length && JSON.stringify(q) === st.base && orderTotals(csTicket(q, c)).total !== q.totals[c.id]);
+    const root = csSheet(`${csHead("Tire quote", `<button type="button" class="green" data-do="save">Save</button>`)}
+      <div class="toolbar" style="margin:0 0 6px"><b>${esc(v ? vehLabel(q.vehicleId) : "No car picked")}</b>${q.customerId ? `<span class="muted">${esc(custName(q.customerId))}</span>` : ""}<button type="button" class="sm" data-do="car">${v || q.customerId ? "Change…" : "Pick a customer or car…"}</button></div>${csErr}
+      ${gone.length ? `<div class="verifynote">Menu prices have changed since this quote was made. It still uses the old ones. <button type="button" class="sm" data-do="menu">Use today's prices</button></div>` : ""}${moved && moved.length ? `<div class="verifynote">Sales tax or shop fees have changed since this quote was saved, so the totals are different now. It was ${esc(moved.map(c => (csChoiceName(c) || "Tire") + " " + money(q.totals[c.id])).join(", "))}.</div>` : ""}
+      <div class="row"><div><label>Date${inp("date", 'type="date"')}</label></div><div><label>Good until${inp("until", 'type="date"')}</label></div><div><label>Quoted by${inp("by", 'list="techlist"')}</label></div></div>
+      <div class="row"><div style="flex:2"><label>${q.split ? "Front size" : "Tire size"}${inp("sizeF", 'placeholder="255/35R19"')}</label></div><div><label>${q.split ? "Front quantity" : "Quantity"}${inp("qtyF", 'inputmode="numeric"')}</label></div>
+        ${q.split ? `<div style="flex:2"><label>Rear size${inp("sizeR", 'placeholder="275/35R19"')}</label></div><div><label>Rear quantity${inp("qtyR", 'inputmode="numeric"')}</label></div>` : ""}</div>
+      <label class="cs-check"><input type="checkbox" data-p="split" data-redraw ${q.split ? "checked" : ""}> Front and rear are different sizes</label>
+      <div class="cs-sec"><h3>What goes with them</h3></div>
+      <div class="row"><div><label>Mount and balance${q.split ? ", front" : ""}${mountPick("F")}</label></div>${q.split ? `<div><label>Mount and balance, rear${mountPick("R")}</label></div>` : ""}
+        <div><label>Tire pressure sensors<select data-p="tpms" data-redraw><option value="" ${q.tpms ? "" : "selected"}>Nothing needed</option>${csJobOn(CS_JOB.relearn) || q.tpms === "relearn" ? `<option value="relearn" ${q.tpms === "relearn" ? "selected" : ""}>Relearn: ${money(csMenuPrice(q, CS_JOB.relearn))}</option>` : ""}${csJobOn(CS_JOB.sensor) || q.tpms === "sensors" ? `<option value="sensors" ${q.tpms === "sensors" ? "selected" : ""}>New sensors: ${money(csMenuPrice(q, CS_JOB.sensor))} each to fit</option>` : ""}</select></label></div>
+        ${q.tpms === "sensors" ? `<div><label>How many sensors${inp("sensorQty", 'inputmode="numeric"')}</label></div><div><label>Sensor, price each${inp("sensorPrice", 'inputmode="decimal"')}</label></div>` : ""}
+        <div><label>Valve stems, price each${inp("stemPrice", 'inputmode="decimal" placeholder="blank to leave off"')}</label></div></div>
+      ${CS_JOB.per.filter(p => csJobOn(p[1]) || q[p[0]]).map(p => chk(p[0], `${p[2]}, ${money(csMenuPrice(q, p[1]))} each`, q[p[0]])).join("")}${csJobOn(CS_JOB.align) || q.align ? chk("align", `4-wheel alignment, ${money(csMenuPrice(q, CS_JOB.align))}`, q.align) : ""}${chk("fee", "WA tire fee", q.fee !== false)}${(db.settings.fees || []).some(f => f.active) || q.shopFees ? chk("shopFees", "Shop fees", q.shopFees) : ""}
+      <div class="cs-sec"><h3>The tires</h3></div>
+      <div class="cs-choices">${q.choices.map(card).join("")}${q.choices.length < 3 ? `<button type="button" class="cs-add" data-do="add">+ Add a choice</button>` : ""}</div>
+      <label>Notes, printed on the quote<textarea data-p="notes" maxlength="600">${esc(q.notes || "")}</textarea></label>
+      <div class="toolbar" style="margin:14px 0 0">${old || st.was ? `<button type="button" class="danger" data-do="del">Delete</button>` : ""}<div class="grow"></div><button type="button" data-do="print">Print</button><button type="button" data-do="send">Send…</button><button type="button" class="green" data-do="save">Save</button></div>`);
+    root.oninput = e => { const x = e.target, k = x.dataset.p; if (!k) return; const c = x.dataset.c && q.choices.find(y => y.id === x.dataset.c); (c || q)[k] = x.type === "checkbox" ? x.checked : x.value; x.classList.remove("badnum"); sums(); };
+    root.onchange = e => { if (e.target.dataset.redraw == null) return; if (e.target.dataset.p === "split" && q.split && q.qtyF === "4"){ q.qtyF = "2"; q.qtyR = "2"; } else if (e.target.dataset.p === "split" && !q.split && q.qtyF === "2") q.qtyF = "4";
+      draw(`[data-p="${e.target.dataset.p}"]`); };
+    root.onclick = e => { const b = e.target.closest("button"); if (!b) return;
+      if (b.dataset.drop){ const i = q.choices.findIndex(c => c.id === b.dataset.drop), c = q.choices.splice(i, 1)[0]; draw(); if (csPriced(c)) toast("Removed " + (csChoiceName(c) || "the choice") + ".", {action:"Undo", onAction:() => { if (!root.isConnected && !$("#csRoot")) return; if (q.choices.length < 3){ q.choices.splice(i, 0, c); draw(); } }}); return; }
+      if (b.dataset.use) return use(b.dataset.use);
+      const f = {save:() => { if (keep(true)) toast("Quote saved."); }, car, add:() => { q.choices.push(choice()); draw(`[data-c="${q.choices[q.choices.length - 1].id}"][data-p="brand"]`); }, menu:() => { q.menu = {}; draw(); }, print:async () => { if (keep()) await csQuotePrint(q); }, send:async () => { if (keep()) await csQuoteSend(q); },
+        del:async () => { if (await askConfirm("Delete this quote?", "Tickets made from it are not touched.", "Delete", true) && db.carSetups[st.id]) removeRecords([["carSetups", st.id]], "Tire quote"); }}[b.dataset.do]; if (f) f(); };
+    sums(); $("#recSheet").parentElement.scrollTop = had;
+    const el = focus && $("#recSheet " + focus); if (el){ el.focus({preventScroll:true}); }
+  };
+  /* part: an unfinished quote may be saved, but not shown to anybody */
+  const keep = part => {
+    csBad(null, ""); const bad = csQuoteProblems(q);
+    if (bad.length && !part){ csBad($("#recSheet " + bad[0][1]), bad[0][0]); return false; }
+    if (!/^\d{4}-\d\d-\d\d$/.test(q.date)){ csBad($('#recSheet [data-p="date"]'), "Pick a date."); return false; }
+    q.by = String(q.by || "").trim(); q.menu = q.menu || {}; csJobs(q).forEach(j => { q.menu[j[0]] = csMenuPrice(q, j[0]); });
+    q.totals = {}; if (!bad.length) q.choices.filter(csPriced).forEach(c => { q.totals[c.id] = orderTotals(csTicket(q, c)).total; });
+    st.now = q; csStore(st); const fresh = csClone(st.now); Object.keys(q).forEach(k => { if (!(k in fresh)) delete q[k]; }); Object.assign(q, fresh); st.now = q; st.base = JSON.stringify(q);
+    render(); draw(); return true;
+  };
+  const car = () => openQuick({title:"Who is it for?", pick:r => { if (!$("#csRoot")) return; const v = db.vehicles[r.vehicleId], mine = r.customerId ? vehiclesOf(r.customerId).filter(x => !x.archived) : [];
+    q.customerId = r.customerId || (v && v.customerId) || ""; q.vehicleId = v ? v.id : mine.length === 1 ? mine[0].id : ""; sizes(q); draw(); if (!q.vehicleId && mine.length > 1) toast("They have more than one car. Search for the car to pick it.", {kind:"warn", ms:6000}); }});
+  const use = async id => {
+    if (!keep()) return; const c = q.choices.find(x => x.id === id); if (!c || !csPriced(c)) return csBad($(`#recSheet [data-c="${id}"][data-p="brand"]`), "Type this tire and its price first.");
+    const under = cur && $("#woOverlay").classList.contains("on") && !isFinal(cur) && !isDead(cur) && (!q.vehicleId || !cur.vehicleId || cur.vehicleId === q.vehicleId) ? cur : null;
+    const open = vals(db.orders).filter(o => ["Estimate","Awaiting Approval"].indexOf(canonStatus(o.status)) >= 0 && (q.vehicleId ? o.vehicleId === q.vehicleId : q.customerId && o.customerId === q.customerId) && !(under && under.id === o.id)).sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 5);
+    const ways = (under ? [{value:"here", label:"The ticket that is open" + (ticketNo(under) === "—" ? "" : ", " + ticketNo(under)), primary:true}] : []).concat(open.map(o => ({value:o.id, label:`${ticketNo(o)}, ${canonStatus(o.status).toLowerCase()}, ${money(orderTotals(o).total)}`})), [{value:"new", label:"A new estimate", primary:!under}]);
+    const to = ways.length > 1 ? await askWhich("Put " + (csChoiceName(c) || "these tires") + " on which ticket?", "The tires and everything that goes with them are added as lines.", ways) : "new";
+    if (!to || (to === "here" && cur !== under)) return;
+    if (to === "here"){ if (await csPutOn(q, c)) closeRec(); return; }
+    if (to !== "new" && !db.orders[to]) return void toast("That estimate was deleted on another computer.", {kind:"warn"});
+    leaveSheetFor(() => { const v = db.vehicles[q.vehicleId]; if (to === "new") editOrder(null, {customerId:q.customerId || (v && v.customerId) || "", vehicleId:q.vehicleId}); else editOrder(to); csPutOn(q, c); });
+  };
+  draw();
+  if (!old && !PHONE){ const el = $(`#recSheet [data-p="${q.sizeF ? "brand" : "sizeF"}"]`); if (el) el.focus({preventScroll:true}); }
+}
+/* The choice's lines go on the open ticket, unsaved, like any other line. If the
+   ticket already has this quote on it, the new choice takes the old one's place. */
+async function csPutOn(q, c){
+  const o = cur; if (!o || isFinal(o)) return false; pullWO();
+  const mine = l => l.quoteId === q.id, had = o.labor.filter(mine).concat(o.parts.filter(mine));
+  if (had.length){
+    const busy = o.labor.filter(mine).some(l => l.startedAt || jobState(l) !== "Not Started" || (db.timeSessions || []).some(s => s.lineId === l.id)) || o.parts.filter(mine).some(p => p.poId || (!p.included && ["Needed","Quote Requested"].indexOf(partState(p)) < 0));
+    if (busy){ await askConfirm("This quote is already being worked on", "Tires from it are ordered or the job has started on this ticket, so they were not swapped. Change those lines by hand.", "OK"); return false; }
+    if (!await askConfirm("Swap the tires on this ticket?", "It already has lines from this quote. They are taken off and this choice goes on.", "Swap them") || cur !== o) return false;
+  }
+  const t = csTicket(q, c), keepL = l => !mine(l) && (l.desc || l.hours || l.price || l.serviceId), keepP = p => !mine(p) && (p.desc || p.partNo || p.price || p.cost);
+  o.labor = o.labor.filter(keepL).concat(t.labor); o.parts = o.parts.filter(keepP).concat(t.parts);
+  if (!o.vehicleId && q.vehicleId) o.vehicleId = q.vehicleId; if (!o.customerId && q.customerId) o.customerId = q.customerId;
+  if (q.fee !== false && !(o.extras || []).some(x => x.type === "fee" && !x.tireFee && /tire fee/i.test(x.desc || ""))) tireFeeOnto(o);
+  if (q.shopFees) shopFeesOnto(o);
+  drawWO(); woTouched(); woJump("parts");
+  toast(csChoiceName(c) + " is on the ticket. Save it to keep it.");
+  return true;
+}
+function csQuoteDoc(q){
+  const list = q.choices.filter(csPriced), all = list.map(c => csRows(csTicket(q, c))), keys = [];
+  all.forEach(r => r.rows.forEach(x => { if (!keys.some(k => k[0] === x[0])) keys.push([x[0], x[1]]); }));
+  const row = (label, f, cls) => `<tr${cls ? ` class="${cls}"` : ""}><td>${label}</td>${all.map((r, i) => f(r, i)).join("")}</tr>`;
+  const sizes = csAxles(q).map(a => [a[3] ? a[3] === "front" ? "Front" : "Rear" : "Tires", a[2] + " x " + a[1]]);
+  return `<div class="inv">${docHead({customerId:q.customerId, vehicleId:q.vehicleId, date:q.date}, "Tire Quote", "", {dates:q.until ? [["Good until", docDate(q.until)]] : []})}
+    <h4>The tires</h4>${specGrid([sizes.concat([["Quoted by", q.by]])])}
+    <table class="cs-quote" style="margin-top:.1in"><colgroup><col style="width:${list.length === 3 ? 31 : 40}%">${list.map(() => "<col>").join("")}</colgroup><thead><tr><th></th>${list.map((c, i) => `<th><span class="box"></span>Choice ${i + 1}<b>${esc(csChoiceName(c))}</b></th>`).join("")}</tr></thead><tbody>
+      ${keys.map(k => row(esc(k[1]), r => { const x = r.rows.find(y => y[0] === k[0]); return `<td>${x ? (x[2] && /^tire\d/.test(x[0]) ? `<span class="fine">${esc(x[2])}</span><br>` : "") + money(x[3]) : ""}</td>`; })).join("")}
+      ${row("Subtotal", r => `<td>${money(r.t.subtotal)}</td>`)}${row("Sales tax (" + esc(taxCfg(null).taxRate) + "%)", r => `<td>${money(r.t.tax)}</td>`)}${row("Out the door", r => `<td>${money(r.t.total)}</td>`, "cs-otd")}
+      ${list.some(c => c.notes) ? row("Notes", (r, i) => `<td class="cs-txt">${esc(list[i].notes || "")}</td>`) : ""}</tbody></table>
+    ${q.notes ? `<h4>Notes</h4><div class="note">${esc(q.notes)}</div>` : ""}
+    <div class="foot">Out the door is everything listed above it, with sales tax. This is a quote, not an invoice.${q.until ? "" : " Ask us to confirm the price and that the tires are in stock before you order."}</div></div>`;
+}
+function csQuotePrint(q){ return printPaper(csQuoteDoc(q), docTitle("Tire Quote", q.date || "", q)); }
+function csQuoteText(q){
+  const c = db.customers[q.customerId], s = db.settings, name = c ? c.first || (!c.company && String(customerName(c) || "").trim().split(/\s+/)[0]) || "" : "", car = db.vehicles[q.vehicleId] ? " for your " + vehLabel(q.vehicleId) : "", list = q.choices.filter(csPriced);
+  const price = x => csChoiceName(x) + ", " + money(orderTotals(csTicket(q, x)).total), sizes = csAxles(q).map(a => a[2] + " x " + a[1] + (a[3] ? " " + a[3] : "")).join(" and "), jobs = csJobs(q).map(j => j[0]), mount = CS_JOB.mount.some(m => jobs.indexOf(m[0]) >= 0);
+  return `Hi${name ? " " + name : ""}, this is ${s.shopName || "Werksform"}. Here is your tire quote${car} (${sizes}).\n${list.map((x, i) => (list.length > 1 ? i + 1 + ". " : "") + price(x)).join("\n")}\n${list.length > 1 ? "Each price is" : "That is"} out the door: tires${mount ? ", mounting and balancing" : ""}${jobs.indexOf(CS_JOB.align) >= 0 ? ", alignment" : ""} and sales tax.${q.until ? " Good until " + repNice(q.until) + "." : ""}\nReply here${s.phone ? " or call " + s.phone : ""} ${list.length > 1 ? "with the one you want" : "to go ahead"}.`;
+}
+async function csQuoteSend(q){
+  const c = db.customers[q.customerId], phone = c && (c.phone || c.phone2) || "", ways = [];
+  if (dialNumber(phone)) ways.push({value:"Text", label:"Text " + phone}); if (c && c.email) ways.push({value:"Email", label:"Email " + c.email}); ways.push({value:"Copy", label:"Copy it"});
+  const r = await askForm({title:"Send the tire quote", width:560, ok:"Open message", intro:"Read it over first. It opens in your own messages or mail, and you press send there. To add the printed quote, press Print, save it as a PDF and attach it." + (c ? "" : " Pick a customer on the quote to text or email them."),
+    fields:[{key:"text", label:"Message", type:"textarea", value:csQuoteText(q), required:true}, {key:"via", label:"How", type:"pick", options:ways, value:ways.some(w => w.value === (c || {}).contactBy) ? c.contactBy : ways[0].value}]});
+  if (!r) return;
+  if (r.via === "Copy") return void toast(await copyText(r.text) ? "Message copied." : "Could not copy it.");
+  const link = body => r.via === "Text" ? smsUrl(phone, body) : mailUrl(c.email, "Tire quote" + (db.vehicles[q.vehicleId] ? " for your " + vehLabel(q.vehicleId) : ""), body);
+  let url = link(r.text);
+  /* Windows cuts a very long link short, so a long message goes by clipboard */
+  if (url.length > 1900){ if (!await copyText(r.text)) return void toast("The message is too long to hand over. Shorten it and try again.", {kind:"bad"}); url = link(""); toast("The message is long, so it was copied. Paste it in.", {kind:"warn", ms:7000}); }
+  await openContactUrl(url, r.text);
+}
 /* ===== end 2.12 carsheet ===== */
 
 /* ===== 2.12 followups: who to call, service plans ===== */
