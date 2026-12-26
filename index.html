@@ -1945,6 +1945,20 @@ async function once(key, fn){
   onceBusy[key] = true;
   try { return await fn(); } finally { delete onceBusy[key]; }
 }
+/* A double-click on a button that closes its form or changes the screen must not
+   also press whatever has come up underneath it: a second booking, a closed
+   ticket, the next line removed. The second press of a double-click counts only
+   on the same control as the first, or on a stepping arrow or a field that was
+   redrawn under it. Mouse only; a finger lands where it is meant to. */
+let pressed = null, strayPress = false, byMouse = true;
+document.addEventListener("pointerdown", e => { byMouse = e.pointerType !== "touch"; }, true);
+document.addEventListener("mousedown", e => {
+  const el = e.target.closest("button,a,summary,label,input,select,textarea,[onclick]") || e.target;
+  const field = el.matches("input:not([type=checkbox]),textarea"), again = pressed && (pressed === el || (field && pressed.tagName === el.tagName) || (/^[‹›]$/.test(el.textContent.trim()) && el.textContent === pressed.textContent));
+  strayPress = byMouse && e.detail > 1 && !!pressed && !again;
+  if (strayPress){ e.preventDefault(); e.stopImmediatePropagation(); } else pressed = el;
+}, true);
+document.addEventListener("click", e => { if (strayPress && e.detail > 1){ e.preventDefault(); e.stopImmediatePropagation(); } }, true);
 /* Times are kept in UTC and read by people in Spokane. */
 function whenLocal(iso){
   const t = /T/.test(String(iso || "")) ? Date.parse(iso) : NaN; if(!isFinite(t)) return String(iso || "").slice(0, 16).replace("T", " ");
@@ -4034,7 +4048,7 @@ function recToOrder(o,rec){
     line={id:uid("ln"),type:"manual-labor",desc:rec.desc,hours:"",rate:shopRate(),bill:"H",
           rateSource:"shop",source:SRC_MANUAL,finding:rec.reason};
     if(rec.amount!=null&&isFinite(Number(rec.amount))&&shopRate()>0){
-      line.hours=r2(Number(rec.amount)/shopRate());
+      line.hours=hoursFor(rec.amount);
       line.billedHours=line.hours;
     }
     o.labor.push(line);
@@ -4107,7 +4121,8 @@ async function stampCheckin(){ return once("checkin", async () => {
   setPromise(cur,v.promised);
   db.settings.lastTech=ci.by;
   if(db.settings.techs.indexOf(ci.by)<0) db.settings.techs.push(ci.by);
-  save(); drawWO();
+  if(!woStore()) save();                  /* the car is here: that happened, whatever is typed next */
+  drawWO();
 }); }
 function addDamageDialog(){
   pullWO(); pullCheckin();
@@ -4129,7 +4144,7 @@ function saveDamage(another){
   const area=$("#dmg_area").value, type=$("#dmg_type").value, sev=$("#dmg_sev").value||"Minor";
   if(!area||!type){ alert("Pick the area and the damage type."); return; }
   const d=addDamage(cur,area,type,sev,$("#dmg_note").value,db.settings.lastTech);
-  save();
+  if(!woStore()) save();
   if(another){
     $("#dmg_added").textContent="Recorded: "+d.area+" — "+d.type+" ("+d.severity+"). Pick the next one.";
     $("#dmg_type").value=""; $("#dmg_note").value=""; $("#dmg_area").focus();
@@ -4546,11 +4561,13 @@ function partReady(x){
   }
   return false;
 }
+/* The job a part is for: what somebody picked on the line, or else the job it came with. */
+function partJobId(x){ return x.jobLineId != null ? x.jobLineId : x.jobLine || ""; }
 function jobParts(o, l){
   const live = (o.parts || []).filter(x => x.desc && partState(x) !== "Cancelled" && partState(x) !== "Returned");
-  const mine = live.filter(x => x.jobLineId === l.id);
+  const mine = live.filter(x => partJobId(x) === l.id);
   if (mine.length) return mine;
-  return live.filter(x => !x.jobLineId || !findLine(o, x.jobLineId));
+  return live.filter(x => !partJobId(x) || !findLine(o, partJobId(x)));
 }
 function jobPartsState(o, l){
   const list = jobParts(o, l);
@@ -4783,7 +4800,7 @@ function installedParts(vehicleId){
       const fitted = st === "Installed" || (isFinal(o) && st !== "Returned" && st !== "Cancelled");
       if (!fitted) return;
       const cat = x.partId && db.parts[x.partId];
-      const job = x.jobLineId ? findLine(o, x.jobLineId) : null;
+      const job = partJobId(x) ? findLine(o, partJobId(x)) : null;
       const po = x.poId && db.purchaseOrders[x.poId];
       out.push({orderId:o.id, ticket:ticketNo(o), lineId:x.id, desc:x.desc,
         partNo:x.partNo || (cat && cat.sku) || "", brand:x.brand || (cat && cat.brand) || "",
@@ -11478,11 +11495,20 @@ function addRequested(a, fields){
   a.updatedAt = new Date().toISOString();
   return r;
 }
+/* The booked hours follow the work asked for until somebody types their own. */
+function followRequested(a, change){
+  const was = requestedHours(a), own = String(a.hours == null ? "" : a.hours).trim();
+  change();
+  const now = requestedHours(a);
+  if (now && (own === "" || Number(own) === (was || 1))) a.hours = now;
+}
 function requestedHours(a){
   return r2((a.requested || []).reduce((s,r) => s + (Number(r.hours) || 0), 0));
 }
+/* Work written in somebody's own words comes to its hours at the shop rate, as it will on the ticket. */
+function requestedAmount(r){ return r.amount != null ? Number(r.amount) || 0 : !r.serviceId && Number(r.hours) > 0 ? cents(Number(r.hours) * shopRate()) : null; }
 function requestedTotal(a){
-  return r2((a.requested || []).reduce((s,r) => s + (Number(r.amount) || 0), 0));
+  return r2((a.requested || []).reduce((s,r) => s + (requestedAmount(r) || 0), 0));
 }
 
 /* ---------- what this vehicle was already told ----------
@@ -11505,6 +11531,15 @@ function schedulingContext(vehicleId){
    carrying everything already known, and does not start a second one. */
 function arriveAppointment(a){
   if (a.orderId && db.orders[a.orderId]) return db.orders[a.orderId];
+  const e = db.orders[a.estimateId];
+  if (e && e.vehicleId === a.vehicleId && ["Estimate","Awaiting Approval","Approved"].indexOf(canonStatus(e.status)) >= 0){
+    shapeOrder(e);
+    const said = String(a.notes || "").replace(/^From estimate .*? when the car arrives\.\s*/, "");
+    if (said) e.internalNotes = [e.internalNotes, said].filter(Boolean).join("\n");
+    e.appointmentId = a.id; a.orderId = e.id;
+    setApptStatus(a, "Arrived", "checked in on " + ticketNo(e));
+    return e;
+  }
   const o = {
     id:uid("o"), invoiceNo:null, customerId:a.customerId, vehicleId:a.vehicleId,
     date:todayStr(), status:"Estimate", complaint:a.concern || "",
@@ -11520,14 +11555,25 @@ function arriveAppointment(a){
   setApptStatus(a, "Arrived", "checked in");
   return o;
 }
+/* The hours that come to a price already given. Hundredths where they do, finer
+   where they would be some cents out. */
+function hoursFor(amount){
+  const a = Number(amount), h = r2(a / shopRate());
+  return cents(h * shopRate()) === cents(a) ? h : Number((a / shopRate()).toFixed(5));
+}
 /* Requested work becomes real work through the existing catalog and the
    existing pricing. There is still one place that knows what a job costs. */
 function requestedToOrder(o, a){
   const added = [];
   (a.requested || []).forEach(r => {
-    if (r.lineId) return;
+    if (r.lineId || (r.estimateId && r.estimateId === o.id)) return;
     let line = null;
-    if (r.serviceId && SEED_BY_ID[r.serviceId]){
+    const told = db.recommendations[r.recId];
+    if (told && told.lines && !r.fixed){                   /* turned down last time with its own labor and parts */
+      const c = copyLines(told.lines.labor, told.lines.parts);
+      o.labor.push(...c.labor); o.parts.push(...c.parts);
+      line = c.labor[0] || c.parts[0] || null;
+    } else if (r.serviceId && SEED_BY_ID[r.serviceId]){
       const before = (o.labor || []).length;
       const keep = cur; cur = o;
       addJob(r.serviceId);
@@ -11544,7 +11590,7 @@ function requestedToOrder(o, a){
     } else {
       let hours = r.hours;
       if ((hours == null || hours === "") && r.amount != null && isFinite(Number(r.amount)) && shopRate() > 0){
-        hours = r2(Number(r.amount) / shopRate());
+        hours = hoursFor(r.amount);
       }
       line = {id:uid("ln"), type:"manual-labor", desc:r.desc, hours:hours || "",
               rate:shopRate(), bill:"H", rateSource:"shop", source:SRC_MANUAL};
@@ -11955,7 +12001,7 @@ function renderAppointment(){
     ${(a.requested||[]).length?`<table><thead><tr><th>Work</th><th>Hours</th><th class="right">Estimate</th><th>Note</th><th></th></tr></thead><tbody>
       ${a.requested.map((r,i)=>`<tr><td><b>${esc(r.desc)}</b>${r.serviceId?` <span class="muted">${esc(r.serviceId)}</span>`:""}</td>
         <td>${r.hours!=null?esc(r.hours)+" hr":"—"}</td>
-        <td class="right">${r.amount!=null?money(r.amount):"—"}</td>
+        <td class="right">${requestedAmount(r)!=null?money(requestedAmount(r)):"—"}</td>
         <td class="muted">${esc(r.custNote||"")}</td>
         <td class="right"><button class="sm" onclick="delRequested(${i})">Remove</button></td></tr>`).join("")}
     </tbody></table>`:`<div class="empty">Nothing added yet. A concern above is enough to book the car in.</div>`}
@@ -12077,20 +12123,20 @@ async function addRequestedDialog(){
   dl.innerHTML = Object.keys(byText).map(k => `<option value="${esc(k)}">${esc(isFixed(byText[k]) ? money(seedCharge(byText[k])) : effectiveSeed(byText[k]).hours + " hr")}</option>`).join("");
   const r = await askForm({title:"Requested work", intro:"Start typing to pick from Services, or write it in your own words.",
     fields:[{key:"desc", label:"Work", required:true, list:"apptWorkList", placeholder:"e.g. front brakes"},
-      {key:"hours", label:"Hours", type:"number", hint:"Blank uses the service's own time or price."}, {key:"amount", label:"Estimate ($)", type:"money"},
+      {key:"hours", label:"Hours", type:"number", hint:"Blank uses the service's own time or price. A service goes on the ticket at its own time and price, whatever is typed here."}, {key:"amount", label:"Estimate ($)", type:"money"},
       {key:"custNote", label:"Note", placeholder:"optional"}], ok:"Add work",
     validate:v => v.hours < 0 || v.amount < 0 ? "Hours and price can't be below zero." : ""});
   if (!r) return;
   const row = byText[r.desc];
-  addRequested(a, Object.assign({custNote:r.custNote}, row ? {serviceId:row.id, desc:row.svc} : {desc:r.desc}, r.hours != null ? {hours:r.hours} : {}, r.amount != null ? {amount:r.amount} : {}));
+  followRequested(a, () => addRequested(a, Object.assign({custNote:r.custNote}, row ? {serviceId:row.id, desc:row.svc} : {desc:r.desc}, r.hours != null ? {hours:r.hours} : {}, r.amount != null ? {amount:r.amount} : {})));
   save(); renderAppointment();
 }
-function delRequested(i){ pullAppt(); apptNow().requested.splice(i,1); save(); renderAppointment(); }
+function delRequested(i){ pullAppt(); const a = apptNow(); followRequested(a, () => a.requested.splice(i,1)); save(); renderAppointment(); }
 function addDeclinedToAppt(recId){
   pullAppt();
   const rec = db.recommendations[recId]; if (!rec) return;
-  addRequested(apptNow(), {desc:rec.desc, serviceId:rec.serviceId || "",
-    amount:rec.amount, recId:rec.id, custNote:rec.custNote || ""});
+  followRequested(apptNow(), () => addRequested(apptNow(), {desc:rec.desc, serviceId:rec.serviceId || "",
+    amount:rec.amount, recId:rec.id, custNote:rec.custNote || ""}));
   save(); renderAppointment();
 }
 function retireRecFromAppt(id){
@@ -12112,8 +12158,9 @@ function arriveNow(){
   const added = requestedToOrder(o, a);
   if (a.tech) (o.labor||[]).forEach(l => { if (!l.tech) l.tech = a.tech; });
   save(); render();
+  woFoldOpen[o.id + "checkin"] = true;
   editOrder(o.id);
-  toast("Ticket opened. Finish the check-in below. " + (added.length ? added.length + " requested job" + (added.length === 1 ? "" : "s") + " added to the ticket." : "No work was requested, so the ticket starts empty."));
+  toast("Ticket opened. Finish the check-in below. " + (added.length ? added.length + " requested job" + (added.length === 1 ? "" : "s") + " added to the ticket." : o.id === a.estimateId ? "It is " + ticketNo(o) + ", with the prices they were quoted." : "No work was requested, so the ticket starts empty."));
 }
 /* A walk-in is usually somebody the shop already knows, so it starts by
    looking them up. Nothing is written until the car is chosen. */
@@ -12803,7 +12850,7 @@ function partsDash(){
       <td class="right"><button class="sm" onclick="event.stopPropagation();orderStockDialog('${p.id}')">Order</button></td></tr>`).join("")}
     </tbody></table>`):""}
   ${openPOs.length?card("Open purchase orders", openPOs.length, poTable(openPOs)):vals(db.parts).length||needed.length?`<div class="card"><div class="empty">No open purchase orders.</div></div>`
-    :`<div class="card"><div class="empty">Nothing here yet. Start with the parts you keep on the shelf, or add parts to a ticket and order them from there.<br><br><button class="primary" onclick="editPart(null)">+ Add part</button> <button onclick="partsTab='vendors';renderParts()">Add a vendor</button></div></div>`}`;
+    :`<div class="card"><div class="empty">Nothing here yet. Start with the parts you keep on the shelf, or add parts to a ticket and order them from there.<br><br><button class="primary" onclick="editPart(null)">+ Add part</button> <button onclick="partsTab='vendors';renderParts();editVendor(null)">Add a vendor</button></div></div>`}`;
 }
 function partsCatalog(){
   const list = searchParts(partsQ);
@@ -12824,12 +12871,14 @@ function partsCatalog(){
     ${list.length?"":`<div class="empty">${partsQ?"Nothing matches that.":"No parts yet. Add the ones you keep on the shelf."}</div>`}
     <p class="muted" style="font-size:12px;margin-bottom:0">Cost, margin and stock are shown here for the shop. None of it reaches a customer document.</p></div>`;
 }
+/* the order's own date, or the soonest day given for a line that is still to come */
+function poDue(po){ return po.expected||(po.lines||[]).filter(l=>l.expected&&l.status!=="Cancelled"&&(Number(l.qtyReceived)||0)<(Number(l.qty)||0)).map(l=>l.expected).sort()[0]||""; }
 function poTable(list){
   return `<table><thead><tr><th>PO</th><th>Vendor</th><th>Status</th><th>Lines</th><th>Expected</th><th class="right">Cost</th></tr></thead><tbody>
   ${list.sort((a,b)=>b.no-a.no).map(po=>`<tr class="clk" onclick="openPO('${po.id}')"><td><b>${esc(poLabel(po))}</b></td>
     <td>${esc(vendorName(po.vendorId)||"—")}</td>
     <td><span class="badge ${po.status==="Backordered"?"b-verify":po.status==="Received"?"b-vehicle":"b-override"}">${esc(po.status)}</span></td>
-    <td>${(po.lines||[]).length}</td><td>${esc(po.expected||"—")}</td><td class="right">${money(poTotal(po))}</td></tr>`).join("")}
+    <td>${(po.lines||[]).length}</td><td>${esc(poDue(po)?repNice(poDue(po)):"—")}</td><td class="right">${money(poTotal(po))}</td></tr>`).join("")}
   </tbody></table>`;
 }
 function partsPOs(){
@@ -13208,7 +13257,7 @@ function renderPO(){
     <td class="muted">${esc(l.vendorSku||"")}</td><td>${esc(l.qty)}</td>
     <td class="${out?"stock low":"stock"}">${esc(l.qtyReceived||0)}</td>
     <td class="right">${money(l.unitCost)}</td><td class="right">${l.core?money(l.core):"—"}</td>
-    <td>${o?`<span class="clk" onclick="editOrder('${o.id}')">${esc(ticketNo(o))}</span><div class="muted" style="font-size:11.5px">${esc(vehLabel(o.vehicleId))}</div>`:l.orderId?"stock (ticket deleted)":"stock"}</td>
+    <td>${o?`<span class="clk" onclick="editOrder('${o.id}')">${esc(ticketNo(o))}</span><div class="muted" style="font-size:11.5px">${esc(vehLabel(o.vehicleId))}${isDead(o)?" · ticket "+canonStatus(o.status).toLowerCase():""}</div>`:l.orderId?"stock (ticket deleted)":"stock"}</td>
     <td><span class="badge ${l.status==="Backordered"?"b-verify":l.status==="Received"?"b-vehicle":"b-override"}">${esc(po.status==="Draft"&&l.status==="Ordered"?"Not ordered yet":l.status)}</span></td>
     <td class="right">${out&&open?`${po.status==="Draft"?"":`<button class="sm" onclick="receiveLine('${l.id}')">Receive…</button>
       <button class="sm" onclick="backorderLine('${l.id}')">Backorder…</button> `}<button class="sm" onclick="editPOLine('${l.id}')">Edit…</button>`:""}</td></tr>`;}).join("")}
@@ -13614,7 +13663,10 @@ function carInShop(o){
 function readyForPickup(o){
   if(isDead(o)||o.deliveredAt) return false;
   const st=canonStatus(o.status);
-  return st==="Completed"||(st==="Invoiced"&&!!((o.checkin&&o.checkin.at)||o.bay));
+  if(st==="Completed"||(st==="Invoiced"&&!!((o.checkin&&o.checkin.at)||o.bay))) return true;
+  /* every job finished and checked is a finished car, whether or not anybody has set the status */
+  const b=["Approved","In Progress","Waiting on Parts"].indexOf(st)>=0?(o.labor||[]).filter(l=>l.desc).map(l=>jobBucket(o,l)):[];
+  return b.indexOf("completed")>=0&&b.every(x=>x==="completed"||x==="closed");
 }
 /* Closed with no payment written down at all is how the oldest books said "paid",
    so it is not chased as a debt. Closed with only PART of it paid still is. */
@@ -15359,10 +15411,10 @@ function paymentPanel(o,t){
 async function askPayment(){
   pullWO();
   if(woNeedCustomer()) return;
-  const o=cur, t=orderTotals(o), final=isFinal(o), due=Math.max(0,t.balance);
+  const o=cur, t=orderTotals(o), final=isFinal(o), due=Math.max(0,t.balance), all=due?due.toFixed(2):"", done=canonStatus(o.status)==="Completed";
   const f=[];
-  if(!final) f.push({key:"kind",label:"What is this payment?",type:"pick",value:canonStatus(o.status)==="Completed"?"final":"deposit",options:[{value:"deposit",label:"Deposit: the ticket stays open"},{value:"final",label:"Final payment: invoice it now"}]});
-  f.push({key:"amount",label:"Amount received",type:"money",required:true,value:final&&due?due.toFixed(2):"",hint:`Balance now ${money(due)}.`},
+  if(!final) f.push({key:"kind",label:"What is this payment?",type:"pick",value:done?"final":"deposit",options:[{value:"deposit",label:"Deposit: the ticket stays open"},{value:"final",label:"Final payment: invoice it now"}]});
+  f.push({key:"amount",label:"Amount received",type:"money",required:true,value:final||done?all:"",hint:`Balance now ${money(due)}.`},
     {key:"method",label:"How was it paid?",type:"pick",options:PAY_METHODS,value:"Card"},
     {key:"note",label:"Note (optional)"},
     {key:"over",label:"It is more than the balance, and the shop is keeping the extra as credit",type:"checkbox"});
@@ -15374,6 +15426,10 @@ async function askPayment(){
       return `That is ${money(r2(v.amount-due))} more than the ${money(due)} balance. Correct the amount, or tick the box to keep the extra as credit.`;
     return ""; }});
   const af=document.getElementById("af_amount"); if(af){ af.focus(); af.select(); }
+  /* a final payment is usually the whole balance, a deposit never is: offer it, never over a typed amount */
+  const kind=document.getElementById("af_kind");
+  if(kind&&af) kind.addEventListener("click",e=>{ const b=e.target.closest("[data-v]"); if(!b) return;
+    if(b.dataset.v==="final"){ if(!af.value) af.value=all; } else if(af.value===all) af.value=""; });
   const v=await p;
   if(!v||cur!==o) return;
   let amt=r2(v.amount), change=0, note=v.note;
@@ -15497,7 +15553,7 @@ function partRow(x,i,o){
         <label>Expected<input value="${esc(x.expected||"")}" type="date" style="max-width:140px" title="expected" onchange="setPartField(${i},'expected',this.value)"></label>
         <label>Internal note<input data-k="parts" data-i="${i}" data-f="intNote" value="${esc(x.intNote||"")}" placeholder="internal note" style="width:200px"></label>
         ${jobs.length?`<label>For which job<select style="max-width:190px" title="which job this part is for" onchange="setPartField(${i},'jobLineId',this.value)">
-        <option value="">whole ticket</option>${jobs.map(l=>`<option value="${l.id}" ${x.jobLineId===l.id?"selected":""}>${esc(String(l.desc).slice(0,40))}</option>`).join("")}</select></label>`:""}
+        <option value="">whole ticket</option>${jobs.map(l=>`<option value="${l.id}" ${partJobId(x)===l.id?"selected":""}>${esc(String(l.desc).slice(0,40))}</option>`).join("")}</select></label>`:""}
         ${optionalBtn("parts",i,o)}
       </div></details>
       ${lineTools("parts",i,o)}
@@ -16284,8 +16340,8 @@ async function delOrder(id){
 async function cancelTicket(id){
   if(!cur||cur.id!==id) return;
   woFlush();
-  const o=cur, t=orderTotals(o);
-  const v=await askForm({title:"Cancel "+ticketNo(o),intro:`${o.invoiceNo?"It has an invoice number":"It has money recorded on it"}, so it stays in the book marked Cancelled instead of being deleted.${t.paid>0.004?" "+money(t.paid)+" has been taken on it; record a refund if you give that back.":""}`,
+  const o=cur, t=orderTotals(o), coming=(o.parts||[]).filter(x=>partOnLivePO(x)&&!partReady(x));
+  const v=await askForm({title:"Cancel "+ticketNo(o),intro:`${o.invoiceNo?"It has an invoice number":"It has money recorded on it"}, so it stays in the book marked Cancelled instead of being deleted.${t.paid>0.004?" "+money(t.paid)+" has been taken on it; record a refund if you give that back.":""}${coming.length?" "+(coming.length===1?(coming[0].desc||"A part")+" is":coming.length+" parts are")+" still on "+[...new Set(coming.map(x=>poLabel(db.purchaseOrders[x.poId])))].join(", ")+": cancel or return "+(coming.length===1?"it":"them")+" there too if you do not want "+(coming.length===1?"it.":"them."):""}`,
     ok:"Cancel the ticket",cancel:"Leave it as it is",danger:true,fields:[{key:"reason",label:"Reason",required:true},{key:"by",label:"Who is cancelling it?",value:db.settings.lastTech||"",list:"techlist"}]});
   if(!v||cur!==o) return;
   const from=canonStatus(o.status);
@@ -16351,7 +16407,12 @@ function docTitle(kind,no,o){
     .replace(/[\\\/:*?"<>|\u0000-\u001f]+/g," ").replace(/\s+/g," ").trim().slice(0,120);
 }
 let docTitleBack=null;
+let printLast={};
 async function printPaper(html,title){
+  /* the second half of a double-click is not a second copy */
+  const now=performance.now(), again=printLast.title===title&&printLast.html===html&&now-printLast.at<600;
+  if(again) return;
+  printLast={title,html,at:now};
   const area=$("#printArea");
   area.innerHTML=brandDoc(html);
   docPageFoot();
@@ -18687,7 +18748,7 @@ function fuModel(){
         const work = (o.labor || []).map(l => l.desc).filter(Boolean), t = orderTotals(o);
         add("estimate", cid, vid, {key:"est|" + o.id + "|" + day, sort:age, orderId:o.id, amount:t.total, line:ticketNo(o) + ", " + money(t.total) + ", waiting " + age + " day" + (age === 1 ? "" : "s"),
           say:fuList(work.length ? work : (o.parts || []).map(p => p.desc)) || "the work we quoted", from:ticketNo(o),
-          book:(o.labor || []).filter(l => l.desc).map(l => ({desc:l.desc, serviceId:l.serviceId || "", hours:Number(lineHours(l)) || null, amount:lineAmount(l, o)}))});
+          book:(o.labor || []).filter(l => l.desc).map(l => ({desc:l.desc, serviceId:l.serviceId || "", hours:Number(lineHours(l)) || null, amount:lineAmount(l, o), estimateId:o.id}))});
       }
       if (!o.promisedAt) return;
     } else {
@@ -18915,7 +18976,10 @@ function fuBook(cid, vid, reasons, o){
   items.forEach(i => (i.book || []).forEach(b => addRequested(a, JSON.parse(JSON.stringify(Object.assign({planKey:i.key}, b))))));
   a.concern = o.concern || fuList([].concat(...reasons.map(x => x.items.map(i => ["estimate", "declined", "maintenance", "plan"].indexOf(x.kind) >= 0 ? i.say : ""))), 12);
   const est = items.filter(i => i.from).map(i => i.from);
-  if (est.length) a.notes = "From estimate " + est.join(", ") + ". Its prices and parts are on that ticket.";
+  /* one estimate is that ticket when the car comes in, prices and parts and all, not a second one like it */
+  const mine = Array.from(new Set(items.filter(i => i.from).map(i => i.orderId)));
+  if (mine.length === 1) a.estimateId = mine[0];
+  if (est.length) a.notes = "From estimate " + est.join(", ") + (a.estimateId ? ". That ticket opens when the car arrives." : ". Its prices and parts are on that ticket.");
   if (requestedHours(a)) a.hours = requestedHours(a);
   if (o.history !== false){ fuRecord(cid, vid, reasons, {outcome:"booked", via:o.via, note:o.note, by:o.by, apptId:a.id}); save(); }
   renderAppointment();
