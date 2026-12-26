@@ -217,6 +217,18 @@ subscription. Settings ▸ **Where is my data?** shows the folder.
   backup…**: the app keeps the last 60 copies of your book automatically, one
   taken before every single change.
 
+## New in 2.12.1
+
+- **Big shop books** — with thousands of tickets, Parts, Customers, Vehicles and
+  the board open far faster. Long lists show 200 rows and a Show more button;
+  search still looks at everything.
+- **Keeps your place** — scroll, open folds and the keyboard stay where they were
+  when a screen is drawn again or you come back from a record.
+- **Double-clicks** — a second press no longer hits whatever came up underneath.
+- **The day** — whole working days run through the screens, and what they turned
+  up fixed: appointment hours and prices, a booked estimate keeping its ticket,
+  check-in saved at once, final payments filled in, parts tied to their job.
+
 ## New in 2.12
 
 - **The look** — the Werksform black rail, logo and red on every screen and
@@ -480,6 +492,8 @@ node test212scorecard.cjs # 2.12: targets and profit, against hand-worked figure
 node test212tools.cjs     # 2.12: tools, who has them, when their care is due
 node test212packages.cjs  # 2.12: packages, counts, freight, reorder
 node test212review.cjs    # 2.12: what the final review found
+node test213day.cjs       # 2.12.1: whole working days through the screens
+node test213smooth.cjs    # 2.12.1: places, folds and focus kept; no jumps
 node testmotorlive.cjs # LIVE MOTOR sandbox through the page (needs MOTOR_SANDBOX_PUBLIC/PRIVATE)
 cd desktop/src-tauri && cargo test    # the storage layer and the provider hub's native side
 cargo test motor_sandbox_live -- --ignored --nocapture   # LIVE MOTOR sandbox through the shell
