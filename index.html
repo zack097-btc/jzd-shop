@@ -818,6 +818,10 @@
   .overlay.on>.sheet{animation:wfin .14s ease-out}
   @keyframes wfin{from{opacity:0}to{opacity:1}}
   @media (prefers-reduced-motion:reduce){button:active{transform:none}}
+  /* ===== 2.13 smooth ===== the scroll bar's room is always kept, so a short list and a long one start at the
+     same place, and while a sheet is open the page behind it stays where it was left */
+  .overlay{overscroll-behavior:contain}
+  @media screen{html{overflow-y:scroll;scrollbar-gutter:stable}html:has(>body>.overlay.on){overflow:hidden}}
   /* ---------- dashboard ---------- */
   .dash-head{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px 26px;flex-wrap:wrap;background:#0D0D0F;color:#fff;border:1px solid #29292e;border-radius:5px;padding:18px 20px;margin-bottom:14px}
   .dash-head::before{content:"";position:absolute;top:0;bottom:0;right:-6px;width:190px;pointer-events:none;background:linear-gradient(101.5deg,transparent 0 74px,#1e1e22 74.5px 124px,transparent 124.5px 134px,var(--accent) 134.5px 152px,transparent 152.5px 160px,var(--accent) 160.5px 168px,transparent 168.5px)}
@@ -1914,7 +1918,7 @@ function askPick(cfg){
     let rows = [], at = 0;
     const draw = () => {
       const q = inp.value.trim();
-      rows = cfg.search(q).slice(0, cfg.max || 40).map(x => ({pick:{value:x.value}, x}));
+      rows = drawing(() => cfg.search(q)).slice(0, cfg.max || 40).map(x => ({pick:{value:x.value}, x}));
       const none = !rows.length;
       const free = cfg.free ? cfg.free(q) : "";
       if(free) rows.push({pick:{text:q}, x:{label:free}});
@@ -2413,7 +2417,11 @@ function r2(n){ return Math.round((Number(n) || 0) * 100) / 100; }
    customer was shown did not always come to the total under them. Tickets price
    with cents(), line by line; an invoice finalized before this (no finalized.calc) keeps
    the arithmetic it was printed with, because a finalized invoice never moves. */
-function cents(n){ n = Number(n) || 0; return Math.sign(n) * Math.round(Number((Math.abs(n) * 100).toPrecision(13))) / 100 || 0; }
+function cents(n){ n = Number(n) || 0;
+  /* nearly every amount is nowhere near half a cent, and then plain rounding gives the same answer much faster */
+  const x = Math.abs(n) * 100, w = Math.round(x);
+  if (x < 1e10 && Math.abs(x - w) < 0.49) return Math.sign(n) * w / 100 || 0;
+  return Math.sign(n) * Math.round(Number((Math.abs(n) * 100).toPrecision(13))) / 100 || 0; }
 function oldRounding(o){ return !!(o && o.finalized && !(o.finalized.calc >= 2)); }
 /* lines belonging to such an invoice, noted when it is totalled, because a line
    is often priced by itself afterwards */
@@ -2496,7 +2504,12 @@ function extraAmount(x, base){
 
 /* The whole commercial picture of a ticket, in one pass, with cost kept beside
    revenue so a profit report later needs no new line-item model. */
-function orderTotals(o){
+function orderTotals(o){ const m = o && drawOnce && drawOnceOf("totals", () => new Map());
+  if (!m) return ticketTotals(o);
+  if (!m.has(o)) m.set(o, ticketTotals(o));
+  return m.get(o);
+}
+function ticketTotals(o){
   if (!o) return {labor:0,parts:0,sublet:0,fees:0,discounts:0,subtotal:0,tax:0,total:0,paid:0,balance:0,
                   partsCost:0,subletCost:0,laborRevenue:0,partsRevenue:0};
   const cfg = taxCfg(o);
@@ -4634,7 +4647,7 @@ function currentJob(o){
 /* ---------- bays ----------
    A bay is not stored as a list of cars; a car says which bay it is in, so the
    two can never disagree. */
-function bayOccupants(bay){ return vals(db.orders).filter(o => o.bay === bay && onFloor(o)); }
+function bayOccupants(bay){ return drawOnceOf("floor", floorOrders).filter(o => o.bay === bay); }
 function assignBay(o, bay, opts){
   opts = opts || {};
   if (!bay){ releaseBay(o, opts.by); return {ok:true}; }
@@ -5583,7 +5596,8 @@ function shopWorkload(day){
   ["soldReady","soldInProgress","soldDiagnosis","soldWaitingParts","soldAwaitingApproval","soldWaitingOther","soldQC","soldCompletedToday"].forEach(k => w[k] = r2(w[k]));
   return w;
 }
-function allTechs(){
+function allTechs(){ return drawOnceOf("techs", everyTech).slice(); }
+function everyTech(){
   const s = new Set((db.settings.techs || []).filter(Boolean));
   vals(db.orders).forEach(o => (o.labor || []).forEach(l => { if (l.tech) s.add(l.tech); }));
   (db.timeSessions || []).forEach(x => { if (x.tech) s.add(x.tech); });
@@ -8664,7 +8678,7 @@ function syncPutBack(gone){
 }
 function syncTyping(){
   const a = document.activeElement;
-  return !!(a && a.closest && a.closest("#app") && (a.tagName === "INPUT" || a.tagName === "TEXTAREA" || a.tagName === "SELECT"));
+  return !!(a && a !== spotBack && a.closest && a.closest("#app") && (a.tagName === "INPUT" || a.tagName === "TEXTAREA" || a.tagName === "SELECT"));
 }
 /* Draw only what changed. On the inspection, that is the rows of the items
    that changed, with focus and caret kept where they were. */
@@ -11082,7 +11096,8 @@ function moveVehicle(vehicleId, toCustomerId){
    have to say whose car it was. It is archived instead, which only takes it
    out of the lists and pickers. `archived:true` is written when it is set and
    removed again when it is restored, so an ordinary record never carries it. */
-function byLabel(a, b){ return customerLabel(a).localeCompare(customerLabel(b), undefined, {sensitivity:"base", numeric:true}); }
+const AZ = new Intl.Collator(undefined, {sensitivity:"base"}).compare, AZ09 = new Intl.Collator(undefined, {sensitivity:"base", numeric:true}).compare;
+function byLabel(a, b){ return AZ09(customerLabel(a), customerLabel(b)); }
 /* keepId: whatever a form is already pointing at stays in its picker */
 function activeCustomers(keepId){ return vals(db.customers).filter(c => !c.archived || c.id === keepId).sort(byLabel); }
 function vehicleArchived(v){ return !!(v && (v.archived || (db.customers[v.customerId] || {}).archived)); }
@@ -11616,7 +11631,7 @@ function quickSearch(q, opt){
     else if (num.length >= 3 && ph.some(p => p.indexOf(num) >= 0)) s = Math.max(s, 450);
     if (c.email && c.email.toLowerCase().trim() === t) s = 965;
     if (!s && has([c.email, c.address, c.city, c.zip, c.notes].filter(Boolean).join(" "))) s = 260;
-    put(s && c.archived ? s - 200 : s, {kind:"Customer", label, sub:[c.phone, c.email, c.archived ? "archived" : ""].filter(Boolean).join(" · "), customerId:c.id, run:() => openCustomer(c.id)});
+    if (s) put(c.archived ? s - 200 : s, {kind:"Customer", label, sub:[c.phone, c.email, c.archived ? "archived" : ""].filter(Boolean).join(" · "), customerId:c.id, run:() => openCustomer(c.id)});
   });
   vals(db.vehicles).forEach(v => {
     const vin = flat(v.vin), label = vehLabel(v.id), owner = custName(v.customerId);
@@ -11627,7 +11642,7 @@ function quickSearch(q, opt){
     else if (vin && k.length >= 4 && vin.slice(-k.length) === k) s = 880;
     else if (k && v.unit && flat(v.unit) === k) s = 900;
     else s = named(label, 600) || (has([label, v.plate, v.vin, v.unit, v.color].filter(Boolean).join(" ")) ? 420 : 0) || (has([label, v.plate, owner].join(" ")) ? 330 : 0);
-    put(s && vehicleArchived(v) ? s - 200 : s, {kind:"Vehicle", label, sub:[v.plate, v.customerId ? owner : "no owner", v.vin ? "VIN …" + String(v.vin).slice(-6) : "", vehicleArchived(v) ? "archived" : ""].filter(Boolean).join(" · "), customerId:v.customerId || "", vehicleId:v.id, run:() => openVehicle(v.id)});
+    if (s) put(vehicleArchived(v) ? s - 200 : s, {kind:"Vehicle", label, sub:[v.plate, v.customerId ? owner : "no owner", v.vin ? "VIN …" + String(v.vin).slice(-6) : "", vehicleArchived(v) ? "archived" : ""].filter(Boolean).join(" · "), customerId:v.customerId || "", vehicleId:v.id, run:() => openVehicle(v.id)});
   });
   if (!opt.people){
     vals(db.orders).forEach(o => {
@@ -11635,7 +11650,7 @@ function quickSearch(q, opt){
       [["inv", o.invoiceNo, 1000, "invoice"], ["ro", o.roNo, 998, "repair order"], ["est", o.estimateNo, 996, "estimate"]].forEach(([p, n, score, word]) => {
         if (n && !s && (k === String(n) || k === p + n)) { s = score; by = ticketNo(o).toLowerCase().indexOf(p) === 0 ? "" : word + " " + n; } });
       if (!s && has(searchHay(o) + " " + customerLabel(db.customers[o.customerId] || {name:" "}))) s = 300 + (isDead(o) || canonStatus(o.status) === "Paid / Closed" ? 0 : 60);
-      put(s, {kind:"Ticket", label:ticketNo(o) + "  " + vehLabel(o.vehicleId), sub:[custName(o.customerId), canonStatus(o.status), shortDate(o.date), by].filter(Boolean).join(" · "), at:String(o.date || ""), run:() => editOrder(o.id)});
+      if (s) put(s, {kind:"Ticket", label:ticketNo(o) + "  " + vehLabel(o.vehicleId), sub:[custName(o.customerId), canonStatus(o.status), shortDate(o.date), by].filter(Boolean).join(" · "), at:String(o.date || ""), run:() => editOrder(o.id)});
     });
     vals(db.parts).filter(p => p.active !== false).forEach(p => {
       const exact = [p.sku, p.altSku].some(x => x && flat(x) === k && k);
@@ -11682,7 +11697,10 @@ function openQuick(opt){
       st.rows = quickCommands().filter(c => c.kind === "Do").concat(open.map(o => ({kind:"Ticket", label:ticketNo(o) + "  " + vehLabel(o.vehicleId), sub:custName(o.customerId) + " · " + canonStatus(o.status), run:() => editOrder(o.id)})));
     }
     else st.rows.push({kind:"Search", label:"See everything for “" + q + "”", sub:"", run:() => openSearch(q)});
-    st.at = Math.min(st.at, Math.max(0, st.rows.length - 1));
+    st.at = Math.min(st.at, Math.max(0, st.rows.length - 1)); show();
+  };
+  const show = () => {
+    const q = inp.value.trim();
     list.innerHTML = st.rows.map((r, i) => `<div class="fr-hit ${i === st.at ? "on" : ""}" role="option" id="qk${i}" aria-selected="${i === st.at}" data-i="${i}"><span class="fr-kind">${esc(r.kind)}</span><b>${esc(r.label)}</b><span class="muted">${esc(r.sub || "")}</span></div>`).join("")
       || `<div class="empty">${q ? "Nothing matches." : "Start typing."}</div>`;
     inp.setAttribute("aria-activedescendant", st.rows.length ? "qk" + st.at : "");
@@ -11698,7 +11716,7 @@ function openQuick(opt){
   };
   inp.oninput = () => { st.at = 0; draw(); };
   inp.onkeydown = e => {
-    if (e.key === "ArrowDown" || e.key === "ArrowUp"){ e.preventDefault(); const n = st.rows.length; if (n){ st.at = (st.at + (e.key === "ArrowDown" ? 1 : n - 1)) % n; draw(); } }
+    if (e.key === "ArrowDown" || e.key === "ArrowUp"){ e.preventDefault(); const n = st.rows.length; if (n){ st.at = (st.at + (e.key === "ArrowDown" ? 1 : n - 1)) % n; show(); } }
     else if (e.key === "Enter"){ e.preventDefault(); choose(st.at); }
     else if (e.key === "Tab") e.preventDefault();
   };
@@ -12382,7 +12400,7 @@ function vendorName(id){ const v = db.vendors[id]; return v ? v.name : ""; }
 
 /* ---------- stock ----------
    Committed is derived from live tickets every time it is asked for. */
-function partCommitted(partId){ return ((drawOnce && (drawOnce.committed = drawOnce.committed || partsCommitted())) || partsCommitted(partId))[partId] || 0; }
+function partCommitted(partId){ return (drawOnce ? drawOnceOf("committed", partsCommitted) : partsCommitted(partId))[partId] || 0; }
 function partsCommitted(only){
   const n = {};
   vals(db.orders).forEach(o => {
@@ -12406,6 +12424,7 @@ function drawing(fn){
   drawOnce = {};
   try { return fn(); } finally { drawOnce = null; }
 }
+function drawOnceOf(key, fn){ return !drawOnce ? fn() : key in drawOnce ? drawOnce[key] : (drawOnce[key] = fn()); }
 /* How many of a line are still on the job after any that went back. */
 function partStillOn(x){ return Math.max(0, r2((Number(x.qty) || 0) - (Number(x.returnedQty) || 0))); }
 function partOnHand(partId){ const p = db.parts[partId]; return p ? r2(Number(p.onHand) || 0) : 0; }
@@ -12756,8 +12775,10 @@ function searchPOs(q){
    Cost, margin and stock live here and nowhere a customer can see. This is
    convenience, not security: there are no logins in this program and it does
    not pretend there are. */
-let partsTab = "dash", partsQ = "", poId = null, vendorId = null;
-function renderParts(){ return drawing(drawParts); }
+let partsTab = "dash", partsQ = "", partShow = 200, poId = null, vendorId = null;
+function renderParts(){ drawing(drawParts);
+  /* another tab is another screen */
+  const at = placeOf("parts"); if (view === "parts" && here !== at && here.indexOf("parts|") === 0){ here = at; $("#app").style.minHeight = ""; scrollTo(0, 0); } }
 function drawParts(){
   const tabs = [["dash","Overview"],["order","To order"],["catalog","Catalog"],["pos","Purchase Orders"],["count","Count"],["vendors","Vendors"],["moves","Movements"]];
   const toOrder = orderNeeds().length;
@@ -12770,7 +12791,7 @@ function drawParts(){
     ${partsTab==="pos"?`<button class="primary" onclick="newPODialog()">+ Purchase order</button>`:""}
   </div>
   ${partsTab==="count"?partsCountTab():partsTab==="health"?partsHealth():partsTab==="dash"?partsDash():partsTab==="order"?partsToOrderTab():partsTab==="catalog"?partsCatalog():partsTab==="pos"?partsPOs():partsTab==="vendors"?partsVendors():partsMoves()}`;
-  const q=$("#pq"); if(q) q.oninput=()=>{const at=q.selectionStart;partsQ=q.value;renderParts();const n=$("#pq");n.focus();n.setSelectionRange(at,at);};
+  const q=$("#pq"); if(q) q.oninput=()=>{const at=q.selectionStart;partsQ=q.value;partShow=200;renderParts();const n=$("#pq");n.focus();n.setSelectionRange(at,at);};
 }
 /* What somebody standing at the parts counter needs to know before lunch. */
 function partsDash(){
@@ -12810,7 +12831,7 @@ function partsCatalog(){
   return `<div class="card">
     <input class="search" id="pq" style="width:100%;max-width:520px" placeholder="Part number, description, brand, bin, vendor…" value="${esc(partsQ)}">
     <table><thead><tr><th>Part</th><th>Number</th><th>Bin</th><th>On hand</th><th>Committed</th><th>Available</th><th class="right">Cost</th><th class="right">Sells for</th><th></th></tr></thead><tbody>
-    ${list.map(p=>{const sug=suggestPrice(p.cost,p);const gp=r2(sug.price-(Number(p.cost)||0));
+    ${list.slice(0,partShow).map(p=>{const sug=suggestPrice(p.cost,p);const gp=r2(sug.price-(Number(p.cost)||0));
       return `<tr class="clk" onclick="editPart('${p.id}')">
       <td><b>${esc(partLabel(p))}</b>${isLowStock(p)?` <span class="badge b-verify">LOW</span>`:""}${p.tracked?"":` <span class="badge b-manual">NON-STOCK</span>`}
         ${p.category?`<div class="muted" style="font-size:11px">${esc(p.category)}</div>`:""}</td>
@@ -12820,7 +12841,7 @@ function partsCatalog(){
       <td class="right">${money(p.cost)}</td>
       <td class="right">${money(sug.price)}<div class="gp ${gp<=0?"thin":""}">${money(gp)} · ${sug.source}</div></td>
       <td class="right"><button class="sm" onclick="event.stopPropagation();adjustStock('${p.id}')">Adjust</button></td></tr>`;}).join("")}
-    </tbody></table>
+    </tbody></table>${listMore(list.length,partShow,"partShow+=400;renderParts()")}
     ${list.length?"":`<div class="empty">${partsQ?"Nothing matches that.":"No parts yet. Add the ones you keep on the shelf."}</div>`}
     <p class="muted" style="font-size:12px;margin-bottom:0">Cost, margin and stock are shown here for the shop. None of it reaches a customer document.</p></div>`;
 }
@@ -13546,16 +13567,23 @@ function audit(action, ref, from, to, who, reason){
 }
 
 const NAV_PARENT={custProfile:"customers",appt:"schedule",po:"parts",vendor:"parts",vehDetail:"vehicles",techdata:"vehicles",build:"builds",tool:"tools",setup:"vehicles",providers:"settings",shopsync:"settings"};
-/* Back to a long list lands where it was left; every other screen starts at its top. */
-const listScroll={customers:0,vehicles:0};
-function go(v){if(!mayLeave(v))return;const was=view;if(was in listScroll)listScroll[was]=scrollY;goNow(v);
+/* A new screen starts at its top. Coming back from a record lands where the
+   list, or the record before it, was left. `here` is the screen that is up,
+   record or tab included; `trail` is the way back from it. */
+let here="dash|"; const trail=[];
+function placeOf(v){ return v+"|"+({custProfile:()=>detailCust,vehDetail:()=>detailVeh,po:()=>poId,vendor:()=>vendorId,appt:()=>apptId,build:()=>buildId,tool:()=>toolId,techdata:()=>techVehicleId,insp:()=>inspId,parts:()=>partsTab+(partsTab==="health"?healthList:"")}[v]||(()=>""))(); }
+function go(v){if(!mayLeave(v))return;const from=here,y=scrollY;goNow(v);
+  const at=placeOf(v), deep=NAV_PARENT[v]||v==="insp", i=trail.findIndex(t=>t.at===at); if(view!==v||at===from)return;
+  let to=0; if(i>=0){to=trail[i].y;trail.length=i;} else if(deep)trail.push({at:from,y});
+  if(!deep)trail.length=0;
+  $("#app").style.minHeight="";
   /* the inspection and the phone list find their own place again */
-  if(v!==was&&v!=="insp"&&v!=="phone")scrollTo(0,(v==="customers"&&was==="custProfile")||(v==="vehicles"&&was==="vehDetail")?listScroll[v]:0);}
+  if(v!=="insp"&&v!=="phone")scrollTo(0,to);}
 function goNow(v){view=v;if(typeof syncPresence==="function"&&v!=="insp")syncPresence(null);document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.view===v||NAV_PARENT[v]===b.dataset.view));frameMoved(); render();}
 $("#newWO").onclick=()=>editOrder(null);
 $("#brandTop").onclick=()=>go("dash");
 
-function render(){ return drawing(renderView); }
+function render(){ drawing(renderView); here=placeOf(view); }
 function renderView(){
   const wr=document.querySelector(".wrap"); if(wr) wr.classList.toggle("wide",view==="board");
   let dl=document.getElementById("techlistGlobal");
@@ -13592,6 +13620,11 @@ function renderView(){
 function localDay(x){
   const s=String(x||"");
   if(!s||/^\d{4}-\d\d-\d\d$/.test(s)) return s;
+  if(!drawOnce) return clockDay(s);
+  /* the scorecard asks about every payment fourteen times over */
+  const m=drawOnceOf("days",()=>new Map()); if(!m.has(s)) m.set(s,clockDay(s)); return m.get(s);
+}
+function clockDay(s){
   const d=new Date(s); if(isNaN(d)) return s.slice(0,10);
   const p=n=>String(n).padStart(2,"0");
   return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate());
@@ -13768,11 +13801,12 @@ const ORD_CHIPS=[["open","Open",o=>!isDead(o)&&canonStatus(o.status)!=="Paid / C
   .concat(STATUSES.filter(s=>["Paid / Closed","Declined","Cancelled"].indexOf(s)<0).map(s=>[s,s,o=>canonStatus(o.status)===s]))
   .concat([["shop","In the shop",carInShop],["pickup","Ready for pickup",readyForPickup],
            ["unpaid","Unpaid",(o,t)=>owesMoney(o,t)],["closed","Closed",o=>isDead(o)||canonStatus(o.status)==="Paid / Closed"],["all","All",()=>true]]);
+const ORD_NO=new Intl.Collator(undefined,{numeric:true}).compare;
 const ORD_SORTS={
-  no:(a,b)=>ticketNo(a.o).localeCompare(ticketNo(b.o),undefined,{numeric:true}),
+  no:(a,b)=>ORD_NO(ticketNo(a.o),ticketNo(b.o)),
   date:(a,b)=>String(a.o.date||"").localeCompare(String(b.o.date||"")),
-  cust:(a,b)=>a.cust.localeCompare(b.cust,undefined,{sensitivity:"base"}),
-  veh:(a,b)=>a.veh.localeCompare(b.veh,undefined,{sensitivity:"base",numeric:true}),
+  cust:(a,b)=>AZ(a.cust,b.cust),
+  veh:(a,b)=>AZ09(a.veh,b.veh),
   status:(a,b)=>STATUSES.indexOf(canonStatus(a.o.status))-STATUSES.indexOf(canonStatus(b.o.status)),
   total:(a,b)=>a.t.total-b.t.total,
   bal:(a,b)=>(owesMoney(a.o,a.t)?a.t.balance:0)-(owesMoney(b.o,b.t)?b.t.balance:0)
@@ -14184,7 +14218,7 @@ function renderCustomers(){const cs=vals(db.customers).sort(byLabel);const f=cus
 
 /* ---------- vehicles ---------- */
 let vehFilter="", vehArchived=false;
-function renderVehicles(){const vs=vals(db.vehicles).sort((a,b)=>[a.make,a.model,a.year].join(" ").localeCompare([b.make,b.model,b.year].join(" "),undefined,{sensitivity:"base"}));const f=vehFilter.toLowerCase().trim();
+function renderVehicles(){const vs=vals(db.vehicles).map(v=>[[v.make,v.model,v.year].join(" "),v]).sort((a,b)=>AZ(a[0],b[0])).map(x=>x[1]);const f=vehFilter.toLowerCase().trim();
   const match=vs.filter(v=>{if(!f)return true;const h=(vehLabel(v.id)+" "+(v.vin||"")+" "+(v.plate||"")+" "+(v.unit||"")+" "+(v.color||"")+" "+custName(v.customerId)).toLowerCase();return f.split(/\s+/).every(w=>h.includes(w))||(flat(f).length>2&&flat(h).includes(flat(f)));});
   const list=match.filter(v=>vehArchived||!vehicleArchived(v)), hidden=match.length-list.length, archived=vs.filter(vehicleArchived).length;
   $("#app").innerHTML=`<div class="card"><div class="toolbar"><h2 style="margin:0">Vehicles</h2><span class="muted">${vs.length-archived}</span><input class="search" id="vf" placeholder="Make, owner, VIN or plate" value="${esc(vehFilter)}">${archived?`<label class="fr-check"><input type="checkbox" ${vehArchived?"checked":""} onchange="vehArchived=this.checked;renderVehicles()"> Show archived (${archived})</label>`:""}<div class="grow"></div><button class="primary" onclick="editVehicle(null)">+ Add Vehicle</button></div>
@@ -15882,6 +15916,7 @@ function woSpot(){
 function woReturn(spot){
   const s=$("#woSheet"), ov=$("#woOverlay");
   if(!cur||spot.id!==cur.id||!ov.classList.contains("on")) return;
+  foldsAgain(s,[{addedNodes:[s]}]);          /* before the scroll goes back: a fold above changes how far down everything is */
   if(spot.attr&&!s.contains(document.activeElement)&&!document.querySelector(".askform")){
     const root=spot.lid?s.querySelector(`[data-lid="${CSS.escape(spot.lid)}"]`):s;
     const el=root&&[...root.querySelectorAll(spot.tag)].find(e=>e.getAttribute(spot.attr[0])===spot.attr[1]);
@@ -17045,6 +17080,62 @@ document.addEventListener("keydown", e => {
   if ((e.key === "Enter" || e.key === " ") && e.target.dataset && e.target.dataset.kb){ took(); e.target.click(); }
 }, true);
 
+/* ===== 2.13 smooth ===== */
+/* ---------- a redraw keeps your place ----------
+   Most buttons on a screen draw that screen again, which puts a new button in
+   place of the one that was pressed. The keyboard goes to the new one, so Tab
+   carries on from there instead of starting at the top of the window. Only a
+   button that does exactly the same thing counts, and never one that removes:
+   the next Enter must not take somebody else's row away too. */
+let spot = null, spotBack = null;      /* spotBack: put back by the program and not touched since, so nobody is typing in it */
+["keydown","pointerdown"].forEach(n => document.addEventListener(n, () => { spotBack = null; }, true));
+const SPOT = "button,a,summary,select,input,[data-kb]";
+function spotKey(el){ return [el.tagName, el.type || "", el.id && !/^fr_l/.test(el.id) ? el.id : "", ["onclick","onchange","data-k","data-chip","data-sort","data-f","data-lid"].map(a => el.getAttribute(a) || "").join("|") || el.textContent.trim().slice(0, 80)].join("~"); }
+function spotOf(el){
+  const home = el.closest && el.closest("#app,#recSheet,#woSheet"); if (!home || !el.matches(SPOT)) return null;
+  if (el.tagName === "INPUT" && !/^(checkbox|radio|button)$/.test(el.type)) return null;      /* a text box looks after its own caret */
+  if (el.matches(".x,.danger") || /^[✕×]$/.test(el.textContent.trim())) return null;
+  const key = spotKey(el); return {el, home, view, key, n:[...home.querySelectorAll(el.tagName)].filter(x => spotKey(x) === key).indexOf(el)};
+}
+/* The one that took its place, if the same screen is still up. */
+function spotAgain(s){
+  if (!s || s.el.isConnected || s.view !== view || !s.home.isConnected) return null;
+  const same = [...s.home.querySelectorAll(s.el.tagName)].filter(x => spotKey(x) === s.key), el = same[s.n] || (same.length === 1 ? same[0] : null);
+  return el && !el.disabled && el.getClientRects().length ? el : null;
+}
+document.addEventListener("focusin", e => { spot = spotOf(e.target) || (e.target.closest("#app,#recSheet,#woSheet") ? null : spot); });
+/* A fold somebody opened or closed by hand stays that way when it is drawn again. */
+const folds = new Map();
+function foldKey(home, d){ const t = d.querySelector("summary"); return [home.id, home.id === "woSheet" ? cur && cur.id : here, t ? t.textContent.replace(/[\d\s]+/g, " ").trim().slice(0, 24) : ""].join("|"); }
+document.addEventListener("click", e => {
+  const t = e.target.closest("summary"), d = t && t.parentElement, home = d && d.closest("#app,#recSheet,#woSheet");
+  if (home && d.tagName === "DETAILS" && !d.hasAttribute("ontoggle")) folds.set(foldKey(home, d), !d.open);
+}, true);
+function foldsAgain(home, list){
+  if (folds.size) list.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1 && n.isConnected) (n.matches("details") ? [n] : []).concat([...n.querySelectorAll("details:not([ontoggle])")]).forEach(d => {
+    const want = folds.get(foldKey(home, d)); if (want != null && d.open !== want && !d.hasAttribute("ontoggle")) d.open = want; }); }));
+}
+["#app", "#recSheet", "#woSheet"].forEach(home => new MutationObserver(list => {
+  foldsAgain($(home), list);
+  const at = document.activeElement; if (!spot || spot.el.isConnected || (at && at !== document.body)) return;
+  const over = openSheet(); if (over ? !over.contains(spot.home) : spot.home.id !== "app") return;
+  const el = spotAgain(spot); if (el){ spotBack = el; el.focus({preventScroll:true}); }
+}).observe($(home), {childList:true, subtree:true}));
+/* A press that makes the screen shorter must not slide it under the pointer:
+   the page keeps the height it needs to stay where it is, and gives it back as
+   it is scrolled up, or when another screen opens. */
+let heldFor = null;
+document.addEventListener("click", e => {
+  const app = $("#app"); if (!scrollY || !app.contains(e.target)) return;
+  heldFor = view; app.style.minHeight = Math.ceil(scrollY + innerHeight - (app.getBoundingClientRect().top + scrollY)) + "px";
+}, true);
+window.addEventListener("scroll", () => {
+  if (!heldFor) return;
+  const app = $("#app"), need = Math.ceil(innerHeight - app.getBoundingClientRect().top);
+  if (scrollY <= 0 || heldFor !== view){ heldFor = null; app.style.minHeight = ""; }
+  else if (need < parseFloat(app.style.minHeight)) app.style.minHeight = need + "px";
+}, {passive:true});
+
 /* ---------- Tab stays inside whatever is open ----------
    Opening a ticket or a sheet moves the keyboard into it, and closing it puts
    the keyboard back where it was. */
@@ -17052,15 +17143,15 @@ let sheetFrom = null;
 document.addEventListener("focusin", e => { if (!e.target.closest(".overlay")) sheetFrom = e.target; });
 function openSheet(){ const id = {job:"jobOverlay", vin:"vinOverlay", rec:"recOverlay", wo:"woOverlay"}[onTop()]; return id ? $("#" + id) : null; }
 ["recOverlay", "woOverlay"].forEach(id => {
-  const ov = $("#" + id); let was = false, from = null;
+  const ov = $("#" + id); let was = false, from = null, fromSpot = null;
   new MutationObserver(() => {
     const now = ov.classList.contains("on"); if (now === was) return; was = now;
     const at = document.activeElement;
     if (now){
-      from = at && at !== document.body && !ov.contains(at) ? at : sheetFrom;
+      from = at && at !== document.body && !ov.contains(at) ? at : sheetFrom; fromSpot = from && spotOf(from);
       if (ov.contains(at) || $(".askform") || $("#quickOverlay") || openSheet() !== ov) return;
       const sheet = ov.querySelector(".sheet"); if (sheet){ sheet.tabIndex = -1; sheet.focus({preventScroll:true}); }
-    } else if ((!at || at === document.body || ov.contains(at)) && from && from.isConnected && from.getClientRects().length) from.focus({preventScroll:true});
+    } else if (!at || at === document.body || ov.contains(at)){ const back = from && from.isConnected ? from : spotAgain(fromSpot); if (back && back.getClientRects().length){ if (back !== from) spotBack = back; back.focus({preventScroll:true}); } }
   }).observe(ov, {attributes:true, attributeFilter:["class"]});
 });
 document.addEventListener("keydown", e => {
@@ -20098,7 +20189,7 @@ function countSums(c){
 async function countStart(){ return once("count", async () => {
   const parts = vals(db.parts).filter(countable), by = {}, put = (k, label, p) => { (by[k] = by[k] || {label, ids:[]}).ids.push(p.id); };
   if (!parts.length){ toast("There are no stocked parts to count yet. Add them in Catalog first.", {kind:"warn"}); return; }
-  parts.forEach(p => { put("a", "Everything", p); if (isLowStock(p)) put("l", "Low stock", p); put("b" + (p.bin || "").trim().toLowerCase(), p.bin ? "Bin " + p.bin.trim() : "No bin set", p); if (db.vendors[p.defaultVendorId]) put("v" + p.defaultVendorId, "Vendor " + vendorName(p.defaultVendorId), p); });
+  drawing(() => parts.forEach(p => { put("a", "Everything", p); if (isLowStock(p)) put("l", "Low stock", p); put("b" + (p.bin || "").trim().toLowerCase(), p.bin ? "Bin " + p.bin.trim() : "No bin set", p); if (db.vendors[p.defaultVendorId]) put("v" + p.defaultVendorId, "Vendor " + vendorName(p.defaultVendorId), p); }));
   const rank = k => "albv".indexOf(k[0]);
   const v = await askPick({title:"What are you counting?", placeholder:"Bin or vendor", search:q => Object.keys(by).filter(k => by[k].label.toLowerCase().indexOf(q.toLowerCase()) >= 0).sort((a, b) => rank(a) - rank(b) || by[a].label.localeCompare(by[b].label, undefined, {numeric:true})).map(k => ({value:k, label:by[k].label, right:by[k].ids.length + " part" + (by[k].ids.length === 1 ? "" : "s")}))});
   if (!v || !by[v.value]) return;
@@ -20363,7 +20454,7 @@ function healthReturns(){
   return out.sort((a, b) => String(a.at).localeCompare(String(b.at)));
 }
 function healthWaiting(){ const out = []; vals(db.orders).filter(o => !isDead(o) && !isFinal(o)).forEach(o => (o.parts || []).forEach(x => { if (x.desc && partState(x) === "Received") out.push({o, x}); })); return out; }
-function healthOpen(k){ partsTab = "health"; healthList = k; go("parts"); renderParts(); scrollTo(0, 0); }
+function healthOpen(k){ partsTab = "health"; healthList = k; go("parts"); scrollTo(0, 0); }
 function partsTiles(){
   const t = (k, n, label, sub, bad, act) => `<button type="button" class="dash-tile ${bad ? "bad" : ""}" data-health="${k}" onclick="${act || `healthOpen('${k}')`}"><b>${n}</b><span>${label}</span>${sub ? `<small>${sub}</small>` : ""}</button>`, sum = (l, f) => money(r2(l.reduce((s, x) => s + f(x), 0)));
   const worth = healthWorth(), idle = healthIdle(), re = healthReorder(), late = healthLate(), cores = healthCores(), ret = healthReturns(), pos = openPOList();
