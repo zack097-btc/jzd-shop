@@ -23,6 +23,12 @@ fn write_file(path: &Path, bytes: &[u8]) -> Result<(), String> {
     f.sync_all().map_err(|e| e.to_string())
 }
 
+/// The book held by the rows of a dump.
+fn book_of(rows: &[Value]) -> Value {
+    let leaves: flat::Leaves = rows.iter().filter_map(|r| Some((r["p"].as_str()?.to_string(), r["rec"].get("v")?.clone()))).collect();
+    flat::unflatten(leaves.iter())
+}
+
 pub fn create(store: &HubStore, reason: &str) -> Result<Value, String> {
     let reason: String = reason.chars().filter(|c| c.is_ascii_alphanumeric() || *c == '-').take(30).collect();
     let stamp = now_iso().replace(':', "").replace('-', "");
@@ -34,7 +40,9 @@ pub fn create(store: &HubStore, reason: &str) -> Result<Value, String> {
         lines.push_str(&r.to_string());
         lines.push('\n');
     }
-    let book = store.book()?;
+    // The book is rebuilt from the rows just written, never read again from the
+    // store: a change saved between two reads would make a good backup look bad.
+    let book = book_of(&rows);
     let meta = json!({"seq": store.seq()?, "shopId": store.shop_id(), "shopName": store.meta("shopName")?.unwrap_or(Value::Null),
         "epoch": store.epoch(), "schema": crate::store::SCHEMA_VERSION, "createdAt": now_iso(), "reason": reason});
     let devices = store.devices()?;
@@ -171,4 +179,49 @@ pub fn restore_into(backup: &Path, new_dir: &Path) -> Result<Value, String> {
         return Err("the restored hub does not match the backup".into());
     }
     Ok(json!({"restored": true, "leaves": check["leaves"], "photos": check["photos"], "bookSha256": rebuilt}))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::store::Op;
+    use std::sync::atomic::{AtomicBool, Ordering};
+    use std::sync::Arc;
+
+    fn shop(tag: &str) -> HubStore {
+        HubStore::open(&std::env::temp_dir().join(format!("shophub-backup-{tag}-{}-{}", std::process::id(), util::rand_hex(4)))).unwrap()
+    }
+
+    #[test]
+    fn a_backup_taken_while_somebody_is_saving_still_verifies() {
+        let s = Arc::new(shop("busy"));
+        s.import_book(&json!({"settings": {"shopName": "x"}, "orders": {"o1": {"n": 0}}}), "host").unwrap();
+        let (stop, w) = (Arc::new(AtomicBool::new(false)), s.clone());
+        let stopped = stop.clone();
+        let writer = std::thread::spawn(move || {
+            let mut n = 0;
+            while !stopped.load(Ordering::Relaxed) {
+                n += 1;
+                let p = flat::path_string(&["orders".to_string(), format!("o{n}"), "note".to_string()]);
+                w.apply("laptop", &[Op { id: format!("w{n}"), p, b: 0, v: Some(json!(n)) }]).unwrap();
+            }
+            n
+        });
+        let made: Vec<Value> = (0..12).map(|_| create(&s, "manual").unwrap()).collect();
+        stop.store(true, Ordering::Relaxed);
+        assert!(writer.join().unwrap() > 1, "nothing was saved meanwhile, so this proved nothing");
+        for b in made {
+            verify(Path::new(b["path"].as_str().unwrap())).unwrap();
+        }
+    }
+
+    #[test]
+    fn long_decimals_come_back_from_a_backup_exactly() {
+        let s = shop("decimals");
+        let list: Vec<f64> = vec![907.3038322028689, 481.83792520110524, 432.95284981322555, 112.5, 0.1 + 0.2];
+        s.import_book(&json!({"settings": {"shopName": "x"}, "n": list}), "host").unwrap();
+        let b = create(&s, "manual").unwrap();
+        verify(Path::new(b["path"].as_str().unwrap())).unwrap();
+        assert_eq!(s.book().unwrap()["n"], json!(list));
+    }
 }
