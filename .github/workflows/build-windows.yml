@@ -81,8 +81,8 @@ jobs:
           pdfinfo -v
           if ($LASTEXITCODE -ne 0) { Write-Output "::error::poppler did not install"; exit 1 }
           $env:SHOPHUB_SIM = "$PWD/desktop/shophub/target/debug/shophub-sim.exe"
-          # a new suite named test211<area>.cjs is picked up by itself
-          $new = @(Get-ChildItem test211*.cjs | Sort-Object Name | ForEach-Object { $_.BaseName })
+          # a new suite named test21x<area>.cjs is picked up by itself
+          $new = @(Get-ChildItem test21*.cjs | Sort-Object Name | ForEach-Object { $_.BaseName })
           foreach ($t in @('testsave','testvin','testflow','testshop','testphoto','testfront','testparts','testfloor','testdata','testmpi','testmaint','testsync','testvinscan','testphone','testjobparts','testoffline','testvinlive','testintake','testticketphotos') + $new) {
             node "$t.cjs" 2>&1 | Tee-Object -FilePath "$t.log"
             $code = $LASTEXITCODE

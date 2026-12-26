@@ -217,6 +217,30 @@ subscription. Settings ▸ **Where is my data?** shows the folder.
   backup…**: the app keeps the last 60 copies of your book automatically, one
   taken before every single change.
 
+## New in 2.12
+
+- **The look** — the Werksform black rail, logo and red on every screen and
+  printout, with Light, Dark or Match Windows under Settings.
+- **Builds** — long projects made of stages, each with its own ticket, dates and
+  budget, so you can bill as you go. A build log with photographs, questions
+  waiting on the customer, what is holding the build up, and an update to print
+  or send. The update never shows a budget, a cost or a shop note.
+- **Car sheets** — wheel and tire specification, modifications and dated setup
+  sheets (alignment, pressures, corner weights) on each car, before and after,
+  and tire quotes with choices side by side.
+- **Follow-ups** — one list of who to call and why: old estimates, declined
+  work, service coming due, money owed, cars just picked up. Every call is
+  written down and the list goes quiet for the time you choose. A 12-month plan
+  for each car, with prices you set, ready to print or book.
+- **Scorecard** — hours sold, effective labor rate, average ticket, parts margin
+  and more against targets you type, and the profit on each ticket.
+- **Tools and equipment** — who has what, calibration and inspection dates, and
+  a list for insurance.
+- **Packages** — a whole job with its labor and parts added in one click, at the
+  sum of its lines or at one fixed price.
+- **Parts** — count the shelf, scan a part, share freight over what a delivery
+  cost, see late orders, slow stock and suggested reorder levels.
+
 ## New in 2.11
 
 - **The ticket** — a heading that stays put with the total, Save and Close;
@@ -448,6 +472,14 @@ node test211front.cjs  # 2.11: archive, merge, booking, search, settings
 node test211floor.cjs  # 2.11: board, stock (random runs), promised times, phone job controls
 node test211sync.cjs   # 2.11: failed saves, closing, backups, restore, hostile ids
 node test211seams.cjs  # 2.11: where those meet, and two computers changing the same thing
+node test212theme.cjs  # 2.12: the look, light and dark, the menu
+node test212builds.cjs # 2.12: builds, stages, budget, what the customer is told
+node test212carsheet.cjs  # 2.12: car sheets, setups, tire quotes
+node test212followups.cjs # 2.12: who to call and why, the 12-month plan
+node test212scorecard.cjs # 2.12: targets and profit, against hand-worked figures
+node test212tools.cjs     # 2.12: tools, who has them, when their care is due
+node test212packages.cjs  # 2.12: packages, counts, freight, reorder
+node test212review.cjs    # 2.12: what the final review found
 node testmotorlive.cjs # LIVE MOTOR sandbox through the page (needs MOTOR_SANDBOX_PUBLIC/PRIVATE)
 cd desktop/src-tauri && cargo test    # the storage layer and the provider hub's native side
 cargo test motor_sandbox_live -- --ignored --nocapture   # LIVE MOTOR sandbox through the shell

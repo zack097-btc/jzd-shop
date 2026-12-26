@@ -126,8 +126,8 @@ jobs:
           Get-Content sync-page.log | Where-Object { $_ -match 'FAIL|measured|ALL SHOP|stopped|Error' } | Select-Object -First 20 | ForEach-Object { Write-Output ("::notice title=Shop Sync page::" + ($_.Trim() -replace '::', ': :')) }
           if ($code -ne 0) { exit $code }
           if (Test-Path testmaint.cjs) { node testmaint.cjs; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } }
-          # a new suite named test211<area>.cjs is picked up by itself
-          $new = @(Get-ChildItem test211*.cjs | Sort-Object Name | ForEach-Object { $_.BaseName })
+          # a new suite named test21x<area>.cjs is picked up by itself
+          $new = @(Get-ChildItem test21*.cjs | Sort-Object Name | ForEach-Object { $_.BaseName })
           foreach ($t in @('testvinscan','testphone','testjobparts','testoffline','testvinlive','testintake','testticketphotos') + $new) {
             node "$t.cjs" 2>&1 | Tee-Object -FilePath "$t.log"
             $code = $LASTEXITCODE
