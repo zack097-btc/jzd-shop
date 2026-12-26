@@ -837,6 +837,28 @@
   .lookpick .lk-auto i{background:linear-gradient(90deg,#0D0D0F 0 11px,#E10600 11px 13px,transparent 13px),linear-gradient(101.5deg,#fff 0 27px,#2b2b30 27.5px)}
   /* ===== end 2.12 theme ===== */
   /* ===== 2.12 builds: long projects ===== */
+  .bld-card{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.2fr) minmax(0,1.3fr) 96px;gap:6px 20px;align-items:start;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--ink);border-radius:6px;padding:12px 14px;margin-bottom:8px}
+  .bld-card:hover{border-color:var(--ink);background:var(--card)}.bld-card.hold{border-left-color:#9a9aa0}.bld-card>span{min-width:0;display:block}
+  .bld-card b{display:block;font-size:15px;overflow-wrap:anywhere}.bld-card small,.bld-sub{display:block;color:var(--muted);font-size:12.5px;overflow-wrap:anywhere}
+  .bld-days{text-align:right}.bld-days b{font-size:20px;line-height:1.15}
+  .bld-prog{display:flex;gap:3px;margin:6px 0 5px}.bld-prog i{flex:1;height:7px;border-radius:2px;background:#dcdcd8;max-width:70px}.bld-prog i.s-Done{background:var(--ink)}.bld-prog i.s-Inprogress{background:var(--accent)}.bld-prog i.s-Onhold{background:var(--warn)}
+  .bld-bar{display:block;position:relative;height:7px;border-radius:2px;background:#dcdcd8;overflow:hidden;margin:6px 0 5px}.bld-bar i,.bld-bar u{position:absolute;left:0;top:0;bottom:0;background:#8a8a90}.bld-bar u{background:var(--ink)}.bld-bar.over i{background:var(--accent)}
+  .bld-why{list-style:none;margin:0;padding:0;font-size:13px}.bld-why li{border-left:3px solid var(--warn);padding:0 0 0 8px;margin-bottom:4px;overflow-wrap:anywhere}.bld-why li.bad{border-left-color:var(--accent)}
+  .bld-stage{border:1px solid var(--line);border-left:4px solid #c4c4c0;border-radius:6px;padding:10px 12px;margin-bottom:8px}.bld-stage.s-Done{border-left-color:var(--ink)}.bld-stage.s-Inprogress{border-left-color:var(--accent)}.bld-stage.s-Onhold{border-left-color:var(--warn)}
+  .bld-top{display:flex;gap:8px 10px;align-items:center;flex-wrap:wrap}.bld-top>b{font-size:15px;overflow-wrap:anywhere;min-width:0}.bld-top select{width:auto;min-width:122px;padding:4px 8px;font-size:13px}.bld-top button:disabled{opacity:.35;cursor:default}
+  .bld-n{font-family:var(--mono);font-size:12px;color:var(--muted)}.bld-late,.bld-card small.bld-late{color:var(--bad);font-weight:700}
+  .bld-note{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13.5px;margin:4px 0}
+  .bld-tk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;border-top:1px solid var(--line);margin-top:6px;padding-top:6px}
+  .bld-open{display:grid;grid-template-columns:86px minmax(120px,auto) minmax(0,1fr) 100px 130px;gap:10px;align-items:center;width:100%;text-align:left;background:transparent;border:0;padding:4px 6px;font-size:13.5px}.bld-open:hover{background:#f3f3f1}.bld-open .muted{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .bld-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .bld-row{border-top:1px solid var(--line);padding:9px 0}.bld-row:first-of-type{border-top:0}.bld-row .bld-top>b{font-size:14px}
+  .bld-see{display:inline-block;font-size:11px;font-weight:700;border-radius:3px;padding:1px 7px;border:1px solid var(--line);color:var(--muted)}.bld-see.on{border-color:var(--accent2);color:var(--accent2)}
+  .bld-chip{max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-color:var(--ink);font-weight:700}
+  .bld-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px;align-items:start}
+  .inv .bld-ent{break-inside:avoid;margin-bottom:.08in}.inv .bld-ent h5{margin-top:.05in}.inv .bld-dl td:last-child,.inv .bld-dl th:last-child{text-align:right}
+  @media (max-width:600px){.bld-stage>.bld-top{gap:6px}.bld-stage>.bld-top>b{flex:1 1 60%}.bld-stage>.bld-top>.grow{display:none}.bld-stage>.bld-top select{min-width:0;width:112px}}
+  @media (max-width:900px){.bld-card{grid-template-columns:minmax(0,1fr)}.bld-days{text-align:left}.bld-days b,.bld-days small{display:inline;font-size:13px}.bld-cols{grid-template-columns:minmax(0,1fr)}
+    .bld-open{grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px}.bld-open .muted{grid-column:1/-1;order:5}.bld-open>:nth-child(5){order:6;grid-column:1/-1;text-align:left}}
   /* ===== end 2.12 builds ===== */
   /* ===== 2.12 carsheet: car specs, setups, tire quotes ===== */
   /* ===== end 2.12 carsheet ===== */
@@ -9039,6 +9061,7 @@ function renderPhoneHome(){
     ${now.map(o => `<div class="phonecard phonenow"><div class="phonecard-head"><b>${esc(vehLabel(o.vehicleId))}</b><span class="running">ON THE CLOCK</span></div>
       ${o.labor.filter(l => isRunning(o, l)).map(l => phoneJobHtml(o, l)).join("")}</div>`).join("")}
     <button class="phonebig primary" onclick="vinScanOpen({purpose:'new'})">📷 SCAN VIN — NEW VEHICLE</button>
+    ${phoneBuilds()}
     <input class="search" id="phq" placeholder="Search vehicle, plate, VIN, customer, ticket" value="${esc(phoneQ)}">
     ${techs.length > 1 ? `<label class="phoneme">This phone is used by <select onchange="phoneSetMe(this.value)"><option value="">anyone</option>${techs.map(t => `<option value="${esc(t)}" ${t === me ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>` : ""}
     ${list.length ? list.map(o => {
@@ -10702,7 +10725,8 @@ $("#attInput").addEventListener("change", async e => {
     try {
       await attAdd(f, ctx, ctxId, {
         orderId: o ? o.id : "",
-        vehicleId: o ? o.vehicleId : (fromInsp ? fromInsp.vehicleId : (ctx === "vehicle" ? ctxId : ""))
+        vehicleId: o ? o.vehicleId : (fromInsp ? fromInsp.vehicleId : (ctx === "vehicle" ? ctxId : "")),
+        ...(ctx === "build" ? buildPhotoExtra(ctxId) : {})
       });
     } catch(err){ alert(err.message); }
   }
@@ -11438,6 +11462,7 @@ function quickSearch(q, opt){
       put(exact ? 950 : named(p.desc || "", 400) || (has([p.sku, p.altSku, p.desc, p.brand, p.category, p.bin, p.vendorSku].filter(Boolean).join(" ")) ? 280 : 0),
         {kind:"Part", label:p.desc || p.sku || "Part", sub:[p.sku, p.brand, partOnHand(p.id) + " on hand"].filter(Boolean).join(" · "), run:() => { go("parts"); editPart(p.id); }});
     });
+    buildSearch(put, has, named, words);
     quickCommands().forEach(c => put(named(c.label, 640) || (words.every(w => (c.label + " " + c.words).toLowerCase().split(" ").some(p => p.indexOf(w) === 0)) ? 310 : 0), c));
   }
   return out.sort((a, b) => b.score - a.score || (b.at || "").localeCompare(a.at || "") || a.label.localeCompare(b.label));
@@ -12033,11 +12058,11 @@ function openSearch(q){ searchQ = q || ""; go("search"); setTimeout(()=>{const e
 let searchBest = [];
 function renderSearch(){
   const r = searchEverything(searchQ);
-  const top = quickSearch(searchQ), best = top.filter(x => x.score >= 880).slice(0, 5), parts = top.filter(x => x.kind === "Part");
+  const top = quickSearch(searchQ), best = top.filter(x => x.score >= 880).slice(0, 5), parts = top.filter(x => x.kind === "Part"), builds = top.filter(x => x.kind === "Build");
   const rank = {}; top.forEach((x, i) => { if (x.customerId && x.kind === "Customer") rank[x.customerId] = i; if (x.vehicleId) rank[x.vehicleId] = i; });
   const byRank = (a, b) => (rank[a.id] == null ? 1e6 : rank[a.id]) - (rank[b.id] == null ? 1e6 : rank[b.id]);
   r.customers.sort(byRank); r.vehicles.sort(byRank); r.orders.sort((a, b) => String(b.date).localeCompare(String(a.date)));
-  searchBest = best.concat(parts);
+  searchBest = best.concat(builds, parts);
   const none = !r.customers.length && !r.vehicles.length && !r.appointments.length && !r.orders.length && !searchBest.length;
   $("#app").innerHTML = `
   <div class="toolbar"><h2 style="margin:0">Search</h2>
@@ -12045,7 +12070,7 @@ function renderSearch(){
   </div>
   ${searchQ.trim()==="" ? `<div class="card"><div class="empty">Type a name, a phone number, a plate or part of a VIN.</div></div>` :
    none ? `<div class="card"><div class="empty">Nothing matches “${esc(searchQ)}”.</div></div>` : `
-  ${[["Best match", best, 0], ["Parts", parts.slice(0, 20), best.length]].map(([name, l, at]) => l.length ? `<div class="card"><div class="toolbar"><h2 style="margin:0">${name}</h2></div>
+  ${[["Best match", best, 0], ["Builds", builds, best.length], ["Parts", parts.slice(0, 20), best.length + builds.length]].map(([name, l, at]) => l.length ? `<div class="card"><div class="toolbar"><h2 style="margin:0">${name}</h2></div>
     ${l.map((x, i) => `<div class="fr-hit" onclick="searchBest[${at + i}].run()"><span class="fr-kind">${esc(x.kind)}</span><b>${esc(x.label)}</b><span class="muted">${esc(x.sub)}</span></div>`).join("")}</div>` : "").join("")}
   ${r.customers.length?`<div class="card"><div class="toolbar"><h2 style="margin:0">Customers</h2><span class="muted">${r.customers.length}</span></div>
     <table><thead><tr><th>Customer</th><th>Phone</th><th>Email</th><th>Vehicles</th></tr></thead><tbody>
@@ -13420,6 +13445,7 @@ function dashAttention(){
     .sort((a,b)=>a.day.localeCompare(b.day)).map(x=>({o:x.o,why:`${money(orderTotals(x.o).balance)} owed, ${ageDays(x.day)} days`})));
   add("","Estimate waiting","",open.filter(o=>auth.indexOf(o)<0&&estOutcome(o)==="Open").map(o=>({o,day:estSince(o)})).filter(x=>x.day&&ageDays(x.day)>3)
     .sort((a,b)=>a.day.localeCompare(b.day)).map(x=>({o:x.o,why:`${money(orderTotals(x.o).total)}, ${ageDays(x.day)} days without an answer`})));
+  buildAttention(add);
   /* No date at all may only mean an older version did the export, so a brand-new
      book is not nagged about it. */
   const last=localDay(db.settings.lastBackupAt), oldest=os.reduce((m,o)=>o.date&&(!m||o.date<m)?o.date:m,"");
@@ -13443,7 +13469,7 @@ function dashAttentionHtml(){
   return `<div class="card dash-att"><div class="toolbar"><h2 style="margin:0">Needs attention</h2><span class="muted">${n}</span></div>
   ${groups.map((g,gi)=>{ const all=dashMore[g.label], list=all?g.items:g.items.slice(0,3);
     return `<div class="dash-group"><div class="dash-kind ${g.tone?"k-"+g.tone:""}">${esc(g.label)}${g.items.length>1?` <b>${g.items.length}</b>`:""}</div><div class="dash-items">
-      ${list.map(x=>`<button type="button" class="dash-item" onclick="${x.o?`editOrder('${x.o.id}')`:x.appt?`openAppointment('${x.appt}')`:x.po?`openPO('${x.po}')`:`go('${x.view}')`}">
+      ${list.map(x=>`<button type="button" class="dash-item" onclick="${x.o?`editOrder('${x.o.id}')`:x.appt?`openAppointment('${x.appt}')`:x.po?`openPO('${x.po}')`:x.build?`openBuild('${x.build}')`:`go('${x.view}')`}">
         <span class="dash-no">${x.o?esc(ticketNo(x.o)):""}</span><span class="dash-who">${esc(x.o?custName(x.o.customerId)+" · "+vehLabel(x.o.vehicleId):x.who)}</span><span class="dash-why">${esc(x.why)}</span></button>`).join("")}
       ${g.items.length>3?`<button type="button" class="dash-more" data-group="${gi}" onclick="dashMore[this.dataset.k]=!dashMore[this.dataset.k];renderDash()" data-k="${esc(g.label)}">${all?"Show fewer":`Show ${g.items.length-3} more`}</button>`:""}
     </div></div>`; }).join("")}</div>`;
@@ -13979,6 +14005,7 @@ function renderVehicleDetail(id){const v=db.vehicles[id];if(!v){go("vehicles");r
   <h3 style="margin:12px 0 0;font-size:13px">Photographs</h3>
   ${photoStrip("vehicle",id)}
   </div>
+  ${vehicleBuilds(id)}
   ${vehicleDeclinedPanel(id)}
   ${vehicleTechPanels(id)}
   <div class="card"><h2 style="margin-top:0">Service History</h2>
@@ -15658,7 +15685,7 @@ const WO_JUMPS=[["who","Customer"],["checkin","Check-in"],["floor","Floor"],["in
 function woHead(o,st,t){
   const v=db.vehicles[o.vehicleId];
   return `<div class="wo-head">
-    <div class="sheet-head wo-top"><h2>${esc(ticketNo(o)==="—"?"New ticket":ticketNo(o))}</h2><span class="pill st-${statusClass(st)}">${esc(st)}</span>
+    <div class="sheet-head wo-top"><h2>${esc(ticketNo(o)==="—"?"New ticket":ticketNo(o))}</h2><span class="pill st-${statusClass(st)}">${esc(st)}</span>${buildChip(o)}
       <div class="wo-who"><b>${o.customerId?esc(custName(o.customerId)):"No customer yet"}</b>${v?`<span>${esc(vehLabel(v.id))}${v.plate?" · "+esc(v.plate):""}</span>`:""}</div>
       <div class="wo-money" id="woMoney">${woMoney(o,t)}</div>
       <span class="wo-state" id="woState" role="status"></span>
@@ -17015,7 +17042,549 @@ function dashHead(){
 /* ===== end 2.12 theme ===== */
 
 /* ===== 2.12 builds: long projects ===== */
-function renderBuilds(){ $("#app").innerHTML=""; }
+/* A build is a job that runs for weeks: an engine, a swap, a restoration. It
+   holds the plan (stages), the diary (log) and the questions (decisions). It
+   holds NO money of its own. The work is ordinary tickets that point here with
+   o.projectId and o.stageId, each quoted, paid and invoiced as any ticket is;
+   the build only adds up what orderTotals() says about them.
+   {id, name, customerId, vehicleId, state, budget, start, target, arrived,
+    finishedAt, notes, nextSteps, lastUpdateAt, lastUpdateHow,
+    stages:[{id, name, start, finish, state, budget, notes, startedOn, doneOn}],
+    log:[{id, at, day, author, text, visible, stageId}],
+    decisions:[{id, question, due, stageId, note, askedAt, state, answer, answeredBy, how, answeredAt}]}
+   Photographs are attachments with ctx "build" and ctxId "<build>|<log entry>".
+   Reading never writes: a missing list is read as empty, not filled in. */
+const BSTAGE = ["Not started","In progress","On hold","Done"];
+/* Names of steps and nothing else: no hours, prices or specs. The shop's own
+   edits are kept in settings.buildTemplates and replace this list. */
+const BUILD_TEMPLATES = [
+  {id:"bt_engine", name:"Engine rebuild", stages:"Inspect and quote\nRemove and strip down\nMeasure and machine work\nParts\nAssembly\nInstall and fluids\nFirst start and checks\nRoad test and hand over"},
+  {id:"bt_swap", name:"Engine or gearbox swap", stages:"Plan and quote\nRemove the old unit\nMounts and test fit\nWiring, cooling and fuel lines\nFinal install and fluids\nFirst start and checks\nRoad test and hand over"},
+  {id:"bt_susp", name:"Suspension and brakes", stages:"Inspect and quote\nParts\nRemove old parts\nFit suspension\nFit brakes and bleed\nRide height and alignment\nRoad test and recheck"},
+  {id:"bt_wheels", name:"Wheels and tires", stages:"Choose and check fitment\nOrder wheels and tires\nRefinish or build wheels\nMount and balance\nFit and check clearance\nRoad test and recheck"},
+  {id:"bt_resto", name:"Restoration", stages:"Inspect and record\nStrip down\nBody and paint\nMechanical work\nInterior and trim\nReassembly\nFinal checks and hand over"}
+];
+BOOK_LISTS.push("projects"); RECORD_WORDS.projects = ["build","builds"]; QUICK_GO.push(["Builds","builds"]);
+let buildId = null, buildTab = "active", buildQ = "", buildAllLog = "";
+
+/* ---------- reading a build ---------- */
+function bList(p, k){ return p && Array.isArray(p[k]) ? p[k].filter(x => x && x.id) : []; }
+function bGet(id){ const p = db.projects[id]; return p && p.id ? p : null; }
+function bAll(){ return vals(db.projects).filter(p => p && p.id); }
+function bName(p){ return p.name || "Build"; }
+function bState(p){ return ["On hold","Finished"].indexOf(p.state) >= 0 ? p.state : "Active"; }
+function bStageState(s){ return BSTAGE.indexOf(s.state) >= 0 ? s.state : "Not started"; }
+function bStage(p, sid){ return bList(p, "stages").find(s => s.id === sid) || null; }
+function bDay(d){ return /^\d{4}-\d\d-\d\d$/.test(d || "") ? d : ""; }
+function bNum(v){ return v === "" || v == null || !isFinite(Number(v)) ? null : Number(v); }
+function bCls(st){ return "s-" + String(st).replace(/\s/g, ""); }
+function bn(n, one, many){ return n + " " + (n === 1 ? one : many || one + "s"); }
+function buildTickets(p){ return vals(db.orders).filter(o => o && o.projectId === p.id).sort((a, b) => String(a.date || "").localeCompare(String(b.date || "")) || ticketNo(a).localeCompare(ticketNo(b), undefined, {numeric:true})); }
+function buildLate(p, s){ return bState(p) === "Active" && bStageState(s) !== "Done" && !!bDay(s.finish) && s.finish < todayStr(); }
+function buildNow(p){ const l = bList(p, "stages"); return l.find(s => bStageState(s) === "In progress") || l.find(s => bStageState(s) !== "Done") || null; }
+
+/* The money on some of a build's tickets. Quoted is every live ticket at its full
+   total with tax, invoiced ones too. Paid is all money held, so money on a
+   ticket that was later cancelled still counts until it is refunded.
+   invoiced + credit = paidInv + settled + owed, and paid = paidInv + ahead. */
+function buildMoney(list){
+  const m = {quoted:0, invoiced:0, paid:0, paidInv:0, ahead:0, owed:0, settled:0, credit:0, sold:0, clocked:0, unpriced:0, tickets:list.length};
+  let ms = 0;
+  const ids = {}; list.forEach(o => { ids[o.id] = 1; });
+  list.forEach(o => {
+    const t = orderTotals(o), final = isFinal(o);
+    m.paid += t.paid;
+    if (final){
+      m.invoiced += t.total; m.paidInv += t.paid;
+      if (t.balance > 0.004){ if (closedNoPayment(o)) m.settled += t.balance; else m.owed += t.balance; }
+      else if (t.balance < -0.004) m.credit -= t.balance;
+    } else m.ahead += t.paid;
+    if (isDead(o)) return;
+    m.quoted += t.total;
+    if (!final) m.unpriced += unpricedParts(o).length;
+    m.sold += (o.labor || []).reduce((s, l) => s + soldHours(l), 0);
+  });
+  (db.timeSessions || []).forEach(s => { if (ids[s.orderId]) ms += sessionMs(s); });
+  m.clocked = hrs(ms);
+  ["quoted","invoiced","paid","paidInv","ahead","owed","settled","credit"].forEach(k => { m[k] = r2(m[k]); });
+  return m;
+}
+/* The figure agreed with the customer; failing that, what the stage budgets come to. */
+function buildBudget(p){
+  const own = bNum(p.budget), st = bList(p, "stages").map(s => bNum(s.budget)).filter(x => x != null);
+  const sum = r2(st.reduce((a, b) => a + b, 0));
+  return {total:own != null ? own : st.length ? sum : null, own, stages:st.length ? sum : null};
+}
+function buildOver(p, m){ const b = buildBudget(p).total; return b != null && m.quoted > b + 0.004 ? r2(m.quoted - b) : 0; }
+/* What the work is still waiting to receive. A part on the shelf, or one the
+   menu price already covers, is not on its way from anywhere. */
+function buildParts(p){
+  const out = [];
+  buildTickets(p).filter(o => !isDead(o) && !isFinal(o)).forEach(o => partsOutstanding(o).forEach(x => {
+    if (x.included || partReady(x)) return;
+    const po = x.poId && db.purchaseOrders[x.poId], l = po && (po.lines || []).find(y => y.roLineId === x.id);
+    const day = bDay(x.expected) || bDay(l && l.expected) || bDay(po && po.expected);
+    const ordered = ["Needed","Quote Requested"].indexOf(partState(x)) < 0;
+    out.push({o, x, day, ordered, go:ORDER_OK.indexOf(canonStatus(o.status)) >= 0, late:!!day && day < todayStr()});
+  }));
+  return out.sort((a, b) => (a.day || "9").localeCompare(b.day || "9"));
+}
+function buildArrived(p){
+  return bDay(p.arrived) || buildTickets(p).map(o => localDay(o.checkin && o.checkin.at)).filter(bDay).sort()[0] || "";
+}
+function buildDays(p){
+  const from = buildArrived(p); if (!from) return null;
+  return ageBetween(from, bState(p) === "Finished" ? localDay(p.finishedAt) || todayStr() : todayStr());
+}
+function buildDaysText(p){
+  const n = buildDays(p);
+  return n == null ? "Car not here yet" : n < 0 ? "Arrives " + repNice(buildArrived(p)) : bState(p) === "Finished" ? bn(n, "day") + " in the shop" : n === 0 ? "Arrived today" : bn(n, "day") + " in the shop";
+}
+/* What stands between this build and its next step, worst first. */
+function buildBlocks(p){
+  if (bState(p) === "Finished") return [];
+  const out = [], add = (tone, text) => out.push({tone, text}), ds = bList(p, "decisions").filter(d => d.state !== "Answered");
+  if (bState(p) === "On hold") add("", "The build is on hold");
+  bList(p, "stages").forEach(s => {
+    if (buildLate(p, s)) add("bad", (s.name || "A stage") + " is " + bn(ageDays(s.finish), "day") + " past its date");
+    if (bStageState(s) === "On hold") add("", (s.name || "A stage") + " is on hold"); });
+  if (ds.length) add(ds.some(d => bDay(d.due) && d.due < todayStr()) ? "bad" : "", "Waiting on the customer: " + (ds.length === 1 ? ds[0].question : ds.length + " questions"));
+  buildTickets(p).filter(o => !isDead(o) && !isFinal(o)).forEach(o => {
+    if (canonStatus(o.status) === "Awaiting Approval" || needsAdditionalAuth(o)) add("", ticketNo(o) + " needs the customer's OK");
+    (o.labor || []).filter(l => l.hold).forEach(l => add("", (l.desc || "A job") + " is held: " + (l.hold.reason || "no reason given"))); });
+  const parts = buildParts(p).filter(x => x.go), late = parts.filter(x => x.late).length, due = parts.filter(x => x.ordered && !x.late), no = parts.filter(x => !x.ordered && !x.late).length;
+  if (late) add("bad", bn(late, "part") + " late");
+  if (due.length) add("", bn(due.length, "part") + " on the way" + (due[0].day ? ", next " + repNice(due[0].day) : ""));
+  if (no) add("", bn(no, "part") + " not ordered yet");
+  return out.sort((a, b) => (b.tone === "bad") - (a.tone === "bad"));
+}
+function bWhy(list, max){
+  const more = list.length - max;
+  return `<ul class="bld-why">${list.slice(0, more > 0 ? max - 1 : max).map(x => `<li class="${x.tone}">${esc(x.text)}</li>`).join("")}${more > 0 ? `<li>${more + 1} more</li>` : ""}</ul>`;
+}
+function bProg(p){ return !bList(p, "stages").length ? "" : `<span class="bld-prog" aria-hidden="true">${bList(p, "stages").map(s => `<i class="${bCls(bStageState(s))}"></i>`).join("")}</span>`; }
+function bProgText(p){
+  const l = bList(p, "stages"), done = l.filter(s => bStageState(s) === "Done").length;
+  return l.length ? done + " of " + l.length + " stages done" : "No stages yet";
+}
+function bBar(m, budget){
+  if (!budget) return "";
+  const w = v => Math.min(100, Math.max(0, v / budget * 100)).toFixed(1);
+  return `<span class="bld-bar ${m.quoted > budget + 0.004 ? "over" : ""}" aria-hidden="true"><i style="width:${w(m.quoted)}%"></i><u style="width:${w(m.invoiced)}%"></u></span>`;
+}
+
+/* ---------- changing a build ----------
+   A form can be open while another computer works on the same build. So every
+   save looks the record up again and writes only what this person changed. */
+function bGone(){ toast("That was removed on another computer, so nothing was saved.", {kind:"bad", ms:8000}); render(); }
+function bSave(p){ p.updatedAt = new Date().toISOString(); save(); render(); }
+function bWrite(rec, was, now){ Object.keys(now).forEach(k => { const v = now[k] == null ? "" : now[k], w = was[k] == null ? "" : was[k]; if (v !== w) rec[k] = v; }); }
+function bDates(a, b, words){ return v => v[a] && v[b] && v[b] < v[a] ? words : ""; }
+function bBudgetBad(v){ return v.budget != null && v.budget < 0 ? "A budget cannot be below zero." : ""; }
+function bStagePick(p){ return [{value:"", label:"The whole build"}].concat(bList(p, "stages").map(s => ({value:s.id, label:s.name || "Stage"}))); }
+function bFind(id, k, xid){ const p = bGet(id), x = p && bList(p, k).find(y => y.id === xid); if (!x) bGone(); return x ? {p, x} : null; }
+/* Takes one thing out of a list, and Undo puts back that one thing. */
+function bRemove(id, k, xid, said){
+  const f = bFind(id, k, xid); if (!f) return;
+  const i = f.p[k].indexOf(f.x); f.p[k].splice(i, 1); bSave(f.p);
+  toast(said, {action:"Undo", onAction:() => { const p = bGet(id); if (!p) return bGone(); if (bList(p, k).some(y => y.id === xid)) return;
+    (p[k] = p[k] || []).splice(Math.min(i, p[k].length), 0, f.x); bSave(p); }});
+}
+
+function buildTemplates(){ return Array.isArray(db.settings.buildTemplates) ? db.settings.buildTemplates.filter(t => t && t.id) : BUILD_TEMPLATES; }
+function templateStages(t){ return String(t && t.stages || "").split(/\r?\n/).map(s => s.trim()).filter(Boolean); }
+function templatesOwn(){ if (!Array.isArray(db.settings.buildTemplates)) db.settings.buildTemplates = JSON.parse(JSON.stringify(BUILD_TEMPLATES)); return db.settings.buildTemplates; }
+async function editTemplates(){
+  const r = await askPick({title:"Stage lists", intro:"Starting points for a new build. Changing one does not touch builds already made.", placeholder:"Find a list", empty:"No lists yet. Add one below.",
+    search:q => buildTemplates().filter(t => String(t.name).toLowerCase().indexOf(q.toLowerCase()) >= 0).map(t => ({value:t.id, label:t.name, sub:templateStages(t).join(", ")})), extra:[{value:"+", label:"+ New list"}]});
+  if (!r) return;
+  const old = r.value === "+" ? null : buildTemplates().find(t => t.id === r.value), was = {name:old ? old.name : "", stages:old ? old.stages : ""};
+  const v = await askForm({title:old ? "Edit this list" : "New stage list", fields:[{key:"name", label:"Name", value:was.name, required:true, placeholder:"Gearbox rebuild"},
+    {key:"stages", label:"Stages, one on each line", type:"textarea", value:was.stages, required:true}].concat(old ? [{key:"drop", label:"Remove this list", type:"checkbox"}] : [])});
+  if (!v) return editTemplates();
+  const list = templatesOwn(), t = old && list.find(x => x.id === old.id);
+  if (v.drop){ const i = list.indexOf(t); if (i >= 0){ list.splice(i, 1); toast(was.name + " removed.", {action:"Undo", onAction:() => { templatesOwn().splice(i, 0, t); save(); }}); } }
+  else if (t) bWrite(t, was, {name:v.name, stages:v.stages});
+  else if (old){ bGone(); return; }
+  else list.push({id:uid("bt"), name:v.name, stages:v.stages});
+  save(); editTemplates();
+}
+async function saveAsTemplate(id){
+  const p = bGet(id); if (!p) return bGone();
+  const names = bList(p, "stages").map(s => s.name).filter(Boolean);
+  const v = await askForm({title:"Keep these stages for next time", intro:"Saves the stage names as a list you can start another build from. No dates or money.", fields:[{key:"name", label:"Name of the list", value:bName(p), required:true}, {key:"stages", label:"Stages, one on each line", type:"textarea", value:names.join("\n"), required:true}]});
+  if (!v) return;
+  templatesOwn().push({id:uid("bt"), name:v.name, stages:v.stages}); save(); toast("Saved. Pick it when you start the next build.");
+}
+
+function openBuild(id){ buildId = id; buildAllLog = ""; go("build"); }
+/* Which car first, the same way a walk-in is found; then the plan. */
+function newBuild(){ openQuick({title:"New build: whose car is it?", walkIn:true, pick:r => r.vehicleId ? buildForm(r.vehicleId) : newBuildCar(r.customerId)}); }
+async function newBuildCar(cid){
+  const add = () => editVehicle(null, cid, vid => buildForm(vid)), cars = vehiclesOf(cid).filter(v => !v.archived);
+  if (!cars.length) return add();
+  if (cars.length === 1) return buildForm(cars[0].id);
+  const c = await askWhich("Which car?", custName(cid), cars.map(v => ({value:v.id, label:vehLabel(v.id) + (v.plate ? " · " + v.plate : "")})).concat({value:"+", label:"+ A different car"}));
+  if (c === "+") add(); else if (c) buildForm(c);
+}
+async function buildForm(vid){
+  const v = db.vehicles[vid]; if (!v) return;
+  if (!db.customers[v.customerId]) return editCustomer(null, cid => { v.customerId = cid; save(); buildForm(vid); });
+  const list = buildTemplates();
+  const r = await askForm({title:"New build", intro:custName(v.customerId) + ", " + vehLabel(vid), width:520, ok:"Start the build", fields:[
+    {key:"name", label:"Name of the build", required:true, placeholder:"Engine rebuild", hint:"The customer sees this name."},
+    {key:"tpl", label:"Start with these stages", type:"select", value:"", options:[{value:"", label:"No stages, I will add them"}].concat(list.map(t => ({value:t.id, label:t.name + " (" + bn(templateStages(t).length, "stage") + ")"}))), hint:"You can rename, move, add and remove stages afterwards."},
+    {key:"budget", label:"Agreed budget, with sales tax", type:"money", hint:"Leave blank if none is agreed. You are warned when quoted work passes it."},
+    {key:"arrived", label:"Car arrived", type:"date", hint:"Blank if it is not here yet. Counts the days in the shop."},
+    {key:"target", label:"Planned finish", type:"date"}], validate:x => bBudgetBad(x) || bDates("arrived", "target", "The planned finish is before the car arrived.")(x)});
+  if (!r) return;
+  if (!db.vehicles[vid]) return bGone();
+  const at = new Date().toISOString(), p = {id:uid("bld"), name:r.name, customerId:db.vehicles[vid].customerId, vehicleId:vid, state:"Active", budget:r.budget == null ? "" : r.budget, start:todayStr(), arrived:r.arrived, target:r.target, finishedAt:"", notes:"", nextSteps:"",
+    stages:templateStages(list.find(t => t.id === r.tpl)).map(name => ({id:uid("stg"), name, start:"", finish:"", state:"Not started", budget:"", notes:""})), log:[], decisions:[], createdAt:at, updatedAt:at};
+  p.stages.forEach((s, i) => { s.id += "_" + i; });      /* made in the same moment: the ids must still differ */
+  db.projects[p.id] = p; save(); openBuild(p.id);
+}
+async function editBuild(id){
+  const p = bGet(id); if (!p) return bGone();
+  const same = vals(db.customers).filter(c => !c.archived || c.id === p.customerId).sort(byLabel);
+  const was = {name:p.name, customerId:p.customerId, budget:bNum(p.budget), state:bState(p), arrived:bDay(p.arrived), target:bDay(p.target), notes:p.notes || ""};
+  const v = await askForm({title:"Edit build", width:520, fields:[{key:"name", label:"Name of the build", value:was.name, required:true, hint:"The customer sees this name."},
+    {key:"customerId", label:"Customer", type:"select", value:was.customerId, options:same.map(c => ({value:c.id, label:customerLabel(c)})), required:true},
+    {key:"budget", label:"Agreed budget, with sales tax", type:"money", value:was.budget}]
+    .concat(was.state === "Finished" ? [] : [{key:"state", label:"Right now it is", type:"pick", options:["Active","On hold"], value:was.state}])
+    .concat([{key:"arrived", label:"Car arrived", type:"date", value:was.arrived}, {key:"target", label:"Planned finish", type:"date", value:was.target},
+    {key:"notes", label:"Notes for the shop (the customer never sees these)", type:"textarea", value:was.notes}]), validate:x => bBudgetBad(x) || bDates("arrived", "target", "The planned finish is before the car arrived.")(x)});
+  if (!v) return;
+  const n = bGet(id); if (!n) return bGone();
+  bWrite(n, was, v); bSave(n); toast("Saved.");
+}
+async function finishBuild(id){
+  const p = bGet(id); if (!p) return bGone();
+  const ts = buildTickets(p), m = buildMoney(ts), left = [];
+  const st = bList(p, "stages").filter(s => bStageState(s) !== "Done").length, open = ts.filter(o => !isDead(o) && !isFinal(o)), ask = bList(p, "decisions").filter(d => d.state !== "Answered").length;
+  if (st) left.push(bn(st, "stage") + " not done"); if (open.length) left.push(open.map(ticketNo).join(", ") + " not invoiced");
+  if (m.owed) left.push(money(m.owed) + " still owed"); if (ask) left.push(bn(ask, "question") + " with no answer");
+  if (!await askConfirm("Finish " + bName(p) + "?", (left.length ? "Still open: " + left.join("; ") + ". " : "") + "It moves to the Finished list and stays on the car's page. Its tickets do not change.", "Finish build")) return;
+  const n = bGet(id); if (!n) return bGone();
+  n.state = "Finished"; n.finishedAt = new Date().toISOString(); bSave(n);
+  toast(bName(n) + " is finished.", {action:"Undo", onAction:() => reopenBuild(id)});
+}
+function reopenBuild(id){ const p = bGet(id); if (!p) return bGone(); p.state = "Active"; p.finishedAt = ""; bSave(p); }
+/* Tickets are only let go of, never touched otherwise. Photos move to the car. */
+async function delBuild(id){
+  const p = bGet(id); if (!p) return bGone();
+  const pics = () => vals(db.attachments).filter(a => a.ctx === "build" && String(a.ctxId).split("|")[0] === id);
+  const n = buildTickets(p).length, k = pics().length, e = bList(p, "log").length + bList(p, "decisions").length;
+  if (!await askConfirm("Delete " + bName(p) + "?", (n ? bn(n, "ticket") + (n === 1 ? " stays" : " stay") + " exactly as " + (n === 1 ? "it is" : "they are") + ". " : "") + (k ? bn(k, "photo") + (k === 1 ? " moves" : " move") + " to the car's page. " : "") + "The stages" + (e ? ", log and decisions" : "") + " go. To keep them for next time, finish the build instead.", "Delete build", true)) return;
+  const now = bGet(id); if (!now) return bGone();
+  const ts = buildTickets(now).map(o => ({id:o.id, stageId:o.stageId})), ph = pics().map(a => ({id:a.id, ctxId:a.ctxId}));
+  ts.forEach(x => { delete db.orders[x.id].projectId; delete db.orders[x.id].stageId; });
+  ph.forEach(x => { const a = db.attachments[x.id]; a.ctx = "vehicle"; a.ctxId = now.vehicleId; });
+  delete db.projects[id]; save(); if (view === "build") go("builds"); else render();
+  toast(bName(now) + " deleted.", {action:"Undo", onAction:() => { db.projects[id] = now;
+    ts.forEach(x => { const o = db.orders[x.id]; if (o && !o.projectId){ o.projectId = id; if (x.stageId) o.stageId = x.stageId; } });
+    ph.forEach(x => { const a = db.attachments[x.id]; if (a){ a.ctx = "build"; a.ctxId = x.ctxId; } }); save(); render(); }});
+}
+
+/* ---------- stages ---------- */
+async function editStage(id, sid){
+  const p = bGet(id), s = sid && bStage(p, sid); if (!p || (sid && !s)) return bGone();
+  const was = s ? {name:s.name, start:bDay(s.start), finish:bDay(s.finish), budget:bNum(s.budget), notes:s.notes || ""} : {};
+  const v = await askForm({title:s ? "Edit stage" : "Add a stage", ok:s ? "Save" : "Add stage", fields:[{key:"name", label:"Stage", value:was.name, required:true, placeholder:"Assembly", hint:"The customer sees stage names."},
+    {key:"start", label:"Planned start", type:"date", value:was.start}, {key:"finish", label:"Planned finish", type:"date", value:was.finish}, {key:"budget", label:"Budget for this stage, with sales tax", type:"money", value:was.budget},
+    {key:"notes", label:"Notes for the shop (the customer never sees these)", type:"textarea", value:was.notes}], validate:x => bBudgetBad(x) || bDates("start", "finish", "The finish is before the start.")(x)});
+  if (!v) return;
+  const n = bGet(id); if (!n) return bGone();
+  if (s){ const x = bStage(n, sid); if (!x) return bGone(); bWrite(x, was, v); }
+  else (n.stages = n.stages || []).push({id:uid("stg"), name:v.name, start:v.start, finish:v.finish, state:"Not started", budget:v.budget == null ? "" : v.budget, notes:v.notes});
+  bSave(n);
+}
+function setStage(id, sid, st){
+  const f = bFind(id, "stages", sid); if (!f || BSTAGE.indexOf(st) < 0) return;
+  const s = f.x; s.state = st;
+  if (st === "In progress" && !s.startedOn) s.startedOn = todayStr();
+  if (st === "Done") s.doneOn = todayStr(); else if (s.doneOn) delete s.doneOn;
+  bSave(f.p);
+  if (st !== "Done") return;
+  const due = buildTickets(f.p).filter(o => o.stageId === sid && !isDead(o) && !isFinal(o));
+  if (due.length) toast((s.name || "Stage") + " is done. " + due.map(ticketNo).join(", ") + (due.length === 1 ? " is" : " are") + " not invoiced yet.", {kind:"warn", action:"Open " + ticketNo(due[0]), onAction:() => editOrder(due[0].id)});
+  else toast((s.name || "Stage") + " is done.");
+}
+function moveStage(id, sid, by){
+  const f = bFind(id, "stages", sid); if (!f) return;
+  const l = f.p.stages, i = l.indexOf(f.x), j = i + by; if (j < 0 || j >= l.length) return;
+  l.splice(j, 0, l.splice(i, 1)[0]); bSave(f.p);
+  const box = document.querySelector('[data-stage="' + CSS.escape(sid) + '"]'), b = box && [...box.querySelectorAll("[data-mv]")];
+  if (b){ const same = b.find(x => x.dataset.mv === String(by) && !x.disabled) || b.find(x => !x.disabled); if (same) same.focus(); }
+}
+function delStage(id, sid){ const p = bGet(id), s = bStage(p, sid); if (!s) return bGone(); const n = buildTickets(p).filter(o => o.stageId === sid).length;
+  bRemove(id, "stages", sid, (s.name || "Stage") + " removed." + (n ? " Its " + (n === 1 ? "ticket is" : "tickets are") + " still on the build." : "")); }
+
+/* ---------- its tickets ---------- */
+function buildNewTicket(id, sid){
+  const p = bGet(id), s = sid ? bStage(p, sid) : null; if (!p || (sid && !s)) return bGone();
+  editOrder(null, {customerId:p.customerId, vehicleId:p.vehicleId}); if (!cur) return;
+  cur.projectId = id; if (s) cur.stageId = sid;
+  cur.complaint = bName(p) + (s && s.name ? ": " + s.name : "");
+  drawWO(); woBlank = woPrint(cur);
+}
+/* Only this customer's tickets for this car: a build's totals go on that customer's paper. */
+async function buildLinkTicket(id, sid){
+  const p = bGet(id); if (!p || (sid && !bStage(p, sid))) return bGone();
+  const ok = o => !isDead(o) && o.customerId === p.customerId && (!o.vehicleId || o.vehicleId === p.vehicleId) && !(o.projectId && bGet(o.projectId));
+  const r = await askPick({title:"Link a ticket", intro:"Tickets for " + custName(p.customerId) + "'s " + vehLabel(p.vehicleId) + " that are not on a build.", placeholder:"Number, job or status", empty:"No tickets for this car are free. Use New ticket instead.",
+    search:q => vals(db.orders).filter(o => ok(o) && (ticketNo(o) + " " + searchHay(o) + " " + canonStatus(o.status) + " " + (o.labor || []).map(l => l.desc).join(" ")).toLowerCase().indexOf(q.toLowerCase()) >= 0).sort((a, b) => String(b.date).localeCompare(String(a.date)))
+      .map(o => ({value:o.id, label:ticketNo(o) + " · " + canonStatus(o.status), sub:[repNice(o.date), o.complaint || (o.labor || []).map(l => l.desc).filter(Boolean).join(", ")].filter(Boolean).join(" · ").slice(0, 110), right:money(orderTotals(o).total)}))});
+  if (!r) return;
+  const o = db.orders[r.value], n = bGet(id); if (!o || !n || !ok(o)) return bGone();
+  o.projectId = id; if (sid && bStage(n, sid)) o.stageId = sid; else delete o.stageId;
+  save(); render(); toast(ticketNo(o) + " is on this build.");
+}
+async function buildMoveTicket(oid){
+  const o = db.orders[oid], p = o && bGet(o.projectId); if (!p) return bGone();
+  const v = await askForm({title:"Move " + ticketNo(o), intro:"The ticket itself does not change.", ok:"Move", fields:[{key:"to", label:"Put it in", type:"select", value:bStage(p, o.stageId) ? o.stageId : "", options:bStagePick(p).concat({value:"-", label:"Take it off this build"})}]});
+  if (!v) return;
+  const x = db.orders[oid]; if (!x || x.projectId !== p.id) return bGone();
+  const was = x.stageId;
+  if (v.to === "-"){ delete x.projectId; delete x.stageId; } else if (v.to) x.stageId = v.to; else delete x.stageId;
+  save(); render();
+  if (v.to === "-") toast(ticketNo(x) + " is off this build.", {action:"Undo", onAction:() => { const y = db.orders[oid]; if (y && !y.projectId && bGet(p.id)){ y.projectId = p.id; if (was) y.stageId = was; save(); render(); } }});
+}
+function buildChip(o){
+  const p = o.projectId && bGet(o.projectId); if (!p) return "";
+  const s = bStage(p, o.stageId);
+  return `<button class="sm bld-chip" title="${esc("Part of the build " + bName(p) + (s ? ", stage " + (s.name || "") : "") + ". Click to open it.")}" onclick="askCloseWO(()=>openBuild('${p.id}'))">Build: ${esc(bName(p))}</button>`;
+}
+
+/* ---------- the log ---------- */
+async function editLog(id, eid){
+  const p = bGet(id), e = eid && bList(p, "log").find(x => x.id === eid); if (!p || (eid && !e)) return bGone();
+  const now = buildNow(p), was = e ? {day:bDay(e.day) || localDay(e.at), author:e.author || "", text:e.text || "", visible:!!e.visible, stageId:bStage(p, e.stageId) ? e.stageId : ""} : {};
+  const v = await askForm({title:e ? "Edit log entry" : "Add to the build log", width:520, ok:e ? "Save" : "Add entry", fields:[{key:"text", label:"What happened", type:"textarea", value:was.text, required:true},
+    {key:"visible", label:"The customer can see this", type:"checkbox", value:e ? was.visible : false, hint:"Off means shop only. Photos are added after you save."},
+    {key:"author", label:"Who is writing", value:e ? was.author : (PHONE && phoneMe()) || db.settings.lastTech || "", list:"techlist"}, {key:"day", label:"Day", type:"date", value:e ? was.day : todayStr(), required:true},
+    {key:"stageId", label:"Stage", type:"select", value:e ? was.stageId : now ? now.id : "", options:bStagePick(p)}]});
+  if (!v) return;
+  const n = bGet(id); if (!n) return bGone();
+  if (!e){ const x = Object.assign({id:uid("log"), at:new Date().toISOString()}, v); (n.log = n.log || []).push(x); bSave(n); toast("Added to the log.", {action:"Add photos", onAction:() => pickPhotos("build", id + "|" + x.id)}); return; }
+  const x = bList(n, "log").find(y => y.id === eid); if (!x) return bGone();
+  bWrite(x, was, v); bSave(n);
+  const hid = attsFor("build", id + "|" + eid).filter(a => !a.custVisible);
+  if (v.visible && !was.visible && hid.length) toast("The customer can see the words. Its " + bn(hid.length, "photo") + (hid.length === 1 ? " is" : " are") + " still shop only.", {action:"Show photos too", onAction:() => { hid.forEach(a => { if (db.attachments[a.id]) a.custVisible = true; }); save(); render(); }});
+}
+function delLog(id, eid){ const n = attsFor("build", id + "|" + eid).length; bRemove(id, "log", eid, "Entry removed." + (n ? " Its " + (n === 1 ? "photo stays" : "photos stay") + " on the build." : "")); }
+/* A new photo starts out seen by whoever the entry is for; each has its own switch. */
+function buildPhotoExtra(ctxId){
+  const [id, eid] = String(ctxId).split("|"), p = bGet(id), e = p && bList(p, "log").find(x => x.id === eid);
+  return {orderId:"", vehicleId:p ? p.vehicleId : "", custVisible:!!(e && e.visible)};
+}
+
+/* ---------- decisions ---------- */
+async function editDecision(id, did){
+  const p = bGet(id), d = did && bList(p, "decisions").find(x => x.id === did); if (!p || (did && !d)) return bGone();
+  const was = d ? {question:d.question || "", due:bDay(d.due), stageId:bStage(p, d.stageId) ? d.stageId : "", note:d.note || ""} : {};
+  const v = await askForm({title:d ? "Edit question" : "Ask the customer to decide", ok:d ? "Save" : "Add question", fields:[{key:"question", label:"Question", type:"textarea", value:was.question, required:true, placeholder:"Refinish the original wheels or buy new?", hint:"This goes on the customer's update as you write it."},
+    {key:"due", label:"Answer needed by", type:"date", value:was.due}, {key:"stageId", label:"Stage", type:"select", value:was.stageId || "", options:bStagePick(p)}, {key:"note", label:"Note for the shop (the customer never sees this)", value:was.note}]});
+  if (!v) return;
+  const n = bGet(id); if (!n) return bGone();
+  if (d){ const x = bList(n, "decisions").find(y => y.id === did); if (!x) return bGone(); bWrite(x, was, v); }
+  else (n.decisions = n.decisions || []).push(Object.assign({id:uid("dec"), askedAt:new Date().toISOString(), state:"Waiting"}, v));
+  bSave(n);
+}
+async function answerDecision(id, did){
+  const f = bFind(id, "decisions", did); if (!f) return;
+  const was = {answer:f.x.answer || "", answeredBy:f.x.answeredBy || "", how:f.x.how || ""};
+  const v = await askForm({title:"What did they decide?", intro:f.x.question, ok:"Record the answer", fields:[{key:"answer", label:"Answer", type:"textarea", value:was.answer, required:true}, {key:"answeredBy", label:"Who said so", value:was.answeredBy || custName(f.p.customerId), required:true},
+    {key:"how", label:"How", type:"pick", options:AUTH_METHODS, value:was.how || "Phone"}, {key:"w", type:"warn", label:"This records a choice, not an approval to spend. Record approval on the ticket."}]});
+  if (!v) return;
+  const n = bFind(id, "decisions", did); if (!n) return;
+  bWrite(n.x, was, v); n.x.state = "Answered"; n.x.answeredAt = new Date().toISOString(); bSave(n.p);
+}
+function reopenDecision(id, did){ const f = bFind(id, "decisions", did); if (!f) return; f.x.state = "Waiting"; bSave(f.p); }
+
+/* ---------- screens ---------- */
+function renderBuilds(){ if (view === "build") renderBuild(); else renderBuildList(); }
+function renderBuildList(){
+  const all = bAll(), n = {active:all.filter(p => bState(p) !== "Finished").length}; n.finished = all.length - n.active;
+  $("#app").innerHTML = `<div class="toolbar"><h2 style="margin:0">Builds</h2><div class="tabs" style="margin:0">${[["active","Active"],["finished","Finished"]].map(([k, l]) => `<button class="${buildTab === k ? "on" : ""}" aria-pressed="${buildTab === k}" onclick="buildTab='${k}';renderBuildList()">${l} (${n[k]})</button>`).join("")}</div>
+    ${all.length ? `<input class="search" id="bq" aria-label="Search builds" placeholder="Build, customer or car" value="${esc(buildQ)}">` : ""}<div class="grow"></div>
+    <button onclick="editTemplates()">Stage lists</button><button class="primary" onclick="newBuild()">+ New build</button></div><div id="bldRows"></div>`;
+  drawBuildList();
+  const q = $("#bq"); if (q) q.oninput = () => { buildQ = q.value; drawBuildList(); };
+}
+function buildHay(p){ return [p.name, custName(p.customerId), vehLabel(p.vehicleId), (db.vehicles[p.vehicleId] || {}).plate, bList(p, "stages").map(s => s.name).join(" ")].filter(Boolean).join(" "); }
+function drawBuildList(){
+  const words = buildQ.toLowerCase().split(/\s+/).filter(Boolean), done = buildTab === "finished";
+  const mine = bAll().filter(p => (bState(p) === "Finished") === done), list = mine.filter(p => { const h = buildHay(p).toLowerCase(); return words.every(w => h.indexOf(w) >= 0); })
+    .sort((a, b) => done ? String(b.finishedAt).localeCompare(String(a.finishedAt)) : (bState(a) === "On hold") - (bState(b) === "On hold") || (bDay(a.target) || "9").localeCompare(bDay(b.target) || "9") || String(a.createdAt).localeCompare(String(b.createdAt)));
+  $("#bldRows").innerHTML = list.map(buildCard).join("") || `<div class="card"><div class="empty">${mine.length ? "No build matches that." : done ? "No finished builds yet. Finish one from its own page and it is kept here." : `No builds yet. Use one for work that runs for weeks: an engine, a swap, a restoration.<br><br><button class="primary" onclick="newBuild()">+ New build</button>`}</div></div>`;
+}
+function buildCard(p){
+  const m = buildMoney(buildTickets(p)), b = buildBudget(p).total, over = buildOver(p, m), now = buildNow(p), why = buildBlocks(p), done = bState(p) === "Finished", n = buildDays(p);
+  return `<button type="button" class="bld-card ${bState(p) === "On hold" ? "hold" : ""}" onclick="openBuild('${p.id}')">
+    <span><b>${esc(bName(p))}</b><small>${esc(custName(p.customerId))} · ${esc(vehLabel(p.vehicleId))}</small>${bProg(p)}<small>${bProgText(p)}${!done && now ? ". " + (bStageState(now) === "Not started" ? "Next" : "Now") + ": " + esc(now.name) : ""}</small></span>
+    <span><small>${done ? "Invoiced" : "Quoted so far"}</small><b>${money(done ? m.invoiced : m.quoted)}</b>${bBar(m, b)}<small>${b != null ? "of " + money(b) + " budget" : "No budget set"}${m.owed ? " · " + money(m.owed) + " owed" : ""}</small>${over ? `<small class="bld-late">${money(over)} over budget</small>` : ""}</span>
+    <span>${done ? `<small>Finished</small><b>${esc(repNice(localDay(p.finishedAt)))}</b>` : why.length ? bWhy(why, 3) : `<small>Nothing is holding it up.</small>`}</span>
+    <span class="bld-days">${n != null && n > 0 ? `<b>${n}</b> <small>${n === 1 ? "day" : "days"} in shop</small>` : `<small>${esc(buildDaysText(p))}</small>`}${!done && bDay(p.target) ? ` <small class="${p.target < todayStr() ? "bld-late" : ""}">Due ${esc(repNice(p.target).replace(/, \d{4}$/, ""))}</small>` : ""}</span></button>`;
+}
+function bTicket(o){
+  const t = orderTotals(o), work = (o.labor || []).map(l => l.desc).filter(Boolean).join(", ") || o.complaint || "";
+  return `<div class="bld-tk"><button type="button" class="bld-open" onclick="editOrder('${o.id}')"><b>${esc(ticketNo(o))}</b><span>${statusCell(o)}</span><span class="muted">${esc(work)}</span><span class="right">${money(t.total)}</span><span class="right">${owesMoney(o, t) ? balanceCell(o, t) + " owed" : isFinal(o) && Math.abs(t.balance) <= 0.004 ? "Paid" : isFinal(o) || t.paid > 0.004 ? balanceCell(o, t) : ""}</span></button><button class="sm" aria-label="Move ${esc(ticketNo(o))}" onclick="buildMoveTicket('${o.id}')">Move…</button></div>`;
+}
+function bStageHtml(p, s, i, n, ts){
+  const st = bStageState(s), mine = ts.filter(o => o.stageId === s.id), m = buildMoney(mine), b = bNum(s.budget), late = buildLate(p, s), dates = [];
+  if (st === "Done") dates.push(bDay(s.doneOn) ? "Done " + repNice(s.doneOn) : "Done");
+  else { if (bDay(s.start)) dates.push((st === "Not started" ? "Starts " : "Planned start ") + repNice(s.start)); if (bDay(s.finish)) dates.push("Finish by " + repNice(s.finish)); }
+  return `<div class="bld-stage ${bCls(st)}" data-stage="${esc(s.id)}"><div class="bld-top"><span class="bld-n">${String(i + 1).padStart(2, "0")}</span><b>${esc(s.name || "Stage")}</b>${late ? `<span class="bld-late">${bn(ageDays(s.finish), "day")} late</span>` : ""}<div class="grow"></div>
+      <select aria-label="State of ${esc(s.name)}" onchange="setStage('${p.id}','${s.id}',this.value)">${BSTAGE.map(x => `<option ${x === st ? "selected" : ""}>${x}</option>`).join("")}</select>
+      ${st === "Done" ? "" : `<button class="sm" onclick="setStage('${p.id}','${s.id}','Done')">Finish</button>`}
+      <button class="sm" data-mv="-1" aria-label="Move ${esc(s.name)} up" title="Move up" ${i ? "" : "disabled"} onclick="moveStage('${p.id}','${s.id}',-1)">↑</button><button class="sm" data-mv="1" aria-label="Move ${esc(s.name)} down" title="Move down" ${i < n - 1 ? "" : "disabled"} onclick="moveStage('${p.id}','${s.id}',1)">↓</button>
+      <button class="sm" onclick="editStage('${p.id}','${s.id}')">Edit</button><button class="sm" aria-label="Remove ${esc(s.name)}" title="Remove this stage" onclick="delStage('${p.id}','${s.id}')">✕</button></div>
+    ${dates.length || mine.length || b != null ? `<div class="bld-sub">${esc(dates.join(" · "))}${dates.length && (mine.length || b != null) ? " · " : ""}${mine.length ? "Quoted " + money(m.quoted) : ""}${b != null ? (mine.length ? " of " : "Budget ") + money(b) + (mine.length ? " budget" : "") : ""}${b != null && m.quoted > b + 0.004 ? ` <span class="bld-late">${money(r2(m.quoted - b))} over</span>` : ""}</div>` : ""}
+    ${s.notes ? `<div class="bld-note">${esc(s.notes)}</div>` : ""}${mine.map(bTicket).join("")}
+    <div class="bld-acts"><button class="sm" onclick="buildNewTicket('${p.id}','${s.id}')">+ New ticket for this stage</button><button class="sm" onclick="buildLinkTicket('${p.id}','${s.id}')">Link a ticket</button></div></div>`;
+}
+function bLogHtml(p, e){
+  const s = bStage(p, e.stageId);
+  return `<div class="bld-row"><div class="bld-top"><b>${esc(repNice(bDay(e.day) || localDay(e.at)))}</b><span class="muted">${esc([e.author, s && s.name].filter(Boolean).join(" · "))}</span><span class="bld-see ${e.visible ? "on" : ""}">${e.visible ? "Customer can see" : "Shop only"}</span><div class="grow"></div>
+    <button class="sm" onclick="editLog('${p.id}','${e.id}')">Edit</button><button class="sm" aria-label="Remove this entry" title="Remove" onclick="delLog('${p.id}','${e.id}')">✕</button></div>
+    <div class="bld-note">${esc(e.text)}</div>${photoStrip("build", p.id + "|" + e.id)}</div>`;
+}
+function bLog(p){ const d = e => bDay(e.day) || localDay(e.at); return bList(p, "log").slice().sort((a, b) => d(b).localeCompare(d(a)) || String(b.at).localeCompare(String(a.at))); }
+function bDecHtml(p, d){
+  const s = bStage(p, d.stageId), late = bDay(d.due) && d.due < todayStr(), no = d.state !== "Answered";
+  return `<div class="bld-row"><div class="bld-note" style="font-weight:700">${esc(d.question)}</div>${no ? "" : `<div class="bld-note">${esc(d.answer)}</div>`}
+    <div class="bld-sub">${esc((no ? ["Asked " + repNice(localDay(d.askedAt)), s && s.name] : [d.answeredBy, d.how, repNice(localDay(d.answeredAt))]).filter(Boolean).join(" · "))}${no && bDay(d.due) ? ` · <span class="${late ? "bld-late" : ""}">needed by ${esc(repNice(d.due))}</span>` : ""}</div>${d.note ? `<div class="bld-sub">Shop note: ${esc(d.note)}</div>` : ""}
+    <div class="bld-acts">${no ? `<button class="sm primary" onclick="answerDecision('${p.id}','${d.id}')">Record the answer</button><button class="sm" onclick="editDecision('${p.id}','${d.id}')">Edit</button>` : `<button class="sm" onclick="reopenDecision('${p.id}','${d.id}')">Ask again</button>`}<button class="sm" aria-label="Remove this question" title="Remove" onclick="bRemove('${p.id}','decisions','${d.id}','Question removed.')">✕</button></div></div>`;
+}
+function renderBuild(){
+  const p = bGet(buildId);
+  if (!p){ $("#app").innerHTML = `<div class="toolbar"><button onclick="go('builds')">← Builds</button></div><div class="card"><div class="empty">This build is no longer in the book. It may have been deleted on another computer. Its tickets are still in Work Orders.</div></div>`; return; }
+  const ts = buildTickets(p), m = buildMoney(ts), B = buildBudget(p), over = buildOver(p, m), stages = bList(p, "stages"), loose = ts.filter(o => !bStage(p, o.stageId)), parts = buildParts(p), why = buildBlocks(p), done = bState(p) === "Finished";
+  const log = bLog(p), ds = bList(p, "decisions"), wait = ds.filter(d => d.state !== "Answered"), other = ts.filter(o => o.customerId !== p.customerId), shown = buildAllLog === p.id ? log : log.slice(0, 15);
+  const ids = log.map(e => p.id + "|" + e.id), lost = vals(db.attachments).filter(a => a.ctx === "build" && String(a.ctxId).split("|")[0] === p.id && ids.indexOf(a.ctxId) < 0);
+  const cell = (label, val, sub, bad) => `<div class="${bad ? "owes" : ""}"><span>${label}</span><b>${val}</b>${sub ? `<span>${sub}</span>` : ""}</div>`;
+  $("#app").innerHTML = `
+  <div class="toolbar"><button onclick="go('builds')">← Builds</button><h2 style="margin:0;overflow-wrap:anywhere;min-width:0">${esc(bName(p))}</h2><span class="pill st-${done ? "PaidClosed" : bState(p) === "On hold" ? "AwaitingApproval" : "Approved"}">${bState(p)}</span><div class="grow"></div>
+    <button onclick="editBuild('${p.id}')">Edit</button>${done ? `<button onclick="reopenBuild('${p.id}')">Reopen</button>` : `<button class="green" onclick="finishBuild('${p.id}')">Finish build</button>`}</div>
+  <div class="toolbar">${db.customers[p.customerId] ? `<button class="sm" onclick="openCustomer('${p.customerId}')">${esc(custName(p.customerId))}</button>` : ""}${db.vehicles[p.vehicleId] ? `<button class="sm" onclick="openVehicle('${p.vehicleId}')">${esc(vehLabel(p.vehicleId))}</button>` : ""}
+    <span class="muted">${esc([buildDaysText(p), done ? "finished " + repNice(localDay(p.finishedAt)) : bDay(p.target) ? "planned finish " + repNice(p.target) : ""].filter(Boolean).join(", "))}</span></div>
+  ${over ? `<div class="authbox warn" role="status" style="margin:0 0 14px"><b>Quoted work is ${money(over)} over the budget.</b> Agree the new figure with the customer, then change the budget under Edit.</div>` : ""}
+  ${other.length ? `<div class="authbox wait" style="margin:0 0 14px">${esc(other.map(ticketNo).join(", "))} ${other.length === 1 ? "is" : "are"} written for a different customer, so ${other.length === 1 ? "it stays" : "they stay"} off the customer's update.</div>` : ""}
+  <div class="fr-stats">${cell("Agreed budget", B.total != null ? money(B.total) : "None", B.own == null && B.stages != null ? "from the stages" : B.stages != null && B.stages !== B.own ? "stages add up to " + money(B.stages) : "")}
+    ${cell("Quoted", money(m.quoted), m.unpriced ? bn(m.unpriced, "part") + " not priced yet" : bn(m.tickets, "ticket"), over)}${cell("Invoiced", money(m.invoiced))}${cell("Paid", money(m.paid), m.ahead > 0.004 ? money(m.ahead) + " paid ahead" : "")}
+    ${cell("Owed now", money(m.owed), m.credit ? money(m.credit) + " credit" : "", m.owed)}${cell("Hours sold", fmtHrs(m.sold), fmtHrs(m.clocked) + " on the clock")}</div>
+  ${why.length ? `<div class="card"><h2>Holding it up</h2>${bWhy(why, 12)}</div>` : ""}
+  ${p.notes ? `<div class="card"><h3>Shop notes</h3><div class="bld-note">${esc(p.notes)}</div></div>` : ""}
+  <div class="card"><div class="toolbar"><h2 style="margin:0">Stages</h2><span class="muted">${bProgText(p)}</span><div class="grow"></div>${stages.length ? `<button class="sm" onclick="saveAsTemplate('${p.id}')">Keep these stages for next time</button>` : ""}<button class="sm primary" onclick="editStage('${p.id}')">+ Add stage</button></div>
+    ${stages.map((s, i) => bStageHtml(p, s, i, stages.length, ts)).join("") || `<div class="empty">No stages yet. Add the first step of the work. Each stage gets its own ticket, so you can invoice as you go.</div>`}
+    ${loose.length ? `<div class="bld-stage"><div class="bld-top"><b>Tickets not in a stage</b></div>${loose.map(bTicket).join("")}</div>` : ""}
+    <div class="bld-acts"><button class="sm" onclick="buildLinkTicket('${p.id}','')">Link a ticket to the whole build</button></div></div>
+  <div class="bld-cols"><div class="card"><div class="toolbar"><h2 style="margin:0">Customer decisions</h2><span class="muted">${wait.length ? wait.length + " waiting" : ""}</span><div class="grow"></div><button class="sm primary" onclick="editDecision('${p.id}')">+ Ask</button></div>
+    ${wait.concat(ds.filter(d => d.state === "Answered").reverse()).map(d => bDecHtml(p, d)).join("") || `<div class="empty">Nothing to decide. When the customer has to choose something, write it here so it is not forgotten.</div>`}</div>
+  <div class="card"><div class="toolbar"><h2 style="margin:0">Parts to arrive</h2><span class="muted">${parts.length || ""}</span></div>
+    ${parts.length ? parts.map(r => `<div class="bld-row"><div class="bld-top"><b>${esc(r.x.desc)}</b><span class="muted">${esc(String(r.x.qty || 1))} · ${esc(ticketNo(r.o))}</span><div class="grow"></div><button class="sm" onclick="editOrder('${r.o.id}')">Open</button></div>
+      <div class="bld-sub ${r.late ? "bld-late" : ""}">${r.ordered ? esc(partState(r.x)) + (r.day ? ", expected " + esc(repNice(r.day)) : ", no date given") : (r.go ? "Not ordered yet" : "Not ordered, the work is not approved yet") + (r.day ? ", wanted " + esc(repNice(r.day)) : "")}</div></div>`).join("") : `<div class="empty">${ts.length ? "Nothing is on its way. Parts on this build's tickets show here until they are received." : "Parts show here once a stage has a ticket."}</div>`}</div></div>
+  <div class="card"><div class="toolbar"><h2 style="margin:0">Customer update</h2><div class="grow"></div><button class="sm" onclick="printBuildUpdate('${p.id}')">Print or save as PDF</button><button class="sm primary" onclick="messageBuild('${p.id}')">Send message</button></div>
+    <div class="bld-top"><div class="bld-note" style="flex:1;min-width:200px"><span class="muted">What happens next:</span> ${esc(buildNext(p) || "Nothing planned yet.")}</div><button class="sm" onclick="editNext('${p.id}')">Change the wording</button></div>
+    <div class="bld-sub">${bDay(localDay(p.lastUpdateAt)) ? "Last update " + esc(repNice(localDay(p.lastUpdateAt))) + (p.lastUpdateHow ? " by " + esc(p.lastUpdateHow) : "") : "No update sent yet"}. ${bn(log.filter(e => e.visible).length, "log entry", "log entries")} the customer can see.</div></div>
+  <div class="card"><div class="toolbar"><h2 style="margin:0">Build log</h2><span class="muted">${log.length || ""}</span><div class="grow"></div><button class="sm primary" onclick="editLog('${p.id}')">+ Add entry</button></div>
+    ${shown.map(e => bLogHtml(p, e)).join("") || `<div class="empty">Nothing written yet. Add an entry as work is done, then its photos. It is the record for next time.</div>`}
+    ${shown.length < log.length ? `<button class="sm" onclick="buildAllLog='${p.id}';render()">Show all ${log.length}</button>` : ""}
+    ${lost.length ? `<div class="bld-row"><div class="muted">Photos whose entry was removed</div><div class="photos">${lost.map(a => thumbHtml(a)).join("")}</div></div>` : ""}</div>
+  <div class="toolbar"><div class="grow"></div><button class="danger" onclick="delBuild('${p.id}')">Delete build…</button></div>`;
+}
+/* The builds this car has had, on its own page. */
+function vehicleBuilds(vid){
+  const l = bAll().filter(p => p.vehicleId === vid).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+  if (!l.length) return "";
+  return `<div class="card"><h2>Builds</h2>${l.map(p => { const m = buildMoney(buildTickets(p)), f = bState(p) === "Finished"; return `<div class="bld-row"><div class="bld-top"><button class="sm" onclick="openBuild('${p.id}')"><b>${esc(bName(p))}</b></button><span class="muted">${esc([bState(p) + (f ? " " + repNice(localDay(p.finishedAt)) : ""), bProgText(p), f ? money(m.invoiced) + " invoiced" : money(m.quoted) + " quoted"].join(" · "))}</span></div></div>`; }).join("")}</div>`;
+}
+function phoneBuilds(){
+  const l = bAll().filter(p => bState(p) !== "Finished"); if (!l.length) return "";
+  return `<details class="phonecard"><summary style="font-weight:800">Builds (${l.length})</summary>${l.map(p => `<button class="phonebig" onclick="openBuild('${p.id}')">${esc(bName(p))}<br><span class="muted" style="font-size:13px;font-weight:400">${esc(vehLabel(p.vehicleId))} · ${bProgText(p)}</span></button>`).join("")}</details>`;
+}
+/* put, has and named are quickSearch's own way of scoring. */
+function buildSearch(put, has, named, words){
+  bAll().forEach(p => { const s = named(p.name || "", 660) || (has(buildHay(p)) ? 340 : 0), f = bState(p) === "Finished";
+    put(s && f ? s - 100 : s, {kind:"Build", label:bName(p), sub:[custName(p.customerId), vehLabel(p.vehicleId), f ? "finished" : bProgText(p)].join(" · "), at:String(p.createdAt || ""), run:() => openBuild(p.id)}); });
+  put(words.every(w => ["new","build","project"].some(x => x.indexOf(w) === 0)) ? 640 : 0, {kind:"Do", label:"New build", run:() => newBuild()});
+}
+function buildAttention(add){
+  const live = bAll().filter(p => bState(p) === "Active"), who = p => bName(p) + " · " + vehLabel(p.vehicleId), late = [], ask = [];
+  live.forEach(p => { bList(p, "stages").forEach(s => { if (buildLate(p, s)) late.push({build:p.id, who:who(p), day:s.finish, why:(s.name || "Stage") + ", " + bn(ageDays(s.finish), "day") + " late"}); });
+    bList(p, "decisions").forEach(d => { if (d.state !== "Answered") ask.push({build:p.id, who:who(p), day:bDay(d.due) || "9", why:(bDay(d.due) && d.due < todayStr() ? "Answer was needed " + repNice(d.due) + ": " : "") + d.question}); }); });
+  const by = (a, b) => a.day.localeCompare(b.day);
+  add("warn", "Build stage late", "", late.sort(by)); add("", "Customer to decide", "", ask.sort(by));
+}
+
+/* ---------- what the customer is told ----------
+   Names of stages, log entries marked for the customer, their marked photos,
+   open questions, and the money on their own invoices. Never a budget, a cost,
+   an hour on the clock, a note or a ticket written for somebody else. */
+function buildNext(p){
+  if (p.nextSteps) return p.nextSteps;
+  if (bState(p) === "Finished") return "";
+  const l = bList(p, "stages"), now = l.filter(s => bStageState(s) === "In progress").map(s => s.name).filter(Boolean), next = l.find(s => bStageState(s) === "Not started" && s.name);
+  return [now.length ? "We are working on: " + now.join(", ") + "." : "", next ? "Next: " + next.name + "." : ""].filter(Boolean).join(" ");
+}
+async function editNext(id){
+  const p = bGet(id); if (!p) return bGone(); const was = {nextSteps:p.nextSteps || ""};
+  const v = await askForm({title:"What happens next", fields:[{key:"nextSteps", label:"In your words, for the customer", type:"textarea", value:was.nextSteps, hint:"Leave it blank to list the stage in progress and the one after it."}]});
+  if (!v) return; const n = bGet(id); if (!n) return bGone(); bWrite(n, was, v); bSave(n);
+}
+function buildOwn(p){ return buildTickets(p).filter(o => o.customerId === p.customerId); }
+function buildNews(p, since){ return bLog(p).filter(e => e.visible === true && (!since || String(e.at) > since)); }
+function docBuildUpdate(p, since){
+  const own = buildOwn(p), m = buildMoney(own), stages = bList(p, "stages"), news = buildNews(p, since), ask = bList(p, "decisions").filter(d => d.state !== "Answered"), bills = own.filter(isFinal), next = buildNext(p), line = (a, v, cls) => `<tr${cls ? ` class="${cls}"` : ""}><td>${a}</td><td class="a">${money(v)}</td></tr>`;
+  const word = s => { const st = bStageState(s); return st === "On hold" ? "Waiting" : st; };
+  return `<div class="inv">${docHead({customerId:p.customerId, vehicleId:p.vehicleId, date:todayStr()}, "Build Update", "", {dates:bState(p) === "Finished" ? [["Finished", docDate(localDay(p.finishedAt))]] : [["Planned finish", docDate(bDay(p.target))]]})}
+    <h4>${esc(bName(p))}</h4>${stages.length ? `<div class="note">${bProgText(p)}.</div><table class="bld-dl"><thead><tr><th>Stage</th><th>Status</th><th>Date</th></tr></thead><tbody>${stages.map(s => `<tr><td>${esc(s.name || "Stage")}</td><td>${word(s)}</td><td>${bStageState(s) === "Done" ? esc(docDate(bDay(s.doneOn))) : bDay(s.finish) ? (s.finish < todayStr() ? "was planned " : "planned ") + esc(docDate(s.finish)) : ""}</td></tr>`).join("")}</tbody></table>` : ""}
+    ${news.length ? `<h4>${since ? "Since the last update" : "Work so far"}</h4>${news.map(e => `<div class="bld-ent"><h5>${esc(docDate(bDay(e.day) || localDay(e.at)))}</h5><div class="note">${esc(e.text)}</div>${photoRow(custPhotos("build", p.id + "|" + e.id))}</div>`).join("")}` : ""}
+    ${ask.length ? `<h4>We need your answer</h4>${ask.map(d => `<div class="note"><b>${esc(d.question)}</b>${!bDay(d.due) ? "" : d.due < todayStr() ? " Please let us know as soon as you can." : " Please let us know by " + esc(docDate(d.due)) + "."}</div>`).join("")}` : ""}
+    ${next ? `<h4>What happens next</h4><div class="note">${esc(next)}</div>` : ""}
+    ${bills.length || m.paid ? `<div class="${bills.length < 12 ? "keep" : ""}"><h4>Your account</h4>${bills.length ? `<table class="bld-dl"><thead><tr><th>Invoice</th><th>For</th><th class="a">Total</th><th class="a">Paid</th><th class="a">Owed</th></tr></thead><tbody>${bills.map(o => { const t = orderTotals(o), s = bStage(p, o.stageId), set = closedNoPayment(o) && t.balance > 0.004;
+      return `<tr><td>${esc(ticketNo(o))}</td><td>${esc((s && s.name) || o.complaint || "Work on this build")}</td><td class="a">${money(t.total)}</td><td class="a">${set ? "Settled" : money(t.paid)}</td><td class="a">${set ? money(0) : t.balance < -0.004 ? money(-t.balance) + " credit" : money(t.balance)}</td></tr>`; }).join("")}</tbody></table>` : ""}
+      <div class="sums"><table><tbody>${line("Invoiced", m.invoiced)}${m.settled ? line("Settled", m.settled) : ""}${line("Paid on invoices", m.paidInv)}${m.credit ? line("Credit to you", m.credit) : ""}${m.ahead ? line("Paid ahead, not invoiced yet", m.ahead) : ""}</tbody></table><div>${totalBlock("Owed now", m.owed)}</div></div></div>` : ""}
+    <div class="fine" style="margin-top:10px">${m.invoiced ? "Invoiced amounts include sales tax where it applies. " : ""}Dates are plans and can change.</div></div>`;
+}
+async function printBuildUpdate(id){
+  let p = bGet(id), since = ""; if (!p) return bGone();
+  if (p.lastUpdateAt && buildNews(p, p.lastUpdateAt).length < buildNews(p).length){
+    const c = await askWhich("Which log entries?", "The last update was " + repNice(localDay(p.lastUpdateAt)) + ".", [{value:"new", label:"Only what is new since then (" + buildNews(p, p.lastUpdateAt).length + ")", primary:true}, {value:"all", label:"Everything the customer can see (" + buildNews(p).length + ")"}], "Cancel");
+    if (!c) return; p = bGet(id); if (!p) return bGone(); since = c === "new" ? p.lastUpdateAt : "";
+  }
+  await printPaper(docBuildUpdate(p, since), docTitle("Build Update", bName(p), p));
+  toast("Did it go to the customer?", {action:"Yes, note it", ms:60000, onAction:() => bSent(id, "paper or PDF")});
+}
+function bSent(id, how){ const p = bGet(id); if (!p) return; p.lastUpdateAt = new Date().toISOString(); p.lastUpdateHow = how; bSave(p); }
+function buildMessage(p){
+  const c = shapeCustomer(Object.assign({}, db.customers[p.customerId])), s = db.settings, m = buildMoney(buildOwn(p)), l = bList(p, "stages"), done = l.filter(x => bStageState(x) === "Done"), news = buildNews(p, p.lastUpdateAt).slice(0, 3).reverse(), ask = bList(p, "decisions").filter(d => d.state !== "Answered"), next = buildNext(p), end = t => /[.!?]$/.test(t) ? t : t + ".";
+  return ["Hi " + (c.first || customerName(c) || "there") + ", this is " + (s.shopName || "the shop") + " with an update on your " + (db.vehicles[p.vehicleId] ? vehLabel(p.vehicleId) : "car") + " (" + bName(p) + ").",
+    bState(p) === "Finished" ? "The build is finished." : l.length ? bProgText(p) + (done.length ? ": " + done.map(x => x.name).join(", ") : "") + "." : "",
+    news.length ? "Latest: " + news.map(e => end(String(e.text || "").trim())).join(" ") : "", next,
+    ask.length ? "We need your answer: " + ask.map(d => end(String(d.question || "").trim())).join(" ") : "",
+    m.invoiced || m.paid ? (m.invoiced ? "Invoiced so far " + money(m.invoiced) + ", " : "") + (m.invoiced ? "paid " : "Paid ") + money(m.paid) + ", owed now " + money(m.owed) + "." + (m.credit ? " You have " + money(m.credit) + " in credit." : "") : "",
+    "Any questions, reply here" + (s.phone ? " or call " + s.phone : "") + "."].filter(Boolean).join("\n\n");
+}
+async function messageBuild(id){
+  const p = bGet(id), c = p && db.customers[p.customerId]; if (!p) return bGone();
+  if (!c){ toast("This build has no customer. Pick one under Edit.", {kind:"bad"}); return; }
+  const phone = c.phone || c.phone2 || "", ways = [];
+  if (phone) ways.push({value:"Text", label:"Text " + phone}); if (c.email) ways.push({value:"Email", label:"Email " + c.email}); ways.push({value:"Copy", label:"Copy it"});
+  const r = await askForm({title:"Message " + customerLabel(c), width:560, intro:(c.contactBy === "Call" ? "They prefer a call. " : "") + "Read it over first. It opens in your own messages or mail, and you press send there. To attach the update, save it as a PDF first.",
+    fields:[{key:"text", label:"Message", type:"textarea", value:buildMessage(p), required:true}, {key:"via", label:"How", type:"pick", options:ways, value:ways.some(w => w.value === c.contactBy) ? c.contactBy : ways[0].value}], ok:"Open message"});
+  if (!r) return;
+  let ok;
+  if (r.via === "Copy"){ ok = await copyText(r.text); toast(ok ? "Message copied." : "Could not copy it.", ok ? null : {kind:"bad"}); }
+  else {
+    const url = t => r.via === "Text" ? smsUrl(phone, t) : mailUrl(c.email, "Update on your " + vehLabel(p.vehicleId), t); let u = url(r.text);
+    /* Windows cuts a very long link short, so a long message goes by clipboard */
+    if (u.length > 1900){ if (!await copyText(r.text)){ toast("This message is too long to hand over. Shorten it.", {kind:"bad", ms:7000}); return; } u = url(""); toast("The message is long, so it was copied. Paste it in.", {kind:"warn", ms:8000}); }
+    ok = await openContactUrl(u, r.text);
+  }
+  if (ok) toast("Did you send it?", {action:"Yes, note it", ms:60000, onAction:() => bSent(id, r.via === "Copy" ? "message" : r.via.toLowerCase())});
+}
 /* ===== end 2.12 builds ===== */
 
 /* ===== 2.12 carsheet: car specs, setups, tire quotes ===== */
