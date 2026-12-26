@@ -863,6 +863,23 @@
   /* ===== 2.12 carsheet: car specs, setups, tire quotes ===== */
   /* ===== end 2.12 carsheet ===== */
   /* ===== 2.12 followups: who to call, service plans ===== */
+  #fuq{max-width:300px;flex:1 1 200px}.fu-list{padding-top:4px;padding-bottom:6px}
+  .fu-row{display:grid;grid-template-columns:minmax(180px,250px) minmax(0,1fr) auto;gap:6px 18px;padding:11px 0;border-bottom:1px solid var(--line);align-items:start}.fu-row:last-of-type{border-bottom:0}
+  .fu-who{font-size:12.5px;overflow-wrap:anywhere}.fu-link{background:none;border:0;padding:0;text-align:left;font-weight:700;font-size:14.5px;overflow-wrap:anywhere}.fu-link.sub{font-weight:400;font-size:13px}.fu-link:hover{text-decoration:underline}
+  .fu-reason{display:grid;grid-template-columns:165px minmax(0,1fr);gap:10px;padding:1px 0 4px 10px;border-left:4px solid var(--line);font-size:13px;margin-bottom:4px}.fu-reason>b{font-size:12.5px}.fu-reason>div>*{display:block}
+  .fu-reason.k-promise,.fu-reason.k-owed{border-left-color:var(--accent)}.fu-reason.k-confirm,.fu-reason.k-estimate{border-left-color:var(--warn)}.fu-reason.on{border-left-color:var(--ink)}
+  .fu-acts{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;max-width:290px}.fu-acts button{padding:6px 11px;font-size:13px}
+  .fu-quiet{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;padding:5px 0;font-size:13px}.fu-quiet .fu-link{font-size:13px}details.card>summary{cursor:pointer}.fu-note{white-space:pre-wrap;font-size:12.5px;margin-top:2px}
+  #af_text{min-height:140px}
+  .fu-days{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:4px 16px;align-items:end}.fu-tpl{min-height:58px}
+  .fu-strip{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));border:1px solid var(--line);margin-bottom:12px}.fu-strip>div{padding:6px 7px;min-height:46px;border-right:1px solid var(--line);border-top:3px solid var(--line)}.fu-strip>div:last-child{border-right:0}.fu-strip>.on{border-top-color:var(--accent)}
+  .fu-strip span{display:block;font-size:11px;color:var(--muted)}.fu-strip b{font-size:12px;font-variant-numeric:tabular-nums}
+  .fu-mhead{display:flex;gap:12px;align-items:center;padding:8px 0 5px;border-bottom:2px solid var(--ink)}.fu-mhead button{white-space:nowrap}.fu-mhead span{font-variant-numeric:tabular-nums;color:var(--muted)}.fu-month{margin-bottom:12px}
+  .fu-item{display:grid;grid-template-columns:minmax(0,1fr) 165px 130px auto;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:13.5px}.fu-item .muted{font-size:12px}.fu-item select{padding:5px 8px}.fu-price{text-align:right;padding:5px 9px;font-variant-numeric:tabular-nums}.fu-what{overflow-wrap:anywhere}
+  @media (max-width:900px){.fu-row{grid-template-columns:minmax(0,1fr)}.fu-acts{justify-content:flex-start;max-width:none}.fu-reason{grid-template-columns:minmax(0,1fr);gap:0}.fu-strip{grid-template-columns:repeat(4,minmax(0,1fr))}.fu-strip>div{border-bottom:1px solid var(--line)}
+    .fu-item{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}.fu-what{grid-column:1/-1}#fuq{max-width:none}}
+  .fu-dstrip{display:grid;grid-template-columns:repeat(12,1fr);border:1px solid var(--wf-ink);margin:.04in 0 .1in}.fu-dstrip>div{border-right:1px solid #ccc;border-top:4px solid #ddd;padding:3px 4px;min-height:.34in}.fu-dstrip>div:last-child{border-right:0}.fu-dstrip>.on{border-top-color:var(--wf-red)}
+  .fu-dstrip span{display:block;font-family:var(--mono);font-size:6.6pt;color:#55555a;text-transform:uppercase}.fu-dstrip b{font-size:7.4pt}.fu-doc .fu-dm td{border-bottom:1.5px solid var(--wf-ink);padding-top:7px;break-after:avoid}.fu-doc .fu-db{font-size:7.8pt;color:#55555a}.fu-doc tr{break-inside:avoid}.fu-doc .a{text-align:right}.fu-doc .total{margin-left:auto}
   /* ===== end 2.12 followups ===== */
   /* ===== 2.12 scorecard: scorecard, targets, ticket profit ===== */
   /* ===== end 2.12 scorecard ===== */
@@ -1352,7 +1369,20 @@ const DEFAULT={settings:{shopName:"Werksform",lastBackupAt:"",legalLine:"",tagli
      starting numbers, not rules - every tier is editable in Settings. */
   markupMatrix:[{upTo:10,pct:100},{upTo:25,pct:80},{upTo:50,pct:65},{upTo:100,pct:55},{upTo:250,pct:45},{upTo:500,pct:35},{upTo:null,pct:28}],
   inventoryUnits:["each","quart","gallon","liter","ounce","foot","set","pair"],
-  bays:["Bay 1","Bay 2","Bay 3","Alignment Rack","Diagnostic","Outside","Detail","Waiting Area"],qcRequired:true,timerWarnHours:10,dueSoonMiles:1000,dueSoonDays:30,maintItems:DEFAULT_MAINT_ITEMS,dayStart:8,dayEnd:18,slotMinutes:30,thresholds:{treadMonitor:5,treadUrgent:3,padMonitor:4,padUrgent:2,moistureMonitor:2,moistureUrgent:3},terms:"Thank you for your business. Payment due on receipt.",waEstimateNotice:true,requireOverrideReason:true,managerPin:"",providers:{vehicle:"nhtsa",labor:"seed",motor:{enabled:false,baseUrl:"",keyRef:""},mitchell:{enabled:false},alldata:{enabled:false,openUrl:""}}},customers:{},vehicles:{},orders:{},appointments:{},recommendations:{},parts:{},vendors:{},purchaseOrders:{},movements:[],catalog:{labor:{},parts:{},overrides:{},disabled:{}},vinCache:{},audit:[],inspections:{},attachments:{},timeSessions:[],qcRecords:{},roadTests:{},diagnostics:{},comebacks:{},maintenance:{records:[],overrides:{}},oemMaint:{schedules:{},history:[],profiles:{},manual:{}},providerHub:{}};
+  bays:["Bay 1","Bay 2","Bay 3","Alignment Rack","Diagnostic","Outside","Detail","Waiting Area"],qcRequired:true,timerWarnHours:10,dueSoonMiles:1000,dueSoonDays:30,maintItems:DEFAULT_MAINT_ITEMS,dayStart:8,dayEnd:18,slotMinutes:30,thresholds:{treadMonitor:5,treadUrgent:3,padMonitor:4,padUrgent:2,moistureMonitor:2,moistureUrgent:3},terms:"Thank you for your business. Payment due on receipt.",waEstimateNotice:true,
+  /* Follow-ups: when somebody comes up, and the shop's own wording. */
+  followUp:{days:{estimateDays:3,owedDays:30,confirmDays:1,pickupDays:3,pickupUntil:14,declinedDays:60,urgentDays:14,goneMonths:9,againDays:2},texts:{
+    hello:"Hi {first}, this is {shop}.",
+    estimate:"Checking in on the estimate for your {car}: {work}. Any questions, or would you like to set a day for it?",
+    declined:"Last time your {car} was here we noted: {work}. If you want it taken care of, we can set a day.",
+    maintenance:"Going by our records, your {car} is due or coming due for: {work}. Want us to set a day?",
+    confirm:"Your {car} is booked for {date} at {time}. Does that still work for you?",
+    pickup:"How is your {car} doing since you picked it up? If anything does not feel right, tell us and we will take a look.",
+    gone:"It has been a while since we saw your {car}. Is there anything it needs?",
+    owed:"There is a balance of {amount} open on {work}. Let us know if you have any questions about it.",
+    promise:"Your {car} is taking longer than the time we gave you, and we are sorry about that. We will let you know the new time.",
+    bye:"Reply here or call {phone}."}},
+  requireOverrideReason:true,managerPin:"",providers:{vehicle:"nhtsa",labor:"seed",motor:{enabled:false,baseUrl:"",keyRef:""},mitchell:{enabled:false},alldata:{enabled:false,openUrl:""}}},customers:{},vehicles:{},orders:{},appointments:{},recommendations:{},parts:{},vendors:{},purchaseOrders:{},movements:[],catalog:{labor:{},parts:{},overrides:{},disabled:{}},vinCache:{},audit:[],inspections:{},attachments:{},timeSessions:[],qcRecords:{},roadTests:{},diagnostics:{},comebacks:{},maintenance:{records:[],overrides:{}},oemMaint:{schedules:{},history:[],profiles:{},manual:{}},providerHub:{}};
 let db = JSON.parse(JSON.stringify(DEFAULT));  /* replaced by loadDb() in boot() */
 /* ---------- where the book actually lives ----------------------------------
 
@@ -11013,7 +11043,7 @@ function splitOldName(c){
   }
   return c;
 }
-const MERGE_LABEL = {phone:"Phone", phone2:"Other phone", email:"Email", address:"Address", company:"Business name", notes:"Notes", contactBy:"Prefers", person:"Name", first:"First name", last:"Last name", city:"City", state:"State", zip:"ZIP"};
+const MERGE_LABEL = {phone:"Phone", phone2:"Other phone", email:"Email", address:"Address", company:"Business name", notes:"Notes", contactBy:"Prefers", doNotContact:"Do not contact", person:"Name", first:"First name", last:"Last name", city:"City", state:"State", zip:"ZIP"};
 function mergePlan(keepId, dropId){
   const copy = id => splitOldName(shapeCustomer(JSON.parse(JSON.stringify(db.customers[id]))));
   const keep = copy(keepId), drop = copy(dropId), fill = {}, lost = [];
@@ -11973,6 +12003,7 @@ async function messageCustomer(id){
   const a = shapeAppointment(db.appointments[id] || (apptDraft && apptDraft.id === id ? apptDraft : null)); if (!a) return;
   const c = db.customers[a.customerId];
   if (!c){ toast("Pick a customer first.", {kind:"bad"}); return; }
+  if (c.doNotContact && !await askConfirm("Message them anyway?", customerLabel(c) + " asked not to be contacted.", "Write the message")) return;
   const phone = c.phone || c.phone2 || "", ways = [];
   if (phone) ways.push({value:"Text", label:"Text " + phone});
   if (c.email) ways.push({value:"Email", label:"Email " + c.email});
@@ -12010,7 +12041,7 @@ function renderCustomerProfile(){
   const dupes = findDuplicateCustomers(c), prefers = c.contactBy && c.contactBy !== "No preference" ? c.contactBy : "";
   $("#app").innerHTML = `
   <div class="toolbar"><button onclick="go('customers')">← Customers</button>
-    <h2 style="margin:0">${esc(customerLabel(c))}</h2>${isBusiness(c)?`<span class="badge b-vehicle">BUSINESS</span>`:""}${c.archived?`<span class="fr-tag">archived</span>`:""}
+    <h2 style="margin:0">${esc(customerLabel(c))}</h2>${isBusiness(c)?`<span class="badge b-vehicle">BUSINESS</span>`:""}${c.archived?`<span class="fr-tag">archived</span>`:""}${fuCustomerTag(c)}
     <div class="grow"></div>
     ${c.archived?`<button class="sm" onclick="setArchived('customers','${c.id}',false)">Restore</button>`:""}
     <button class="sm" onclick="editCustomer('${c.id}')">Edit</button>
@@ -12045,6 +12076,7 @@ function renderCustomerProfile(){
     ${appts.slice(0,10).map(a=>`<div class="muted" style="font-size:12px;margin-top:6px">${esc(prettyDate(a.date))}</div>${apptCard(a)}`).join("")}</div>`:""}
   ${orders.length?`<div class="card"><h2 style="margin-top:0">Service history</h2>${tableOrders(custAllOrders===c.id?orders:orders.slice(0,15))}
     ${orders.length>15&&custAllOrders!==c.id?`<p style="margin:10px 0 0"><button class="sm" onclick="custAllOrders='${c.id}';renderCustomerProfile()">Show all ${orders.length}</button></p>`:""}</div>`:""}
+  ${fuHistoryPanel(c.id)}
   ${declined.length?`<div class="card authbox wait"><b>DECLINED OR DEFERRED</b>
     <table><thead><tr><th>Work</th><th>Vehicle</th><th>Recommended</th><th class="right">Estimated</th></tr></thead><tbody>
     ${declined.map(r=>`<tr><td>${esc(r.desc)}</td><td>${esc(vehLabel(r.vehicleId))}</td>
@@ -13514,6 +13546,7 @@ function renderDash(){
     ${tile("Unpaid balance",money(r2(owed)),"openOrdersList('unpaid')")}
     ${tile("Sales this month",money(r2(sales)),"openReports('overview','month')",`${inv} invoice${inv===1?"":"s"}, before tax`)}
   </div>`:""}
+  ${os.length?fuDashLine():""}
   <div class="dash-pair">${os.length?dashAttentionHtml():""}
   ${today.length?`<div class="card"><div class="toolbar"><h2 style="margin:0">Today</h2>
       <span class="caphint ${cap.total>capacityPerDay()?"over":""}"><b>${cap.total}</b> scheduled hours</span>
@@ -14007,6 +14040,7 @@ function renderVehicleDetail(id){const v=db.vehicles[id];if(!v){go("vehicles");r
   </div>
   ${vehicleBuilds(id)}
   ${vehicleDeclinedPanel(id)}
+  ${fuPlanPanel(id)}
   ${vehicleTechPanels(id)}
   <div class="card"><h2 style="margin-top:0">Service History</h2>
   ${hist.length?`<table><thead><tr><th>#</th><th>Date</th><th>Mileage</th><th>Work performed</th><th>Status</th><th class="right">Total</th></tr></thead><tbody>
@@ -14210,6 +14244,7 @@ function renderSettings(){const s=db.settings; const kept=settingsKept();
   ${techCard()}
   ${floorSettingsCard()}
   ${thresholdCard()}
+  ${fuSettingsCard()}
   ${feeCard()}
   ${shopSyncCard()}
   ${providerCard()}
@@ -14228,7 +14263,7 @@ function renderSettings(){const s=db.settings; const kept=settingsKept();
    Everything typed on this page is saved together from one bar, and nothing
    typed is lost because another card (a fee, a technician, another computer's
    change) made the page draw itself again. */
-const SETTINGS_FIELDS = "[id^=s_],[id^=th_],[id^=fs_],[id^=mi_]";
+const SETTINGS_FIELDS = "[id^=fu_],[id^=s_],[id^=th_],[id^=fs_],[id^=mi_]";
 let settingsDrop = "";          /* fields just saved or discarded, by the start of their id */
 function settingsDirty(){ const b = $("#setBody"); return view === "settings" && b ? [...b.querySelectorAll(SETTINGS_FIELDS)].filter(fieldChanged) : []; }
 /* a maintenance row is known by its service, since its place in the list moves */
@@ -14279,6 +14314,7 @@ function discardSettings(){ settingsDrop = "all"; renderSettings(); toast("Chang
 async function saveAllSettings(){
   const dirty = settingsDirty().map(el => el.id), any = p => dirty.some(id => id.indexOf(p) === 0);
   if (any("s_") && !await saveSettings(true)) return false;
+  if (any("fu_")) fuSaveSettings();
   if (any("th_")) saveThresholds(true);
   if (any("fs_") || any("mi_")) saveFloorSettings(true);
   toast("Settings saved.");
@@ -14763,6 +14799,7 @@ function editCustomer(id,then){
     <div><label>City</label><input id="c_city" value="${esc(c.city)}"></div>
     <div><label>State</label><input id="c_state" value="${esc(c.state)}"></div>
     <div><label>ZIP</label><input id="c_zip" value="${esc(c.zip)}"></div></div>
+  <label class="afcheck" style="margin:12px 0 0"><input type="checkbox" id="c_dnc" ${c.doNotContact?"checked":""}> Do not contact (leaves them off Follow-ups)</label>
   <label>Notes</label><textarea id="c_notes">${esc(c.notes)}</textarea>
   <div id="c_dupes"></div>
   <div class="toolbar" style="margin-top:14px"><button class="green" id="c_save">Save Customer</button>${id?`<div class="grow"></div>${c.archived?`<button onclick="closeRec();setArchived('customers','${id}',false)">Restore</button>`:`<button onclick="archiveCustomer('${id}')">Archive</button>`}<button class="danger" onclick="delCustomer('${id}')">Delete</button>`:""}</div>`;
@@ -14770,6 +14807,7 @@ function editCustomer(id,then){
   const read=()=>{
     ["first","last","company","phone","phone2","email","address","city","state","zip","notes","contactBy"]
       .forEach(k=>{const el=$("#c_"+k); if(el) c[k]=el.value;});
+    if($("#c_dnc")){ if($("#c_dnc").checked) c.doNotContact=true; else delete c.doNotContact; }
     return c;
   };
   /* Somebody ringing back is not a new customer. The warning appears as the
@@ -17591,7 +17629,540 @@ async function messageBuild(id){
 /* ===== end 2.12 carsheet ===== */
 
 /* ===== 2.12 followups: who to call, service plans ===== */
-function renderFollowUps(){ $("#app").innerHTML=""; }
+/* Who to call today and why, and a 12-month service plan for one car.
+   Nothing here is sent by itself and nothing is guessed: a reason exists only
+   because of a date, an interval or a decision that is already in the book.
+
+   db.followUps holds two kinds of record.
+     a contact: {id, createdAt, customerId, vehicleId, outcome, via, by, note, apptId, covers:[{id, kind, text, until}]}
+       cover.id names the exact thing talked about (this estimate, this oil
+       interval since that service), so a new one is never hidden by an old answer.
+       until is the day it comes back, or "never".
+     a plan: {id:"fuplan_"+vehicleId, kind:"plan", vehicleId, items:{key:{id, month, price, removed, desc}}}
+       only what a person changed; everything else is worked out from the book. */
+const FU_KINDS = [
+  ["promise", "Promised time missed"], ["confirm", "Confirm appointment"], ["owed", "Money owed"], ["estimate", "Estimate unanswered"],
+  ["pickup", "Check on the car"], ["declined", "Declined work"], ["maintenance", "Maintenance due"], ["gone", "Not seen lately"]];
+const FU_NAME = Object.fromEntries(FU_KINDS), FU_RANK = Object.fromEntries(FU_KINDS.map((k, i) => [k[0], i]));
+const FU_OUTCOMES = {reached:"Reached", left:"Left a message", booked:"Booked", no:"Not interested", again:"Try again later", plan:"Service plan"};
+const FU_DAYS = [["estimateDays", "Estimate with no answer after (days)"], ["owedDays", "Money owed for more than (days)"], ["confirmDays", "Confirm appointments this many days ahead"],
+  ["pickupDays", "Check on a car after pickup (days)"], ["pickupUntil", "Stop checking on it after (days)"], ["declinedDays", "Offer declined work again after (days)"],
+  ["urgentDays", "Offer declined urgent work again after (days)"], ["goneMonths", "Customer not seen for (months)"], ["againDays", "Left a message: try again after (days)"]];
+const FU_TEXTS = [["hello", "How every message starts"], ["estimate", "Estimate unanswered"], ["declined", "Declined work"], ["maintenance", "Maintenance due"], ["confirm", "Confirm appointment"],
+  ["pickup", "Check on the car"], ["gone", "Not seen lately"], ["owed", "Money owed"], ["promise", "Promised time missed"], ["bye", "How every message ends"]];
+/* a blank or missing setting is the usual one, so an older book needs nothing */
+/* a brand-new book starts without this collection */
+function fuDb(){ return db.followUps || (db.followUps = {}); }
+function fuDay(k){ const v = ((db.settings.followUp || {}).days || {})[k], n = Number(v); return v == null || v === "" || !isFinite(n) || n < 0 ? DEFAULT.settings.followUp.days[k] : n; }
+function fuText(k){ return ((db.settings.followUp || {}).texts || {})[k] || DEFAULT.settings.followUp.texts[k]; }
+
+/* ---------- when a reason comes back after it was dealt with ---------- */
+function fuWait(outcome, kind){   /* days, or null for never */
+  if (kind === "promise") return 1;
+  if (outcome === "left") return kind === "confirm" ? 1 : fuDay("againDays");
+  if (kind === "confirm" || kind === "pickup") return null;
+  if (kind === "owed") return 7;
+  if (outcome === "no") return kind === "estimate" ? null : 365;
+  return {estimate:7, declined:Math.max(1, fuDay("declinedDays")), maintenance:30, gone:90}[kind];
+}
+/* "" when it does not hide anything. A booking counts only while the booking exists. */
+function fuBack(f, cover){
+  if (f.outcome !== "booked") return cover.until || "";
+  const a = db.appointments[f.apptId];
+  if (!a || a.status === "No Show" || a.status === "Cancelled") return "";
+  const w = fuWait("reached", cover.kind);
+  return w == null ? "never" : shiftDate(a.date, w);
+}
+function fuContacts(){ return vals(fuDb()).filter(f => f && f.kind !== "plan" && f.outcome); }
+function fuHiddenKeys(today){
+  const last = {}, out = new Set();
+  fuContacts().filter(f => f.outcome !== "plan").sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt)))
+    .forEach(f => (f.covers || []).forEach(c => { if (c) last[c.id] = fuBack(f, c); }));
+  Object.keys(last).forEach(k => { if (last[k] === "never" || last[k] > today) out.add(k); });
+  return out;
+}
+
+/* ---------- maintenance, from the functions the vehicle page uses ----------
+   Those look through every ticket in the book for one car. For a whole list
+   that is far too slow, so while they run they are shown only that car's own
+   tickets and records. Nothing is written in between. */
+function fuIndex(){
+  const x = {orders:{}, records:{}, history:{}};
+  const put = (m, r) => { if (r && r.vehicleId) (m[r.vehicleId] = m[r.vehicleId] || []).push(r); };
+  vals(db.orders).forEach(o => put(x.orders, o));
+  (db.maintenance.records || []).forEach(r => put(x.records, r));
+  (oemData().history || []).forEach(r => put(x.history, r));
+  return x;
+}
+function fuMaintenance(vehicleId, idx){
+  const shop = maintItems().some(i => { const iv = maintInterval(vehicleId, i); return iv.miles != null || iv.months != null; }), oem = oemScheduleFor(vehicleId);
+  if (!shop && !oem) return [];
+  const own = idx.orders[vehicleId] || [], recs = idx.records[vehicleId] || [], hist = idx.history[vehicleId] || [];
+  if (!oem && !own.length && !recs.length) return [];
+  const all = db.orders, m = db.maintenance, om = db.oemMaint, out = [], names = new Set();
+  const since = l => l ? [l.date, l.mileage].filter(Boolean).join("/") : "start";
+  try {
+    db.orders = Object.fromEntries(own.map(o => [o.id, o]));
+    db.maintenance = Object.assign({}, m, {records:recs});
+    db.oemMaint = Object.assign({}, om, {history:hist});
+    if (oem) oemTimeline(vehicleId).rows.forEach(r => {
+      if (["OVERDUE", "DUE NOW", "DUE SOON"].indexOf(r.status) < 0 && (r.byScheduleHistoryUnknown || r.status === "COMPLETED" || r.status === "NO VERIFIED SCHEDULE" || (!r.dueDate && r.dueMileage == null))) return;
+      names.add(String(r.op.name).toLowerCase());
+      out.push({key:cleanId("oem|" + vehicleId + "|" + r.op.key + "|" + since(r.last)), name:r.op.name, now:r.status === "OVERDUE" || r.status === "DUE NOW", soon:r.status === "DUE SOON", dueDate:r.dueDate, dueMileage:r.dueMileage, last:r.last, oem:true});
+    });
+    if (shop) vehicleMaintenance(vehicleId).forEach(s => {
+      if (["DUE NOW", "DUE SOON", "NOT DUE"].indexOf(s.state) < 0 || names.has(String(s.item.name).toLowerCase())) return;
+      out.push({key:cleanId("mnt|" + vehicleId + "|" + s.item.id + "|" + since(s.last)), name:s.item.name, now:s.state === "DUE NOW", soon:s.state === "DUE SOON", dueDate:s.dueDate, dueMileage:s.dueMileage, last:s.last, oem:false});
+    });
+  } finally { db.orders = all; db.maintenance = m; db.oemMaint = om; }
+  return out;
+}
+function fuDueText(m){ return [m.dueDate ? repNice(m.dueDate) : "", m.dueMileage != null ? Number(m.dueMileage).toLocaleString("en-US") + " miles" : ""].filter(Boolean).join(" or "); }
+
+/* A finding is stored as "Front pads — Brakes"; the group is not for reading out. */
+function fuWork(desc){ return String(desc || "").split(" — ")[0].trim(); }
+function fuList(names, max){ const l = [...new Set(names.filter(Boolean))], n = max || 4, cut = l.length > n ? l.slice(0, n - 1).concat((l.length - n + 1) + " more") : l;
+  return cut.length < 2 ? cut.join("") : cut.slice(0, -1).join(", ") + " and " + cut[cut.length - 1]; }
+function fuAgo(n){ return n <= 0 ? "today" : n === 1 ? "yesterday" : n + " days ago"; }
+/* A recommendation put on a later ticket was copied there; the newer copy speaks for it. */
+function fuReplaced(){ const s = new Set(); vals(db.recommendations).forEach(r => { if (r.carriedFrom) s.add(r.carriedFrom); }); return s; }
+
+/* ---------- the list ---------- */
+function fuModel(){
+  const today = todayStr(), hidden = fuHiddenKeys(today), rows = new Map(), quiet = new Map(), idx = fuIndex(), os = vals(db.orders);
+  const add = (kind, cid, vid, item) => {
+    const c = db.customers[cid];
+    if (!c || hidden.has(item.key)) return;
+    const v = db.vehicles[vid];
+    if (kind !== "owed" && (c.archived || (v && v.archived))) return;
+    if (!v) vid = "";
+    const id = cid + "~" + vid, into = c.doNotContact ? quiet : rows;
+    let row = into.get(id); if (!row) into.set(id, row = {id, cid, vid, reasons:{}});
+    (row.reasons[kind] = row.reasons[kind] || []).push(Object.assign({kind}, item));
+  };
+  /* a car that is booked in, or here now, does not need asking to come in (an old
+     invoice nobody marked as picked up is not a car that is still here) */
+  const coming = new Set(), here = new Set(), someone = new Set();
+  const until = shiftDate(today, fuDay("confirmDays"));
+  vals(db.appointments).forEach(a => {
+    if ((a.status !== "Scheduled" && a.status !== "Confirmed") || !(a.date >= today)) return;
+    if (a.vehicleId) coming.add(a.vehicleId); else if (a.customerId) coming.add(a.customerId);
+    someone.add(a.customerId);
+    if (a.status === "Scheduled" && a.date > today && a.date <= until)
+      add("confirm", a.customerId, a.vehicleId, {key:"apt|" + a.id + "|" + a.date + " " + (a.time || ""), sort:apptMinutes(a), apptId:a.id, date:a.date, time:a.time,
+        line:"Booked for " + prettyDate(a.date) + (a.time ? " at " + prettyTime(a.time) : "") + (a.reminder && a.reminder.lastAt ? ", reminder opened " + friendlyWhen(a.reminder.lastAt) : ""), say:"appointment on " + repNice(a.date)});
+  });
+  os.forEach(o => { if (carInShop(o) && !(isFinal(o) && ageDays(invoiceDay(o)) > 30)){ here.add(o.vehicleId); someone.add(o.customerId); } });
+  const booked = (cid, vid) => coming.has(vid) || coming.has(cid);
+  const seen = {}, picked = {}, nEst = fuDay("estimateDays"), nOwed = fuDay("owedDays"), pickFrom = fuDay("pickupDays"), pickTo = Math.max(pickFrom, fuDay("pickupUntil"));
+  os.forEach(o => {
+    if (isDead(o)) return;
+    const cid = o.customerId, vid = o.vehicleId, st = canonStatus(o.status), final = isFinal(o);
+    if (st === "Estimate" || st === "Awaiting Approval"){
+      const day = estSince(o), age = ageDays(day);
+      if (day && age >= nEst && estOutcome(o) === "Open" && !booked(cid, vid) && ((o.labor || []).length || (o.parts || []).length || (o.extras || []).length)){
+        const work = (o.labor || []).map(l => l.desc).filter(Boolean), t = orderTotals(o);
+        add("estimate", cid, vid, {key:"est|" + o.id + "|" + day, sort:age, orderId:o.id, amount:t.total, line:ticketNo(o) + ", " + money(t.total) + ", waiting " + age + " day" + (age === 1 ? "" : "s"),
+          say:fuList(work.length ? work : (o.parts || []).map(p => p.desc)) || "the work we quoted", from:ticketNo(o),
+          book:(o.labor || []).filter(l => l.desc).map(l => ({desc:l.desc, serviceId:l.serviceId || "", hours:Number(lineHours(l)) || null, amount:lineAmount(l, o)}))});
+      }
+      if (!o.promisedAt) return;
+    } else {
+      const day = [localDay(o.deliveredAt), o.date || ""].sort().pop();
+      if (day && (!seen[cid] || day > seen[cid].day)) seen[cid] = {day, vid};
+    }
+    if (o.promisedAt && promiseLate(o)) add("promise", cid, vid, {key:"prm|" + o.id + "|" + o.promisedAt, sort:-Date.parse(o.promisedAt), orderId:o.id, line:ticketNo(o) + ", promised " + friendlyWhen(o.promisedAt), say:ticketNo(o)});
+    if (!final) return;
+    const inv = invoiceDay(o);
+    if (inv && ageDays(inv) > nOwed && !closedNoPayment(o)){
+      const t = orderTotals(o);
+      if (owesMoney(o, t)) add("owed", cid, vid, {key:"owe|" + o.id, sort:-ageDays(inv), orderId:o.id, amount:t.balance, line:money(t.balance) + " on " + ticketNo(o) + ", " + ageDays(inv) + " days", say:"invoice " + ticketNo(o)});
+    }
+    const gone = o.deliveredAt ? localDay(o.deliveredAt) : st === "Paid / Closed" ? localDay(((o.history || []).filter(h => canonStatus(h.to) === "Paid / Closed").slice(-1)[0] || {}).at) || inv : "";
+    if (gone && gone <= today && vid && (!picked[vid] || gone > picked[vid].day)) picked[vid] = {day:gone, o};
+  });
+  Object.keys(picked).forEach(vid => { const p = picked[vid], age = ageDays(p.day);
+    if (age >= pickFrom && age <= pickTo && !here.has(vid)) add("pickup", p.o.customerId, vid, {key:"pik|" + p.o.id, sort:age, orderId:p.o.id, line:"Went home " + fuAgo(age) + ", " + ticketNo(p.o), say:ticketNo(p.o)}); });
+  const old = fuReplaced(), nDec = fuDay("declinedDays"), nUrg = fuDay("urgentDays");
+  vals(db.recommendations).forEach(r => {
+    if ((r.status !== "Declined" && r.status !== "Deferred") || old.has(r.id)) return;
+    const v = db.vehicles[r.vehicleId]; if (!v || booked(v.customerId, v.id) || here.has(v.id)) return;
+    const o = db.orders[r.orderId]; if (o && o.customerId && o.customerId !== v.customerId) return;   /* the owner before was told, not this one */
+    const day = localDay(r.decidedAt || r.at), age = ageDays(day), urgent = r.severity === "Urgent";
+    if (!day || age < (urgent ? nUrg : nDec)) return;
+    add("declined", v.customerId, v.id, {key:"rec|" + r.id, sort:(urgent ? -1e6 : 0) - age, recId:r.id, line:fuWork(r.desc) + (r.amount != null ? ", " + money(r.amount) : "") + ", " + (r.status === "Deferred" ? "put off " : "declined ") + repNice(day) + (urgent ? ", urgent" : ""),
+      say:fuWork(r.desc), book:[fuRecBook(r)]});
+  });
+  vals(db.vehicles).forEach(v => {
+    if (!db.customers[v.customerId] || vehicleArchived(v) || booked(v.customerId, v.id) || here.has(v.id)) return;
+    fuMaintenance(v.id, idx).forEach(m => { if (m.now || m.soon) add("maintenance", v.customerId, v.id, {key:m.key, sort:m.now ? 0 : 1, line:m.name + (m.now ? ", due now" : ", due soon") + " (" + fuDueText(m) + ")", say:m.name, book:[{desc:m.name}]}); });
+  });
+  const before = repShift(today, -Math.max(1, Math.round(fuDay("goneMonths"))));
+  Object.keys(seen).forEach(cid => {
+    const s = seen[cid]; if (s.day > before || someone.has(cid)) return;
+    const v = db.vehicles[s.vid], own = v && v.customerId === cid && !v.archived;
+    add("gone", cid, own ? s.vid : "", {key:"gon|" + cid + "|" + s.day, sort:ageDays(s.day), line:"Last here " + repNice(s.day), say:"last visit " + repNice(s.day)});
+  });
+  const finish = map => [...map.values()].map(r => {
+    r.list = FU_KINDS.map(k => k[0]).filter(k => r.reasons[k]).map(k => ({kind:k, items:r.reasons[k].sort((a, b) => a.sort - b.sort)}));
+    r.rank = FU_RANK[r.list[0].kind]; r.sort = r.list[0].items[0].sort;
+    return r;
+  }).sort((a, b) => a.rank - b.rank || a.sort - b.sort || (a.id < b.id ? -1 : 1));
+  return {rows:finish(rows), quiet:finish(quiet)};
+}
+function fuRecBook(r){ return {desc:r.desc, serviceId:r.serviceId || "", amount:r.amount, recId:r.id, custNote:r.custNote || ""}; }
+
+/* ---------- the page ---------- */
+let fuChip = "", fuShow = 40, fuQ = "", fuNow = {rows:[], quiet:[]};
+function renderFollowUps(){
+  const a = document.activeElement, was = a && a.id === "fuq" ? [a.selectionStart, a.selectionEnd] : null;
+  fuNow = fuModel();
+  $("#app").innerHTML = `<div class="toolbar"><div><h2 style="margin:0">Follow-ups</h2><div class="muted">Who to call today, and why</div></div><div class="grow"></div>
+    <input class="search" id="fuq" aria-label="Find a customer on this list" placeholder="Name, phone or car" value="${esc(fuQ)}"></div><div id="fuBox"></div>`;
+  fuDraw();
+  const f = $("#fuq"); f.oninput = () => { fuQ = f.value; fuShow = 40; fuDraw(); };
+  if (was){ f.focus({preventScroll:true}); f.setSelectionRange(was[0], was[1]); }
+}
+function fuHay(r){ const c = db.customers[r.cid] || {}; return (customerLabel(c) + " " + (c.name || "") + " " + vehLabel(r.vid) + " " + ((db.vehicles[r.vid] || {}).plate || "") + " " + (c.phone || "") + " " + digits(c.phone) + " " + digits(c.phone2)).toLowerCase(); }
+function fuDraw(){
+  const box = $("#fuBox"); if (!box) return;
+  const words = fuQ.toLowerCase().split(/\s+/).filter(Boolean), all = words.length ? fuNow.rows.filter(r => { const h = fuHay(r); return words.every(w => h.indexOf(w) >= 0); }) : fuNow.rows;
+  const n = {}; all.forEach(r => r.list.forEach(x => { n[x.kind] = (n[x.kind] || 0) + 1; }));
+  const list = fuChip ? all.filter(r => r.reasons[fuChip]) : all;
+  if (fuChip) list.sort((a, b) => a.reasons[fuChip][0].sort - b.reasons[fuChip][0].sort || (a.id < b.id ? -1 : 1));
+  const chip = (k, label, c) => `<button type="button" class="ordchip ${fuChip === k ? "on" : ""}" aria-pressed="${fuChip === k}" onclick="fuChip='${k}';fuShow=40;fuDraw()">${esc(label)} <b>${c}</b></button>`;
+  const lastBy = {}; fuContacts().forEach(f => { if (f.outcome !== "plan" && (!lastBy[f.customerId] || f.createdAt > lastBy[f.customerId].createdAt)) lastBy[f.customerId] = f; });
+  box.innerHTML = `<div class="ordchips">${chip("", "Everyone", all.length)}${FU_KINDS.filter(k => n[k[0]] || fuChip === k[0]).map(k => chip(k[0], k[1], n[k[0]] || 0)).join("")}</div>
+  ${list.length ? `<div class="card fu-list">${list.slice(0, fuShow).map(r => fuRowHtml(r, lastBy[r.cid])).join("")}
+    ${list.length > fuShow ? `<div class="ordmorebar"><span class="muted">Showing ${fuShow} of ${list.length}</span><button class="ordmore" onclick="fuShow+=100;fuDraw()">Show more</button></div>` : ""}</div>`
+  : `<div class="card"><div class="empty">${fuQ || fuChip ? `Nobody on the list matches that. <button class="sm" onclick="fuQ='';fuChip='';renderFollowUps()">Show everyone</button>`
+    : !vals(db.customers).length ? `No customers yet. Add one, write their first ticket, and this page will tell you when to call. <button class="sm" onclick="editCustomer(null)">Add customer</button>`
+    : `<b>Nobody to call right now.</b><br>Unanswered estimates, declined work, due maintenance and unpaid invoices show up here on their day. You choose the days in Settings. <button class="sm" onclick="go('settings')">Open settings</button>`}</div></div>`}
+  ${fuTodayHtml()}
+  ${fuNow.quiet.length ? `<details class="card"><summary><b>Do not contact</b> <span class="muted">${fuNow.quiet.length} left off the list because the customer asked not to be contacted</span></summary>
+    ${fuNow.quiet.slice(0, 100).map(r => `<div class="fu-quiet"><button class="fu-link" onclick="openCustomer('${r.cid}')">${esc(custName(r.cid))}</button> <span class="muted">${esc([r.vid ? vehLabel(r.vid) : "", r.list.map(x => FU_NAME[x.kind]).join(", ")].filter(Boolean).join(" · "))}</span></div>`).join("")}</details>` : ""}`;
+}
+/* The way they asked to be reached comes first; the others stay possible. */
+function fuWays(c){
+  const phone = c.phone || c.phone2 || "", w = [];
+  if (phone) w.push("Call", "Text");
+  if (c.email) w.push("Email");
+  return w.sort((a, b) => (b === c.contactBy) - (a === c.contactBy));
+}
+function fuRowHtml(r, last){
+  const c = db.customers[r.cid] || {}, ways = fuWays(c), pref = c.contactBy && c.contactBy !== "No preference" ? c.contactBy : "";
+  const at = `'${r.cid}','${r.vid}'`;
+  return `<div class="fu-row" data-fu="${esc(r.id)}"><div class="fu-who"><button class="fu-link" onclick="openCustomer('${r.cid}')">${esc(customerLabel(c))}</button>
+      ${r.vid ? `<div><button class="fu-link sub" onclick="openVehicle('${r.vid}')">${esc(vehLabel(r.vid))}</button></div>` : ""}
+      <div class="muted">${esc(c.phone || c.phone2 || c.email || "")}${pref ? ` · prefers ${pref === "Call" ? "a call" : pref === "Text" ? "a text" : "email"}` : ""}</div>
+      ${last ? `<div class="muted">${esc(fuSaid(last))} ${esc(repNice(localDay(last.createdAt)))}</div>` : ""}</div>
+    <div class="fu-why">${r.list.map(x => `<div class="fu-reason k-${x.kind}${fuChip === x.kind ? " on" : ""}"><b>${esc(FU_NAME[x.kind])}</b><div>${x.items.slice(0, 4).map(i => i.orderId ? `<button class="fu-link sub" onclick="editOrder('${i.orderId}')">${esc(i.line)}</button>`
+        : i.apptId ? `<button class="fu-link sub" onclick="openAppointment('${i.apptId}')">${esc(i.line)}</button>` : `<span>${esc(i.line)}</span>`).join("")}${x.items.length > 4 ? `<span class="muted">and ${x.items.length - 4} more</span>` : ""}</div></div>`).join("")}</div>
+    <div class="fu-acts">${ways.length ? ways.map((w, i) => `<button class="${i ? "" : "primary"}" onclick="fuContact(${at},'${w}')">${w}</button>`).join("") : `<button onclick="editCustomer('${r.cid}')">Add a phone or email</button>`}
+      <button onclick="fuOutcome(${at})">Outcome…</button></div></div>`;
+}
+function fuSaid(f){ return f.outcome === "left" && (f.via === "Text" || f.via === "Email") ? "Message sent" : FU_OUTCOMES[f.outcome] || String(f.outcome || ""); }
+function fuNextText(f){
+  if (f.outcome === "plan") return "";
+  if (f.outcome === "booked"){ const a = db.appointments[f.apptId]; return !a ? "The appointment was not saved" : a.status === "Cancelled" || a.status === "No Show" ? "Appointment: " + a.status.toLowerCase() : "Appointment " + repNice(a.date); }
+  const d = [...new Set((f.covers || []).map(c => c.until).filter(x => x && x !== "never"))].sort();
+  return d.length ? "Back on the list " + repNice(d[0]) : "Will not come up again";
+}
+function fuTodayHtml(){
+  const t = todayStr(), l = fuContacts().filter(f => f.outcome !== "plan" && localDay(f.createdAt) === t).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+  if (!l.length) return "";
+  return `<div class="card fu-done"><h3>Done today <span class="muted">${l.length}</span></h3>${l.slice(0, 50).map(f => `<div class="fu-quiet"><button class="fu-link" onclick="openCustomer('${f.customerId}')">${esc(custName(f.customerId))}</button>
+    <span>${esc(fuSaid(f))}</span> <span class="muted">${esc(fuNextText(f))}</span><span class="grow"></span><button class="sm" onclick="fuUndo('${f.id}')">Undo</button></div>`).join("")}</div>`;
+}
+
+/* ---------- the message ---------- */
+function fuFill(text, d){
+  let t = String(text || "");
+  if (!d.phone) t = t.replace(/\s*(,|\bor)?\s*\bcall (us )?(at |on )?\{phone\}/gi, "");
+  if (!d.time) t = t.replace(/\s*\bat \{time\}/gi, "");
+  t = t.replace(/\{(\w+)\}/g, (m, k) => d[k] == null ? m : d[k]).replace(/[ \t]+/g, " ").replace(/ ([.,?!])/g, "$1").trim();
+  return t === "." ? "" : t;
+}
+function fuData(cid, vid){
+  const c = db.customers[cid] || {}, s = db.settings;
+  return {first:c.first || customerName(c) || "there", name:customerLabel(c), shop:s.shopName || "the shop", phone:s.phone || "", car:db.vehicles[vid] ? vehLabel(vid) : "car"};
+}
+function fuMessage(cid, vid, reasons){
+  const base = fuData(cid, vid);
+  /* the car is named once; after that it is "it" */
+  const mid = reasons.map((x, n) => { const i = x.items, one = i[0], t = fuText(x.kind);
+    return fuFill(n ? t.replace(/your \{car\}/g, "it").replace(/Your \{car\}/g, "It") : t, Object.assign({}, base, {work:fuList(i.map(y => y.say)), amount:money(r2(i.reduce((s, y) => s + (Number(y.amount) || 0), 0))), date:one.date ? prettyDate(one.date) : "", time:one.time ? prettyTime(one.time) : ""})); });
+  return [fuFill(fuText("hello"), base)].concat(mid, fuFill(fuText("bye"), base)).filter(Boolean).join(" ");
+}
+/* Opened in the person's own messages or mail; they press send. Resolves to how it was opened, or "". */
+async function fuOpenMessage(cid, o){
+  const c = db.customers[cid], phone = c.phone || c.phone2 || "", ways = [];
+  if (phone) ways.push({value:"Text", label:"Text " + phone});
+  if (c.email) ways.push({value:"Email", label:"Email " + c.email});
+  ways.push({value:"Copy", label:"Copy it"});
+  const want = [o.via, c.contactBy, ways[0].value].find(w => ways.some(x => x.value === w));
+  const r = await askForm({title:"Message " + customerLabel(c), width:560, intro:(c.contactBy === "Call" ? "They prefer a call. " : "") + "Read it over first. It opens in your own messages or mail, and you press send there.",
+    fields:[{key:"text", label:"Message", type:"textarea", value:o.text, required:true}, {key:"via", label:"How", type:"pick", options:ways, value:want}], ok:"Open message"});
+  if (!r) return "";
+  if (r.via === "Copy"){ const ok = await copyText(r.text); toast(ok ? "Message copied." : "Could not copy it.", ok ? null : {kind:"bad"}); return ok ? "Copy" : ""; }
+  const link = t => r.via === "Text" ? smsUrl(phone, t) : mailUrl(c.email, o.subject, t);
+  let url = link(r.text);
+  if (url.length > 1900){   /* Windows cuts a very long link short */
+    if (!await copyText(r.text)){ toast("This message is too long to hand over. Shorten it.", {kind:"bad"}); return ""; }
+    url = link(""); toast("The message is long, so it was copied. Paste it in.", {kind:"warn", ms:7000});
+  }
+  return await openContactUrl(url, r.text) ? r.via : "";
+}
+function fuMayContact(cid){
+  const c = db.customers[cid];
+  if (!c){ toast("This customer is no longer in the book.", {kind:"warn"}); render(); return false; }
+  if (c.doNotContact){ toast(customerLabel(c) + " asked not to be contacted.", {kind:"warn"}); render(); return false; }
+  return true;
+}
+function fuRowFor(cid, vid){ return fuNow.rows.find(r => r.cid === cid && r.vid === vid); }
+/* With more than one reason, which of them is this about? */
+async function fuWhich(row, title, ok){
+  if (row.list.length < 2) return row.list;
+  const r = await askForm({title, intro:"Leave ticked what you want to bring up.", ok:ok || "Continue", fields:row.list.map(x => ({key:x.kind, type:"checkbox", value:true, label:FU_NAME[x.kind] + ": " + fuList(x.items.map(i => i.say), 3)})),
+    validate:v => Object.keys(v).some(k => v[k]) ? "" : "Tick at least one."});
+  return r ? row.list.filter(x => r[x.kind]) : null;
+}
+async function fuContact(cid, vid, via){ return once("fu" + cid + vid, async () => {
+  const row = fuRowFor(cid, vid); if (!row || !fuMayContact(cid)) return;
+  const c = db.customers[cid], reasons = await fuWhich(row, (via === "Email" ? "Email " : via + " ") + customerLabel(c));
+  if (!reasons || !fuMayContact(cid)) return;
+  const text = fuMessage(cid, vid, reasons);
+  if (via === "Call"){
+    const p = db.customers[cid].phone || db.customers[cid].phone2 || "";
+    if (!await openContactUrl("tel:" + dialNumber(p), p)) return;
+    return fuAskOutcome(row, reasons, "Call", text);
+  }
+  const how = await fuOpenMessage(cid, {via, text, subject:reasons[0].kind === "confirm" ? "Your appointment on " + prettyDate(reasons[0].items[0].date) : reasons[0].kind === "owed" ? "Your balance with " + (db.settings.shopName || "us") : "Your " + fuData(cid, vid).car});
+  if (how) await fuAskOutcome(row, reasons, how === "Copy" ? via : how, "");
+}); }
+async function fuOutcome(cid, vid){ return once("fu" + cid + vid, async () => {
+  const row = fuRowFor(cid, vid); if (!row || !db.customers[cid]) return;
+  const reasons = await fuWhich(row, "What did you talk about?");
+  if (reasons) await fuAskOutcome(row, reasons, "", "");
+}); }
+async function fuAskOutcome(row, reasons, via, script){
+  const c = db.customers[row.cid]; if (!c) return fuMayContact(row.cid);
+  const has = k => reasons.some(x => x.kind === k), sells = reasons.some(x => ["confirm", "promise", "owed"].indexOf(x.kind) < 0), wrote = via === "Text" || via === "Email";
+  const opts = [["reached", "Reached"], ["left", wrote ? "Message sent" : "Left a message"]].concat(sells ? [["booked", "Booked"], ["no", "Not interested"]] : [], [["again", "Try again on a date"]]);
+  const r = await askForm({title:"How did it go?", width:560, intro:customerLabel(c) + (row.vid ? ", " + vehLabel(row.vid) : "") + ". " + reasons.map(x => FU_NAME[x.kind]).join(", ") + "." + (script ? " You could say: " + script : ""), ok:"Save outcome", fields:[
+    {key:"outcome", label:"Outcome", type:"pick", options:opts.map(o => ({value:o[0], label:o[1]})), value:wrote ? "left" : ""},
+    {key:"date", label:"Bring it up again on", type:"date", hint:"Leave it empty for the usual wait."}]
+    .concat(has("confirm") ? [{key:"conf", label:"If you reached them, mark the appointment as confirmed", type:"checkbox", value:true}] : [],
+    [{key:"note", label:"Note", type:"textarea", placeholder:"optional, for the shop"}, {key:"by", label:"Who made contact?", value:db.settings.lastTech || "", list:"techlist"}]),
+    validate:v => !v.outcome ? "Pick how it went." : v.outcome === "again" && !v.date ? "Pick the day to try again." : v.date && v.date <= todayStr() ? "Pick a day after today." : ""});
+  if (!r) return;
+  if (!db.customers[row.cid]) return fuMayContact(row.cid);
+  if (r.outcome === "booked") return fuBook(row.cid, row.vid, reasons, {via, note:r.note, by:r.by});
+  const f = fuRecord(row.cid, row.vid, reasons, {outcome:r.outcome, date:r.date, via, note:r.note, by:r.by});
+  if (r.conf && r.outcome === "reached") reasons.filter(x => x.kind === "confirm").forEach(x => x.items.forEach(i => { const a = db.appointments[i.apptId]; if (a && a.status === "Scheduled"){ setApptStatus(shapeAppointment(a), "Confirmed", "confirmed with the customer"); f.confirmed = true; } }));
+  save(); render();
+  const b = document.querySelector("#fuBox .fu-row .fu-acts button"); if (b) b.focus({preventScroll:true});
+  toast("Saved. " + fuNextText(f) + ".", {action:"Undo", onAction:() => fuUndo(f.id, true)});
+}
+function fuRecord(cid, vid, reasons, o){
+  const now = new Date().toISOString(), today = todayStr();
+  const f = {id:uid("fu"), createdAt:now, updatedAt:now, customerId:cid, vehicleId:vid || "", outcome:o.outcome, via:o.via || "", by:o.by || "", note:o.note || "",
+    covers:[].concat(...reasons.map(x => x.items.map(i => { const w = fuWait(o.outcome, x.kind);
+      return {id:i.key, kind:x.kind, text:FU_NAME[x.kind] + ": " + i.say, until:o.date || (o.outcome === "booked" ? "" : w == null ? "never" : shiftDate(today, w))}; })))};
+  if (o.apptId) f.apptId = o.apptId;
+  fuDb()[f.id] = f;
+  return f;
+}
+function fuUndo(id, quiet){
+  const f = fuDb()[id]; if (!f) return;
+  const back = JSON.stringify(f);
+  delete fuDb()[id];
+  if (f.confirmed) (f.covers || []).filter(c => c.kind === "confirm").forEach(c => { const a = db.appointments[c.id.split("|")[1]]; if (a && a.status === "Confirmed") setApptStatus(shapeAppointment(a), "Scheduled", "undone"); });
+  save(); render();
+  if (!quiet) toast("Taken back. It is on the list again.", {action:"Undo", onAction:() => { fuDb()[id] = JSON.parse(back); save(); render(); }});
+}
+/* The ordinary appointment form, with the work already on it. Nothing is
+   booked until it is saved there, and fuBack() knows the difference. */
+function fuBook(cid, vid, reasons, o){
+  if (askKeepAppt(() => fuBook(cid, vid, reasons, o))) return;
+  o = o || {};
+  newAppointmentFor(cid, vid, o.date || todayStr());
+  const a = apptDraft; if (!a) return;
+  const items = [].concat(...reasons.map(x => x.items));
+  items.forEach(i => (i.book || []).forEach(b => addRequested(a, JSON.parse(JSON.stringify(Object.assign({planKey:i.key}, b))))));
+  a.concern = o.concern || fuList([].concat(...reasons.map(x => x.items.map(i => ["estimate", "declined", "maintenance", "plan"].indexOf(x.kind) >= 0 ? i.say : ""))), 12);
+  const est = items.filter(i => i.from).map(i => i.from);
+  if (est.length) a.notes = "From estimate " + est.join(", ") + ". Its prices and parts are on that ticket.";
+  if (requestedHours(a)) a.hours = requestedHours(a);
+  if (o.history !== false){ fuRecord(cid, vid, reasons, {outcome:"booked", via:o.via, note:o.note, by:o.by, apptId:a.id}); save(); }
+  renderAppointment();
+  toast("Pick the day and time, then save the appointment.");
+}
+
+/* ---------- on the customer page ---------- */
+let fuAllHistory = "";
+function fuCustomerTag(c){ return c.doNotContact ? `<span class="badge b-verify">DO NOT CONTACT</span>` : ""; }
+function fuHistoryPanel(cid){
+  const l = fuContacts().filter(f => f.customerId === cid).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+  if (!l.length) return "";
+  const all = fuAllHistory === cid;
+  return `<div class="card fu-hist"><h2 style="margin-top:0">Contact history</h2><table class="ordtable"><thead><tr><th>Date</th><th>Outcome</th><th>About</th><th>Next</th></tr></thead><tbody>
+    ${(all ? l : l.slice(0, 10)).map(f => `<tr><td class="nw">${esc(repNice(localDay(f.createdAt)))}</td><td><b>${esc(fuSaid(f))}</b><div class="muted">${esc([f.via, f.by].filter(Boolean).join(" · "))}</div></td>
+      <td>${esc([f.vehicleId && db.vehicles[f.vehicleId] ? vehLabel(f.vehicleId) : "", (f.covers || []).map(c => c.text).join("; ")].filter(Boolean).join(". "))}${f.note ? `<div class="fu-note">${esc(f.note)}</div>` : ""}</td><td>${esc(fuNextText(f))}</td></tr>`).join("")}</tbody></table>
+    ${l.length > 10 && !all ? `<p style="margin:10px 0 0"><button class="sm" onclick="fuAllHistory='${cid}';renderCustomerProfile()">Show all ${l.length}</button></p>` : ""}</div>`;
+}
+
+/* ---------- one line on the dashboard ---------- */
+function fuDashLine(){
+  const rows = fuModel().rows; if (!rows.length) return "";
+  const n = {}; rows.forEach(r => r.list.forEach(x => { n[x.kind] = (n[x.kind] || 0) + 1; }));
+  return `<div class="card dash-clear fu-dash"><b>Follow-ups today: ${rows.length}</b><span class="muted">${FU_KINDS.filter(k => n[k[0]]).slice(0, 3).map(k => esc(k[1]) + " " + n[k[0]]).join(" · ")}</span><div class="grow"></div><button class="sm" onclick="fuChip='';go('followups')">See who to call</button></div>`;
+}
+
+/* ---------- settings ---------- */
+function fuSettingsCard(){
+  return `<div class="card"><h2>Follow-ups</h2>
+  <p class="muted" style="margin-top:0">When somebody shows up on the Follow-ups page, and what the message says. Nothing is ever sent by itself.</p>
+  <div class="fu-days">${FU_DAYS.map(d => `<div><label for="fu_d_${d[0]}">${esc(d[1])}</label><input id="fu_d_${d[0]}" inputmode="numeric" value="${esc(fuDay(d[0]))}"></div>`).join("")}</div>
+  <h3 style="margin:16px 0 2px">Messages</h3>
+  <div class="fr-hint">These are filled in for you: {first} {name} {car} {shop} {phone} {work} {amount} {date} {time}. You can change every message before it goes. Empty a box to get the usual wording back.</div>
+  ${FU_TEXTS.map(t => `<label for="fu_t_${t[0]}">${esc(t[1])}</label><textarea id="fu_t_${t[0]}" class="fu-tpl">${esc(fuText(t[0]))}</textarea>`).join("")}</div>`;
+}
+function fuSaveSettings(){
+  const s = db.settings, left = [];
+  const at = k => { s.followUp = s.followUp || {}; return s.followUp[k] = s.followUp[k] || {}; };
+  FU_DAYS.forEach(d => { const el = $("#fu_d_" + d[0]); if (!el || !fieldChanged(el)) return;
+    const v = settingsNum(el.id); if (v != null && v >= 0 && v === Math.floor(v) && v <= 3650 && !(d[0] === "goneMonths" && v < 1)) at("days")[d[0]] = v; else left.push(d[1].toLowerCase()); });
+  FU_TEXTS.forEach(t => { const el = $("#fu_t_" + t[0]); if (el && fieldChanged(el)) at("texts")[t[0]] = el.value.trim() || DEFAULT.settings.followUp.texts[t[0]]; });
+  save(); settingsDrop = "fu_"; render();
+  if (left.length) toast("Not changed, because it needs a whole number: " + left.join("; ") + ".", {kind:"warn", ms:9000});
+}
+
+/* ---------- the 12-month service plan ----------
+   Made from what this car was told it needs and from intervals that have a real
+   date. A thing with no date is "when convenient" until a person gives it a month. */
+function fuMonths(){ const t = todayStr(); return Array.from({length:12}, (_, i) => repShift(t.slice(0, 7) + "-01", i).slice(0, 7)); }
+function fuMonthName(m, short){ return m === "later" ? "When convenient" : REP_MONTHS[+m.slice(5) - 1] + (short ? "" : " " + m.slice(0, 4)); }
+function fuPlanRec(vehicleId){ return fuDb()["fuplan_" + vehicleId]; }
+function fuPlan(vehicleId){
+  const months = fuMonths(), end = months[11], mine = (fuPlanRec(vehicleId) || {}).items || {}, list = [], old = fuReplaced();
+  const one = {orders:{}, records:{}, history:{}};
+  one.orders[vehicleId] = vals(db.orders).filter(o => o.vehicleId === vehicleId);
+  one.records[vehicleId] = (db.maintenance.records || []).filter(r => r.vehicleId === vehicleId);
+  one.history[vehicleId] = (oemData().history || []).filter(r => r.vehicleId === vehicleId);
+  const booked = {}; apptsFor({vehicleId}).forEach(a => { if ((a.status === "Scheduled" || a.status === "Confirmed") && a.date >= todayStr()) (a.requested || []).forEach(r => { if (r.planKey) booked[r.planKey] = a; if (r.recId) booked["rec|" + r.recId] = a; }); });
+  const put = x => {
+    const m = mine[x.key] || {};
+    x.month = m.month || x.month; if (x.month !== "later" && x.month < months[0]) x.month = months[0];
+    if (x.month !== "later" && x.month > end) return;
+    if ("price" in m) x.price = m.price === "" || m.price == null ? null : Number(m.price);
+    if (m.desc) x.desc = m.desc;
+    x.removed = !!m.removed; x.booked = booked[x.key] || null; list.push(x);
+  };
+  vals(db.recommendations).filter(r => r.vehicleId === vehicleId && !old.has(r.id)).sort((a, b) => String(a.at).localeCompare(String(b.at))).forEach(r => {
+    const said = r.status === "Declined" || r.status === "Deferred", o = db.orders[r.orderId];
+    if (!said && !(r.status === "Proposed" && !r.lineId) && !(r.status === "Awaiting Approval" && (!o || isDead(o)))) return;
+    put({key:"rec|" + r.id, desc:fuWork(r.desc), month:"later", price:r.amount != null && isFinite(Number(r.amount)) ? Number(r.amount) : null, urgent:r.severity === "Urgent", note:r.custNote || "",
+      why:(said ? r.status === "Declined" ? "Declined " : "Put off " : "Recommended ") + repNice(localDay(said ? r.decidedAt || r.at : r.at)), basis:"Recommended " + repNice(localDay(r.at)) + (r.mileage ? " at " + docMiles(r.mileage) + " miles" : ""), book:[fuRecBook(r)]});
+  });
+  fuMaintenance(vehicleId, one).forEach(m => {
+    const due = m.dueDate ? m.dueDate.slice(0, 7) : "";
+    put({key:m.key, desc:m.name, month:m.now ? months[0] : due || "later", price:null, note:"", why:(m.now ? "Due now" + (fuDueText(m) ? ", " + fuDueText(m) : "") : "Due " + fuDueText(m)) + (m.oem ? "" : ". Your shop's interval"), basis:m.now && !fuDueText(m) ? "Due now" : "Due " + fuDueText(m), book:[{desc:m.name}]});
+  });
+  Object.keys(mine).filter(k => mine[k] && mine[k].own && mine[k].desc).sort().forEach(k => put({key:k, desc:mine[k].desc, month:"later", price:null, note:"", why:"Added by you", basis:"", own:true, book:[{desc:mine[k].desc}]}));
+  const live = list.filter(x => !x.removed);
+  const groups = months.concat("later").map(m => { const items = live.filter(x => x.month === m); return {month:m, items, total:r2(items.reduce((s, x) => s + (x.price || 0), 0)), open:items.filter(x => x.price == null).length}; });
+  return {months, groups, items:live, removed:list.filter(x => x.removed), total:r2(groups.reduce((s, g) => s + g.total, 0)), open:live.filter(x => x.price == null).length};
+}
+function fuSum(g){ return g.total || !g.open ? money(g.total) + (g.open ? " + " + g.open + " to price" : "") : g.open + " to price"; }
+function fuPlanPanel(vehicleId){
+  const p = fuPlan(vehicleId), v = db.vehicles[vehicleId] || {}, c = db.customers[v.customerId], used = p.groups.filter(g => g.items.length);
+  const opts = m => p.months.concat("later").map(x => `<option value="${x}" ${x === m ? "selected" : ""}>${fuMonthName(x)}</option>`).join("");
+  return `<div class="card fu-plan" id="fuPlan"><div class="toolbar"><h2 style="margin:0">Service plan, next 12 months</h2><div class="grow"></div><button class="sm" onclick="fuPlanAdd('${vehicleId}')">+ Add work</button>
+    ${p.items.length ? `<button class="sm" onclick="fuPlanPrint('${vehicleId}')">Print</button>${c ? `<button class="sm" onclick="fuPlanSend('${vehicleId}')">Send text…</button>` : ""}` : ""}</div>
+  ${p.items.length ? `<div class="fu-strip">${p.groups.slice(0, 12).map(g => `<div class="${g.items.length ? "on" : ""}"><span>${fuMonthName(g.month, true)}</span><b>${g.items.length ? g.total ? money(g.total) : "To price" : ""}</b></div>`).join("")}</div>
+  ${used.map(g => `<div class="fu-month"><div class="fu-mhead"><b>${fuMonthName(g.month)}</b><span>${esc(fuSum(g))}</span><div class="grow"></div><button class="sm" onclick="fuPlanBook('${vehicleId}','${g.month}')">${g.month === "later" ? "Book these" : "Book this month"}</button></div>
+    ${g.items.map(x => `<div class="fu-item" data-k="${esc(x.key)}"><div class="fu-what"><b>${esc(x.desc)}</b>${x.urgent ? ` <span class="badge b-verify">URGENT</span>` : ""}<div class="muted">${esc(x.why)}${x.booked ? `. Booked ${esc(repNice(x.booked.date))}` : ""}</div></div>
+      <select aria-label="Month for ${esc(x.desc)}" onchange="fuPlanSet('${vehicleId}',this.closest('[data-k]').dataset.k,{month:this.value})">${opts(x.month)}</select>
+      <button class="fu-price" onclick="fuPlanEdit('${vehicleId}',this.closest('[data-k]').dataset.k)">${x.price != null ? money(x.price) : "Price to follow"}</button>
+      <button class="sm" aria-label="Remove ${esc(x.desc)} from the plan" onclick="fuPlanRemove('${vehicleId}',this.closest('[data-k]').dataset.k)">Remove</button></div>`).join("")}</div>`).join("")}
+  <div class="fu-total"><b>Whole plan ${esc(fuSum(p))}</b> <span class="muted">Before sales tax</span></div>`
+  : `<div class="empty">Nothing to plan yet. Declined work, inspection findings and services with an interval show up here. Set intervals under Maintenance below, or add work yourself.</div>`}
+  ${p.removed.length ? `<p class="muted" style="margin:10px 0 0">${p.removed.length} removed from this plan. <button class="sm" onclick="fuPlanRestore('${vehicleId}')">Put back</button></p>` : ""}</div>`;
+}
+/* Only the field that changed, on the one item, so two computers can both work on a plan. */
+function fuPlanSet(vehicleId, key, change){
+  if (!db.vehicles[vehicleId]) return;
+  const id = "fuplan_" + vehicleId, now = new Date().toISOString(), p = fuDb()[id] = fuDb()[id] || {id, kind:"plan", vehicleId, createdAt:now, updatedAt:now, items:{}};
+  p.items = p.items || {};
+  const i = p.items[key] = p.items[key] || {id:key};
+  Object.assign(i, change); p.updatedAt = now;
+  save(); fuPlanDraw(vehicleId);
+}
+function fuPlanDraw(vehicleId){
+  const el = $("#fuPlan"); if (!el || view !== "vehDetail" || detailVeh !== vehicleId) return;
+  const a = document.activeElement, row = a && el.contains(a) && a.closest("[data-k]"), key = row && row.dataset.k, tag = row && a.tagName;
+  el.outerHTML = fuPlanPanel(vehicleId);
+  if (key){ const again = [...document.querySelectorAll("#fuPlan [data-k]")].find(x => x.dataset.k === key), f = again && again.querySelector(tag); if (f) f.focus({preventScroll:true}); }
+}
+function fuPlanFind(vehicleId, key){ return db.vehicles[vehicleId] ? fuPlan(vehicleId).items.find(x => x.key === key) : null; }
+const fuPriceBad = v => v.price != null && v.price < 0 ? "The price can't be below zero." : "";
+async function fuPlanEdit(vehicleId, key){
+  const x = fuPlanFind(vehicleId, key); if (!x) return;
+  const r = await askForm({title:x.own ? "Planned work" : "Price", intro:x.own ? "" : x.desc, fields:(x.own ? [{key:"desc", label:"Work", value:x.desc, required:true}] : [])
+    .concat([{key:"price", label:"Price before sales tax", type:"money", value:x.price == null ? "" : x.price, hint:"Leave it empty to say price to follow."}]), validate:fuPriceBad});
+  if (!r) return;
+  if (!fuPlanFind(vehicleId, key)){ toast("That work is no longer on the plan.", {kind:"warn"}); return render(); }
+  const ch = {price:r.price == null ? "" : r2(r.price)}; if (x.own && r.desc !== x.desc) ch.desc = r.desc;
+  fuPlanSet(vehicleId, key, ch);
+}
+async function fuPlanAdd(vehicleId){
+  const r = await askForm({title:"Add work to the plan", fields:[{key:"desc", label:"Work", required:true, placeholder:"e.g. winter tires"},
+    {key:"month", label:"Month", type:"select", value:"later", options:["later"].concat(fuMonths()).map(m => ({value:m, label:fuMonthName(m)}))},
+    {key:"price", label:"Price before sales tax", type:"money", hint:"Leave it empty to say price to follow."}], ok:"Add", validate:fuPriceBad});
+  if (!r) return;
+  if (!db.vehicles[vehicleId]){ toast("This car is no longer in the book.", {kind:"warn"}); return render(); }
+  fuPlanSet(vehicleId, "own|" + uid("fi"), {own:true, desc:r.desc, month:r.month, price:r.price == null ? "" : r2(r.price)});
+}
+function fuPlanRemove(vehicleId, key){
+  const x = fuPlanFind(vehicleId, key); if (!x) return;
+  fuPlanSet(vehicleId, key, {removed:true});
+  toast(x.desc + " is off the plan. It stays in the car's history.", {action:"Undo", onAction:() => fuPlanSet(vehicleId, key, {removed:false})});
+}
+function fuPlanRestore(vehicleId){ fuPlan(vehicleId).removed.forEach(x => fuPlanSet(vehicleId, x.key, {removed:false})); }
+function fuPlanBook(vehicleId, month){
+  const v = db.vehicles[vehicleId], g = v && fuPlan(vehicleId).groups.find(x => x.month === month); if (!g || !g.items.length) return;
+  let day = month === "later" || month === todayStr().slice(0, 7) ? todayStr() : month + "-01";
+  if (day !== todayStr()) while ([0, 6].indexOf(new Date(day + "T12:00:00").getDay()) >= 0) day = shiftDate(day, 1);
+  const items = g.items.filter(x => !x.booked);
+  if (!items.length) return toast("This work is already booked.");
+  fuBook(v.customerId || "", vehicleId, [{kind:"plan", items:items.map(x => ({key:x.key, say:x.desc, book:x.book.map(b => Object.assign({}, b, {amount:x.price}))}))}], {date:day, history:false});
+}
+function fuPlanMessage(vehicleId){
+  const v = db.vehicles[vehicleId], p = fuPlan(vehicleId), d = fuData(v.customerId, vehicleId);
+  const line = x => x.desc + (x.price != null ? " " + money(x.price) : " (price to follow)");
+  return [fuFill(fuText("hello"), d) + " Here is a service plan for your " + d.car + "."].concat(p.groups.filter(g => g.items.length).map(g => fuMonthName(g.month) + ": " + g.items.map(line).join(", ") + "."),
+    "Prices are before sales tax, and you get a written estimate before any work.", fuFill(fuText("bye"), d)).filter(Boolean).join("\n");
+}
+async function fuPlanSend(vehicleId){ return once("fuplan" + vehicleId, async () => {
+  const cid = (db.vehicles[vehicleId] || {}).customerId; if (!fuMayContact(cid)) return;
+  const how = await fuOpenMessage(cid, {via:"Text", text:fuPlanMessage(vehicleId), subject:"Service plan for your " + vehLabel(vehicleId)});
+  if (!how || !db.customers[cid]) return;
+  const now = new Date().toISOString(), id = uid("fu");
+  fuDb()[id] = {id, createdAt:now, updatedAt:now, customerId:cid, vehicleId, outcome:"plan", via:how === "Copy" ? "Copied" : how, by:db.settings.lastTech || "", note:"", covers:[]};
+  save();
+}); }
+function docServicePlan(vehicleId){
+  const v = db.vehicles[vehicleId] || {}, p = fuPlan(vehicleId), s = db.settings;
+  const rows = g => `<tr class="fu-dm"><td><b>${fuMonthName(g.month)}</b></td><td class="a">${g.total ? money(g.total) : ""}</td></tr>` + g.items.map(x => `<tr><td>${esc(x.desc)}<div class="fu-db">${esc([x.basis, x.note].filter(Boolean).join(". "))}</div></td><td class="a">${x.price != null ? money(x.price) : "<i>price to follow</i>"}</td></tr>`).join("");
+  return `<div class="inv fu-doc">${docHead({customerId:v.customerId, vehicleId, date:todayStr(), mileageIn:vehicleMileage(vehicleId) || ""}, "Service Plan", "", {}).replace(">Mileage in<", ">Mileage<")}
+    <h4>The next 12 months</h4>
+    <div class="fu-dstrip">${p.groups.slice(0, 12).map(g => `<div class="${g.items.length ? "on" : ""}"><span>${fuMonthName(g.month, true)}</span><b>${g.items.length ? g.total ? money(g.total).replace(/\.00$/, "") : g.items.length + " job" + (g.items.length === 1 ? "" : "s") : ""}</b></div>`).join("")}</div>
+    <table><thead><tr><th>Work</th><th class="a">Price</th></tr></thead><tbody>${p.groups.filter(g => g.items.length).map(rows).join("")}</tbody></table>
+    ${totalBlock(p.open ? "Priced so far" : "Whole plan", p.total)}${p.open ? `<div class="paidrow"><span>Still to be priced</span><span>${p.open} job${p.open === 1 ? "" : "s"}</span></div>` : ""}
+    <div class="note" style="margin-top:.14in">This is a plan, not a bill. Prices are before sales tax and are what we expect today. You get a written estimate before any work starts.${s.phone ? " To book, call " + esc(s.phone) + "." : ""}</div></div>`;
+}
+function fuPlanPrint(vehicleId){ const v = db.vehicles[vehicleId]; if (!v || !fuPlan(vehicleId).items.length) return; return printPaper(docServicePlan(vehicleId), docTitle("Service Plan", "", {customerId:v.customerId, vehicleId})); }
 /* ===== end 2.12 followups ===== */
 
 /* ===== 2.12 scorecard: scorecard, targets, ticket profit ===== */
