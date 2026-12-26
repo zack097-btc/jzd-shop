@@ -963,6 +963,44 @@
     .tl-table thead{display:none}.tl-table tbody,.tl-table tr,.tl-table td{display:block}.tl-table tr{border-top:1px solid var(--line);padding:8px 0}.tl-table td{border:0;padding:2px 0;font-size:13.5px}.tl-table td:empty{display:none}.tl-table td[data-l]::before{content:attr(data-l) ": ";color:var(--muted)}}
   /* ===== end 2.12 tools ===== */
   /* ===== 2.12 packages: one-click jobs, parts counting, PO freight ===== */
+  #recSheet:has(.pkg-wide){max-width:940px!important}
+  .pkg-row{display:grid;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line)}
+  .pkg-row.lab{grid-template-columns:minmax(0,1fr) 118px 86px 86px 32px}
+  .pkg-row.par{grid-template-columns:minmax(0,1fr) 128px 62px 82px 82px 86px 32px}
+  .pkg-row.head{font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);border-bottom:0;padding:0}
+  .pkg-row input,.pkg-row select{padding:6px 8px;min-width:0}.pkg-row .right,.pkg-num{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .pkg-row .pkg-cat{min-width:0;overflow-wrap:anywhere}.pkg-row .pkg-cat small{display:block;color:var(--muted);font-size:11.5px}
+  .pkg-row .ro{color:var(--muted);font-variant-numeric:tabular-nums}
+  .pkg-row input,.pkg-row select{width:100%}.pkg-top>div{min-width:0}.pkg-top select{width:100%;max-width:100%}
+  .pkg-btns{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px}
+  .pkg-gens{display:flex;gap:4px 14px;flex-wrap:wrap}.pkg-gens label{display:flex;align-items:center;gap:6px;margin:0;font-size:12.5px;color:var(--ink)}.pkg-gens input{width:auto}
+  .pkg-sum{border:1px solid var(--line);border-left:3px solid var(--wf-red);border-radius:4px;padding:9px 12px;margin-top:10px;display:flex;gap:6px 22px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+  .pkg-sum span{color:var(--muted);font-size:12.5px}.pkg-sum b{margin-left:4px;color:var(--ink);font-size:14px}
+  .jobrow.pkg{border-left:3px solid var(--wf-red)}.pkg-sub{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:7px 10px 5px;background:#f7f7f5;border-bottom:1px solid var(--line)}
+  .pkg-tiles{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .pkg-scroll,.pkg-tiles~.card{overflow-x:auto}
+  .pkg-scan{position:relative;width:270px;max-width:100%}.pkg-scan input{font-family:var(--mono);font-size:13px}
+  .cnt-row{display:grid;grid-template-columns:minmax(0,1fr) 78px 96px 92px 92px;gap:10px;align-items:center;padding:7px 4px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+  .cnt-row.head{font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+  .cnt-row small{display:block;color:var(--muted);font-size:11.5px;overflow-wrap:anywhere}.cnt-row .off{color:var(--bad);font-weight:700}.cnt-row.hit{background:#fdf1ef}
+  .cnt-row input{font-size:16px;text-align:right;padding:7px 9px}
+  .cnt-row .lbl{display:none}
+  .po-match{border-radius:4px;padding:8px 12px;margin-top:10px;font-size:13.5px;border:1px solid var(--line);border-left:3px solid var(--muted)}
+  .po-match.ok{border-left-color:var(--accent2)}.po-match.bad{border-left-color:var(--wf-red)}
+  @media (max-width:900px){.pkg-tiles{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}}
+  @media (max-width:640px){
+    .pkg-row.head{display:none}
+    .pkg-row.lab{grid-template-columns:minmax(0,1fr) 84px 78px 32px}.pkg-row.lab>:first-child{grid-column:1/4}.pkg-row.lab>.x{grid-column:4;grid-row:1}
+    .pkg-row.par{grid-template-columns:repeat(6,minmax(0,1fr))}.pkg-row.par>:first-child{grid-column:1/6}.pkg-row.par>.x{grid-column:6;grid-row:1;justify-self:end}
+    .pkg-row.par>:nth-child(2){grid-column:1/5}.pkg-row.par>:nth-child(3){grid-column:5/7}.pkg-row.par>:nth-child(n+4):nth-child(-n+6){grid-column:span 2;text-align:left}
+    .pkc::before{content:attr(data-l);display:block;color:var(--muted);font-size:11px}
+    .pkg-top{display:block!important}
+    .pkg-scan{width:100%}
+    .jobrow.pkg{grid-template-columns:minmax(0,1fr) auto auto}.jobrow.pkg>:first-child{grid-column:1/-1}.jobrow.pkg>:nth-child(2){justify-self:start}
+    .cnt-row.head{display:none}
+    .cnt-row{grid-template-columns:1fr 1fr 1fr;gap:6px 10px}.cnt-row>:first-child{grid-column:1/3}.cnt-row>.cin{grid-column:3;grid-row:1}.cnt-row .lbl{display:block;color:var(--muted);font-size:11px}
+    .cnt-row>.right{text-align:left}
+  }
   /* ===== end 2.12 packages ===== */
 </style>
 <script>
@@ -11577,6 +11615,7 @@ function quickSearch(q, opt){
     });
     buildSearch(put, has, named, words);
     toolSearch(put, named, has, k);
+    pkgQuick(put, named, has);
     quickCommands().forEach(c => put(named(c.label, 640) || (words.every(w => (c.label + " " + c.words).toLowerCase().split(" ").some(p => p.indexOf(w) === 0)) ? 310 : 0), c));
   }
   return out.sort((a, b) => b.score - a.score || (b.at || "").localeCompare(a.at || "") || a.label.localeCompare(b.label));
@@ -11625,6 +11664,7 @@ function openQuick(opt){
     closeQuick();
     if (r.fresh) return editCustomer(null, cid => opt.pick({customerId:cid, vehicleId:""}));
     if (opt.pick) return opt.pick(r);
+    if (r.stay && r.stay()) return;
     if (await quickLeave()) r.run();
   };
   inp.oninput = () => { st.at = 0; draw(); };
@@ -12485,7 +12525,7 @@ function orderPartFromRO(o, roLine, vendorId, opts){
     desc: roLine.desc || (part ? partLabel(part) : ""),
     vendorSku: roLine.partNo || (part ? (part.vendorSku || part.sku) : ""),
     qty: opts.qty || r2(partStillOn(roLine) - (Number(roLine.receivedQty) || 0)) || 1,
-    unitCost: Number(roLine.cost) || (part ? Number(part.cost) || 0 : 0),
+    unitCost: vendorCostOf(part, Number(roLine.cost) || (part ? part.cost : 0)),
     core: (part && part.core && part.core.required) ? Number(part.core.charge) || 0 : Number(roLine.core && roLine.core.charge) || 0,
     expected: roLine.expected || "",
     orderId: o.id, roLineId: roLine.id, status: "Ordered"
@@ -12678,17 +12718,17 @@ function searchPOs(q){
    not pretend there are. */
 let partsTab = "dash", partsQ = "", poId = null, vendorId = null;
 function renderParts(){
-  const tabs = [["dash","Overview"],["order","To order"],["catalog","Catalog"],["pos","Purchase Orders"],["vendors","Vendors"],["moves","Movements"]];
+  const tabs = [["dash","Overview"],["order","To order"],["catalog","Catalog"],["pos","Purchase Orders"],["count","Count"],["vendors","Vendors"],["moves","Movements"]];
   const toOrder = orderNeeds().length;
   $("#app").innerHTML = `
   <div class="toolbar"><h2 style="margin:0">Parts</h2>
-    <div class="tabs" style="margin:0">${tabs.map(([k,l])=>`<button class="${partsTab===k?"on":""}" onclick="partsTab='${k}';partsQ='';renderParts()">${l}${k==="order"&&toOrder?` <b>${toOrder}</b>`:""}</button>`).join("")}</div>
-    <div class="grow"></div>
+    <div class="tabs" style="margin:0">${tabs.map(([k,l])=>`<button class="${partsTab===k||(k==="dash"&&partsTab==="health")?"on":""}" onclick="partsTab='${k}';partsQ='';renderParts()">${l}${k==="order"&&toOrder?` <b>${toOrder}</b>`:""}</button>`).join("")}</div>
+    <div class="grow"></div>${partScanBox()}
     ${partsTab==="catalog"?`<button class="primary" onclick="editPart(null)">+ Add part</button>`:""}
     ${partsTab==="vendors"?`<button class="primary" onclick="editVendor(null)">+ Add vendor</button>`:""}
     ${partsTab==="pos"?`<button class="primary" onclick="newPODialog()">+ Purchase order</button>`:""}
   </div>
-  ${partsTab==="dash"?partsDash():partsTab==="order"?partsToOrderTab():partsTab==="catalog"?partsCatalog():partsTab==="pos"?partsPOs():partsTab==="vendors"?partsVendors():partsMoves()}`;
+  ${partsTab==="count"?partsCountTab():partsTab==="health"?partsHealth():partsTab==="dash"?partsDash():partsTab==="order"?partsToOrderTab():partsTab==="catalog"?partsCatalog():partsTab==="pos"?partsPOs():partsTab==="vendors"?partsVendors():partsMoves()}`;
   const q=$("#pq"); if(q) q.oninput=()=>{const at=q.selectionStart;partsQ=q.value;renderParts();const n=$("#pq");n.focus();n.setSelectionRange(at,at);};
 }
 /* What somebody standing at the parts counter needs to know before lunch. */
@@ -12699,16 +12739,9 @@ function partsDash(){
   const needed = [];
   liveOrders.forEach(o => partsNeeded(o).forEach(x => needed.push({o, x})));
   const ready = liveOrders.filter(o => partsReady(o) && (o.parts||[]).some(x => x.desc));
-  const awaiting = [];
-  liveOrders.forEach(o => (o.parts||[]).forEach(x => { if (partState(x) === "Received") awaiting.push({o, x}); }));
   const card = (title, n, body) => `<div class="card"><div class="toolbar"><h2 style="margin:0">${title}</h2><span class="muted">${n}</span></div>${body}</div>`;
   return `
-  <div class="row" style="margin-bottom:6px">
-    <div class="card" style="text-align:center"><div style="font-size:30px;font-weight:800">${low.length}</div><div class="muted">Low stock</div></div>
-    <div class="card clk" style="text-align:center;cursor:pointer" onclick="partsTab='order';renderParts()"><div style="font-size:30px;font-weight:800">${orderNeeds().length}</div><div class="muted">To order</div></div>
-    <div class="card" style="text-align:center"><div style="font-size:30px;font-weight:800">${openPOs.length}</div><div class="muted">Open POs</div></div>
-    <div class="card" style="text-align:center"><div style="font-size:30px;font-weight:800">${awaiting.length}</div><div class="muted">Received, not fitted</div></div>
-  </div>
+  ${partsTiles()}
   ${expectedCard()}
   ${needed.length?card("Parts needed for open tickets", needed.length,
     `<table><thead><tr><th>Part</th><th>Ticket</th><th>Vehicle</th><th>State</th><th>PO</th><th></th></tr></thead><tbody>
@@ -13111,7 +13144,7 @@ function renderPO(){
     <div class="grow"></div>
     ${(po.lines||[]).length?`<button onclick="poTextDialog('${po.id}')">Copy as text…</button>`:""}
     ${po.status==="Draft"&&(po.lines||[]).length?`<button class="primary" onclick="poOrdered()">Mark ordered</button>`:""}
-    ${open&&po.status!=="Draft"?`<button class="primary" onclick="receiveAll()">Receive…</button>`:""}
+    ${open&&po.status!=="Draft"?`<button class="primary" onclick="receiveAll()">Receive…</button><button onclick="scanReceive('${po.id}')">Scan to receive</button>`:""}
     ${open?`<button class="sm danger" onclick="poCancel()">Cancel PO</button>`:""}
   </div>
   <div class="card"><div class="row">
@@ -13137,6 +13170,7 @@ function renderPO(){
       <button class="sm" onclick="backorderLine('${l.id}')">Backorder…</button> `}<button class="sm" onclick="editPOLine('${l.id}')">Edit…</button>`:""}</td></tr>`;}).join("")}
   </tbody></table>
   ${(po.lines||[]).length?"":`<div class="empty">Nothing on this purchase order yet.</div>`}</div>
+  ${po.status==="Cancelled"?"":poInvoiceCard(po)}
   ${(po.history||[]).length?`<div class="card"><h3 style="margin-top:0">History</h3>
     ${po.history.slice().reverse().map(h=>`<div class="authline">${esc(whenLocal(h.at))} — ${esc(h.from)} → ${esc(h.to)}${h.note?" · "+esc(h.note):""}</div>`).join("")}</div>`:""}`;
 }
@@ -13169,7 +13203,7 @@ async function addPOLineDialog(){ return once("poline", async () => {
   const part=pick.value?shapePart(db.parts[pick.value]):null;
   const v=await askForm({title:part?partLabel(part):pick.text, ok:"Add the line", fields:[
     {key:"qty",label:"Quantity",type:"number",value:1,required:true},
-    {key:"cost",label:"Unit cost",type:"money",value:part?part.cost:""},
+    {key:"cost",label:"Unit cost",type:"money",value:part?vendorCostOf(part,part.cost):""},
     {key:"sku",label:"Vendor's part number",value:part?(part.vendorSku||part.sku):""}],
     validate:v=>v.qty<=0?"The quantity has to be more than zero.":v.cost<0?"The cost cannot be negative.":""});
   const po=db.purchaseOrders[id];
@@ -13218,6 +13252,7 @@ async function receiveLine(lineId){ return once("poline", async () => {
   if(!res.complete&&v.back) backorderPOLine(po,l,"");
   save(); render();
   toast(res.received+" × "+l.desc+" received.");
+  await poAfterReceive(id);
 }); }
 async function backorderLine(lineId){ return once("poline", async () => {
   const id=poId, a=poLineNow(id,lineId); if(!a.l) return;
@@ -13245,16 +13280,17 @@ async function receiveAll(){ return once("poline", async () => {
   due.forEach(d=>{ const l=(po.lines||[]).find(x=>x.id===d.id); if(l&&v[d.id]&&receivePOLine(po,l,v[d.id],{ref:v.ref})) n++; });
   save(); render();
   toast(n+" line"+(n===1?"":"s")+" received.");
+  await poAfterReceive(id);
 }); }
-async function orderStockDialog(partId){ return once("stockorder", async () => {
+async function orderStockDialog(partId, qty){ return once("stockorder", async () => {
   const p=db.parts[partId]; if(!p) return;
-  if(!liveVendors().length) return editVendor(null, ()=>orderStockDialog(partId));
+  if(!liveVendors().length) return editVendor(null, ()=>orderStockDialog(partId, qty));
   const v=await askForm({title:"Order "+partLabel(p), intro:partAvailable(p.id)+" available, reorder at "+(Number(p.reorderLevel)||0)+".", ok:"Add to the order", fields:[
     {key:"ven",label:"Vendor",type:"select",options:vendorOptions("— pick —"),value:p.defaultVendorId||(liveVendors().length===1?liveVendors()[0].id:""),required:true},
-    {key:"qty",label:"Quantity",type:"number",value:restockQty(p),required:true}],
+    {key:"qty",label:"Quantity",type:"number",value:qty||restockQty(p),required:true}],
     validate:v=>v.qty<=0?"The quantity has to be more than zero.":""});
   if(!v||!db.parts[partId]) return;
-  if(v.ven==="new") return editVendor(null, ()=>orderStockDialog(partId));
+  if(v.ven==="new") return editVendor(null, ()=>orderStockDialog(partId, qty));
   const po=addStockToPO(db.parts[partId],v.ven,v.qty);
   save(); render();
   toast("Added to "+poLabel(po)+".",{action:"Open",onAction:()=>openPO(po.id)});
@@ -13265,7 +13301,7 @@ function addStockToPO(p,venId,qty){
   const po=draftPOFor(venId)||newPO(venId);
   const same=(po.lines||[]).find(l=>l.partId===p.id&&!l.orderId&&l.status!=="Cancelled");
   if(same) same.qty=r2((Number(same.qty)||0)+qty);
-  else addPOLine(po,{partId:p.id,desc:partLabel(p),vendorSku:p.vendorSku||p.sku,qty,unitCost:Number(p.cost)||0,
+  else addPOLine(po,{partId:p.id,desc:partLabel(p),vendorSku:p.vendorSku||p.sku,qty,unitCost:vendorCostOf(p,p.cost),
     core:p.core.required?p.core.charge:0,status:"Draft"});
   return po;
 }
@@ -13288,6 +13324,19 @@ function partFree(partId){
   const claims = o => ((o && o.parts) || []).filter(x => x.partId === partId && ["Installed","Cancelled","Returned"].indexOf(partState(x)) < 0).reduce((s, x) => s + partStillOn(x), 0);
   return r2(partAvailable(partId) + claims(isDead(cur) ? null : db.orders[cur.id]) - claims(cur));
 }
+/* The ticket line for a catalog part. free is how many are on the shelf for it. */
+function catalogPartLine(p, qty, free){
+  const sug = suggestPrice(p.cost, p);
+  return {id:uid("ln"), type:(/tire/i.test(p.category)?"tire":/fluid|oil|coolant/i.test(p.category)?"fluid":"part"),
+    partId:p.id, desc:partLabel(p), partNo:p.sku || "", qty:String(qty),
+    cost:Number(p.cost) || 0, markup:p.markup != null ? p.markup : "", price:sug.price,
+    priceSource:sug.source, priceEdited:false,
+    taxable:p.taxable == null ? null : p.taxable,
+    vendorId:p.defaultVendorId || "", vendor:vendorName(p.defaultVendorId) || "",
+    procurement:(p.tracked && free >= qty) ? "Received" : "Needed",
+    core:{required:!!p.core.required, charge:Number(p.core.charge) || 0,
+          status:p.core.required ? "Core Due" : "Core Not Required", expectedCredit:null, actualCredit:null, at:null}};
+}
 /* Adding a catalogued part copies its numbers ONTO the ticket rather than
    pointing at them. A price the customer was quoted must not change later
    because somebody edited the catalog. */
@@ -13300,16 +13349,7 @@ async function addCatalogPartToOrder(partId){
   if (!v || !cur || cur.id !== oid) return;
   pullWO();
   const qty = v.qty;
-  const sug = suggestPrice(p.cost, p);
-  const line = {id:uid("ln"), type:(/tire/i.test(p.category)?"tire":/fluid|oil|coolant/i.test(p.category)?"fluid":"part"),
-    partId:p.id, desc:partLabel(p), partNo:p.sku || "", qty:String(qty),
-    cost:Number(p.cost) || 0, markup:p.markup != null ? p.markup : "", price:sug.price,
-    priceSource:sug.source, priceEdited:false,
-    taxable:p.taxable == null ? null : p.taxable,
-    vendorId:p.defaultVendorId || "", vendor:vendorName(p.defaultVendorId) || "",
-    procurement:(p.tracked && partFree(p.id) >= qty) ? "Received" : "Needed",
-    core:{required:!!p.core.required, charge:Number(p.core.charge) || 0,
-          status:p.core.required ? "Core Due" : "Core Not Required", expectedCredit:null, actualCredit:null, at:null}};
+  const line = catalogPartLine(p, qty, partFree(p.id));
   cur.parts.push(line);
   save(); renderLines(); updateTotals();
 }
@@ -14165,6 +14205,7 @@ function renderCatalog(){const all=l=>savedQuery.toLowerCase().trim().split(/\s+
    sits beside the seed value so the shop can always see what it started as. */
 let svcQuery="", svcSection="All";
 function renderServices(){
+  if(svcSection==="Packages") return renderPackagesTab();
   const words=svcQuery.toLowerCase().trim().split(/\s+/).filter(Boolean);
   const mine=r=>{const o=db.catalog.overrides[r.id];return !!((o&&o.active!==false)||(db.catalog.jobParts&&db.catalog.jobParts[r.id])||db.catalog.disabled[r.id]);};
   const changed=SEED.filter(mine).length;
@@ -14176,7 +14217,7 @@ function renderServices(){
     <span class="muted" style="font-size:12px">Shop rate ${money(shopRate())}/hr</span></div>
   <p class="muted" style="margin:0 0 12px;max-width:78ch">Ready-made jobs with hours or a menu price, and the parts they usually need. <b>Add job</b> on a ticket picks from this list. Lines you wrote yourself are in <button class="sm" onclick="go('catalog')">Saved lines</button></p>
   <input id="svcQ" value="${esc(svcQuery)}" aria-label="Search services" placeholder="Search a job, category, vehicle or service ID">
-  <div class="tabs">${secs.map(t=>`<button class="${t===svcSection?"on":""}" aria-pressed="${t===svcSection}" onclick="svcSection='${t}';renderServices()">${esc(t)}</button>`).join("")}${changed?`<button class="${svcSection==="Changed"?"on":""}" aria-pressed="${svcSection==="Changed"}" onclick="svcSection='Changed';renderServices()">Changed by you (${changed})</button>`:""}</div>
+  <div class="tabs">${pkgTabBtn()}${secs.map(t=>`<button class="${t===svcSection?"on":""}" aria-pressed="${t===svcSection}" onclick="svcSection='${t}';renderServices()">${esc(t)}</button>`).join("")}${changed?`<button class="${svcSection==="Changed"?"on":""}" aria-pressed="${svcSection==="Changed"}" onclick="svcSection='Changed';renderServices()">Changed by you (${changed})</button>`:""}</div>
   <table><thead><tr><th>Service</th><th>Scope</th><th>Hours</th><th class="right">Charge</th><th></th></tr></thead><tbody>
   ${list.map(r=>{const e=effectiveSeed(r);const dis=!!db.catalog.disabled[r.id];
     return `<tr>
@@ -15091,7 +15132,7 @@ function drawWO(){const o=cur; if(!o) return;
   <div class="secthead" id="wos-labor"><h3>Labor</h3></div>
   <div class="linerow"><div class="lbl">Description</div><div class="lbl">Hours</div><div class="lbl">Rate/hr</div><div class="lbl right">Amount</div><div></div></div>
   <div id="laborRows"></div>
-  <div style="display:flex;gap:8px;align-items:center;margin-top:4px;flex-wrap:wrap"><button class="sm primary" onclick="openJobs()">+ Add job</button><button class="sm" onclick="addLine('labor')">+ Blank line</button>${catSelect('labor')}<button class="sm" onclick="saveLinesToCatalog('labor')">Save these lines to reuse</button></div>
+  <div style="display:flex;gap:8px;align-items:center;margin-top:4px;flex-wrap:wrap"><button class="sm primary" onclick="openJobs()">+ Add job</button><button class="sm" onclick="addLine('labor')">+ Blank line</button>${catSelect('labor')}<button class="sm" onclick="saveLinesToCatalog('labor')">Save these lines to reuse</button><button class="sm" onclick="pkgFromTicket(cur)">Save as package…</button></div>
   <div id="verifyBanner"></div>
 
   <div class="secthead" id="wos-parts"><h3>Parts &amp; materials</h3><span class="muted" style="font-size:11.5px">cost and markup are yours — they never print on a customer document</span></div>
@@ -15102,7 +15143,7 @@ function drawWO(){const o=cur; if(!o) return;
   <div class="secthead" id="wos-fees"><h3>Sublet, fees &amp; discounts</h3></div>
   <div class="linerow extra"><div class="lbl">Type</div><div class="lbl">Description</div><div class="lbl">Amount / %</div><div class="lbl">Taxable</div><div class="lbl right">Amount</div><div></div></div>
   <div id="extraRows"></div>
-  <div style="display:flex;gap:8px;align-items:center;margin-top:4px;flex-wrap:wrap"><button class="sm" onclick="addLine('extras','sublet')">+ Sublet</button><button class="sm" onclick="addLine('extras','fee')">+ Fee</button><button class="sm" onclick="addLine('extras','discount')">+ Discount</button>${(db.settings.fees||[]).filter(f=>f.active).length?`<button class="sm" onclick="applyShopFees()">Apply shop fees</button>`:""}<span id="tireFeeWrap">${tireFeeChip(o)}</span></div>
+  <div style="display:flex;gap:8px;align-items:center;margin-top:4px;flex-wrap:wrap"><button class="sm" onclick="addLine('extras','sublet')">+ Sublet</button><button class="sm" onclick="addLine('extras','fee')">+ Fee</button><button class="sm" onclick="addLine('extras','discount')">+ Discount</button>${(db.settings.fees||[]).filter(f=>f.active).length?`<button class="sm" onclick="applyShopFees()">Apply shop fees</button>`:""}<span id="tireFeeWrap">${tireFeeChip(o)}${pkgChip(o)}</span></div>
 
   <div class="secthead" id="wos-options"><h3>Optional work</h3></div>
   <div id="optWrap"></div>
@@ -15569,7 +15610,7 @@ function updateTotals(){
      the moment somebody needs to be told. */
   const nw=$("#numWrap"); if(nw) nw.innerHTML=numBanner(cur,t);
   const mw=$("#woMoney"); if(mw) mw.innerHTML=woMoney(cur,t);
-  const tw=$("#tireFeeWrap"); if(tw) tw.innerHTML=tireFeeChip(cur);
+  const tw=$("#tireFeeWrap"); if(tw) tw.innerHTML=tireFeeChip(cur)+pkgChip(cur);
   markBadNumbers(); optPrices(); profitRefresh(cur,t);
   const live=(row,k,html)=>{ const el=row&&row.parentElement.querySelector(`[data-live="${k}"]`); if(el&&el.innerHTML!==html) el.innerHTML=html; };
   const pb=$("#partsWrap"); if(pb) pb.innerHTML=partsBanner(cur);
@@ -16019,7 +16060,7 @@ function copyLines(labor,parts){
   const take=(l,keys)=>{ const n={id:uid("ln")}; keys.forEach(k=>{ if(l[k]!=null) n[k]=JSON.parse(JSON.stringify(l[k])); }); return n; };
   const map={};
   const L=(labor||[]).map(l=>{
-    const n=take(l,["type","desc","serviceId","bill","hours","billedHours","overlap","price","source","cls","verify","provenance","override","custNote"]);
+    const n=take(l,["type","desc","serviceId","bill","hours","billedHours","overlap","price","source","cls","verify","provenance","override","custNote","pkgId","pkgAddId","pkgName"]);
     n.type=n.type||"manual-labor"; n.bill=n.bill==="F"?"F":"H";
     if(n.bill==="F"){ n.rate=0; n.rateSource="fixed"; } else { n.rate=shopRate(); n.rateSource="shop"; }
     if(n.verify) n.verified=false;
@@ -16027,7 +16068,7 @@ function copyLines(labor,parts){
     return n;
   });
   const P=(parts||[]).map(p=>{
-    const n=take(p,["type","partId","desc","partNo","qty","unit","cost","markup","price","priceEdited","priceSource","taxable","vendor","vendorId","included","note","seedPart","source","intNote"]);
+    const n=take(p,["type","partId","desc","partNo","qty","unit","cost","markup","price","priceEdited","priceSource","taxable","vendor","vendorId","included","note","seedPart","source","intNote","pkgId","pkgAddId","pkgName"]);
     if(map[p.jobLine]) n.jobLine=map[p.jobLine];
     if(map[p.jobLineId]) n.jobLineId=map[p.jobLineId];
     if(p.included) n.procurement="Received";
@@ -16737,10 +16778,11 @@ let jobQuery="", jobTab="Recommended", jobOption=null;
 /* With an option's id the job goes on that option instead of the ticket. */
 function openJobs(optId){ pullWO(); jobOption=optId||null; jobQuery=""; jobTab="Recommended"; drawJobs(); $("#jobOverlay").classList.add("on");
   setTimeout(()=>{const q=$("#jobSearch"); if(q) q.focus();},30); }
-function closeJobs(){ $("#jobOverlay").classList.remove("on"); jobOption=null; }
+function closeJobs(){ $("#jobOverlay").classList.remove("on"); jobOption=null; pkgShow=null; pkgAll=false; }
 function setJobTab(t){ jobTab=t; drawJobs(); setTimeout(()=>{const q=$("#jobSearch"); if(q){q.focus(); q.setSelectionRange(q.value.length,q.value.length);} },10); }
 function currentProfile(){ return vehicleProfile(db.vehicles[cur&&cur.vehicleId]); }
 function drawJobs(){
+  if(pkgShow) return drawPkgPreview();
   const p=currentProfile();
   const tabs=["Recommended"].concat(SECTIONS);
   const res=searchCatalog(p, jobQuery, jobTab==="Recommended"?{}:{section:jobTab});
@@ -16753,7 +16795,7 @@ function drawJobs(){
   <div class="tabs">${tabs.map(t=>`<button class="${t===jobTab?"on":""}" onclick="setJobTab('${t.replace(/'/g,"")}')">${esc(t)}</button>`).join("")}</div>
   <div class="linerow" style="font-size:11px;color:var(--muted)"><div>Service</div><div>Hours</div><div>Price</div><div class="right">Add</div></div>
   <div style="max-height:52vh;overflow:auto;border:1px solid var(--line);border-radius:8px">
-    ${res.length?res.map(r=>jobRowHtml(r)).join(""):`<div class="empty">Nothing in the catalog matches that${p?" for this vehicle":""}.${jobQuery.trim()?`<br><button class="sm" style="margin-top:8px" onclick="addTypedJob()">Add “${esc(jobQuery.trim())}” as your own line</button>`:""}</div>`}
+    ${pkgJobRows(p)}${res.length?res.map(r=>jobRowHtml(r)).join(""):`<div class="empty">Nothing in the catalog matches that${p?" for this vehicle":""}.${jobQuery.trim()?`<br><button class="sm" style="margin-top:8px" onclick="addTypedJob()">Add “${esc(jobQuery.trim())}” as your own line</button>`:""}</div>`}
   </div>
   <div class="muted" style="font-size:11.5px;margin-top:10px">
     ${res.length} of ${SEED.length} catalog jobs${p?" match this vehicle":""}. Times and menu prices are this shop own curated catalog —
@@ -16761,7 +16803,7 @@ function drawJobs(){
   </div>`;
   const q=$("#jobSearch");
   q.oninput=()=>{ jobQuery=q.value; const at=q.selectionStart; drawJobs(); const n=$("#jobSearch"); n.focus(); n.setSelectionRange(at,at); };
-  q.onkeydown=e=>{ if(e.key!=="Enter") return; e.preventDefault(); if(!jobQuery.trim()) return; if(res.length) addJob(res[0].row.id); else addTypedJob(); };
+  q.onkeydown=e=>{ if(e.key!=="Enter") return; e.preventDefault(); if(!jobQuery.trim()||pkgEnter(p)) return; if(res.length) addJob(res[0].row.id); else addTypedJob(); };
 }
 function addTypedJob(){
   const desc=jobQuery.trim(), l={id:uid("ln"),type:"manual-labor",desc,hours:"",rate:shopRate(),bill:"H",rateSource:"shop",source:SRC_MANUAL};
@@ -19430,6 +19472,835 @@ function torqueToolText(t){ return t.toolName?`<div class="muted" style="font-si
 /* ===== end 2.12 tools ===== */
 
 /* ===== 2.12 packages: one-click jobs, parts counting, PO freight ===== */
+/* ---------- packages ----------
+   The shop's own jobs: a name, the labor, the parts, which cars it suits. A
+   package is a recipe. Putting one on a ticket writes ordinary labor and part
+   lines there, so everything that prices, orders, taxes and prints a ticket
+   already understands them, and changing the recipe later cannot reach them.
+
+   One price for the whole thing is done with a line, not with new maths: the
+   lines go on at their normal prices and a discount line brings them down to
+   the package price (or a fee line brings them up). orderTotals() already takes
+   a discount off what is taxed, so tax is on what the customer really pays. */
+BOOK_LISTS.push("packages", "stockCounts");
+const PKG_FIELDS = ["name","notes","priceMode","price","fit","fitGens","fitMake","fitModels","fitFrom","fitTo","fitScopeId"];
+let pkgShow = null, pkgEd = null, pkgAll = false;
+function pkgTracked(p){ return !!(p && p.tracked !== false); }
+function pkgPart(x){ const p = x.partId && db.parts[x.partId]; return p && p.active !== false ? shapePart(p) : null; }
+/* Is this labor line still exactly what the catalog says? Then it goes on as
+   the catalog job, override and all. Otherwise it is the shop's own time. */
+function pkgCatalogRow(l){
+  const row = l.serviceId && SEED_BY_ID[l.serviceId]; if (!row) return null;
+  const e = effectiveSeed(row), v = isFixed(row) ? e.price : e.hours;
+  return (l.bill === "F") === isFixed(row) && Number(isFixed(row) ? l.price : l.hours) === Number(v) ? row : null;
+}
+function pkgOne(p){ return p.priceMode === "one"; }
+/* The lines a package puts on a ticket today: today's shop rate, today's part
+   prices, new ids. Reads only; nothing here changes a ticket or the package. */
+function pkgBuild(p){
+  const tag = {pkgId:p.id || "", pkgAddId:uid("pka"), pkgName:p.name || ""}, one = pkgOne(p), map = {}, left = {}, stock = [];
+  const labor = (p.labor || []).map(l => {
+    const row = pkgCatalogRow(l), fixed = l.bill === "F", id = uid("ln");
+    map[l.id] = id;
+    const n = {id, type:row ? "catalog-labor" : "manual-labor", desc:l.desc, bill:fixed ? "F" : "H", hours:fixed ? "" : l.hours,
+      rate:fixed ? 0 : shopRate(), rateSource:fixed ? "fixed" : one ? "manual" : "shop", price:fixed ? Number(l.price) || 0 : 0, source:SRC_MANUAL};
+    /* a package price is a promise, so its labor does not follow the rate afterwards */
+    if (l.verify){ n.verify = true; n.verified = false; }
+    if (row){
+      const e = effectiveSeed(row), c = classifyRow(row, currentProfile());
+      Object.assign(n, {serviceId:row.id, billedHours:fixed ? null : l.hours, overlap:0, source:e.source, cls:(c && c.cls) || CLS.UNIVERSAL, verify:!!row.ver, verified:false,
+        provenance:{provider:"Shop seed catalog", operationId:row.id, sourceType:e.source, sourceHours:row.hrs, sourcePrice:row.fix, section:row.sec, scope:row.scope,
+          notes:row.note, confidence:row.conf, reference:row.src, fetchedAt:new Date().toISOString()}});
+      if (e.override) n.override = {who:e.override.who, reason:e.override.reason, at:e.override.at, scope:"catalog"};
+    }
+    return Object.assign(n, tag);
+  });
+  const parts = (p.parts || []).map(x => {
+    const c = pkgPart(x), qty = Number(x.qty) || 0;
+    let n;
+    if (c){
+      if (left[c.id] == null) left[c.id] = pkgTracked(c) ? partFree(c.id) : 0;
+      const free = Math.max(0, left[c.id]); left[c.id] = r2(left[c.id] - qty);
+      n = catalogPartLine(c, qty, free);
+      stock.push({desc:partLabel(c), qty, tracked:pkgTracked(c), hand:partOnHand(c.id), free, bin:c.bin || "", order:pkgTracked(c) ? r2(Math.max(0, qty - free)) : qty});
+    } else {
+      const none = x.price === "" || x.price == null, inc = !!x.included || (one && none);
+      n = {id:uid("ln"), type:x.type || "part", desc:x.desc, partNo:x.partNo || "", qty:String(x.qty), unit:x.unit || "", cost:x.cost == null ? "" : x.cost,
+        markup:db.settings.partsMarkup, price:inc ? "0" : none ? "" : x.price, note:x.note || ""};
+      if (inc) n.included = true;
+      if (!none && !inc) n.priceEdited = true;
+      if (x.included) n.procurement = "Received";                /* off the shelf, as an oil package always was */
+      if (x.taxable != null) n.taxable = x.taxable;
+      if (x.seedPart){ n.seedPart = true; n.source = x.source || "SHOP SEED — typical parts"; }
+      stock.push({desc:x.desc, qty, tracked:false, oneOff:true, inc:!!x.included, order:x.included ? 0 : qty, gone:!!x.partId});
+    }
+    if (map[x.forId]){ n.jobLine = map[x.forId]; n.jobLineId = map[x.forId]; }
+    return Object.assign(n, tag);
+  });
+  const w = {labor, parts, extras:[], stock, addId:tag.pkgAddId, normal:pkgNormal({labor, parts}), price:0};
+  if (one) w.extras = pkgAdjust({labor, parts}, tag, Number(p.price) || 0);
+  w.price = one ? cents(p.price) : w.normal;
+  return w;
+}
+/* What these lines come to at their own prices, on the ticket they are for. */
+function pkgNormal(w, o){ return cents((w.labor || []).reduce((s, l) => s + lineAmount(l, o || cur || {}), 0) + (w.parts || []).reduce((s, x) => s + partSelling(x), 0)); }
+/* The line, or lines, that turn the normal price into the package price. A
+   discount is shared over taxed and untaxed work by orderTotals(). A fee is one
+   or the other, so an extra charge over mixed work is split the same way. */
+function pkgAdjust(w, tag, price, o){
+  const normal = pkgNormal(w, o), diff = cents(price - normal);
+  if (Math.abs(diff) < 0.005) return [];
+  const line = x => Object.assign({id:uid("ln"), mode:"amount", base:"labor"}, x, tag, {pkgPrice:cents(price)});
+  if (diff < 0) return [line({type:"discount", desc:tag.pkgName + " package price", value:String(cents(-diff))})];
+  const cfg = taxCfg(o || cur || {});
+  const taxed = (cfg.taxLabor ? (w.labor || []).reduce((s, l) => s + lineAmount(l, o || cur || {}), 0) : 0) + (w.parts || []).filter(x => lineTaxable(x, cfg.taxParts)).reduce((s, x) => s + partSelling(x), 0);
+  const a = normal > 0 ? cents(diff * taxed / normal) : diff, b = cents(diff - a);
+  return [[a, true], [b, false]].filter(x => x[0] > 0).map(([v, t]) => line({type:"fee", desc:tag.pkgName + " package price", value:String(v), taxable:t}));
+}
+/* How much the ticket would go up by, tax included. */
+function pkgTicketAdds(w){
+  const o = cur || {labor:[], parts:[], extras:[]};
+  const with_ = Object.assign({}, o, {labor:(o.labor || []).concat(w.labor), parts:(o.parts || []).concat(w.parts), extras:(o.extras || []).concat(w.extras)});
+  return cents(orderTotals(with_).total - orderTotals(o).total);
+}
+function pkgPrice(p){ return pkgOne(p) ? cents(p.price) : pkgBuild(p).price; }
+
+/* ---- which cars ---- */
+function pkgFit(p, prof){
+  const no = {cls:CLS.CONFIG, label:"Confirm it fits"};
+  if (p.fit === "scope"){
+    const row = SEED_BY_ID[p.fitScopeId]; if (!row) return {cls:CLS.UNIVERSAL, label:"Any vehicle", why:""};
+    const c = classifyRow(Object.assign({}, row, {id:""}), prof);      /* hiding the service does not hide the package */
+    return c && {cls:c.cls, label:CLS_LABEL[c.cls], why:c.why};
+  }
+  if (p.fit === "m3"){
+    if (!prof) return Object.assign({why:"Pick the vehicle to check it"}, no);
+    const gens = String(p.fitGens || "").split("|").filter(Boolean);
+    if (!prof.m3 || (gens.length && gens.indexOf(prof.m3.key) < 0)) return null;
+    return {cls:prof.decoded ? CLS.EXACT : CLS.GEN, label:CLS_LABEL[prof.decoded ? CLS.EXACT : CLS.GEN], why:prof.m3.key + " " + prof.m3.engine};
+  }
+  if (p.fit === "match"){
+    if (!prof) return Object.assign({why:"Pick the vehicle to check it"}, no);
+    const miss = [], text = [prof.model, prof.series, prof.trim].join(" ").trim();
+    const word = t => new RegExp("(^|[^a-z0-9])" + t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "($|[^a-z0-9])", "i");
+    if (p.fitMake){ if (!prof.make) miss.push("make"); else if (flat(prof.make) !== flat(p.fitMake)) return null; }
+    const models = String(p.fitModels || "").split(",").map(s => s.trim()).filter(Boolean);
+    if (models.length){ if (!text) miss.push("model"); else if (!models.some(m => word(m).test(text))) return null; }
+    const from = Number(p.fitFrom) || 0, to = Number(p.fitTo) || 0;
+    if (from || to){ if (!prof.year) miss.push("year"); else if ((from && prof.year < from) || (to && prof.year > to)) return null; }
+    return miss.length ? Object.assign({why:"Confirm the " + miss.join(" and ")}, no) : {cls:CLS.GEN, label:"Fits this car", why:pkgFitWords(p)};
+  }
+  return {cls:CLS.UNIVERSAL, label:"Any vehicle", why:""};
+}
+function pkgFitWords(p){
+  if (p.fit === "scope") return (SEED_BY_ID[p.fitScopeId] || {scope:"Any vehicle"}).scope;
+  if (p.fit === "m3") return "BMW M3 " + (String(p.fitGens || "").split("|").filter(Boolean).join(", ") || "all generations");
+  if (p.fit === "match"){
+    const y = p.fitFrom || p.fitTo ? (p.fitFrom && p.fitTo ? (String(p.fitFrom) === String(p.fitTo) ? p.fitFrom : p.fitFrom + " to " + p.fitTo) : p.fitFrom ? p.fitFrom + " on" : "up to " + p.fitTo) : "";
+    return [p.fitMake, p.fitModels, y].filter(Boolean).join(" ") || "Any vehicle";
+  }
+  return "Any vehicle";
+}
+function pkgHay(p){ return [p.name, p.notes, pkgFitWords(p)].concat((p.labor || []).map(l => l.desc), (p.parts || []).map(x => x.desc + " " + (x.partNo || ""))).filter(Boolean).join(" ").toLowerCase(); }
+function pkgHits(p, q){
+  const t = String(q || "").toLowerCase().trim(); if (!t) return true;
+  const hay = pkgHay(p);
+  return t.split(/\s+/).every(w => hay.indexOf(w) >= 0) || (ALIASES[t] || []).some(a => hay.indexOf(a) >= 0);
+}
+function pkgList(prof, q){
+  return vals(db.packages).map(p => ({p, fit:pkgFit(p, prof)})).filter(x => x.fit && pkgHits(x.p, q))
+    .sort((a, b) => CLS_RANK[b.fit.cls] - CLS_RANK[a.fit.cls] || String(a.p.name).localeCompare(String(b.p.name)));
+}
+
+/* ---- in the Add a job sheet ---- */
+function pkgJobRows(prof){
+  const all = pkgList(prof, jobQuery); if (!all.length || (jobTab !== "Recommended" && !jobQuery.trim())) return "";
+  const list = pkgAll ? all : all.slice(0, 4);
+  return `<div class="pkg-sub">Your packages</div>` + list.map(({p, fit}) => { const w = pkgBuild(p), need = w.stock.filter(s => s.order > 0).length, hrs = r2(w.labor.reduce((s, l) => s + lineHours(l), 0));
+    return `<div class="jobrow pkg" onclick="pkgOpen('${p.id}')"><div><div class="svc">${esc(p.name)}</div><div class="sub"><span class="badge b-manual">PACKAGE</span><span class="badge b-cls">${esc(fit.label)}</span>
+      ${w.labor.some(l => l.verify) ? `<span class="badge b-verify">VERIFY</span>` : ""}<span>${w.labor.length} labor, ${w.parts.length} part${w.parts.length === 1 ? "" : "s"}${w.parts.length ? need ? " · " + need + " to order" : " · all on the shelf" : ""}</span>${fit.why ? `<span>· ${esc(fit.why)}</span>` : ""}</div></div>
+      <div>${hrs ? hrs + " hr" : "—"}</div><div>${pkgOne(p) ? "one price" : "itemized"}</div><div class="right"><b>${money(w.price)}</b></div></div>`; }).join("") +
+    (all.length > list.length ? `<div class="pkg-sub"><button class="sm" onclick="pkgAll=true;drawJobs()">Show ${all.length - list.length} more</button></div>` : "") + `<div class="pkg-sub">Services</div>`;
+}
+/* Enter takes the row at the top, which is a package when one matches. */
+function pkgEnter(prof){ const l = pkgList(prof, jobQuery); if (!l.length) return false; pkgOpen(l[0].p.id); return true; }
+function pkgOpen(id){ const p = db.packages[id]; if (!p) return; pkgShow = {id, was:JSON.stringify(p)}; drawJobs(); const b = $("#pkgAdd"); if (b) b.focus(); }
+function pkgBack(){ pkgShow = null; drawJobs(); const q = $("#jobSearch"); if (q) q.focus(); }
+function pkgStockHtml(w){
+  if (!w.stock.length) return `<p class="muted">No parts in this package.</p>`;
+  return `<div class="pkg-scroll"><table><thead><tr><th>Part</th><th>Needed</th><th>On hand</th><th>Free</th><th>To order</th></tr></thead><tbody>${w.stock.map(s => `<tr><td><b>${esc(s.desc)}</b>${s.bin ? ` <span class="muted">bin ${esc(s.bin)}</span>` : ""}${s.gone ? `<div class="muted" style="font-size:11.5px">No longer in the parts catalog. Uses the price saved in the package.</div>` : ""}</td>
+    <td>${esc(s.qty)}</td><td>${s.tracked ? esc(s.hand) : `<span class="muted">not kept</span>`}</td><td>${s.tracked ? esc(s.free) : "—"}</td><td>${s.order > 0 ? `<b style="color:var(--bad)">${esc(s.order)}</b>` : s.inc ? "included" : "none"}</td></tr>`).join("")}</tbody></table></div>`;
+}
+function drawPkgPreview(){
+  const p = db.packages[pkgShow.id]; if (!p){ pkgShow = null; return drawJobs(); }
+  const w = pkgBuild(p), prof = currentProfile(), fit = pkgFit(p, prof), order = w.stock.filter(s => s.order > 0).length, verify = w.labor.filter(l => l.verify).length, blank = w.parts.filter(partUnpriced).length;
+  const adj = w.extras.reduce((s, x) => s + (x.type === "discount" ? -1 : 1) * Number(x.value), 0);
+  $("#jobSheet").innerHTML = `<div class="sheet-head"><h2>${esc(p.name)}</h2><div class="grow"></div><button onclick="pkgBack()">Back</button><button onclick="closeJobs()">Close</button></div>
+    <div>${fit ? `<span class="badge b-cls">${esc(fit.label)}</span> <span class="muted">${esc(fit.why || "")}</span>` : `<div class="verifynote">This package is for ${esc(pkgFitWords(p))}. The vehicle on this ticket is something else.</div>`}</div>
+    ${p.notes ? `<p style="margin:8px 0;white-space:pre-wrap"><b>Shop notes:</b> ${esc(p.notes)}</p>` : ""}
+    <div class="pkg-scroll"><table><tbody>${w.labor.map(l => `<tr><td>${esc(l.desc)}${l.verify ? ` <span class="badge b-verify">VERIFY</span>` : ""}</td><td class="right">${l.bill === "F" ? "set price" : esc(lineHours(l)) + " hr × " + money(l.rate)}</td><td class="right pkg-num">${money(lineAmount(l, cur || {}))}</td></tr>`).join("")}
+      ${w.parts.map(x => `<tr><td>${esc(x.desc)}</td><td class="right">${esc(x.qty)}${x.included ? "" : " × " + (partUnpriced(x) ? "price needed" : money(x.price))}</td><td class="right pkg-num">${x.included ? "included" : money(partSelling(x))}</td></tr>`).join("")}</tbody></table></div>
+    <h3 style="margin:16px 0 4px">Stock</h3>${pkgStockHtml(w)}
+    <div class="pkg-sum"><span>Normal price<b>${money(w.normal)}</b></span>${adj ? `<span>${adj < 0 ? "Package discount" : "Package adjustment"}<b>${money(adj)}</b></span>` : ""}<span>Price before tax<b>${money(w.price)}</b></span><span>Ticket goes up by, with tax<b>${money(pkgTicketAdds(w))}</b></span></div>
+    ${blank ? `<div class="verifynote">${blank} part${blank === 1 ? " has" : "s have"} no price yet. Price ${blank === 1 ? "it" : "them"} on the ticket.</div>` : ""}
+    ${verify ? `<div class="verifynote">Check the labor time against this exact vehicle before you quote it.</div>` : ""}
+    ${w.parts.length ? `<p class="muted" style="font-size:12px;margin:8px 0 0">Parts still need checking against the VIN, as always.</p>` : ""}
+    <div class="toolbar" style="margin:14px 0 0"><span class="muted">${order ? order + " part" + (order === 1 ? "" : "s") + " to order. Order from the ticket or from Parts, To order." : w.stock.length ? "Everything is on the shelf." : ""}</span><div class="grow"></div><button class="primary" id="pkgAdd" onclick="pkgAdd()">${jobOption ? "Add to the optional work" : "Add to the ticket"}</button></div>`;
+}
+async function pkgAdd(){ return once("pkgadd", async () => {
+  if (!pkgShow || !cur) return;
+  const o = cur, id = pkgShow.id, p = db.packages[id];
+  if (!p){ toast("That package was deleted on another computer.", {kind:"warn"}); return pkgBack(); }
+  if (JSON.stringify(p) !== pkgShow.was){ pkgOpen(id); toast("This package was just changed on another computer. Check it, then add it.", {kind:"warn", ms:7000}); return; }
+  if (isFinal(o)){ alert("This ticket is already invoiced, so a package cannot be added to it. Start a new ticket for more work."); return; }
+  const opt = jobOption && optById(jobOption);
+  let w = pkgBuild(p);
+  if (opt){
+    /* optional work has labor and parts only, no line to carry a package price */
+    if (w.extras.length){
+      if (!await askConfirm("Add it at the normal price?", "Optional work cannot carry a package price. The lines come to " + money(w.normal) + " instead of " + money(w.price) + ".", "Add at " + money(w.normal))) return;
+      if (cur !== o || !optById(opt.id)) return;
+      w.extras = [];
+    }
+    const was = opt.title; if (!opt.title) opt.title = p.name;
+    opt.labor.push(...w.labor); opt.parts.push(...w.parts);
+    closeJobs(); drawOptions(); woTouched();
+    toast(p.name + " added to the optional work.", {action:"Undo", onAction:() => { if (cur !== o || optState(opt) !== "Offered") return;
+      ["labor","parts"].forEach(k => { opt[k] = opt[k].filter(l => l.pkgAddId !== w.addId); }); opt.title = was; drawOptions(); woTouched(); }});
+    return;
+  }
+  pullWO();
+  o.labor = o.labor.filter(l => l.desc || l.hours || l.price || l.serviceId).concat(w.labor);
+  o.parts = o.parts.filter(x => x.desc || x.partNo || x.price || x.cost).concat(w.parts);
+  o.extras = o.extras.concat(w.extras);
+  closeJobs(); renderLines(); updateTotals(); woTouched();
+  const n = w.stock.filter(s => s.order > 0).length;
+  toast(p.name + " added, " + money(w.price) + " before tax." + (n ? " " + n + " part" + (n === 1 ? "" : "s") + " to order." : ""), {action:"Undo", onAction:() => { if (cur !== o) return toast("That ticket is closed. Open it and use Take off beside the fees.", {kind:"warn", ms:6000}); pkgTakeOff(w.addId, true); }});
+}); }
+
+/* ---- a package already on a ticket ---- */
+function pkgGroups(o){
+  const g = {};
+  [["labor",o.labor],["parts",o.parts],["extras",o.extras]].forEach(([k, list]) => (list || []).forEach(l => { if (!l.pkgAddId) return;
+    const x = g[l.pkgAddId] = g[l.pkgAddId] || {id:l.pkgAddId, name:l.pkgName || "Package", pkgId:l.pkgId || "", labor:[], parts:[], extras:[], price:null};
+    x[k].push(l); if (l.pkgPrice != null) x.price = Number(l.pkgPrice); }));
+  return vals(g);
+}
+/* The lines were changed after a package price went on, or taken off: say so,
+   and offer to put it right. Never changed by itself. */
+function pkgChip(o){
+  if (isFinal(o) || isDead(o)) return "";
+  return pkgGroups(o).map(g => {
+    const id = esc(g.id), name = esc(g.name);
+    if (!g.labor.length && !g.parts.length) return ` <button class="sm wo-chip" onclick="pkgTakeOff('${id}')">${name}: its lines are gone. Remove its price line too</button>`;
+    const now = cents(pkgNormal(g, o) + g.extras.reduce((s, x) => s + (x.type === "discount" ? -1 : 1) * (Number(x.value) || 0), 0));
+    return (g.price != null && Math.abs(now - g.price) > 0.004 ? ` <button class="sm wo-chip" onclick="pkgRefit('${id}')">${name} now comes to ${money(now)}. Set it back to ${money(g.price)}</button>` : "") + ` <button class="sm" onclick="pkgTakeOff('${id}')">Take off ${name}</button>`;
+  }).join("");
+}
+function pkgRefit(id){
+  pullWO(); if (isFinal(cur)) return;
+  const g = pkgGroups(cur).find(x => x.id === id); if (!g || g.price == null) return;
+  const add = pkgAdjust(g, {pkgId:g.pkgId, pkgAddId:g.id, pkgName:g.name}, g.price, cur);
+  cur.extras = cur.extras.filter(x => x.pkgAddId !== id).concat(add);
+  renderLines(); updateTotals(); woTouched();
+}
+function pkgTakeOff(id, quiet){
+  pullWO();
+  const o = cur, g = pkgGroups(o).find(x => x.id === id); if (!g) return;
+  if (isFinal(o)) return toast("This ticket has been invoiced, so the package was not taken off.", {kind:"warn"});
+  const begun = l => l.startedAt || jobState(l) !== "Not Started" || (db.timeSessions || []).some(s => s.lineId === l.id);
+  const moved = x => partOnLivePO(x) || (Number(x.receivedQty) || 0) > 0 || ["Ordered","Backordered","Shipped","Installed","Returned"].indexOf(partState(x)) >= 0;
+  if (g.labor.some(begun) || g.parts.some(moved)){ alert("Some of " + g.name + " has been started, ordered or fitted. Remove the lines that are left one by one."); return; }
+  const was = {labor:o.labor, parts:o.parts, extras:o.extras};
+  ["labor","parts","extras"].forEach(k => { o[k] = o[k].filter(l => l.pkgAddId !== id); });
+  renderLines(); updateTotals(); woTouched();
+  if (quiet) return toast(g.name + " taken off.");
+  toast(g.name + " taken off.", {action:"Undo", onAction:() => { if (cur !== o || isFinal(o)) return; pullWO();
+    ["labor","parts","extras"].forEach(k => { const back = was[k].filter(l => l.pkgAddId === id && !o[k].some(y => y.id === l.id)); o[k] = o[k].concat(back); }); renderLines(); updateTotals(); woTouched(); }});
+}
+
+/* ---- the list, in Services ---- */
+function pkgTabBtn(){ const n = vals(db.packages).length; return `<button class="${svcSection === "Packages" ? "on" : ""}" aria-pressed="${svcSection === "Packages"}" onclick="svcSection='Packages';renderServices()">Packages${n ? " (" + n + ")" : ""}</button>`; }
+function renderPackagesTab(){
+  const all = vals(db.packages), list = all.filter(p => pkgHits(p, svcQuery)).sort((a, b) => String(a.name).localeCompare(String(b.name)));
+  $("#app").innerHTML = `<div class="card"><div class="toolbar" style="margin-bottom:6px"><h2 style="margin:0">Services</h2><span class="muted">${all.length} package${all.length === 1 ? "" : "s"}</span><div class="grow"></div><span class="muted" style="font-size:12px">Shop rate ${money(shopRate())}/hr</span><button class="primary" onclick="pkgNew()">+ Package</button></div>
+    <p class="muted" style="margin:0 0 12px;max-width:78ch">Your own jobs with the labor and the parts together, put on a ticket in one go. They show first in <b>Add job</b> when they fit the car. Changing one here never changes a ticket already written.</p>
+    <input id="svcQ" value="${esc(svcQuery)}" aria-label="Search packages" placeholder="Search packages by name, part or vehicle">
+    <div class="tabs">${pkgTabBtn()}${["All"].concat(SECTIONS).map(t => `<button aria-pressed="false" onclick="svcSection='${t}';renderServices()">${esc(t)}</button>`).join("")}</div>
+    ${list.length ? `<div class="pkg-scroll"><table><thead><tr><th>Package</th><th>Fits</th><th>Hours</th><th>Parts</th><th class="right">Price today</th><th></th></tr></thead><tbody>${list.map(p => { const w = pkgBuild(p), miss = w.stock.filter(s => s.order > 0 && !s.oneOff).length;
+      return `<tr class="clk" onclick="pkgEdit('${p.id}')"><td><b>${esc(p.name)}</b>${w.labor.some(l => l.verify) ? ` <span class="badge b-verify">VERIFY</span>` : ""}${p.notes ? `<div class="muted" style="font-size:11.5px">${esc(String(p.notes).slice(0, 90))}</div>` : ""}</td>
+      <td>${esc(pkgFitWords(p))}</td><td>${esc(r2(w.labor.reduce((s, l) => s + lineHours(l), 0)) || "—")}</td><td>${w.parts.length}${miss ? ` <span class="muted">${miss} short</span>` : ""}</td>
+      <td class="right pkg-num"><b>${money(w.price)}</b><div class="muted" style="font-size:11.5px">${pkgOne(p) ? "one price, normally " + money(w.normal) : "itemized"}</div></td>
+      <td class="right fr-acts"><button class="sm" onclick="event.stopPropagation();pkgPlace('${p.id}')">Put on a ticket…</button><button class="sm" onclick="event.stopPropagation();pkgCopy('${p.id}')">Duplicate</button><button class="sm" onclick="event.stopPropagation();pkgDelete('${p.id}')">Delete</button></td></tr>`; }).join("")}</tbody></table></div>`
+    : `<div class="empty">${all.length ? "Nothing matches that." : `No packages yet. Press <b>+ Package</b> to build one, or open a ticket you have written before and press <b>Save as package</b> under its labor.`}</div>`}</div>`;
+  const el = $("#svcQ"); el.oninput = () => { const at = el.selectionStart; svcQuery = el.value; renderServices(); const n = $("#svcQ"); n.focus(); n.setSelectionRange(at, at); };
+}
+async function pkgNew(){
+  const c = await askWhich("New package", "Start from nothing, from a service in the catalog, or from work already on a ticket.", [{value:"new", label:"Start empty", primary:true}, {value:"svc", label:"Copy a service…"}, {value:"tkt", label:"Copy lines from a ticket…"}]);
+  if (c === "new") pkgEdit(null);
+  if (c === "svc"){ const row = await pkgPickService("Copy a service"); if (row) pkgEdit(null, pkgFromService(row)); }
+  if (c === "tkt"){
+    const list = vals(db.orders).filter(o => (o.labor || []).some(l => l.desc) || (o.parts || []).some(x => x.desc)).sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+    const v = await askPick({title:"Which ticket?", placeholder:"Number, customer, vehicle or job", empty:"No tickets with work on them yet.", search:q => list.filter(o => q.toLowerCase().split(/\s+/).every(w => (searchHay(o) + " " + ticketNo(o) + " " + custName(o.customerId) + " " + vehLabel(o.vehicleId) + " " + (o.labor || []).map(l => l.desc).join(" ")).toLowerCase().indexOf(w) >= 0)).map(o => ({value:o.id, label:ticketNo(o) + "  " + vehLabel(o.vehicleId), sub:[custName(o.customerId), (o.labor || []).map(l => l.desc).filter(Boolean).join(", ")].filter(Boolean).join(" · ")}))});
+    if (v && db.orders[v.value]) pkgFromTicket(db.orders[v.value]);
+  }
+}
+async function pkgPickService(title){
+  const v = await askPick({title, placeholder:"Oil change, brakes, plugs…", search:q => searchCatalog(null, q).map(r => ({value:r.row.id, label:r.row.svc, sub:r.row.scope, right:money(seedCharge(r.row))}))});
+  return v ? SEED_BY_ID[v.value] : null;
+}
+function pkgServiceLines(row){
+  const e = effectiveSeed(row), id = uid("pkl"), fixed = isFixed(row);
+  return {labor:[{id, desc:row.svc, bill:fixed ? "F" : "H", hours:fixed ? "" : e.hours, price:fixed ? e.price : "", serviceId:row.id, verify:!!row.ver}],
+    parts:jobPartsFor(row.id).map(([name, qty, unit, kind, note]) => ({id:uid("pkp"), forId:id, desc:name, partNo:"", qty, unit:unit || "", type:kind === "fluid" ? "fluid" : "part", cost:"", price:"", included:note === "INCLUDED", note:note === "INCLUDED" ? "" : note || "", seedPart:true}))};
+}
+function pkgFromService(row){ return Object.assign({name:row.svc, fit:"scope", fitScopeId:row.id}, pkgServiceLines(row)); }
+/* A ticket's own lines, without anything that happened to them: no price typed
+   for one customer on a catalog part, no order, no fitment check. */
+function pkgFromLines(labor, parts, o){
+  const map = {}, prof = vehicleProfile(o && db.vehicles[o.vehicleId]);
+  const L = labor.map(l => { const id = uid("pkl"); map[l.id] = id; return {id, desc:l.desc || "", bill:l.bill === "F" ? "F" : "H", hours:l.bill === "F" ? "" : (l.billedHours != null ? l.billedHours : l.hours), price:l.bill === "F" ? l.price : "", serviceId:l.serviceId || "", verify:!!l.verify}; });
+  const P = parts.map(x => ({id:uid("pkp"), forId:map[x.jobLineId] || map[x.jobLine] || "", partId:x.partId || "", desc:x.desc || "", partNo:x.partNo || "", qty:x.qty, unit:x.unit || "", type:x.type || "part",
+    cost:x.cost == null ? "" : x.cost, price:x.included ? "" : x.price == null ? "" : x.price, included:!!x.included, note:x.note || "", seedPart:!!x.seedPart, taxable:x.partId ? null : x.taxable == null ? null : x.taxable}));
+  const d = {name:(labor[0] || parts[0] || {}).desc || "", labor:L, parts:P};
+  if (prof && prof.m3) Object.assign(d, {fit:"m3", fitGens:prof.m3.key});
+  else if (prof && prof.make) Object.assign(d, {fit:"match", fitMake:prof.make, fitModels:prof.model, fitFrom:prof.year || "", fitTo:prof.year || ""});
+  return d;
+}
+function pkgFromTicket(o){
+  if (cur && cur.id === o.id) pullWO();
+  const labor = (o.labor || []).filter(l => l.desc), parts = (o.parts || []).filter(x => x.desc && partState(x) !== "Cancelled");
+  if (!labor.length && !parts.length){ toast("There is nothing on this ticket to save yet.", {kind:"warn"}); return; }
+  const src = JSON.parse(JSON.stringify({labor, parts})), tick = (l, i, k, sub) => `<label class="afcheck"><input type="checkbox" checked data-pk="${k}" data-i="${i}"> <span>${esc(l.desc)} <span class="muted">${sub}</span></span></label>`;
+  $("#recSheet").innerHTML = `<div class="sheet-head"><h2>Save as package</h2><div class="grow"></div><button onclick="closeRec()">Close</button></div>
+    <p class="muted" style="margin:0 0 8px">Tick what belongs in the package. The ticket stays as it is.</p>
+    ${labor.length ? `<h3 style="margin:10px 0 2px">Labor</h3>${labor.map((l, i) => tick(l, i, "labor", l.bill === "F" ? money(l.price) : esc(lineHours(l)) + " hr")).join("")}` : ""}
+    ${parts.length ? `<h3 style="margin:12px 0 2px">Parts</h3>${parts.map((x, i) => tick(x, i, "parts", esc(x.qty) + (x.partNo ? " · " + esc(x.partNo) : ""))).join("")}` : ""}
+    <div class="toolbar" style="margin:14px 0 0"><div class="grow"></div><button class="primary" id="pkgNext">Next</button></div>`;
+  $("#recOverlay").classList.add("on");
+  $("#pkgNext").onclick = () => { const on = k => src[k].filter((l, i) => $(`#recSheet [data-pk="${k}"][data-i="${i}"]`).checked), L = on("labor"), P = on("parts");
+    if (!L.length && !P.length) return toast("Tick at least one line.", {kind:"warn"});
+    pkgEdit(null, pkgFromLines(L, P, o)); };
+  $("#pkgNext").focus();
+}
+function pkgCopy(id){
+  const p = db.packages[id]; if (!p) return;
+  const d = JSON.parse(JSON.stringify(p)), map = {}; d.name = p.name + " copy";
+  (d.labor || []).forEach(l => { map[l.id] = uid("pkl"); l.id = map[l.id]; }); (d.parts || []).forEach(x => { x.id = uid("pkp"); x.forId = map[x.forId] || ""; });
+  delete d.id; delete d.createdAt; delete d.updatedAt; pkgEdit(null, d);
+}
+function pkgDelete(id){
+  const p = db.packages[id]; if (!p) return;
+  delete db.packages[id]; save(); if ($("#recOverlay").classList.contains("on")) closeRec(); pkgEd = null; render();
+  toast(p.name + " deleted. Tickets that used it keep their lines.", {action:"Undo", onAction:() => { db.packages[id] = p; save(); render(); }});
+}
+/* From the list or from Ctrl+K: which ticket is it for? */
+async function pkgPlace(id){
+  const p = db.packages[id]; if (!p) return;
+  const open = vals(db.orders).filter(o => !isDead(o) && !isFinal(o)).sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+  const v = await askPick({title:"Put " + p.name + " on", placeholder:"Ticket number, customer or vehicle", none:"No open ticket matches.", empty:"No open tickets.",
+    search:q => open.filter(o => q.toLowerCase().split(/\s+/).every(w => (ticketNo(o) + " " + custName(o.customerId) + " " + vehLabel(o.vehicleId)).toLowerCase().indexOf(w) >= 0)).map(o => ({value:o.id, label:ticketNo(o) + "  " + vehLabel(o.vehicleId), sub:custName(o.customerId) + " · " + canonStatus(o.status), right:pkgFit(p, vehicleProfile(db.vehicles[o.vehicleId])) ? "" : "not for this car"})),
+    extra:[{value:"new", label:"+ New ticket"}, {value:"edit", label:"Open the package itself"}]});
+  if (!v || !db.packages[id]) return;
+  if (v.value === "edit") return pkgEdit(id);
+  editOrder(v.value === "new" ? null : v.value); if (cur) pkgHere(id);
+}
+function pkgHere(id){ openJobs(); pkgOpen(id); }
+
+/* ---- the editor ---- */
+/* A copy is edited. Saving writes only what was changed here, line by line, so
+   a change made on another computer to something else is kept. */
+function pkgEdit(id, preset){
+  if (id && !db.packages[id]) return;
+  const base = id ? JSON.parse(JSON.stringify(db.packages[id])) : null;
+  const d = Object.assign({name:"", notes:"", fit:"any", fitGens:"", fitMake:"", fitModels:"", fitFrom:"", fitTo:"", fitScopeId:"", priceMode:"items", price:"", labor:[], parts:[]}, base ? JSON.parse(JSON.stringify(base)) : preset || {});
+  (d.labor = d.labor || []); (d.parts = d.parts || []);
+  pkgEd = {id:id || "", base, d, touched:!id && !!preset};
+  drawPkgEdit(); $("#recOverlay").classList.add("on"); $("#recOverlay").scrollTop = 0; const n = $("#pk_name"); n.focus(); n.select();
+}
+function drawPkgEdit(focus){
+  const {id, d} = pkgEd, one = pkgOne(d), gens = String(d.fitGens || "").split("|");
+  const inp = (k, i, f, v, ph, num) => `<input id="pk_${k}${i}_${f}" data-pk="${k}" data-i="${i}" data-f="${f}" value="${esc(v == null ? "" : v)}" placeholder="${ph}" aria-label="${ph}" ${num ? 'inputmode="decimal"' : ""}>`;
+  const lab = (l, i) => `<div class="pkg-row lab">${inp("labor", i, "desc", l.desc, "What is done")}<select id="pk_labor${i}_bill" data-pk="labor" data-i="${i}" data-f="bill" aria-label="How it is charged"><option value="H" ${l.bill !== "F" ? "selected" : ""}>Hours</option><option value="F" ${l.bill === "F" ? "selected" : ""}>Set price</option></select>
+    ${l.bill === "F" ? inp("labor", i, "price", l.price, "Price", 1) : inp("labor", i, "hours", l.hours, "Hours", 1)}<div class="right" data-amt="labor${i}"></div><button class="x" aria-label="Remove line" onclick="pkgDrop('labor',${i})">✕</button></div>`;
+  const par = (x, i) => { const c = pkgPart(x);
+    return `<div class="pkg-row par">${c ? `<div class="pkg-cat"><b>${esc(partLabel(c))}</b><small>${pkgTracked(c) ? esc(partAvailable(c.id)) + " available" : "not kept in stock"} · follows the parts catalog</small></div><div class="ro pkc" data-l="Number">${esc(c.sku || "")}</div>`
+      : `<div class="pkg-cat">${inp("parts", i, "desc", x.desc, "Part")}${x.partId ? `<small>No longer in the parts catalog</small>` : x.included ? `<small>Included in the job's price</small>` : ""}</div><div class="pkc" data-l="Number">${inp("parts", i, "partNo", x.partNo, "Part number")}</div>`}
+      <div class="pkc" data-l="Qty">${inp("parts", i, "qty", x.qty, "Qty", 1)}</div><div class="pkc right ro" data-l="Cost">${c ? money(c.cost) : inp("parts", i, "cost", x.cost, "Cost", 1)}</div><div class="pkc right ro" data-l="Price">${c ? money(suggestPrice(c.cost, c).price) : inp("parts", i, "price", x.included ? "" : x.price, x.included || one ? "Included" : "Price", 1)}</div>
+      <div class="pkc right" data-l="Today" data-amt="parts${i}"></div><button class="x" aria-label="Remove line" onclick="pkgDrop('parts',${i})">✕</button></div>`; };
+  const kinds = [["any","Any vehicle"],["m3","BMW M3, by generation"],["match","A make, model or years"]].concat(d.fitScopeId ? [["scope","As the catalog says: " + pkgFitWords({fit:"scope", fitScopeId:d.fitScopeId})]] : []);
+  $("#recSheet").innerHTML = `<div class="sheet-head pkg-wide"><h2>${id ? "Edit package" : "New package"}</h2><div class="grow"></div><button onclick="closeRecSafe()">Close</button></div>
+    <input id="pk_touched" style="display:none" tabindex="-1" aria-hidden="true">
+    <div class="row pkg-top"><div style="flex:2"><label for="pk_name">Name <span class="muted">(the customer sees this on a package price line)</span></label><input id="pk_name" data-pk="top" data-f="name" value="${esc(d.name)}" placeholder="e.g. E46 M3 track prep"></div>
+      <div><label for="pk_fit">Which vehicles</label><select id="pk_fit" data-pk="top" data-f="fit">${kinds.map(([v, l]) => `<option value="${v}" ${d.fit === v ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></div></div>
+    ${d.fit === "m3" ? `<div class="pkg-gens" style="margin-top:8px">${M3_GENS.map(g => `<label><input type="checkbox" id="pk_g${esc(g.key)}" data-gen="${esc(g.key)}" ${gens.indexOf(g.key) >= 0 ? "checked" : ""}> ${esc(g.key)} <span class="muted">${esc(g.engine)}</span></label>`).join("")}</div><div class="afhint">None ticked means every M3.</div>` : ""}
+    ${d.fit === "match" ? `<div class="row">${[["fitMake","Make","BMW"],["fitModels","Models, with commas","M4, 335i"],["fitFrom","From year","2014"],["fitTo","To year","2020"]].map(([f, l, ph]) => `<div><label for="pk_${f}">${l}</label><input id="pk_${f}" data-pk="top" data-f="${f}" value="${esc(d[f] == null ? "" : d[f])}" placeholder="${ph}"></div>`).join("")}</div>` : ""}
+    <h3 style="margin:16px 0 4px">Labor</h3>
+    <div class="pkg-row lab head"><div>Job</div><div>Charged by</div><div>Hours or $</div><div class="right">Today</div><div></div></div>
+    ${d.labor.map(lab).join("") || `<div class="muted" style="padding:6px 0">No labor yet.</div>`}
+    <h3 style="margin:16px 0 4px">Parts</h3>
+    <div class="pkg-row par head"><div>Part</div><div>Number</div><div>Qty</div><div class="right">Cost</div><div class="right">Price</div><div class="right">Today</div><div></div></div>
+    ${d.parts.map(par).join("") || `<div class="muted" style="padding:6px 0">No parts yet.</div>`}
+    <div class="pkg-btns"><button class="sm" onclick="pkgLine('labor')">+ Labor</button><button class="sm" onclick="pkgAddService()">+ Copy a service…</button><button class="sm" onclick="pkgAddCatalog()">+ Part from catalog…</button><button class="sm" onclick="pkgLine('parts')">+ One-off part</button></div>
+    <h3 style="margin:16px 0 4px">Price</h3>
+    <div class="row" style="align-items:flex-end"><div><div class="afpick" role="radiogroup" aria-label="How it is priced"><button type="button" role="radio" aria-checked="${!one}" class="${one ? "" : "on"}" onclick="pkgMode('items')">Add up the lines</button><button type="button" role="radio" aria-checked="${one}" class="${one ? "on" : ""}" onclick="pkgMode('one')">One package price</button></div></div>
+      <div>${one ? `<label for="pk_price">Package price, before tax</label><input id="pk_price" data-pk="top" data-f="price" inputmode="decimal" value="${esc(d.price == null ? "" : d.price)}">` : ""}</div></div>
+    ${one ? `<div class="afhint">The lines go on at their normal prices and one line brings them to this price. A part with no price is included.</div>` : ""}
+    <div class="pkg-sum" id="pk_sum"></div>
+    <label for="pk_notes">Shop notes <span class="muted">(never printed for the customer)</span></label><textarea id="pk_notes" data-pk="top" data-f="notes">${esc(d.notes)}</textarea>
+    <div class="toolbar" style="margin:14px 0 0"><button class="green" onclick="pkgSave()">Save package</button><div class="grow"></div>${id ? `<button class="danger" onclick="pkgDelete('${id}')">Delete</button>` : ""}</div>`;
+  const s = $("#recSheet");
+  s.querySelectorAll("[data-pk]").forEach(el => el.oninput = () => {
+    const t = el.dataset.pk === "top" ? d : d[el.dataset.pk][+el.dataset.i]; if (!t) return;
+    t[el.dataset.f] = el.value; pkgTouch();
+    if (el.dataset.f === "price" && el.dataset.pk === "parts" && el.value.trim()) t.included = false;
+    if (el.tagName === "SELECT") return drawPkgEdit(el.id);
+    pkgSums();
+  });
+  s.querySelectorAll("[data-gen]").forEach(el => el.onchange = () => { d.fitGens = [...s.querySelectorAll("[data-gen]:checked")].map(x => x.dataset.gen).join("|"); pkgTouch(); });
+  if (pkgEd.touched) pkgTouch();
+  pkgSums();
+  if (focus && $("#" + focus)) $("#" + focus).focus();
+}
+/* closeRecSafe() asks before losing typing by looking at the fields. This one
+   remembers it across a redraw. */
+function pkgTouch(){ pkgEd.touched = true; const t = $("#pk_touched"); if (t) t.value = "1"; }
+function pkgNums(d){                                          /* the draft with numbers read the way the ticket reads them */
+  const c = JSON.parse(JSON.stringify(d)), n = v => { const r = readNum(v); return r.blank ? "" : r.bad ? NaN : r.n; };
+  c.price = n(c.price); c.labor.forEach(l => { l.hours = n(l.hours); l.price = n(l.price); }); c.parts.forEach(x => { ["qty","cost","price"].forEach(k => { x[k] = n(x[k]); }); });
+  return c;
+}
+function pkgSums(){
+  const c = pkgNums(pkgEd.d), safe = JSON.parse(JSON.stringify(c)), was = cur; let w;       /* NaN becomes null, which counts as nothing */
+  cur = null; try { w = pkgBuild(safe); } finally { cur = was; }
+  w.labor.forEach((l, i) => { const el = $(`#recSheet [data-amt="labor${i}"]`); if (el) el.textContent = money(lineAmount(l, {})); });
+  w.parts.forEach((x, i) => { const el = $(`#recSheet [data-amt="parts${i}"]`); if (el) el.textContent = x.included ? "included" : partUnpriced(x) ? "no price" : money(partSelling(x)); });
+  const cost = r2(w.parts.reduce((s, x) => s + partCost(x), 0)), diff = cents(w.price - w.normal);
+  $("#pk_sum").innerHTML = `<span>Lines come to<b>${money(w.normal)}</b></span>${pkgOne(c) && w.price ? `<span>${diff > 0 ? "Package adds" : "Package takes off"}<b>${money(Math.abs(diff))}</b></span>` : ""}<span>Customer pays before tax<b>${money(w.price)}</b></span><span>Parts cost you<b>${money(cost)}</b></span><span>Left after parts<b>${money(w.price - cost)}</b></span>`;
+}
+function pkgLine(k){ const d = pkgEd.d; d[k].push(k === "labor" ? {id:uid("pkl"), desc:"", bill:"H", hours:"", price:""} : {id:uid("pkp"), partId:"", desc:"", partNo:"", qty:1, unit:"", type:"part", cost:"", price:""}); pkgTouch(); drawPkgEdit("pk_" + k + (d[k].length - 1) + "_desc"); }
+function pkgDrop(k, i){
+  const ed = pkgEd, gone = ed.d[k].splice(i, 1)[0]; if (!gone) return; pkgTouch(); drawPkgEdit();
+  if (gone.desc || gone.partId) toast("Line removed.", {action:"Undo", onAction:() => { if (pkgEd !== ed || !$("#pk_name")) return; ed.d[k].splice(Math.min(i, ed.d[k].length), 0, gone); drawPkgEdit(); }});
+}
+function pkgMode(m){ if (pkgEd.d.priceMode === m) return; pkgEd.d.priceMode = m; pkgTouch(); drawPkgEdit(m === "one" ? "pk_price" : ""); }
+async function pkgAddService(){
+  const ed = pkgEd, row = await pkgPickService("Copy a service into this package"); if (!row || pkgEd !== ed || !$("#pk_name")) return;
+  const l = pkgServiceLines(row); ed.d.labor.push(...l.labor); ed.d.parts.push(...l.parts); if (!ed.d.name) ed.d.name = row.svc; pkgTouch(); drawPkgEdit();
+}
+async function pkgAddCatalog(){
+  const ed = pkgEd, v = await pickCatalogPart("Add a part"); if (!v || !v.value || pkgEd !== ed || !$("#pk_name")) return;
+  const p = db.parts[v.value]; if (!p) return;
+  ed.d.parts.push(Object.assign({id:uid("pkp"), partId:p.id, qty:1}, pkgSnap(p))); pkgTouch(); drawPkgEdit("pk_parts" + (ed.d.parts.length - 1) + "_qty");
+}
+/* Kept beside a catalog part so the package still works if that part goes. */
+function pkgSnap(p){ return {desc:partLabel(p), partNo:p.sku || "", unit:p.unit && p.unit !== "each" ? p.unit : "", type:/tire/i.test(p.category) ? "tire" : /fluid|oil|coolant/i.test(p.category) ? "fluid" : "part", cost:Number(p.cost) || 0, price:suggestPrice(p.cost, p).price}; }
+function pkgProblem(c){
+  if (!String(c.name || "").trim()) return ["Give the package a name.", "pk_name"];
+  if (!c.labor.length && !c.parts.length) return ["Add at least one labor or part line.", ""];
+  const one = pkgOne(c), bad = v => typeof v === "number" && (isNaN(v) || v < 0);
+  for (let i = 0; i < c.labor.length; i++){ const l = c.labor[i], f = l.bill === "F" ? "price" : "hours";
+    if (!String(l.desc || "").trim()) return ["Say what the labor line is for, or remove it.", "pk_labor" + i + "_desc"];
+    if (bad(l[f])) return [l.desc + ": the " + (f === "price" ? "price" : "hours") + " must be a number, zero or more.", "pk_labor" + i + "_" + f];
+    if ((one || f === "price") && l[f] === "") return [l.desc + ": enter the " + (f === "price" ? "price." : "hours, so the package price can be worked out."), "pk_labor" + i + "_" + f]; }
+  for (let i = 0; i < c.parts.length; i++){ const x = c.parts[i];
+    if (!x.partId && !String(x.desc || "").trim()) return ["Name the part, or remove its line.", "pk_parts" + i + "_desc"];
+    if (!(x.qty > 0)) return [(x.desc || "Part") + ": the quantity must be more than zero.", "pk_parts" + i + "_qty"];
+    if (!pkgPart(x) && (bad(x.cost) || bad(x.price))) return [x.desc + ": cost and price must be numbers, zero or more.", "pk_parts" + i + "_" + (bad(x.cost) ? "cost" : "price")]; }
+  if (one && !(c.price > 0)) return ["Enter the package price.", "pk_price"];
+  if (c.fit === "match"){
+    for (const f of ["fitFrom","fitTo"]) if (String(c[f] || "").trim() && !/^\d{4}$/.test(String(c[f]).trim())) return ["Type years with four digits, such as 2014.", "pk_" + f];
+    if (c.fitFrom && c.fitTo && Number(c.fitFrom) > Number(c.fitTo)) return ["The first year is after the last year.", "pk_fitFrom"];
+    if (![c.fitMake, c.fitModels, c.fitFrom, c.fitTo].some(x => String(x || "").trim())) return ["Say which make, model or years, or pick Any vehicle.", "pk_fitMake"];
+  }
+  return null;
+}
+/* One changed field at a time onto the live record. Lines are matched by id. */
+function pkgWrite(live, base, d){
+  const same = (a, b) => JSON.stringify(a == null ? "" : a) === JSON.stringify(b == null ? "" : b);
+  PKG_FIELDS.forEach(k => { if (!same(d[k], base[k])) live[k] = d[k]; });
+  ["labor","parts"].forEach(k => {
+    const was = base[k] || [], list = live[k] = live[k] || [];
+    was.forEach(b => { if (!d[k].some(x => x.id === b.id)){ const i = list.findIndex(x => x.id === b.id); if (i >= 0) list.splice(i, 1); } });
+    d[k].forEach(x => {
+      const b = was.find(y => y.id === x.id), t = list.find(y => y.id === x.id);
+      if (!b){ if (!t) list.push(x); return; }
+      const ch = Object.keys(x).filter(f => !same(x[f], b[f]));
+      if (t) ch.forEach(f => { t[f] = x[f]; }); else if (ch.length) list.push(x);       /* deleted there, changed here: the work wins */
+    });
+  });
+}
+async function pkgSave(){ return once("pkgsave", async () => {
+  const ed = pkgEd; if (!ed) return;
+  const c = pkgNums(ed.d), bad = pkgProblem(c);
+  if (bad){ alert(bad[0]); const el = bad[1] && $("#" + bad[1]); if (el) el.focus(); return; }
+  c.name = c.name.trim(); ["fitMake","fitModels","fitFrom","fitTo"].forEach(k => { c[k] = String(c[k] == null ? "" : c[k]).trim(); });
+  const at = new Date().toISOString(), live = ed.id && db.packages[ed.id];
+  if (ed.id && !live && !await askConfirm("Save it as a new package?", "This package was deleted on another computer while it was open here.", "Save it")) return;
+  if (pkgEd !== ed) return;
+  if (live){
+    pkgWrite(live, Object.assign({labor:[], parts:[]}, ed.base), c); live.updatedAt = at;
+  } else {
+    const p = {id:uid("pkg"), createdAt:at, updatedAt:at}; PKG_FIELDS.concat(["labor","parts"]).forEach(k => { p[k] = c[k]; }); db.packages[p.id] = p;
+  }
+  save(); closeRec(); pkgEd = null; if (!cur) render();
+  toast(c.name + " saved." + (cur ? " Find it under Add job." : ""));
+}); }
+function pkgQuick(put, named, has){
+  vals(db.packages).forEach(p => put(named(p.name || "", 660) || (has(pkgHay(p)) ? 305 : 0), {kind:"Package", label:p.name, sub:[money(pkgPrice(p)), pkgFitWords(p)].join(" · "),
+    /* on the ticket already open, without closing it */
+    stay:() => { if (!cur || isFinal(cur) || !$("#woOverlay").classList.contains("on") || $("#recOverlay").classList.contains("on")) return false; pkgHere(p.id); return true; }, run:() => pkgPlace(p.id)}));
+}
+
+/* ---------- finding a part by its number ----------
+   A USB scanner is a keyboard that types a number and presses Enter. The exact
+   number opens the part, or adds one to the count or the delivery that is open. */
+function partNumbers(p){ return [p.sku, p.altSku, p.vendorSku].concat((p.sources || []).map(s => s.vendorSku)).filter(Boolean); }
+function partsByNumber(code){
+  const t = String(code || "").trim().toLowerCase(), k = flat(t); if (!k) return [];
+  const live = vals(db.parts).filter(p => p.active !== false), exact = live.filter(p => partNumbers(p).some(n => String(n).trim().toLowerCase() === t));
+  return exact.length ? exact : live.filter(p => partNumbers(p).some(n => flat(n) === k));       /* 11-42-7 and 11427 are the same label */
+}
+function partScanBox(){
+  const on = partsTab === "count" && countNow();
+  return `<div class="pkg-scan"><input id="partScan" autocomplete="off" spellcheck="false" aria-label="Scan or type a part number" placeholder="${on ? "Scan to count one" : "Scan or type a part number"}"></div>`;
+}
+async function partScan(code){
+  code = String(code || "").trim(); if (!code) return;
+  const hits = partsByNumber(code), counting = partsTab === "count" && !!countNow();
+  let id = hits.length === 1 ? hits[0].id : "";
+  if (hits.length > 1){ const v = await askPick({title:"More than one part has that number", search:q => hits.filter(p => (partLabel(p) + " " + p.sku).toLowerCase().indexOf(q.toLowerCase()) >= 0).map(p => ({value:p.id, label:partLabel(p), sub:[p.sku, p.bin ? "bin " + p.bin : ""].filter(Boolean).join(" · ")}))}); if (!v) return; id = v.value; }
+  if (id) return counting ? countScan(id) : editPart(id);
+  const add = {action:"Add it", onAction:() => editPart(null, null, {sku:code})};
+  if (!counting && searchParts(code).length){ partsTab = "catalog"; partsQ = code; renderParts(); const b = $("#partScan"); if (b) b.focus(); return toast("No part has exactly that number. These are close.", add); }
+  toast("No part has the number " + code + ".", Object.assign({kind:"warn"}, add));
+}
+document.addEventListener("keydown", e => {
+  if (view !== "parts" || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+  const el = e.target;
+  if (e.key === "Enter" && (el.id === "partScan" || (el.id === "pq" && partsTab === "catalog" && partsByNumber(el.value).length))){ e.preventDefault(); const v = el.value; el.value = ""; if (el.id === "pq") partsQ = ""; partScan(v); return; }
+  /* scanned with the cursor nowhere: catch it */
+  if (e.key.length === 1 && e.key !== " " && !isTyping(el) && !document.querySelector(".overlay.on")){ const b = $("#partScan"); if (b) b.focus(); }
+});
+
+/* ---------- counting the shelf ----------
+   A count is a record of its own, saved with every number typed, so half of one
+   can wait until tomorrow or be finished on another computer. Each number keeps
+   what the book said at that moment. The difference between those two is what
+   gets corrected, so a part fitted or received afterwards still counts. */
+let countId = "", countShow = "all", countFocus = null;
+function stockCounts(){ return db.stockCounts || (db.stockCounts = {}); }
+function countNow(){ const c = stockCounts()[countId]; return c && c.state === "Open" ? c : null; }
+function countHas(l){ return !!l && l.counted !== "" && l.counted != null; }
+function countDiff(l){ return countHas(l) && !l.moved ? r2(Number(l.counted) - Number(l.book)) : 0; }
+function countable(p){ return p && p.active !== false && pkgTracked(p); }
+function countRows(c){
+  return Object.keys(c.lines || {}).map(id => ({p:db.parts[id], l:c.lines[id]})).filter(r => r.p && (c.state !== "Open" || countable(r.p)))
+    .sort((a, b) => String(a.p.bin || "~").localeCompare(String(b.p.bin || "~"), undefined, {numeric:true}) || partLabel(a.p).localeCompare(partLabel(b.p)));
+}
+function countSums(c){
+  const s = {all:0, done:0, off:0, up:0, down:0, moved:0};
+  countRows(c).forEach(({p, l}) => { s.all++; if (countHas(l)) s.done++; if (l.moved) s.moved++; const d = c.state === "Applied" ? Number(l.diff) || 0 : countDiff(l), v = r2(d * (c.state === "Applied" ? Number(l.cost) || 0 : Number(p.cost) || 0)); if (d) s.off++; if (v > 0) s.up = r2(s.up + v); else s.down = r2(s.down + v); });
+  return s;
+}
+async function countStart(){ return once("count", async () => {
+  const parts = vals(db.parts).filter(countable), by = {}, put = (k, label, p) => { (by[k] = by[k] || {label, ids:[]}).ids.push(p.id); };
+  if (!parts.length){ toast("There are no stocked parts to count yet. Add them in Catalog first.", {kind:"warn"}); return; }
+  parts.forEach(p => { put("a", "Everything", p); if (isLowStock(p)) put("l", "Low stock", p); put("b" + (p.bin || "").trim().toLowerCase(), p.bin ? "Bin " + p.bin.trim() : "No bin set", p); if (db.vendors[p.defaultVendorId]) put("v" + p.defaultVendorId, "Vendor " + vendorName(p.defaultVendorId), p); });
+  const rank = k => "albv".indexOf(k[0]);
+  const v = await askPick({title:"What are you counting?", placeholder:"Bin or vendor", search:q => Object.keys(by).filter(k => by[k].label.toLowerCase().indexOf(q.toLowerCase()) >= 0).sort((a, b) => rank(a) - rank(b) || by[a].label.localeCompare(by[b].label, undefined, {numeric:true})).map(k => ({value:k, label:by[k].label, right:by[k].ids.length + " part" + (by[k].ids.length === 1 ? "" : "s")}))});
+  if (!v || !by[v.value]) return;
+  const at = new Date().toISOString(), c = {id:uid("cnt"), name:by[v.value].label, state:"Open", createdAt:at, updatedAt:at, by:db.settings.lastTech || "", lines:{}};
+  by[v.value].ids.forEach(id => { c.lines[id] = {id, counted:""}; });
+  stockCounts()[c.id] = c; countId = c.id; countShow = "all"; save(); renderParts();
+  const f = $("#app [data-cnt]"); if (f) f.focus();
+}); }
+function countOpen(id){ countId = id; countShow = "all"; renderParts(); }
+/* The number goes in with what the book says right now. */
+function countSet(c, id, n){
+  const l = c.lines[id] = c.lines[id] || {id}, at = new Date().toISOString();
+  l.counted = n; l.book = n === "" ? "" : partOnHand(id); l.at = at; l.by = db.settings.lastTech || ""; if (l.moved) l.moved = false;
+  c.updatedAt = at; save();
+}
+function countScan(id){
+  const c = countNow(), p = db.parts[id]; if (!c || !p) return;
+  if (!countable(p)){ toast("We do not keep stock of " + partLabel(p) + ".", {kind:"warn"}); return; }
+  const l = c.lines[id], outside = !l;
+  if (!countHas(l)) countSet(c, id, 1);
+  else {
+    /* stock moved between two scans of one part: nobody can say if the one that
+       moved had been scanned, so the part has to be counted again */
+    const moved = l.moved || partOnHand(id) !== Number(l.book);
+    l.counted = r2(Number(l.counted) + 1); l.at = new Date().toISOString(); c.updatedAt = l.at; if (moved) l.moved = true; save();
+  }
+  countShow = "all"; renderParts();
+  const row = $(`#app [data-crow="${CSS.escape(id)}"]`); if (row){ row.classList.add("hit"); row.scrollIntoView({block:"nearest"}); }
+  const b = $("#partScan"); if (b) b.focus({preventScroll:true});
+  toast(partLabel(p) + ": " + c.lines[id].counted + (outside ? ". It was not on this count, so it was added." : ""), {ms:2200});
+}
+function countCells(c, p, l){
+  const done = c.state === "Applied", d = done ? Number(l.diff) || 0 : countDiff(l), has = countHas(l), now = partOnHand(p.id), cost = done ? Number(l.cost) || 0 : Number(p.cost) || 0;
+  const since = !done && has && !l.moved && now !== Number(l.book) ? r2(now - Number(l.book)) : 0;
+  return {book:`<span class="lbl">Book said</span>${esc(has ? l.book : now)}${since ? `<small>${since > 0 ? "+" : ""}${esc(since)} since</small>` : ""}`,
+    diff:`<span class="lbl">Difference</span>${l.moved ? `<span class="off">Count again</span><small>stock moved</small>` : has ? d ? `<span class="${d < 0 ? "off" : ""}">${d > 0 ? "+" : ""}${esc(d)}</span>` : "matches" : "—"}`,
+    val:`<span class="lbl">Value</span>${has && d ? money(r2(d * cost)) : "—"}`};
+}
+function countSumHtml(c){ const s = countSums(c); return `<span>Counted<b>${s.done} of ${s.all}</b></span><span>Different<b>${s.off}</b></span><span>Found extra<b>${money(s.up)}</b></span><span>Missing<b>${money(s.down)}</b></span><span>Net<b>${money(r2(s.up + s.down))}</b></span>${s.moved ? `<span style="color:var(--bad)">Count again<b>${s.moved}</b></span>` : ""}`; }
+function partsCountTab(){
+  const c = stockCounts()[countId];
+  if (!c){
+    const all = vals(stockCounts()).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))), open = all.filter(x => x.state === "Open"), done = all.filter(x => x.state === "Applied").slice(0, 20);
+    return `<div class="card"><div class="toolbar"><h2 style="margin:0">Count stock</h2><div class="grow"></div><button class="primary" onclick="countStart()">+ Start a count</button></div>
+      <p class="muted" style="margin:0 0 10px;max-width:78ch">Count one bin, one vendor's parts or the low ones. Type what is really there. Nothing changes until you press Apply, and you can stop half way and carry on later.</p>
+      ${open.map(x => { const s = countSums(x); return `<div class="toolbar" style="border-top:1px solid var(--line);padding-top:10px;margin-bottom:10px"><div><b>${esc(x.name)}</b><div class="muted" style="font-size:12.5px">${s.done} of ${s.all} counted · started ${esc(friendlyWhen(x.createdAt))}${x.by ? " by " + esc(x.by) : ""}</div></div><div class="grow"></div><button onclick="countDrop('${x.id}')">Throw away</button><button class="primary" onclick="countOpen('${x.id}')">Carry on</button></div>`; }).join("")}
+      ${open.length ? "" : `<div class="empty">No count under way. Press <b>+ Start a count</b>.</div>`}</div>
+      ${done.length ? `<div class="card"><h2>Finished counts</h2><div class="pkg-scroll"><table><thead><tr><th>Count</th><th>Applied</th><th>Different</th><th class="right">Net value</th></tr></thead><tbody>${done.map(x => { const s = countSums(x); return `<tr class="clk" onclick="countOpen('${x.id}')"><td><b>${esc(x.name)}</b></td><td>${esc(whenLocal(x.appliedAt))}${x.appliedBy ? " · " + esc(x.appliedBy) : ""}</td><td>${s.off} of ${s.done}</td><td class="right pkg-num">${money(r2(s.up + s.down))}</td></tr>`; }).join("")}</tbody></table></div></div>` : ""}`;
+  }
+  const open = c.state === "Open", s = countSums(c), rows = countRows(c), list = rows.filter(({l}) => countShow === "left" ? !countHas(l) || l.moved : countShow === "off" ? (open ? countDiff(l) || l.moved : l.diff) : true);
+  const chip = (k, label, n) => `<button type="button" class="ordchip ${countShow === k ? "on" : ""}" aria-pressed="${countShow === k}" onclick="countShow='${k}';renderParts()">${label} <b>${n}</b></button>`;
+  return `<div class="card"><div class="toolbar"><button onclick="countId='';renderParts()">← Counts</button><h2 style="margin:0">${esc(c.name)}</h2>${open ? "" : `<span class="badge b-vehicle">APPLIED ${esc(whenLocal(c.appliedAt))}</span>`}<div class="grow"></div>${open ? `<button class="primary" onclick="countApply('${c.id}')">Apply the count…</button>` : ""}</div>
+    <div class="pkg-sum" id="cntSum" style="margin:0 0 12px">${countSumHtml(c)}</div>
+    <div class="ordchips">${chip("all", "All", s.all)}${open ? chip("left", "Still to count", s.all - s.done + s.moved) : ""}${chip("off", "Different", s.off + s.moved)}</div>
+    <div class="cnt-row head"><div>Part</div><div class="right">Book</div><div class="right">Counted</div><div class="right">Difference</div><div class="right">Value</div></div>
+    ${list.map(({p, l}) => { const x = countCells(c, p, l); return `<div class="cnt-row" data-crow="${esc(p.id)}"><div><b>${esc(partLabel(p))}</b><small>${esc([p.sku, p.bin ? "bin " + p.bin : "no bin", p.unit && p.unit !== "each" ? p.unit : ""].filter(Boolean).join(" · "))}</small></div>
+      <div class="right" data-c="book">${x.book}</div><div class="cin right">${open ? `<input inputmode="decimal" autocomplete="off" data-cnt="${esc(p.id)}" aria-label="Counted ${esc(partLabel(p))}" value="${esc(l.counted == null ? "" : l.counted)}">` : esc(countHas(l) ? l.counted : "not counted")}</div>
+      <div class="right" data-c="diff">${x.diff}</div><div class="right" data-c="val">${x.val}</div></div>`; }).join("") || `<div class="empty">${countShow === "left" ? "Everything is counted. Press Apply the count." : countShow === "off" ? "No differences so far." : "No parts in this count. Scan one to add it."}</div>`}
+    ${open ? `<p class="muted" style="font-size:12px;margin:10px 0 0">Saved as you type. Enter moves to the next part. Leave a box empty for anything you did not count.</p>` : ""}</div>`;
+}
+document.addEventListener("focusin", e => { const id = e.target.dataset && e.target.dataset.cnt, c = id && countNow(); countFocus = c ? {id, was:JSON.stringify(c.lines[id] || null)} : null; if (c) e.target.select(); });
+document.addEventListener("input", e => {
+  const el = e.target, id = el.dataset && el.dataset.cnt; if (!id) return;
+  const c = countNow(), p = db.parts[id];
+  if (!c || !p){ toast("This count was finished or removed on another computer.", {kind:"warn"}); return; }
+  const r = readNum(el.value), bad = r.bad || r.n < 0 || r.n > 99999;
+  el.classList.toggle("badnum", bad); el.title = bad ? "Type how many are there" : "";
+  if (!bad) countSet(c, id, r.blank ? "" : r2(r.n));
+  const x = countCells(c, p, c.lines[id]), row = el.closest(".cnt-row"); ["book","diff","val"].forEach(k => { row.querySelector(`[data-c="${k}"]`).innerHTML = x[k]; });
+  $("#cntSum").innerHTML = countSumHtml(c);
+});
+document.addEventListener("keydown", e => {
+  const id = e.key === "Enter" && e.target.dataset && e.target.dataset.cnt; if (!id) return;
+  e.preventDefault();
+  const v = e.target.value.trim(), c = countNow();
+  /* a scanner fired while the cursor was in a number box: undo it, count the part */
+  if (c && (flat(v).length > 4 || readNum(v).bad) && partsByNumber(v).length){ const f = countFocus; if (f && f.id === id){ if (f.was === "null") delete c.lines[id]; else c.lines[id] = JSON.parse(f.was); save(); } e.target.blur(); partScan(v); return; }
+  if (e.target.classList.contains("badnum")) return;
+  const all = [...document.querySelectorAll("#app [data-cnt]")], n = all[all.indexOf(e.target) + 1]; if (n) n.focus(); else e.target.blur();
+});
+async function countApply(id){ return once("countapply", async () => {
+  const c0 = stockCounts()[id]; if (!c0 || c0.state !== "Open") return;
+  const s = countSums(c0), left = s.all - s.done;
+  if (!s.done){ toast("Nothing is counted yet. Type how many are there first.", {kind:"warn"}); return; }
+  if (document.querySelector("#app .badnum")){ toast("One number cannot be read. Fix the box marked in red first.", {kind:"warn"}); return; }
+  if (!await askConfirm("Apply this count?", [s.off ? s.off + " part" + (s.off === 1 ? "" : "s") + " will be corrected, " + money(r2(s.up + s.down)) + " net." : "Everything counted matches the book.", left ? left + " not counted: " + (left === 1 ? "it stays" : "they stay") + " as the book says." : "", s.moved ? s.moved + " to count again: left alone." : "", "Anything fitted or received since you counted it is allowed for."].filter(Boolean).join(" "), "Apply")) return;
+  const c = stockCounts()[id];
+  if (!c || c.state !== "Open"){ toast("This count was already finished on another computer. Nothing was changed.", {kind:"warn"}); render(); return; }
+  const at = new Date().toISOString(); let n = 0;
+  countRows(c).forEach(({p, l}) => { if (!countHas(l) || l.moved) return;
+    const d = countDiff(l); l.diff = d; l.cost = Number(p.cost) || 0;
+    if (d){ const m = moveStock(p.id, d, "Manual Adjustment", {note:"count: found " + l.counted + ", book said " + l.book + " (" + c.name + ")"}); if (m){ m.countId = c.id; n++; } } });
+  c.state = "Applied"; c.appliedAt = at; c.appliedBy = db.settings.lastTech || ""; c.updatedAt = at;
+  countId = ""; save(); render();
+  toast(n ? n + " part" + (n === 1 ? "" : "s") + " corrected. Each one is in Movements." : "Count applied. Nothing needed correcting.", {ms:6000});
+}); }
+function countDrop(id){ const c = stockCounts()[id]; if (!c) return; delete stockCounts()[id]; save(); render(); toast("Count thrown away. The stock was not changed.", {action:"Undo", onAction:() => { stockCounts()[id] = c; save(); render(); }}); }
+
+/* ---------- what the vendor billed ---------- */
+function poMoney(v){ const r = readNum(v); return r.blank || r.bad ? 0 : r.n; }
+function poReceivedAll(po){ return r2((po.lines || []).reduce((s, l) => s + (Number(l.qtyReceived) || 0) * ((Number(l.unitCost) || 0) + (Number(l.core) || 0)), 0)); }
+function poCheck(po){
+  const parts = poTotal(po), charges = r2(poMoney(po.freight) + poMoney(po.tax) + poMoney(po.other)), sum = r2(parts + charges), typed = !readNum(po.invTotal).blank;
+  const inv = poMoney(po.invTotal), diff = r2(inv - sum), here = r2(poReceivedAll(po) + charges);
+  return {parts, charges, sum, inv, diff, typed, ok:typed && Math.abs(diff) < 0.005, okHere:typed && Math.abs(diff) >= 0.005 && poReceivedAll(po) > 0 && Math.abs(inv - here) < 0.005};
+}
+function poMatchHtml(po){
+  const c = poCheck(po), sum = `Parts ${money(c.parts)} + charges ${money(c.charges)} = <b>${money(c.sum)}</b>.`;
+  return `<div class="po-match ${c.ok || c.okHere ? "ok" : c.typed ? "bad" : ""}" role="status">${c.ok ? `<b>Matches the invoice.</b> ${sum}` : c.okHere ? `<b>Matches what has arrived so far.</b> The invoice is ${money(c.inv)}. With everything ordered it would be ${money(c.sum)}.`
+    : c.typed ? `<b>Does not match.</b> The invoice is ${money(Math.abs(c.diff))} ${c.diff > 0 ? "more" : "less"} than this order. ${sum} Check quantities, unit costs, cores and charges.` : `${sum} Type the invoice total to check it.`}</div>`;
+}
+function poInvoiceCard(po){
+  const f = (k, label, type, ph) => `<div><label for="po_${k}">${label}</label><input id="po_${k}" ${type === "date" ? 'type="date"' : type === "money" ? 'inputmode="decimal"' : ""} value="${esc(po[k] == null ? "" : po[k])}" placeholder="${ph || ""}" autocomplete="off" oninput="poBill(this,'${po.id}','${k}',${type === "money"})"></div>`;
+  const got = (po.lines || []).some(l => (Number(l.qtyReceived) || 0) > 0), fr = poMoney(po.freight), spread = po.freightSpread != null && po.freightSpread !== "";
+  return `<div class="card"><h2 style="margin-top:0">Vendor invoice</h2>
+    <div class="row">${f("invNo", "Invoice number")}${f("invDate", "Invoice date", "date")}${f("invTotal", "Invoice total", "money", "0.00")}</div>
+    <div class="row">${f("freight", "Freight", "money", "0.00")}${f("tax", "Tax", "money", "0.00")}${f("other", "Other charges", "money", "0.00")}${f("otherNote", "What the other charges are")}</div>
+    <div id="poMatch">${poMatchHtml(po)}</div>
+    <div class="toolbar" style="margin:10px 0 0"><button onclick="poSpread('${po.id}')" ${got ? "" : "disabled"}>Add freight to part costs…</button><span class="muted" style="font-size:12.5px">${spread ? money(po.freightSpread) + " is in the part costs." + (Math.abs(fr - Number(po.freightSpread)) > 0.004 ? " The freight has changed since. Do it again to correct them." : "") : got ? "Freight stays out of part costs unless you add it." : "Freight can be added to part costs once something has arrived."}</span></div></div>`;
+}
+/* Saved as typed, and only the check is redrawn, so nothing jumps. */
+function poBill(el, id, k, num){
+  const po = db.purchaseOrders[id]; if (!po) return;
+  if (num){ const r = readNum(el.value), bad = r.bad || r.n < 0; el.classList.toggle("badnum", bad); el.title = bad ? "That is not an amount" : ""; if (bad) return; po[k] = r.blank ? "" : r2(r.n); }
+  else po[k] = el.value;
+  po.updatedAt = new Date().toISOString(); save(); const m = $("#poMatch"); if (m) m.innerHTML = poMatchHtml(po);
+}
+/* Freight shared over what has arrived, by value: a $600 rotor carries more of
+   it than a $6 clip. Always worked out afresh from the whole freight, so doing
+   it twice, or again after a second delivery, never adds it twice. */
+function poFreightPlan(po, freight){
+  const got = (po.lines || []).filter(l => (Number(l.qtyReceived) || 0) > 0), val = l => (Number(l.qtyReceived) || 0) * (Number(l.unitCost) || 0), worth = got.reduce((s, l) => s + val(l), 0), pieces = got.reduce((s, l) => s + Number(l.qtyReceived), 0);
+  let spent = 0;
+  return got.map((l, i) => { const share = i === got.length - 1 ? r2(freight - spent) : r2(freight * (worth > 0 ? val(l) / worth : l.qtyReceived / pieces)); spent = r2(spent + share); return {l, share, each:r2(share / Number(l.qtyReceived))}; });
+}
+/* The vendor's price stays on the order line; what it cost with freight goes on
+   the part and on tickets still open. A finished invoice keeps the cost it had. */
+function poFreightApply(po, freight){
+  const out = {parts:0, tickets:0, kept:0}, near = (a, b) => Math.abs(r2(a) - r2(b)) < 0.005;
+  poFreightPlan(po, freight).forEach(({l, each}) => {
+    const unit = r2(l.unitCost), before = r2(unit + (Number(l.freightEach) || 0)), landed = r2(unit + each), mine = c => near(c, unit) || near(c, before);
+    const p = db.parts[l.partId];
+    if (p && mine(p.cost)){
+      if (!near(p.cost, landed)){ shapePart(p).costHistory.push({at:new Date().toISOString(), cost:landed, vendorId:po.vendorId || "", poNo:poLabel(po), note:"with freight"}); p.cost = landed; p.updatedAt = new Date().toISOString(); }
+      p.landedCost = landed; p.landedFreight = each; out.parts++;
+    }
+    const o = db.orders[l.orderId], x = o && (o.parts || []).find(y => y.id === l.roLineId);
+    if (x){ if (isFinal(o)) out.kept++; else if (mine(Number(x.cost) || 0)){ x.cost = landed; out.tickets++; } }
+    l.freightEach = each;
+  });
+  po.freightSpread = r2(freight); po.updatedAt = new Date().toISOString();
+  return out;
+}
+/* A new order starts from the vendor's price, not from one with old freight in it. */
+function vendorCostOf(p, cost){ return p && p.landedFreight && Math.abs(Number(cost) - Number(p.landedCost)) < 0.005 ? r2(Number(cost) - Number(p.landedFreight)) : Number(cost) || 0; }
+async function poSpread(id, after){ return once("pospread", async () => {
+  const po = db.purchaseOrders[id]; if (!po) return;
+  const v = await askForm({title:"Add freight to part costs?", ok:"Add it", cancel:after ? "Leave it out" : "Cancel", width:560, intro:"Shared by value over everything received on " + poLabel(po) + ". Customer prices do not move, and finished invoices keep the cost they had.",
+    fields:[{key:"freight", label:"Freight to share out", type:"money", value:readNum(po.freight).blank ? "" : po.freight, required:true, hint:po.freightSpread ? money(po.freightSpread) + " is in the costs now. This replaces it." : ""}],
+    validate:v => v.freight < 0 ? "Freight cannot be negative." : ""});
+  const now = db.purchaseOrders[id]; if (!v || !now) return;
+  now.freight = r2(v.freight);
+  const r = poFreightApply(now, now.freight); save(); render();
+  toast("Freight shared out: " + r.parts + " part cost" + (r.parts === 1 ? "" : "s") + (r.tickets ? ", " + r.tickets + " ticket line" + (r.tickets === 1 ? "" : "s") : "") + " updated." + (r.kept ? " " + r.kept + " on a finished invoice left alone." : ""), {ms:6500});
+}); }
+/* Asked after every delivery that has freight on it, never assumed. */
+function poAfterReceive(id){ const po = db.purchaseOrders[id]; if (po && poMoney(po.freight) > 0) return poSpread(id, true); }
+
+/* ---- receiving with the scanner ---- */
+let recvPo = "";
+function poLeft(l){ return l.status === "Cancelled" ? 0 : Math.max(0, r2((Number(l.qty) || 0) - (Number(l.qtyReceived) || 0))); }
+function scanReceive(id){
+  const po = db.purchaseOrders[id]; if (!po) return; recvPo = id;
+  const due = (po.lines || []).filter(l => poLeft(l) > 0); if (!due.length) return;
+  $("#recSheet").innerHTML = `<div class="sheet-head pkg-wide"><h2>Receive ${esc(poLabel(po))}</h2><div class="grow"></div><button onclick="closeRecSafe()">Close</button></div>
+    <label for="rcvScan">Scan each part as it comes out of the box</label><input id="rcvScan" autocomplete="off" spellcheck="false" placeholder="Scan or type a part number, then Enter" style="font-family:var(--mono)">
+    <div id="rcvSay" class="po-match" role="status">Nothing scanned yet.</div>
+    <div class="pkg-scroll"><table><thead><tr><th>Part</th><th>Number</th><th>To come</th><th style="width:110px">Arrived</th></tr></thead><tbody>${due.map(l => `<tr data-rl="${esc(l.id)}"><td><b>${esc(l.desc)}</b>${db.orders[l.orderId] ? `<div class="muted" style="font-size:11.5px">for ${esc(ticketNo(db.orders[l.orderId]))}</div>` : ""}</td><td class="muted">${esc(l.vendorSku || (db.parts[l.partId] || {}).sku || "")}</td><td>${esc(poLeft(l))}</td><td><input id="rcv_${esc(l.id)}" data-rcv="${esc(l.id)}" inputmode="decimal" autocomplete="off" aria-label="Arrived, ${esc(l.desc)}" value=""></td></tr>`).join("")}</tbody></table></div>
+    <div class="toolbar" style="margin:14px 0 0"><div class="grow"></div><button class="primary" onclick="scanReceiveDone()">Receive these</button></div>`;
+  $("#recOverlay").classList.add("on"); const b = $("#rcvScan"); b.focus();
+  b.onkeydown = e => { if (e.key !== "Enter") return; e.preventDefault(); const v = b.value.trim(); b.value = ""; if (v) rcvOne(v); };
+}
+function rcvSay(t, bad){ const el = $("#rcvSay"); el.textContent = t; el.className = "po-match " + (bad ? "bad" : "ok"); }
+function rcvOne(code){
+  const po = db.purchaseOrders[recvPo]; if (!po) return;
+  const nums = l => [l.vendorSku].concat(db.parts[l.partId] ? partNumbers(db.parts[l.partId]) : [], [((db.orders[l.orderId] || {parts:[]}).parts || []).filter(x => x.id === l.roLineId).map(x => x.partNo)[0]]).filter(Boolean);
+  const t = code.toLowerCase(), all = po.lines || []; let hit = all.filter(l => nums(l).some(n => String(n).trim().toLowerCase() === t)); if (!hit.length && flat(t)) hit = all.filter(l => nums(l).some(n => flat(n) === flat(t)));
+  if (!hit.length) return rcvSay(code + " is not on " + poLabel(po) + ".", true);
+  const l = hit.find(x => { const el = $("#rcv_" + CSS.escape(x.id)); return el && poMoney(el.value) + 1 <= poLeft(x); });
+  if (!l) return rcvSay(hit[0].desc + ": that is more than was ordered. If extras really came, use Receive on that line.", true);
+  const el = $("#rcv_" + CSS.escape(l.id)); el.value = r2(poMoney(el.value) + 1); el.closest("tr").scrollIntoView({block:"nearest"});
+  rcvSay(l.desc + ": " + el.value + " of " + poLeft(l));
+}
+async function scanReceiveDone(){ return once("poline", async () => {
+  const id = recvPo, po = db.purchaseOrders[id]; if (!po){ closeRec(); toast("That purchase order is gone.", {kind:"warn"}); return; }
+  const want = [];
+  for (const el of document.querySelectorAll("#recSheet [data-rcv]")){ const r = readNum(el.value), l = (po.lines || []).find(x => x.id === el.dataset.rcv); if (r.blank || (!r.bad && !r.n)) continue;
+    if (r.bad || r.n < 0){ rcvSay("One number cannot be read.", true); el.focus(); return; }
+    if (!l || r.n > poLeft(l)){ rcvSay((l ? l.desc + ": only " + poLeft(l) + " still to come." : "That line was removed.") + " For extras, use Receive on that line.", true); el.focus(); return; }
+    want.push([l, r.n]); }
+  if (!want.length) return rcvSay("Nothing scanned yet.", true);
+  const n = want.filter(([l, q]) => receivePOLine(po, l, q, {})).length;
+  po.updatedAt = new Date().toISOString(); save(); closeRec(); render(); toast(n + " line" + (n === 1 ? "" : "s") + " received.");
+  setTimeout(() => poAfterReceive(id), 0);
+}); }
+
+/* ---------- is the parts room healthy? ----------
+   Every number is worked out from movements, orders and tickets when it is
+   looked at, says what it is based on, and opens the list behind it. */
+let healthList = "worth";
+const USE_DAYS = 90, KEEP_DAYS = 30, GUESS_LEAD = 7;
+function idleDays(){ return Number(db.settings.partsIdleDays) || 180; }
+function setIdleDays(n){ db.settings.partsIdleDays = Number(n); save(); renderParts(); }
+function shelfWorth(p){ return r2(partOnHand(p.id) * (Number(p.cost) || 0)); }
+function healthWorth(){ return vals(db.parts).filter(p => countable(p) && partOnHand(p.id) > 0).sort((a, b) => shelfWorth(b) - shelfWorth(a)); }
+/* Moved means it came in, was used or went back. Correcting a count is not
+   moving. A part that never moved counts from the day it was added. */
+function healthIdle(){
+  const last = {}; db.movements.forEach(m => { if (Number(m.qty) && m.type !== "Manual Adjustment" && (!last[m.partId] || m.at > last[m.partId])) last[m.partId] = m.at; });
+  return healthWorth().map(p => { const at = last[p.id] || p.createdAt || ""; return {p, moved:!!last[p.id], at, days:at ? ageDays(localDay(at)) : null}; }).filter(x => x.days == null || x.days >= idleDays()).sort((a, b) => shelfWorth(b.p) - shelfWorth(a.p));
+}
+/* Days from ordering to arriving, for this part, else for its vendor. */
+function leadTimes(){
+  const part = {}, ven = {}, put = (m, k, d) => { if (k){ (m[k] = m[k] || []).push(d); } };
+  vals(db.purchaseOrders).forEach(po => (po.lines || []).forEach(l => { const a = Date.parse(po.orderedAt || ""), b = Date.parse(l.receivedAt || ""); if (!(b >= a)) return; const d = Math.max(1, Math.round((b - a) / 864e5)); put(part, l.partId, d); put(ven, po.vendorId, d); }));
+  const avg = a => a && Math.max(1, Math.round(a.reduce((s, x) => s + x, 0) / a.length));
+  return p => part[p.id] ? {days:avg(part[p.id]), from:"past orders of this part"} : ven[p.defaultVendorId] ? {days:avg(ven[p.defaultVendorId]), from:"past orders from " + vendorName(p.defaultVendorId)} : {days:GUESS_LEAD, from:"assumed, no past orders"};
+}
+/* What tickets really used in the last 90 days. Used on one ticket only is a
+   one-off, not a pattern, so it suggests nothing. */
+function healthReorder(){
+  const since = new Date(Date.now() - USE_DAYS * 864e5).toISOString(), use = {}, first = {}, lead = leadTimes();
+  db.movements.forEach(m => { if (!first[m.partId] || m.at < first[m.partId]) first[m.partId] = m.at;
+    if (m.at < since || !m.orderId || ["Assigned/Consumed","Return to Stock"].indexOf(m.type) < 0) return;
+    const u = use[m.partId] = use[m.partId] || {n:0, on:{}}, q = m.claim != null ? Number(m.claim) : -Number(m.qty) || 0; u.n = r2(u.n + q); u.on[m.orderId] = r2((u.on[m.orderId] || 0) + q); });
+  return Object.keys(use).map(id => {
+    const p = db.parts[id], u = use[id], jobs = Object.keys(u.on).filter(k => u.on[k] > 0).length; if (!countable(p) || u.n <= 0 || jobs < 2) return null;
+    const days = Math.min(USE_DAYS, Math.max(30, Math.ceil((Date.now() - Date.parse(first[id])) / 864e5))), rate = u.n / days, l = lead(p), have = r2(partAvailable(id) + partOnOrder(id));
+    const point = Math.ceil(r2(rate * (l.days + 7))), upTo = Math.ceil(r2(rate * (l.days + KEEP_DAYS)));
+    return have > point ? null : {p, used:u.n, jobs, days, month:Math.round(rate * 300) / 10, lead:l, have, point, qty:Math.max(1, Math.ceil(upTo - have))};
+  }).filter(Boolean).sort((a, b) => a.have / (a.month || 1) - b.have / (b.month || 1));
+}
+function healthLate(){ return expectedLines().filter(x => x.date < todayStr()); }
+function creditRow(o, x){ return {o, x, vendor:vendorName(x.vendorId) || x.vendor || ""}; }
+/* A core is money the vendor holds once we have paid for the part. */
+function healthCores(){
+  const out = []; vals(db.orders).forEach(o => (o.parts || []).forEach(x => { const c = x.core; if (!c || !c.required || ["Core Due","Core Removed","Core Returned to Vendor"].indexOf(c.status) < 0) return;
+    if (c.status === "Core Due" && partState(x) !== "Installed" && !(Number(x.receivedQty) > 0)) return;
+    out.push(Object.assign(creditRow(o, x), {due:c.expectedCredit != null ? Number(c.expectedCredit) : r2((Number(c.charge) || 0) * (Number(x.qty) || 1)), at:c.at || x.installedAt || x.receivedAt || ""})); }));
+  return out.sort((a, b) => String(a.at).localeCompare(String(b.at)));
+}
+function healthReturns(){
+  const out = []; vals(db.orders).forEach(o => (o.parts || []).forEach(x => { const r = x.vendorReturn; if (!r || r.actualCredit != null) return;
+    out.push(Object.assign(creditRow(o, x), {vendor:vendorName(r.vendorId) || x.vendor || "", due:r.expectedCredit != null ? Number(r.expectedCredit) : null, guess:r2((Number(r.qty) || 0) * (Number(x.cost) || 0)), at:r.at || ""})); }));
+  return out.sort((a, b) => String(a.at).localeCompare(String(b.at)));
+}
+function healthWaiting(){ const out = []; vals(db.orders).filter(o => !isDead(o) && canonStatus(o.status) !== "Paid / Closed").forEach(o => (o.parts || []).forEach(x => { if (x.desc && partState(x) === "Received") out.push({o, x}); })); return out; }
+function healthOpen(k){ partsTab = "health"; healthList = k; go("parts"); renderParts(); scrollTo(0, 0); }
+function partsTiles(){
+  const t = (k, n, label, sub, bad, act) => `<button type="button" class="dash-tile ${bad ? "bad" : ""}" data-health="${k}" onclick="${act || `healthOpen('${k}')`}"><b>${n}</b><span>${label}</span>${sub ? `<small>${sub}</small>` : ""}</button>`, sum = (l, f) => money(r2(l.reduce((s, x) => s + f(x), 0)));
+  const worth = healthWorth(), idle = healthIdle(), re = healthReorder(), late = healthLate(), cores = healthCores(), ret = healthReturns(), pos = openPOList();
+  return `<div class="dash-tiles pkg-tiles">${t("low", lowStockParts().length, "Low stock", "at the reorder level")}${t("need", orderNeeds().length, "To order", "for tickets and the shelf", 0, "partsTab='order';renderParts()")}${t("pos", pos.length, "Open POs", sum(pos, poTotal))}${t("late", late.length, "Late orders", "past the date promised", late.length)}${t("wait", healthWaiting().length, "Received, not fitted", "waiting for a ticket")}
+    ${t("worth", sum(worth, shelfWorth), "On the shelf", worth.length + " part" + (worth.length === 1 ? "" : "s") + ", at cost")}${t("idle", sum(idle, x => shelfWorth(x.p)), "Not moved", idle.length + " part" + (idle.length === 1 ? "" : "s") + ", " + idleDays() + " days")}${t("reorder", re.length, "Suggested reorder", "from what tickets used")}${t("cores", sum(cores, x => x.due), "Cores owed to us", cores.length + " core" + (cores.length === 1 ? "" : "s"))}${t("returns", sum(ret, x => x.due == null ? x.guess : x.due), "Returns, no credit yet", ret.length + " return" + (ret.length === 1 ? "" : "s"))}</div>`;
+}
+function partsHealth(){
+  const tbl = (head, rows, none) => rows.length ? `<div class="pkg-scroll"><table><thead><tr>${head.map(h => `<th${/^>/.test(h) ? ' class="right"' : ""}>${h.replace(/^>/, "")}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table></div>` : `<div class="empty">${none}</div>`;
+  const part = p => `<b>${esc(partLabel(p))}</b> <span class="muted">${esc(p.sku || "")}</span>`, row = (p, cells) => `<tr class="clk" onclick="editPart('${p.id}')">${cells}</tr>`, R = v => `<td class="right pkg-num">${v}</td>`;
+  const tkt = o => `<span class="clk" onclick="editOrder('${o.id}')"><b>${esc(ticketNo(o))}</b></span><div class="muted" style="font-size:11.5px">${esc(vehLabel(o.vehicleId))}</div>`;
+  const L = {
+    low:() => ["Low stock", "What is free is at or below the reorder level you set on the part.", tbl(["Part","Bin","Free","Reorder at",""], lowStockParts().map(p => row(p, `<td>${part(p)}</td><td>${esc(p.bin || "—")}</td><td class="stock low">${esc(partAvailable(p.id))}</td><td>${esc(p.reorderLevel)}</td><td class="right"><button class="sm" onclick="event.stopPropagation();orderStockDialog('${p.id}')">Order…</button></td>`)), "Nothing is low. Set a reorder level on a part to have it watched.")],
+    pos:() => ["Open purchase orders", "Not finished yet: drafts, on order, part received or backordered.", openPOList().length ? `<div class="pkg-scroll">${poTable(openPOList())}</div>` : `<div class="empty">No open purchase orders.</div>`],
+    late:() => ["Late orders", "Lines past the day the vendor said, oldest first.", tbl(["Part","Order","Vendor","For",">Days late"], healthLate().map(({po, l, date}) => `<tr class="clk" onclick="openPO('${po.id}')"><td><b>${esc(l.desc)}</b></td><td>${esc(poLabel(po))}</td><td>${esc(vendorName(po.vendorId) || "—")}</td><td>${db.orders[l.orderId] ? esc(ticketNo(db.orders[l.orderId])) : "stock"}</td>${R(lateDays(date))}</tr>`), "Nothing is late. Orders need an expected date to show here.")],
+    wait:() => ["Received, not fitted", "Parts that are here for a ticket still open.", tbl(["Part","Qty","Ticket"], healthWaiting().map(({o, x}) => `<tr><td><b>${esc(x.desc)}</b> <span class="muted">${esc(x.partNo || "")}</span></td><td>${esc(x.qty)}</td><td>${tkt(o)}</td></tr>`), "Nothing is waiting to be fitted.")],
+    worth:() => ["Money on the shelf", "On hand times what each part cost, biggest first. Parts we do not keep a count of are left out.", tbl(["Part","Bin",">On hand",">Cost",">Value"], healthWorth().map(p => row(p, `<td>${part(p)}</td><td>${esc(p.bin || "—")}</td>${R(esc(partOnHand(p.id)))}${R(money(p.cost))}${R("<b>" + money(shelfWorth(p)) + "</b>")}`)), "Nothing on the shelf yet.")],
+    idle:() => ["Not moved", `On the shelf, and not received, used or returned for <select aria-label="Days without moving" style="width:auto;display:inline-block;padding:3px 6px" onchange="setIdleDays(this.value)">${[...new Set([30, 90, 180, 365, idleDays()])].sort((a, b) => a - b).map(n => `<option ${n === idleDays() ? "selected" : ""}>${n}</option>`).join("")}</select> days or more. Correcting a count does not count as moving.`, tbl(["Part","Last moved",">On hand",">Value"], healthIdle().map(x => row(x.p, `<td>${part(x.p)}</td><td>${x.moved ? esc(localDay(x.at)) + " <span class='muted'>" + x.days + " days</span>" : x.at ? "never, added " + esc(localDay(x.at)) : "not recorded"}</td>${R(esc(partOnHand(x.p.id)))}${R(money(shelfWorth(x.p)))}`)), "Everything on the shelf has moved lately.")],
+    reorder:() => ["Suggested reorder", `From parts fitted on tickets in the last ${USE_DAYS} days. It suggests enough for the delivery time plus ${KEEP_DAYS} days. A part used on only one ticket is left out.`, tbl(["Part","Why","Free and on order","Suggest",""], healthReorder().map(x => row(x.p, `<td>${part(x.p)}</td><td>Used ${esc(x.used)} on ${x.jobs} tickets in ${x.days} days, about ${esc(x.month)} a month.<div class="muted" style="font-size:11.5px">Takes ${x.lead.days} day${x.lead.days === 1 ? "" : "s"} to arrive (${esc(x.lead.from)}).</div></td><td>${esc(x.have)}</td><td><b>${x.qty}</b></td>
+      <td class="right fr-acts"><button class="sm" onclick="event.stopPropagation();orderStockDialog('${x.p.id}',${x.qty})">Order…</button>${Number(x.p.reorderLevel) === x.point ? "" : `<button class="sm" onclick="event.stopPropagation();useReorder('${x.p.id}',${x.point})">Set reorder level to ${x.point}</button>`}</td>`)), "Nothing to suggest. It needs parts from the catalog fitted on at least two tickets.")],
+    cores:() => ["Cores owed to us", "Core charges on parts we have paid for, until the vendor's credit arrives.", tbl(["Part","Ticket","Vendor","Where it is",">Credit due",""], healthCores().map(({o, x, vendor, due}) => `<tr><td><b>${esc(x.desc)}</b></td><td>${tkt(o)}</td><td>${esc(vendor || "—")}</td><td>${esc(({"Core Due":"still to come off or go back","Core Removed":"off the car, send it back","Core Returned to Vendor":"back at the vendor"})[x.core.status])}</td>${R(money(due))}<td class="right"><button class="sm" onclick="creditDialog('core','${o.id}','${x.id}')">Credit received…</button></td></tr>`), "No cores are waiting for a credit.")],
+    returns:() => ["Returns waiting for credit", "Parts sent back to a vendor with no credit written down yet.", tbl(["Part","Ticket","Vendor","Sent back",">Credit due",""], healthReturns().map(({o, x, vendor, due, guess, at}) => `<tr><td><b>${esc(x.vendorReturn.qty)} × ${esc(x.desc)}</b><div class="muted" style="font-size:11.5px">${esc(x.vendorReturn.note || "")}</div></td><td>${tkt(o)}</td><td>${esc(vendor || "—")}</td><td>${esc(localDay(at))}<div class="muted" style="font-size:11.5px">${ageDays(localDay(at))} days</div></td>${R(due == null ? money(guess) + `<div class="muted" style="font-size:11.5px">what it cost</div>` : money(due))}<td class="right"><button class="sm" onclick="creditDialog('return','${o.id}','${x.id}')">Credit received…</button></td></tr>`), "No returns are waiting for a credit.")]
+  };
+  const [title, why, body] = (L[healthList] || L.worth)();
+  return `<div class="card"><div class="toolbar"><button onclick="partsTab='dash';renderParts()">← Overview</button><h2 style="margin:0">${title}</h2></div><p class="muted" style="margin:0 0 10px;max-width:84ch">${why}</p>${body}</div>`;
+}
+function useReorder(id, n){ const p = db.parts[id]; if (!p) return; const was = p.reorderLevel; p.reorderLevel = n; p.updatedAt = new Date().toISOString(); save(); render(); toast(partLabel(p) + " will show as low at " + n + ".", {action:"Undo", onAction:() => { const q = db.parts[id]; if (q){ q.reorderLevel = was; save(); render(); } }}); }
+/* Only the credit is written. What the customer was billed is not touched, so
+   this is safe on a ticket that was invoiced long ago. */
+async function creditDialog(kind, orderId, lineId){ return once("credit", async () => {
+  const find = () => { const o = db.orders[orderId]; return o && (o.parts || []).find(y => y.id === lineId); }, x0 = find(); if (!x0) return;
+  const core = kind === "core", r0 = core ? x0.core : x0.vendorReturn, guess = r0.expectedCredit != null ? r0.expectedCredit : r2(core ? (Number(r0.charge) || 0) * (Number(x0.qty) || 1) : (Number(r0.qty) || 0) * (Number(x0.cost) || 0));
+  const v = await askForm({title:"Credit received", intro:(core ? "Core, " : "Return, ") + (x0.desc || "part"), ok:"Record it", fields:[{key:"n", label:"Credit received", type:"money", value:guess, required:true, hint:"Type 0 if the vendor will not credit it."}], validate:v => v.n < 0 ? "A credit cannot be negative." : ""});
+  const x = find(); if (!v || !x) return;
+  if (core && x.core){ x.core.status = "Core Credit Received"; x.core.actualCredit = r2(v.n); x.core.at = floorNow(); } else if (!core && x.vendorReturn) x.vendorReturn.actualCredit = r2(v.n);
+  save(); render(); toast(money(v.n) + " credit recorded.");
+}); }
 /* ===== end 2.12 packages ===== */
 </script>
 </body>
