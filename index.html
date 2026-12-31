@@ -1538,7 +1538,7 @@ let db = JSON.parse(JSON.stringify(DEFAULT));  /* replaced by loadDb() in boot()
      * every write is read back, and a write that did not land says so loudly
        instead of pretending.
 */
-const JZD_VERSION = "2.12.1";
+const JZD_VERSION = "2.12.2";
 const DESKTOP = !!(window.__TAURI__ && window.__TAURI__.core);
 const LS_KEY = "jzd.shop.db";
 const invoke = (cmd, args) => window.__TAURI__.core.invoke(cmd, args);
@@ -6447,6 +6447,7 @@ function diagPanel(o){
     ${d.dtcs.length ? `<table><thead><tr><th>Code</th><th>Module</th><th>Description</th><th>Status</th><th>Phase</th><th>Freeze frame</th></tr></thead><tbody>
       ${d.dtcs.map(c => `<tr><td><b>${esc(c.code)}</b></td><td>${esc(c.module || "—")}</td><td>${esc(c.description || "—")}</td><td>${esc(c.status)}</td><td>${esc(c.phase)}</td><td class="muted">${esc(c.freezeFrame || "")}</td></tr>`).join("")}</tbody></table>` : `<div class="muted">None recorded.</div>`}
     <button class="sm" style="margin-top:6px" onclick="openDTC('${o.id}')">+ Trouble code</button>
+    <button class="sm" style="margin-top:6px" onclick="pickScan('${o.id}')">Read a scan file…</button>
     <div class="muted" style="font-size:11.5px;margin-top:4px">A code is a clue, not a diagnosis. Descriptions are whatever the technician enters from the scan tool.</div>
     <div class="row" style="margin-top:6px">${ta("rootCause", "Root cause", "what is actually wrong, and how you know")}${ta("recommendedRepair", "Recommended repair")}</div>
     <div class="toolbar" style="margin:6px 0 0">${String(d.recommendedRepair || "").trim() ? `<button class="sm primary" onclick="dxRecommend('${d.id}')">Add recommended repair to the estimate</button>` : ""}</div>
@@ -6495,11 +6496,11 @@ function openMeasurement(orderId){
       <div><label>Technician</label><input id="ms_tech" value="${esc(d.tech || db.settings.lastTech || "")}" list="techlist"></div>
     </div>
     <label>Note</label><input id="ms_note">
-    <div class="toolbar" style="margin-top:14px"><button class="green" onclick="saveMeasurement('${o.id}')">Record it</button></div>`;
+    <div class="toolbar" style="margin-top:14px"><button class="green" onclick="saveMeasurement('${o.id}')">Record it</button><button onclick="saveMeasurement('${o.id}',true)">Record and add another</button></div>`;
   $("#recOverlay").classList.add("on");
 }
 function msPick(btn){ btn.parentElement.querySelectorAll(".flag").forEach(b => b.classList.remove("on")); btn.classList.add("on"); $("#ms_unit").value = btn.dataset.unit; }
-function saveMeasurement(orderId){
+function saveMeasurement(orderId, more){
   const {o, inSheet} = floorTarget(orderId);
   const d = o && diagFor(o, true); if (!d) return;
   const type = ($("#msTypes .flag.on") || {dataset:{type:"Custom"}}).dataset.type;
@@ -6510,6 +6511,12 @@ function saveMeasurement(orderId){
   if (!db.orders[o.id] && inSheet) commitFloor(o, inSheet);
   save(); closeRec();
   if (inSheet) drawWO(); else render();
+  if (more){                                  /* the same kind of reading usually comes in runs: only the reading itself starts empty */
+    const again = {src:$("#ms_src").value, tech:$("#ms_tech").value};
+    openMeasurement(orderId); document.querySelector(`#msTypes [data-type="${type}"]`).click();
+    $("#ms_src").value = again.src; $("#ms_tech").value = again.tech; $("#ms_label").focus();
+    toast("Recorded. Now the next one.");
+  }
 }
 function openDTC(orderId){
   const {o} = floorTarget(orderId);
@@ -6524,10 +6531,10 @@ function openDTC(orderId){
     </div>
     <label>Description — as shown by the scan tool</label><input id="dtc_desc" placeholder="leave blank rather than guess">
     <label>Freeze-frame note</label><input id="dtc_ff">
-    <div class="toolbar" style="margin-top:14px"><button class="green" onclick="saveDTC('${o.id}')">Record code</button></div>`;
+    <div class="toolbar" style="margin-top:14px"><button class="green" onclick="saveDTC('${o.id}')">Record code</button><button onclick="saveDTC('${o.id}',true)">Record and add another</button></div>`;
   $("#recOverlay").classList.add("on");
 }
-function saveDTC(orderId){
+function saveDTC(orderId, more){
   const {o, inSheet} = floorTarget(orderId);
   const d = o && diagFor(o, true); if (!d) return;
   const code = $("#dtc_code").value.trim();
@@ -6537,7 +6544,67 @@ function saveDTC(orderId){
   if (!db.orders[o.id] && inSheet) commitFloor(o, inSheet);
   save(); closeRec();
   if (inSheet) drawWO(); else render();
+  if (more){
+    const again = ["module", "status", "phase"].map(k => ["#dtc_" + k, $("#dtc_" + k).value]);
+    openDTC(orderId); again.forEach(([k, v]) => { $(k).value = v; }); $("#dtc_code").focus();
+    toast("Recorded. Now the next one.");
+  }
 }
+
+/* ---------- a scan file on the ticket ----------
+   WERKSFORM TS saves every scan as a file. Reading one here puts its codes on
+   the diagnosis as they were read, and notes the modules that gave no answer:
+   no codes from a silent module does not mean it has none. Reading the same
+   scan twice adds nothing, and nothing already on the ticket is changed. */
+const SCAN_FORMAT = "werksform-ts-scan/";
+function readScan(text){
+  let s; try { s = JSON.parse(text); } catch(e){ throw new Error("That file is not a scan this program can read."); }
+  if (!s || typeof s !== "object" || String(s.format || "").indexOf(SCAN_FORMAT) !== 0) throw new Error("That file is not a WERKSFORM TS scan.");
+  const str = x => x == null || typeof x === "object" ? "" : String(x).trim(), list = x => Array.isArray(x) ? x.filter(y => y && typeof y === "object") : [];
+  const code = (c, module) => ({module, code:str(c.code).toUpperCase(), description:/meaning is not in the app/i.test(str(c.text)) ? "" : str(c.text), pending:/pending/i.test(str(c.kind)), permanent:/permanent/i.test(str(c.kind))});
+  const modules = list(s.modules).map(m => ({name:str(m.name) || "Module " + str(m.address), error:str(m.error), codes:list(m.codes).map(c => code(c, str(m.name) || "Module " + str(m.address))).filter(c => c.code)}));
+  const codes = list(s.codes).map(c => code(c, "Engine")).filter(c => c.code).concat(...modules.map(m => m.codes));
+  return {car:str(s.car), when:str(s.when), vin:str(s.vin).toUpperCase(), modules, codes};
+}
+/* Codes on the ticket for this phase already, one mark per code and module. */
+function scanNew(d, scan, phase){
+  const key = c => c.code + "|" + c.module.toLowerCase(), seen = new Set(((d && d.dtcs) || []).filter(c => c.phase === phase).map(c => key({code:c.code, module:c.module || ""})));
+  return scan.codes.filter(c => !seen.has(key(c)) && seen.add(key(c)));
+}
+function scanNote(scan, phase){
+  const said = scan.modules.map(m => m.name + ": " + (m.error ? "NOT READ (" + m.error.replace(/[.]+$/, "") + ")" : m.codes.length ? m.codes.length + " code" + (m.codes.length === 1 ? "" : "s") : "no codes"));
+  return `Scan ${scan.when || "with no date"}, ${phase.toLowerCase()}. ` + (said.length ? said.join("; ") : scan.codes.length + " codes") + ".";
+}
+function pickScan(orderId){
+  const f = document.createElement("input"); f.type = "file"; f.accept = ".json,application/json"; f.id = "scanFile"; f.hidden = true;
+  const old = $("#scanFile"); if (old) old.remove();
+  document.body.appendChild(f);
+  f.onchange = () => { const file = f.files[0]; f.remove(); if (file) takeScan(orderId, file); };
+  f.click();
+}
+async function takeScan(orderId, file){
+  let scan;
+  try { if (file.size > 5e6) throw new Error("That file is too big to be a scan."); scan = readScan(await file.text()); }
+  catch(e){ toast(e.message, {kind:"bad"}); return; }
+  let {o} = floorTarget(orderId); if (!o) return;
+  const v = db.vehicles[o.vehicleId], vin = String((v && v.vin) || "").toUpperCase(), silent = scan.modules.filter(m => m.error).map(m => m.name);
+  const other = scan.vin && vin && scan.vin !== vin;
+  const ans = await askForm({title:"Read this scan?", ok:"Add to the ticket",
+    intro:`${scan.car || "No car named"}, ${scan.when || "no date"}: ${scan.codes.length} code${scan.codes.length === 1 ? "" : "s"}. This ticket is for ${v ? vehLabel(v.id) : "no car yet"}.`,
+    fields:[].concat(other ? [{key:"vin", type:"warn", label:`This scan is from a different car. The scan says VIN ${scan.vin}, this ticket's car is ${vin}.`}] : [],
+      silent.length ? [{key:"silent", type:"warn", label:`Not read: ${silent.join(", ")}. That does not mean no codes are stored there.`}] : [],
+      [{key:"phase", label:"When was it taken?", type:"pick", value:canonStatus(o.status) === "Completed" || isFinal(o) ? "After repair" : "Before repair", options:DTC_PHASES}])});
+  if (!ans) return;
+  const at = floorTarget(orderId); o = at.o; if (!o) return;      /* the ticket may have been closed or drawn again meanwhile */
+  if (at.inSheet && !cur.customerId){ toast("Pick a customer for this ticket first.", {kind:"bad"}); return; }
+  const d = diagFor(o, true), add = scanNew(d, scan, ans.phase), note = scanNote(scan, ans.phase);
+  add.forEach(c => addDTC(d, {code:c.code, module:c.module, description:c.description, phase:ans.phase, status:c.pending ? "Pending" : c.permanent ? "Permanent" : "Stored", tech:d.tech || db.settings.lastTech || ""}));
+  if (String(d.tests || "").indexOf(note) < 0){ d.tests = [String(d.tests || "").trim(), note].filter(Boolean).join("\n"); d.updatedAt = floorNow(); }
+  commitFloor(o, at.inSheet);
+  const had = scan.codes.length - add.length;
+  toast(`${add.length} code${add.length === 1 ? "" : "s"} added.` + (had ? ` ${had} already on the ticket.` : "") + (silent.length ? ` Not read: ${silent.join(", ")}.` : ""));
+}
+
 
 /* ---------- comeback / recheck ---------- */
 let cbDraft = null;

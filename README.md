@@ -217,6 +217,14 @@ subscription. Settings ▸ **Where is my data?** shows the folder.
   backup…**: the app keeps the last 60 copies of your book automatically, one
   taken before every single change.
 
+## New in 2.12.2
+
+- **Read a scan file** — the diagnosis on a ticket reads the file WERKSFORM TS
+  saves for each scan: every code with its module, and which modules gave no
+  answer. The same scan twice adds nothing.
+- **Record and add another** — readings and codes one after the other, without
+  opening the form again.
+
 ## New in 2.12.1
 
 - **Big shop books** — with thousands of tickets, Parts, Customers, Vehicles and
@@ -493,6 +501,7 @@ node test212tools.cjs     # 2.12: tools, who has them, when their care is due
 node test212packages.cjs  # 2.12: packages, counts, freight, reorder
 node test212review.cjs    # 2.12: what the final review found
 node test213day.cjs       # 2.12.1: whole working days through the screens
+node test213scan.cjs      # 2.12.2: scan files and readings on the diagnosis
 node test213smooth.cjs    # 2.12.1: places, folds and focus kept; no jumps
 node testmotorlive.cjs # LIVE MOTOR sandbox through the page (needs MOTOR_SANDBOX_PUBLIC/PRIVATE)
 cd desktop/src-tauri && cargo test    # the storage layer and the provider hub's native side
