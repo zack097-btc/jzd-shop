@@ -136,6 +136,10 @@ jobs:
         with:
           projectPath: desktop
 
+      # The program just built, in a real window: does the X close it?
+      - name: Open and close the program
+        run: node desktop/testwindow.cjs desktop/src-tauri/target/release/jzd-shop.exe
+
       - name: Keep the installers as a download
         uses: actions/upload-artifact@v4
         with:

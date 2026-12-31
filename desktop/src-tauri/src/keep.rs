@@ -382,6 +382,11 @@ pub fn second_copy_run(app: tauri::AppHandle, name: String) -> Result<SecondCopy
 pub fn close_when_saved(app: &tauri::AppHandle, quit: bool) {
     let keep = app.state::<Keep>();
     if keep.closing.swap(true, Ordering::SeqCst) {
+        // already closing. If it is waiting on a question, a second press on
+        // the X must lead to that question, not look like nothing happened.
+        if keep.page_answered.load(Ordering::SeqCst) {
+            crate::show_main_window(app);
+        }
         return;
     }
     keep.page_answered.store(false, Ordering::SeqCst);

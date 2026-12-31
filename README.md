@@ -505,6 +505,7 @@ node test212packages.cjs  # 2.12: packages, counts, freight, reorder
 node test212review.cjs    # 2.12: what the final review found
 node test213day.cjs       # 2.12.1: whole working days through the screens
 node test213scan.cjs      # 2.12.2: scan files and readings on the diagnosis
+node desktop/testwindow.cjs <exe>  # build machine only: the X closes the real program
 node test213smooth.cjs    # 2.12.1: places, folds and focus kept; no jumps
 node testmotorlive.cjs # LIVE MOTOR sandbox through the page (needs MOTOR_SANDBOX_PUBLIC/PRIVATE)
 cd desktop/src-tauri && cargo test    # the storage layer and the provider hub's native side

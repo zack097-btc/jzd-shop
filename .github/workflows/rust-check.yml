@@ -53,6 +53,17 @@ jobs:
           Get-Content test.log | Where-Object { $_ -match '^test result:' } | ForEach-Object { Write-Output "::notice title=cargo test::$_" }
           cargo test a_secret_goes_in -- --nocapture 2>&1 | Where-Object { $_ -match '^CREDMAN:' } | ForEach-Object { Write-Output "::notice title=Credential Manager::$_" }
 
+      # The real program, in a real window: does the X close it?
+      - name: Open and close the program
+        shell: pwsh
+        run: |
+          Push-Location desktop/src-tauri
+          cargo build --features tauri/custom-protocol
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Pop-Location
+          npm install --no-save playwright
+          node desktop/testwindow.cjs desktop/src-tauri/target/debug/jzd-shop.exe
+
       - name: Test Shop Sync (engine, hub, three computers)
         shell: pwsh
         working-directory: desktop/shophub
