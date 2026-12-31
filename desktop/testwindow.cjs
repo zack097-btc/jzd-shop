@@ -23,7 +23,7 @@ function check(name, ok, detail){
   console.log(line); console.log(`::${ok ? 'notice' : 'error'} title=testwindow::${line.trim().replace(/::/g, ': :')}`);
   if (!ok) failures.push(name);
 }
-const pressX = pid => execFileSync('powershell', ['-NoProfile', '-Command', `(Get-Process -Id ${pid}).CloseMainWindow()`]).toString().trim();
+const pressX = pid => { const sent = execFileSync('powershell', ['-NoProfile', '-Command', `(Get-Process -Id ${pid}).CloseMainWindow()`]).toString().trim(); if (sent !== 'True') console.log('::notice title=testwindow::the X was not delivered: ' + sent); return sent; };
 const showWindow = (pid, how) => execFileSync('powershell', ['-NoProfile', '-Command', `Add-Type -Name W -Namespace N -MemberDefinition '[DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int n);'; [N.W]::ShowWindow((Get-Process -Id ${pid}).MainWindowHandle, ${how})`]);
 
 async function attach(){
@@ -48,6 +48,7 @@ async function run(name, setUp, after, ownX){
   const c = await start();
   try {
     const { b, p } = await attach();
+    await p.evaluate(() => { window.__heard = 0; window.__TAURI__.event.listen('closing', () => window.__heard++); });
     await p.evaluate(setUp); await wait(400);
     await b.close(); await wait(1500);
     if (c.gone) return check(name, false, 'it closed before anybody pressed the X');
@@ -59,7 +60,20 @@ async function run(name, setUp, after, ownX){
   }
   finally { if (!c.gone){ c.kill(); await c.closed(5000); } await wait(1000); }
 }
-const closes = name => async c => { const t = await c.closed(12000); check(name, !!t, t || 'still open after 12 s'); };
+const closes = name => async c => { const t = await c.closed(12000); check(name, !!t, t || 'still open after 12 s'); if (!t) await why(c); };
+/* a window that would not close: what the window and the page each say */
+async function why(c){
+  const say = x => console.log('::notice title=testwindow why::' + String(x).replace(/\s+/g, ' ').slice(0, 600));
+  try {
+    say(execFileSync('powershell', ['-NoProfile', '-Command', `$p = Get-Process -Id ${c.pid}; "$($p.MainWindowHandle) '$($p.MainWindowTitle)' responding $($p.Responding)"`]));
+    const { b, p } = await attach();
+    say(JSON.stringify(await p.evaluate(() => ({ dirty, saving, failed: !!saveFailed, hidden: document.hidden, typed: typedNotSaved(), asked: [...document.querySelectorAll('.askform')].map(x => x.innerText), heard: window.__heard }))));
+    say('X again from the page side: ' + JSON.stringify(await p.evaluate(() => Promise.race([window.__TAURI__.core.invoke('close_answer', { answer: 'close', quit: false }).then(() => 'answered'), new Promise(r => setTimeout(() => r('no answer in 4 s'), 4000))])).catch(e => String(e))));
+    await b.close().catch(() => {}); say('after that: ' + (await c.closed(4000) || 'still open'));
+    if (!c.gone){ showWindow(c.pid, 9); say('after restoring the window: ' + (await c.closed(4000) || 'still open')); }
+    if (!c.gone){ pressX(c.pid); say('after X on the restored window: ' + (await c.closed(6000) || 'still open')); }
+  } catch (e){ say(e && e.message || e); }
+}
 
 (async () => {
   const A = '1. the X closes the program';
