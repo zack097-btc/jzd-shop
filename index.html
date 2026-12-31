@@ -3316,12 +3316,20 @@ function openInspection(orderId){
    or email), the vehicle's year, make and model, and the reason the customer
    brought it in. Whatever the ticket is missing is asked for here, on one
    screen that works on the phone, and the inspection starts when it is all in.
-   An inspection already started always opens. */
+   The phone or email can wait if the person says so: the car is in the bay and
+   the number is not known. An inspection already started always opens. */
+function noContact(c){ return !String(c.phone || c.phone2 || "").trim() && !String(c.email || "").trim(); }
+/* Started without a phone or email: said on the ticket and on the inspection
+   until the customer has one. */
+function contactNote(o, then){
+  const c = o && o.contactLater && db.customers[o.customerId];
+  return c && noContact(c) ? `<div class="verifynote contactnote"><b>NO PHONE OR EMAIL</b> for ${esc(customerLabel(c) || customerName(c))}. <button class="sm" onclick="${then}">Add it</button></div>` : "";
+}
 function intakeMissing(o){
   const miss = [];
   const c = o && db.customers[o.customerId];
   if (!c || !customerName(c)) miss.push("customer");
-  else if (!String(c.phone || c.phone2 || "").trim() && !String(c.email || "").trim()) miss.push("contact");
+  else if (noContact(c) && !o.contactLater) miss.push("contact");
   const v = o && db.vehicles[o.vehicleId];
   if (!v || !String(v.year || "").trim() || !String(v.make || "").trim() || !String(v.model || "").trim()) miss.push("vehicle");
   if (!String((o && o.complaint) || "").trim()) miss.push("reason");
@@ -3349,7 +3357,7 @@ function inspIntake(orderId){
           ${inp("ik_phone", "Phone", c ? c.phone : "", 'inputmode="tel" autocomplete="off"')}
           ${inp("ik_email", "Email", c ? c.email : "", 'inputmode="email" autocomplete="off"')}
         </div>
-        <div class="muted" style="font-size:12px">A phone number or an email is needed.</div></div>
+        <div class="muted" style="font-size:12px">Put in a phone number or an email. If you do not have one yet, start without it and add it later.</div></div>
       <div class="intakeblock"><h3>2. Vehicle</h3>
         <div class="row">${inp("ik_year", "Year", v0.year, 'inputmode="numeric"')}${inp("ik_make", "Make", v0.make)}${inp("ik_model", "Model", v0.model)}</div>
         <div class="row">${inp("ik_vin", "VIN (optional)", v0.vin, 'autocomplete="off" spellcheck="false" style="font-family:Consolas,monospace"')}
@@ -3358,7 +3366,8 @@ function inspIntake(orderId){
       <div class="intakeblock"><h3>3. Why is it here?</h3>
         <textarea id="ik_reason" placeholder="What the customer says — the noise, the light, the service they asked for">${esc(o.complaint || "")}</textarea></div>
       <div id="ik_msg"></div>
-      <button class="phonebig primary" onclick="window.__ikGo()">SAVE AND START THE INSPECTION</button>`;
+      <button class="phonebig primary" onclick="window.__ikGo()">SAVE AND START THE INSPECTION</button>
+      <button class="phonebig" id="ik_later" onclick="window.__ikGo(true)">Start without contact info</button>`;
     const q = $("#ik_q");
     if (q) q.oninput = () => { st.q = q.value; const at = q.selectionStart; keep(() => draw()); const n = $("#ik_q"); if (n){ n.focus(); try { n.setSelectionRange(at, at); } catch(e){} } };
   };
@@ -3376,7 +3385,7 @@ function inspIntake(orderId){
   };
   window.__ikScan = () => vinScanOpen({onVin: vin => { const f = $("#ik_vin"); if (f) f.value = vin; const d = db.vinCache[vin];
     if (d){ [["ik_year", d.year], ["ik_make", d.make], ["ik_model", d.model]].forEach(([id, val]) => { const el = $("#" + id); if (el && !el.value && val) el.value = val; }); } }});
-  window.__ikGo = () => {
+  window.__ikGo = later => {
     const val = id => { const el = $("#" + id); return el ? el.value.trim() : ""; };
     const say = m => { $("#ik_msg").innerHTML = `<div class="verifynote" style="border-color:var(--bad)">${m}</div>`; };
     let c = st.custId ? JSON.parse(JSON.stringify(db.customers[st.custId])) : {id:uid("c"), name:"", phone:"", email:"", address:"", notes:""};
@@ -3384,7 +3393,7 @@ function inspIntake(orderId){
     c.phone = val("ik_phone"); c.email = val("ik_email");
     const need = [];
     if (!customerName(shapeCustomer(c))) need.push("the customer's name");
-    if (!c.phone && !c.phone2 && !c.email) need.push("a phone number or email");
+    if (!later && noContact(c)) need.push("a phone number or email");
     if (!val("ik_year") || !val("ik_make") || !val("ik_model")) need.push("the vehicle's year, make and model");
     if (!val("ik_reason")) need.push("why the vehicle is here");
     if (need.length){ say("<b>Still needed:</b> " + need.map(esc).join(", ") + "."); return; }
@@ -3402,7 +3411,8 @@ function inspIntake(orderId){
     if (!v.customerId) v.customerId = c.id;
     o.customerId = c.id;
     o.complaint = val("ik_reason");
-    audit("intake", o.id, "", c.id, db.settings.lastTech || "", "checked in for inspection");
+    if (noContact(c)) o.contactLater = true;
+    audit("intake", o.id, "", c.id, db.settings.lastTech || "", "checked in for inspection" + (noContact(c) ? ", no phone or email yet" : ""));
     save(); closeRec();
     openInspection(o.id);
   };
@@ -3454,6 +3464,7 @@ function renderInspection(){
       <div>Technician <input id="i_tech" value="${esc(insp.tech)}" list="techlist" style="height:30px;width:150px;display:inline-block" ${done?"disabled":""}></div>
     </div>
     ${techDatalist()}
+    ${contactNote(o, `editCustomer('${o.customerId}')`)}
   </div>
   <div class="ibar iprogress">
     <div class="iprog"><b id="inspProgress" data-insp="${insp.id}">${pr.done} / ${pr.total} completed</b>
@@ -15317,6 +15328,7 @@ function drawWO(){const o=cur; if(!o) return;
     <div><label>Customer</label><div style="display:flex;gap:6px">${woComboHtml("cust",o.customerId,o.customerId?custName(o.customerId):"","Type a name, phone, plate or VIN")}<button class="sm" onclick="quickCustomer()">+ New</button></div></div>
     <div><label>Vehicle</label><div style="display:flex;gap:6px">${woComboHtml("veh",o.vehicleId,db.vehicles[o.vehicleId]?vehLabel(o.vehicleId)+(db.vehicles[o.vehicleId].plate?" · "+db.vehicles[o.vehicleId].plate:""):"","Type a year, make, model, plate or VIN")}<button class="sm" onclick="quickVehicle()">+ New</button></div></div>
   </div>
+  ${contactNote(o,"woAddContact()")}
   <div class="row">
     <div><label>Date</label><input id="o_date" type="${o.date&&!/^\d{4}-\d\d-\d\d$/.test(o.date)?"text":"date"}" value="${esc(o.date)}"></div>
     <div><label>Status</label><select id="o_status">${STATUSES.map(x=>`<option value="${x}" ${x===st?"selected":""}>${x}</option>`).join("")}</select></div>
@@ -15870,6 +15882,7 @@ function pullWO(){if(!cur)return;const g=id=>{const el=$("#"+id);return el?el.va
              o_custNotes:"custNotes",o_internalNotes:"internalNotes"};
   Object.keys(map).forEach(id=>{const v=g(id);if(v!==undefined)cur[map[id]]=v;});
   pullCheckin();}
+function woAddContact(){pullWO();editCustomer(cur.customerId,()=>drawWO());}
 function quickCustomer(){pullWO();editCustomer(null,cid=>{cur.customerId=cid;cur.vehicleId="";drawWO();});}
 function quickVehicle(){pullWO();editVehicle(null,cur.customerId,vid=>{const v=db.vehicles[vid];if(v&&!cur.customerId)cur.customerId=v.customerId;cur.vehicleId=vid;drawWO();});}
 function saveOrder(){if(!cur) return; pullWO();

@@ -224,6 +224,8 @@ subscription. Settings ▸ **Where is my data?** shows the folder.
   answer. The same scan twice adds nothing.
 - **Record and add another** — readings and codes one after the other, without
   opening the form again.
+- **Start an inspection without a phone or email** when the car is already in the
+  bay. The ticket and the inspection say it is missing until it is added.
 - **Its own taskbar icon** — OS here and TS on the scan tool, in the same style.
 
 ## New in 2.12.1

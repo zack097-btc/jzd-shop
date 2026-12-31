@@ -4,7 +4,8 @@
 
    Checked on a computer screen and on a phone-sized screen: a ticket missing
    any of these asks for exactly them and does not start; an existing customer
-   can be picked by searching; a new one is created; the reason goes on the
+   can be picked by searching; the phone or email can wait if the person says
+   so, and is asked for until it is added; a new one is created; the reason goes on the
    ticket; an inspection already started always opens. */
 const { chromium, devices } = require('playwright');
 
@@ -78,6 +79,27 @@ function check(name, cond, detail){
       await page.evaluate(() => window.__ikGo());
       const lee = await page.evaluate(() => { const o = db.orders.o3; const c = db.customers[o.customerId]; return { view, name: c && customerName(c), phone: c && c.phone, insp: !!inspectionFor(o) }; });
       check(P + '3b. the new customer is added to the book with the phone, and the inspection starts', lee.view === 'insp' && lee.name === 'Lee Park' && lee.phone === '509 555 0199' && lee.insp, JSON.stringify(lee));
+
+      /* ---------- 3c. the car is in the bay and nobody has the number yet ---------- */
+      await page.evaluate(() => {
+        saveCustomer({ id: 'c5', first: 'Dale' });
+        db.vehicles.v5 = { id: 'v5', customerId: 'c5', year: '2000', make: 'Audi', model: 'S4', vin: '', mileage: '' };
+        db.orders.o5 = shapeOrder({ id: 'o5', customerId: 'c5', vehicleId: 'v5', date: '2026-12-31', status: 'In Progress', complaint: '', labor: [], parts: [], extras: [], payments: [], history: [] });
+        save(); go('orders'); openInspection('o5');
+      });
+      await page.click('#ik_later');
+      const still = await page.textContent('#ik_msg');
+      check(P + '3c. starting without contact info still needs the reason, and only that', /why/.test(still) && !/phone/.test(still), still);
+      await page.fill('#ik_reason', 'No heat'); await page.click('#ik_later');
+      const later = await page.evaluate(() => ({ view, insp: !!inspectionFor(db.orders.o5), note: (document.querySelector('#app .contactnote') || {}).textContent || '' }));
+      check(P + '3d. then it starts, and the inspection says there is no phone or email', later.view === 'insp' && later.insp && /NO PHONE OR EMAIL/.test(later.note), JSON.stringify(later));
+      if (P === 'C'){
+        await page.evaluate(() => editOrder('o5')); await page.fill('#o_internalNotes', 'half typed');
+        await page.click('#woSheet .contactnote button'); await page.fill('#c_phone', '5095550123'); await page.click('#c_save');
+        const added = await page.evaluate(() => ({ note: !!document.querySelector('#woSheet .contactnote'), typed: document.getElementById('o_internalNotes').value, phone: db.customers.c5.phone }));
+        check(P + '3e. the ticket says it too, until a number is added there, and keeps what was being typed', !added.note && added.typed === 'half typed' && /0123/.test(added.phone), JSON.stringify(added));
+        await page.evaluate(() => closeWO());
+      }
 
       /* ---------- 4. a complete ticket, and an inspection already started ---------- */
       await page.evaluate(() => { go('orders'); openInspection('o2'); });
