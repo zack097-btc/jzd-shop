@@ -1,7 +1,8 @@
-# Builds every icon the installer and the app window need, from the one
-# 512-pixel logo at the top of this project. Keeping a single source and
-# generating the rest means the app icon can never drift out of step with the
-# website's — change icon-512.png and everything downstream follows.
+# Builds every icon the installer and the app window need, from two drawings:
+# the full one with the W plate, and one with only the letters OS for the sizes
+# the taskbar uses, where the plate would be a smudge. The scan tool,
+# WERKSFORM TS, has the matching pair reading TS, so the two can be told apart
+# when both are open. icon-512.png and icon-192.png are the phone's, not these.
 #
 #   python desktop/make_icons.py        (run from the repository root)
 
@@ -13,12 +14,14 @@ try:
 except ImportError:
     sys.exit("Pillow is needed for this: pip install pillow")
 
-SRC = "icon-512.png"
+SRC = os.path.join("desktop", "icon-os-512.png")
+SMALL = os.path.join("desktop", "icon-os-small-512.png")
+SMALL_UP_TO = 48          # pixels; from here down the letters stand alone
 OUT = os.path.join("desktop", "src-tauri", "icons")
 
 # Windows wants a .ico carrying several sizes inside it, so the icon stays
 # crisp in the taskbar, in Explorer's detail view and on the desktop alike.
-ICO_SIZES = [16, 24, 32, 48, 64, 128, 256]
+ICO_SIZES = [16, 20, 24, 32, 40, 48, 64, 128, 256]
 
 PNGS = {
     "32x32.png": 32,
@@ -29,21 +32,23 @@ PNGS = {
 
 
 def main():
-    if not os.path.exists(SRC):
-        sys.exit(f"{SRC} not found — run this from the repository root")
+    for f in (SRC, SMALL):
+        if not os.path.exists(f):
+            sys.exit(f"{f} not found — run this from the repository root")
 
     os.makedirs(OUT, exist_ok=True)
-    master = Image.open(SRC).convert("RGBA")
-    if master.size != (512, 512):
-        master = master.resize((512, 512), Image.LANCZOS)
+    full, small = Image.open(SRC).convert("RGBA"), Image.open(SMALL).convert("RGBA")
+
+    def at(size):
+        return (small if size <= SMALL_UP_TO else full).resize((size, size), Image.LANCZOS)
 
     for name, size in PNGS.items():
-        img = master if size == 512 else master.resize((size, size), Image.LANCZOS)
-        img.save(os.path.join(OUT, name), "PNG")
+        at(size).save(os.path.join(OUT, name), "PNG")
         print("wrote", name, f"{size}x{size}")
 
     ico = os.path.join(OUT, "icon.ico")
-    master.save(ico, format="ICO", sizes=[(s, s) for s in ICO_SIZES])
+    frames = [at(s) for s in ICO_SIZES]
+    frames[-1].save(ico, format="ICO", sizes=[(s, s) for s in ICO_SIZES], append_images=frames[:-1])
     print("wrote icon.ico", ICO_SIZES)
 
 
