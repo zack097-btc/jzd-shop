@@ -14,6 +14,9 @@ const path = require('path');
 
 if (process.platform !== 'win32' || !process.env.CI){ console.log('This runs on the Windows build machine only: it would write to this computer\'s shop book.'); process.exit(2); }
 const EXE = path.resolve(process.argv[2]), PORT = 9333, failures = [];
+/* the build machine runs as administrator, where WebView2 takes this from the
+   machine's policy and not from the environment */
+execFileSync('reg', ['add', 'HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge\\WebView2\\AdditionalBrowserArguments', '/v', path.basename(EXE), '/t', 'REG_SZ', '/d', '--remote-debugging-port=' + PORT, '/f']);
 const wait = ms => new Promise(r => setTimeout(r, ms));
 function check(name, ok, detail){
   const line = (ok ? ' PASS   ' : ' FAIL   ') + name + (detail ? ' (' + detail + ')' : '');
@@ -50,7 +53,10 @@ async function run(name, setUp, after, ownX){
     if (c.gone) return check(name, false, 'it closed before anybody pressed the X');
     if (!ownX) pressX(c.pid);
     await after(c);
-  } catch (e){ check(name, false, String(e && e.message || e).split('\n')[0]); }
+  } catch (e){
+    check(name, false, String(e && e.message || e).split('\n')[0]);
+    try { console.log(execFileSync('powershell', ['-NoProfile', '-Command', `Get-Process -Id ${c.pid} | Format-List Id,MainWindowTitle,Responding; Get-CimInstance Win32_Process -Filter "Name='msedgewebview2.exe'" | Select-Object -First 1 -ExpandProperty CommandLine`]).toString()); } catch (x){ console.log('the program is not running'); }
+  }
   finally { if (!c.gone){ c.kill(); await c.closed(5000); } await wait(1000); }
 }
 const closes = name => async c => { const t = await c.closed(12000); check(name, !!t, t || 'still open after 12 s'); };
