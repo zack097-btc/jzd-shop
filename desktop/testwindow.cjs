@@ -38,7 +38,8 @@ async function attach(){
   }
 }
 async function start(){
-  const c = spawn(EXE, [], { env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: '--remote-debugging-port=' + PORT }, stdio: 'ignore' });
+  const c = spawn(EXE, [], { env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: '--remote-debugging-port=' + PORT }, stdio: ['ignore', 'pipe', 'pipe'] });
+  c.said = ''; c.stdout.on('data', d => c.said += d); c.stderr.on('data', d => c.said += d);
   c.gone = false; c.on('exit', () => c.gone = true);
   c.closed = async ms => { const t = Date.now(); while (!c.gone && Date.now() - t < ms) await wait(100); return c.gone ? ((Date.now() - t) / 1000).toFixed(1) + ' s' : ''; };
   return c;
@@ -64,6 +65,9 @@ const closes = name => async c => { const t = await c.closed(12000); check(name,
 /* a window that would not close: what the window and the page each say */
 async function why(c){
   const say = x => console.log('::notice title=testwindow why::' + String(x).replace(/\s+/g, ' ').slice(0, 600));
+  const cdb = 'C:\\Program Files (x86)\\Windows Kits\\10\\Debuggers\\x64\\cdb.exe';
+  try { console.log(execFileSync(cdb, ['-p', String(c.pid), '-y', path.dirname(EXE), '-c', '.lines; ~0 kn 90; qd'], { timeout: 60000 }).toString().slice(-14000)); } catch (e){ console.log('no stack: ' + String(e.message).slice(0, 200)); }
+  console.log('what the program said: ' + c.said.slice(-3000));
   try {
     say(execFileSync('powershell', ['-NoProfile', '-Command', `$p = Get-Process -Id ${c.pid}; "$($p.MainWindowHandle) '$($p.MainWindowTitle)' responding $($p.Responding)"`]));
     const { b, p } = await attach();
@@ -90,6 +94,10 @@ async function why(c){
   await run(B, steps, closes(B));
   const M = '2b. the same, minimized';
   await run(M, steps, async c => { showWindow(c.pid, 6); await wait(1500); pressX(c.pid); await closes(M)(c); }, true);
+  const N = '2c. only minimized';
+  await run(N, () => {}, async c => { showWindow(c.pid, 6); await wait(1500); pressX(c.pid); await closes(N)(c); }, true);
+  const W = '2d. only left alone for a while';
+  await run(W, steps, async c => { await wait(5000); pressX(c.pid); await closes(W)(c); }, true);
   const C = '3. with a message box open';
   await run(C, () => { setTimeout(() => alert('A message'), 1000); }, closes(C));
   const D = '4. with a setting changed and not saved, it asks and does not close';
