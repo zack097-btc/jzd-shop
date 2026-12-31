@@ -217,6 +217,12 @@ subscription. Settings ▸ **Where is my data?** shows the folder.
   backup…**: the app keeps the last 60 copies of your book automatically, one
   taken before every single change.
 
+## New in 2.12.3
+
+- **An open inspection takes the mileage and VIN from the ticket** when they are
+  found out after it was started. A completed one is left as it was signed.
+- **A second press on the X** brings the waiting question to the front.
+
 ## New in 2.12.2
 
 - **Read a scan file** — the diagnosis on a ticket reads the file WERKSFORM TS

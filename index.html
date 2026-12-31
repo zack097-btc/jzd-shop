@@ -1538,7 +1538,7 @@ let db = JSON.parse(JSON.stringify(DEFAULT));  /* replaced by loadDb() in boot()
      * every write is read back, and a write that did not land says so loudly
        instead of pretending.
 */
-const JZD_VERSION = "2.12.2";
+const JZD_VERSION = "2.12.3";
 const DESKTOP = !!(window.__TAURI__ && window.__TAURI__.core);
 const LS_KEY = "jzd.shop.db";
 const invoke = (cmd, args) => window.__TAURI__.core.invoke(cmd, args);
@@ -3041,6 +3041,15 @@ function inspectionFor(o){
   if (o.inspectionId && db.inspections[o.inspectionId]) return db.inspections[o.inspectionId];
   return null;
 }
+/* Started before the mileage or the VIN was known: an open inspection takes
+   them from the ticket once they are there. Nothing it has is replaced, and a
+   completed one is left as it was signed. */
+function inspCatchUp(o){
+  const insp = inspectionFor(o); if (!insp || insp.state === "Completed") return false;
+  const v = insp.vehicleId === o.vehicleId && db.vehicles[o.vehicleId], miles = o.mileageIn, vin = v && v.vin;
+  const add = {}; if (!insp.mileage && miles) add.mileage = miles; if (!insp.vin && vin) add.vin = vin;
+  Object.assign(insp, add); return Object.keys(add).length > 0;
+}
 function inspItem(insp, key){
   if (!insp.items[key]) insp.items[key] = {state:"Not Inspected", meas:{}, flags:[], note:"", custNote:"", photos:[], at:null, tech:"", obs:{}};
   const it = insp.items[key];
@@ -3307,6 +3316,7 @@ function openInspection(orderId){
     if (intakeMissing(ord).length){ inspIntake(orderId); return; }
     insp = newInspection(orderId, ord.vehicleId); save();
   }
+  if (inspCatchUp(ord)) save();
   inspId = insp.id; inspFilter = "";
   if (inspSessionId !== insp.id){ inspSessionId = insp.id; inspLastState = ""; Object.keys(inspOpenCustom).forEach(k => delete inspOpenCustom[k]); }
   go("insp");
@@ -15928,7 +15938,7 @@ function woStore(){
   if(!cur||(!cur.customerId&&!db.orders[cur.id])||sandboxLines(cur).length) return false;
   if(!cur.estimateNo&&!cur.roNo&&!cur.invoiceNo) ensureNumber(cur,"estimate");
   freezeIfFinal(cur); stampChange(cur);
-  db.orders[cur.id]=JSON.parse(JSON.stringify(cur));
+  db.orders[cur.id]=JSON.parse(JSON.stringify(cur)); inspCatchUp(db.orders[cur.id]);
   woDraftClear(cur.id); save();
   return true;
 }

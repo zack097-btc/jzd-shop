@@ -98,6 +98,14 @@ function check(name, cond, detail){
         await page.click('#woSheet .contactnote button'); await page.fill('#c_phone', '5095550123'); await page.click('#c_save');
         const added = await page.evaluate(() => ({ note: !!document.querySelector('#woSheet .contactnote'), typed: document.getElementById('o_internalNotes').value, phone: db.customers.c5.phone }));
         check(P + '3e. the ticket says it too, until a number is added there, and keeps what was being typed', !added.note && added.typed === 'half typed' && /0123/.test(added.phone), JSON.stringify(added));
+        await page.evaluate(() => { db.vehicles.v5.vin = 'WAUZZZ8DZYA000001'; });
+        await page.fill('#o_mIn', '157000'); await page.evaluate(() => saveWO());
+        const caught = await page.evaluate(() => { const i = inspectionFor(db.orders.o5); return [i.mileage, i.vin]; });
+        check(P + '3f. mileage and VIN found after the start reach the open inspection', caught.join() === '157000,WAUZZZ8DZYA000001', caught.join());
+        await page.fill('#o_mIn', '158000'); await page.evaluate(() => saveWO());
+        const keptMiles = await page.evaluate(() => inspectionFor(db.orders.o5).mileage);
+        const signed = await page.evaluate(() => { const i = inspectionFor(db.orders.o5); i.mileage = ''; i.state = 'Completed'; saveWO(); const m = i.mileage; i.state = 'In Progress'; return m; });
+        check(P + '3g. a mileage it already has is not replaced, and a completed inspection is not touched', keptMiles === '157000' && signed === '', keptMiles + '|' + signed);
         await page.evaluate(() => closeWO());
       }
 
