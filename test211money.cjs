@@ -155,7 +155,7 @@ const near = (a, b) => Math.abs(Number(a) - Number(b)) < 0.005;
     await page.setViewportSize({ width: w, height: 768 });
     /* 2.12: the screens moved from a row across the top to a rail down the left */
     r = await page.evaluate(() => { const n = $('#nav'), b = [...n.querySelectorAll('button')]; return { n: b.length, fit: n.scrollWidth <= n.clientWidth && n.scrollHeight <= n.clientHeight && document.documentElement.scrollWidth <= innerWidth, line: new Set(b.map(x => x.offsetLeft)).size === 1, end: $('#newWO').getBoundingClientRect().right <= innerWidth }; });
-    check('35. all 14 screens fit in the frame at ' + w, r.n === 14 && r.fit && r.line && r.end, JSON.stringify(r));
+    check('35. all 15 screens fit in the frame at ' + w, r.n === 15 && r.fit && r.line && r.end, JSON.stringify(r));
   }
   await page.click('#nav [data-view=reports]');
   check('36. Reports is on the menu', await page.evaluate(() => view === 'reports' && $('#nav .on').dataset.view === 'reports'));
