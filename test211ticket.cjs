@@ -105,10 +105,11 @@ function exact(o, cfg){
     check('2d. a mistaken payment needs a reason, leaves the balance, stays on record, and reopens a closed invoice', /Reason is needed/.test(e3) && r.st === 'Invoiced' && r.n === 1 && r.v[0].amount === 100 && r.v[0].reason === 'typed twice' && r.bal === 100 && r.aud === 1 && /typed twice/.test(r.hist), [e3, r]);
 
     /* ---------- 3. not deleted ---------- */
-    await ev(() => { delOrder('o1'); }); await fill({ reason: 'Customer sold the car' }); await ok(); await page.waitForTimeout(60);
-    r = await ev(() => { const o = db.orders.o1; return o && { st: o.status, why: o.cancelled.reason, inv: o.invoiceNo, refund: /Record refund/.test($('#payWrap').innerText) }; });
-    check('3a. an invoiced ticket is cancelled with a reason, never deleted, and money held on it can be refunded', r && r.st === 'Cancelled' && /sold/.test(r.why) && r.inv && r.refund, r);
-    await ev(() => { askRefund(); }); await fill({ note: 'cancelled' }); await ok(); await page.waitForTimeout(60);
+    /* 2.13: a finished invoice is no longer cancelled, which made it vanish from the month it was sold in. It is credited by a correction. */
+    await ev(() => { delOrder('o1'); }); await fill({ reason: 'Customer sold the car', by: 'Zack' }); await ok(); await page.waitForTimeout(60);
+    r = await ev(() => { const o = db.orders.o1, c = Object.values(db.corrections)[0], t = orderTotals(o); return o && { st: o.status, why: c && c.reason, inv: o.invoiceNo, owed: r2(t.total + t.corr), refund: /Record refund/.test($('#payWrap').innerText) }; });
+    check('3a. an invoiced ticket is credited with a reason, never deleted, and money held on it can be refunded', r && r.st === 'Invoiced' && /sold/.test(r.why) && r.inv && r.owed === 0 && r.refund, r);
+    await ev(() => { askRefund(); }); await fill({ note: 'credited' }); await ok(); await page.waitForTimeout(60);
     check('3b. the refund brings what the shop holds to zero', await ev(() => orderTotals(db.orders.o1).paid === 0));
     await seed(); await ev(() => { editOrder('o1'); return delOrder('o1'); });
     const gone = await ev(() => !db.orders.o1); await page.click('.toast button:has-text("Undo")');

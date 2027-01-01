@@ -467,7 +467,7 @@ const book = () => ({ settings: { shopName: 'Werksform', addr: '15117 Main St, M
     if (await w.forms()) await page.locator('.askform .afok').click(); await w.rest(); if (!await ev(() => !!cur)) await w.openTicket('Robin Vale'); 
     check('4p. a restart at the return form returns nothing', await w.stock('PAD-1') === n0 && n0 === 2, [n0, await w.stock('PAD-1')]);
     await w.partRow('Front brake pad set').locator('select').first().selectOption('Returned'); await w.form({ to: 'stock', why: 'wrong side' }, 'twice'); r = await w.toast();
-    check('4q. returned to the shelf once, and it says the customer is still charged', await w.stock('PAD-1') === 3 && /still on the customer's total/.test(r), [await w.stock('PAD-1'), r]);
+    check('4q. returned to the shelf once, and it says the customer is no longer charged', await w.stock('PAD-1') === 3 && /off the customer's total/.test(r)   /* 2.13: a return comes off the total unless it is unticked */, [await w.stock('PAD-1'), r]);
     await w.partRow('Front brake pad set').getByLabel('Remove line').dblclick(); await w.rest(); await w.hit2('#woSheet .wo-top', 'Save');
     /* 125.00 of labor, 136.25 */
     check('4r. taking the line off leaves $136.25 and does not move the shelf again', await w.total() === '$136.25' && await w.stock('PAD-1') === 3, [await w.total(), await w.stock('PAD-1')]);
