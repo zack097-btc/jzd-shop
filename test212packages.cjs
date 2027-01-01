@@ -163,7 +163,9 @@ const BOOK = {
   await db(id => { pkgTakeOff(cur.labor.find(x => x.serviceId === id).pkgAddId, true); newOption('While in there', [], []); openJobs(cur.options[0].id); pkgOpen(PK); }, svc.id); await page.click('#pkgAdd'); await wait();
   check('optional work cannot hold a package price, and says so', /cannot carry a package price/.test(await page.innerText('.askform'))); await ok();
   check('then the lines go on the option, not the ticket', await db(() => cur.options[0].labor.length === 1 && cur.options[0].parts.length === 3 && cur.parts.length === 4));
-  await db(() => { woDraftClear(cur.id); cur = null; $('#woOverlay').classList.remove('on'); editOrder('o3'); openJobs(); pkgOpen(PK); }); native.length = 0; await page.click('#pkgAdd'); await wait();
+  await db(() => { woDraftClear(cur.id); cur = null; $('#woOverlay').classList.remove('on'); editOrder('o3'); openJobs(); pkgOpen(PK); }); native.length = 0;
+  check('the job list does not open on a finished invoice', await db(() => !$('#jobOverlay').classList.contains('on') && /is finished/.test(document.body.innerText)));   /* 2.13: locked */
+  await db(() => $('#pkgAdd').click()); await wait();
   check('nothing is added to a finished invoice', /already invoiced/.test(native.join()) && await db(() => cur.labor.length === 0)); await db(() => { closeJobs(); closeWO(); });
   await clear(); await db(() => { go('services'); pkgDelete(PK); }); await page.click('.toast >> text=Undo'); await wait();
   check('a deleted package comes back with Undo', await db(() => !!db.packages[PK]));

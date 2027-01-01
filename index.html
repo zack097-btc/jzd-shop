@@ -1014,6 +1014,25 @@
     .cnt-row>.right{text-align:left}
   }
   /* ===== end 2.12 packages ===== */
+  /* ===== 2.13 docs: signatures, corrections, returns, warranty ===== */
+  .wo-locked input[readonly],.wo-locked input:disabled{background:transparent;border-color:transparent;color:var(--ink);opacity:1}
+  .dc-box{display:flex;gap:10px 14px;align-items:flex-start;flex-wrap:wrap}.dc-box>div:first-child{flex:1;min-width:260px}
+  .dc-list{margin-top:8px;display:grid;gap:4px}.dc-list>div{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .dc-tbl{max-height:38vh;overflow:auto;border:1px solid var(--line);border-radius:6px}
+  .dc-row{display:grid;grid-template-columns:minmax(0,1fr) 96px 124px;gap:10px;align-items:center;padding:5px 10px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+  .dc-row:last-child{border-bottom:0}.dc-row.head{font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);position:sticky;top:0;background:var(--card);z-index:1}
+  .dc-row input{text-align:right;padding:5px 8px}.dc-row>:nth-child(n+2){text-align:right}.dc-row>:first-child{overflow-wrap:anywhere}.dc-row small{display:block;color:var(--muted)}.dc-row.on{background:var(--warn-bg)}
+  .dc-sum{display:flex;gap:6px 22px;flex-wrap:wrap;align-items:baseline;border:1px solid var(--line);border-left:3px solid var(--wf-red);border-radius:4px;padding:9px 12px;margin-top:10px;font-variant-numeric:tabular-nums}
+  .dc-sum span{color:var(--muted);font-size:12.5px}.dc-sum b{margin-left:4px;color:var(--ink)}.dc-sum .big b{font-size:17px}
+  .sg-ov{background:var(--bg)!important;backdrop-filter:none}
+  .sg-what{max-height:24vh;overflow:auto;border:1px solid var(--line);border-radius:6px;padding:4px 12px}.sg-what div{display:flex;justify-content:space-between;gap:14px;padding:3px 0;overflow-wrap:anywhere}.sg-what div>:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+  .sg-total{display:flex;justify-content:space-between;align-items:baseline;gap:14px;margin:10px 2px 0;font-size:20px;font-weight:800}.sg-total small{display:block;font-size:12.5px;font-weight:400;color:var(--muted)}
+  .sg-pad{display:block;width:100%;aspect-ratio:700/190;background:#fff;border:1px solid var(--line2);border-radius:6px;touch-action:none;cursor:crosshair}
+  .sg-line{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}.sg-line img{height:44px;max-width:170px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:4px;cursor:pointer}.sg-line>div{flex:1;min-width:200px}
+  .inv .sgp{display:flex;gap:.35in;align-items:flex-end;break-inside:avoid;margin-top:.1in}.inv .sgp>div:first-child{flex:2.4}.inv .sgp>div{flex:1}.inv .sgp img{display:block;height:.55in;max-width:100%;object-fit:contain;object-position:left bottom}
+  .inv .sgp span{display:block;border-top:1.5px solid var(--wf-ink);padding-top:3px;font-family:var(--mono);font-size:6.8pt;letter-spacing:.06em;text-transform:uppercase;color:#55555a}
+  @media (max-width:560px){.dc-row{grid-template-columns:minmax(0,1fr) 78px 92px;gap:6px;padding:5px 6px}.sg-pad{height:34vh;aspect-ratio:auto}.sg-ov .toolbar button{white-space:nowrap;padding-left:12px;padding-right:12px}}
+  /* ===== end 2.13 docs ===== */
 </style>
 <script>
 /* How this computer likes the program to look. Kept on this computer only, never
@@ -1584,6 +1603,7 @@ function shapeDb(d){
     carSetups: d.carSetups || {},      /* alignment, corner weights, tires: one dated sheet each */
     packages: d.packages || {},        /* the shop's own one-click jobs: labor and parts together */
     tools: d.tools || {},              /* tools and equipment, with what is due on them */
+    corrections: d.corrections || {},  /* corrections to finished invoices: the invoice itself is never rewritten */
     followUps: d.followUps || {},      /* who was contacted about what, and when to try again */
     maintenance: Object.assign({}, m, {records: Array.isArray(m.records) ? m.records : [], overrides: m.overrides || {}}),
     oemMaint: shapeOemMaint(d.oemMaint),
@@ -2007,7 +2027,7 @@ function jobPartsFor(serviceId){
    covers is not unpriced; it is included. */
 function partUnpriced(p){
   if (!p || p.included) return false;
-  if (!(Number(p.qty) > 0)) return false;
+  if (!(partBilled(p) > 0)) return false;
   return p.price === "" || p.price == null;
 }
 function unpricedParts(o){ return (o && o.parts || []).filter(partUnpriced); }
@@ -2491,9 +2511,9 @@ function lineTaxable(line, deflt){ return (line && line.taxable != null) ? !!lin
 function partSelling(p){
   /* What the customer pays. Cost and markup are a suggestion engine; once a
      price is on the line it is the price, and editing it never touches cost. */
-  return lineCents(p, (Number(p.qty) || 0) * (Number(p.price) || 0));
+  return lineCents(p, partBilled(p) * (Number(p.price) || 0));
 }
-function partCost(p){ return r2((Number(p.qty) || 0) * (Number(p.cost) || 0)); }
+function partCost(p){ return r2(partBilled(p) * (Number(p.cost) || 0)); }
 function suggestedPrice(cost, markup){
   const c = Number(cost) || 0, m = Number(markup);
   return r2(c * (1 + (isFinite(m) ? m : 0) / 100));
@@ -2567,9 +2587,10 @@ function ticketTotals(o){
 
   const tax = R(taxable * (Number(cfg.taxRate) || 0) / 100);
   const total = R(subtotal + tax);
+  const corr = docCorrSum(o);                          /* corrections made since it was invoiced; total stays what was printed */
   const paid = R((o.payments || []).reduce((s, p) => s + (Number(p.amount) || 0), 0));
   return {labor, parts, sublet, fees, discounts, subtotal, taxable, tax, total,
-          paid, overDiscount, balance: R(total - paid),
+          paid, overDiscount, corr, balance: R(total + corr - paid),
           partsCost, subletCost, laborRevenue: labor, partsRevenue: parts};
 }
 
@@ -2641,7 +2662,7 @@ function needsAdditionalAuth(o){
      customer would recognise */
   const last = (o.auth.entries || []).filter(e => e.decision === "Approved").slice(-1)[0];
   const slack = last && last.snapshot && last.snapshot.subtotal == null ? 0.05 : 0.005;
-  return r2(orderTotals(o).total) > r2(authorizedTotal(o)) + slack;
+  const t = orderTotals(o); return r2(t.total + (t.corr || 0)) > r2(authorizedTotal(o)) + slack;
 }
 /* Washington's Auto Repair Act (RCW 46.71.025): the charge, before sales tax,
    may not pass 110% of the written estimate without a new authorization. The app
@@ -2661,13 +2682,14 @@ function authLimit(o, t){
 }
 /* extraOnly: a "no" to the added work alone. The work already approved goes on,
    so the ticket is not declined. */
-function recordAuthorization(o, decision, who, method, amount, note, extraOnly){
-  const now = orderTotals(o);
+function recordAuthorization(o, decision, who, method, amount, note, extraOnly, more){
+  const now = orderTotals(o), added = decision === "Approved" ? docAddedSince(o) : [];
   const entry = {at:new Date().toISOString(), decision, who:who || "", method:method || "Other",
                  amount:r2(amount), note:note || "",
                  snapshot:{total:r2(now.total), subtotal:r2(now.subtotal),
                            lines:(o.labor || []).map(l => ({id:l.id, desc:l.desc, amount:r2(lineAmount(l, o))}))
                              .concat((o.parts || []).map(x => ({id:x.id, desc:x.desc, amount:partSelling(x)})))}};
+  Object.assign(entry, {id:uid("au")}, added.length ? {added} : {}, more);
   o.auth.entries.push(entry);
   o.auth.state = decision === "Declined" && extraOnly ? "Partially Approved" : decision;
   o.auth.approvedTotal = authorizedTotal(o);
@@ -4123,8 +4145,9 @@ function checkinPanel(o){
     <label>Condition notes</label><input id="ci_condition" value="${esc(ci.condition)}">
     <div class="toolbar" style="margin-top:10px">
       <button class="sm ${ci.at?"":"primary"}" onclick="stampCheckin()">${ci.at?"Update check-in":"Check vehicle in"}</button>
+      <button class="sm" onclick="docSign('checkin')">Customer signs here…</button>
       <button class="sm" onclick="printCheckin('${o.id}')">Print condition report</button>
-    </div>
+    </div>${docSignHtml(o,"checkin")}
     <h3 style="margin:14px 0 4px;font-size:13px">Pre-existing damage <span class="muted" style="font-weight:400">— recorded before the shop touches the vehicle</span></h3>
     ${(ci.damage||[]).length?`<table><thead><tr><th>Area</th><th>Damage</th><th>Severity</th><th>Note</th><th>Recorded</th><th></th></tr></thead><tbody>
       ${ci.damage.map((d,i)=>{const ph=attsFor("damage",d.id);
@@ -4238,7 +4261,7 @@ function recPanel(o){
     </td></tr>`).join("")}
   </tbody></table>`;
 }
-async function addRecToTicket(id){ return once("rec"+id, async () => {
+async function addRecToTicket(id){ if(docLocked()) return; return once("rec"+id, async () => {
   pullWO();
   const oid=cur.id, r0=db.recommendations[id]; if(!r0) return;
   let svc=r0.serviceId||"";
@@ -9368,7 +9391,7 @@ function renderPhoneHome(){
           <button onclick="vinScanOpen({purpose:'vehicle', vehicleId:'${esc(o.vehicleId)}'})">${v.vin ? "CHECK VIN" : "SCAN VIN"}</button>
           <button onclick="editOrder('${o.id}')">TICKET</button>
         </div>
-        <div class="phonerow">${tel ? `<a class="flbtn" href="tel:${esc(tel)}">CALL</a><a class="flbtn" href="sms:${esc(tel)}">TEXT</a>` : ""}<button onclick="phoneNote('${o.id}')">ADD NOTE</button></div>
+        <div class="phonerow">${tel ? `<a class="flbtn" href="tel:${esc(tel)}">CALL</a><a class="flbtn" href="sms:${esc(tel)}">TEXT</a>` : ""}<button onclick="phoneNote('${o.id}')">ADD NOTE</button><button onclick="docSignPhone('${o.id}')">SIGN</button></div>
         ${jobs.slice(0, 2).map(l => phoneJobHtml(o, l)).join("")}
         ${left > jobs.slice(0, 2).length ? `<button class="phonemore" onclick="editOrder('${o.id}')">All ${left} open jobs on the ticket</button>` : ""}</div>`;
     }).join("") : `<div class="empty">${phoneQ ? "Nothing matches." : "No open tickets. Check a vehicle in on the office computer, or scan a VIN above."}</div>`}
@@ -10810,7 +10833,7 @@ function docCheckin(o){
       </tbody></table>`:`<div class="note">No pre-existing damage was recorded at check-in.</div>`}
     ${ci.condition?`<h4>Condition notes</h4><div class="note">${esc(ci.condition)}</div>`:""}
     <div class="authstamp">This record describes the vehicle as received. Damage not listed here was not observed at check-in.</div>
-    ${signRow("Customer signature")}
+    ${docSignPaper(o,"checkin","Customer signature")||signRow("Customer signature")}
     ${signRow(db.settings.shopName+" signature")}
     <div class="foot">${esc(db.settings.terms||"")}</div></div>`;
 }
@@ -10950,7 +10973,7 @@ function attWhat(a){
     }));
     return "Inspection: " + label;
   }
-  return ({vehicle:"Vehicle", damage:"Damage at check-in", diag:"Diagnosis", rec:"Recommendation", job:"Job"})[a.ctx] || a.ctx || "Photo";
+  return ({vehicle:"Vehicle", damage:"Damage at check-in", diag:"Diagnosis", rec:"Recommendation", job:"Job", sign:"Signatures"})[a.ctx] || a.ctx || "Photo";
 }
 /* a ticket's photographs, grouped by what they are of; tap one to see it */
 function orderPhotosHtml(o, only){
@@ -11499,7 +11522,7 @@ function customerMoney(orders){
     if (st === "Estimate" || st === "Awaiting Approval"){ out.estimates++; out.estTotal += t.total; return; }
     out.visits++;
     if (String(o.date || "") > out.last) out.last = String(o.date);
-    if (isFinal(o)){ out.billed += t.total; if (owesMoney(o, t)) out.owes += t.balance; }
+    if (isFinal(o)){ out.billed += t.total + (t.corr || 0); if (owesMoney(o, t)) out.owes += t.balance; }
   });
   ["billed","owes","estTotal"].forEach(k => { out[k] = r2(out[k]); });
   return out;
@@ -13512,7 +13535,7 @@ function addStockToPO(p,venId,qty){
 /* ---------- parts, from the ticket ----------
    The counter should never have to retype what the catalog already knows, and
    should never have to leave the ticket to get a part on order. */
-async function pickPartDialog(){ return once("pickpart", async () => {
+async function pickPartDialog(){ if (docLocked()) return; return once("pickpart", async () => {
   pullWO();
   const oid = cur.id;
   const pick = await pickCatalogPart("Add a part", {none:"Nothing in the catalog matches that.", extra:[{value:"new", label:"+ Add a new part to the catalog"}]});
@@ -13650,13 +13673,15 @@ async function returnDialog(i){ return once("return", async () => {
   const oid = cur.id, max = partStillOn(x0), fitted = partState(x0) === "Installed";
   if (partState(x0) === "Returned" || max <= 0) return;
   /* a part that never arrived has nothing to send back */
+  const final = isFinal(cur), charged = partSelling(x0) > 0;
   const here = fitted || partState(x0) === "Received" || partReady(x0) || (Number(x0.receivedQty) || 0) > 0;
   const v = await askForm({title:"Return " + (x0.desc || "this part"), ok:"Record the return", fields:[
     ...(here ? [] : [{key:"w", type:"warn", label:"This part is " + partState(x0) + ", so it has not arrived. If it is no longer wanted, set it to Cancelled instead."}]),
     {key:"to", label:"Where is it going", type:"pick", value:"stock", options:[{value:"stock", label:"Back on our shelf"}, {value:"vendor", label:"Back to the vendor"}]},
     {key:"qty", label:"How many", type:"number", value:max, required:true},
     {key:"credit", label:"Credit expected from the vendor", type:"money", hint:"Only for a vendor return."},
-    {key:"why", label:"Reason", required:true, placeholder:"e.g. wrong side, not needed"}],
+    {key:"why", label:"Reason", required:true, placeholder:"e.g. wrong side, not needed"},
+    ...(charged ? [{key:"off", type:"checkbox", value:true, label:final ? "Credit the customer for it" : "Take it off the customer's total", hint:final ? "The invoice is finished, so the next step makes a correction." : "The line stays on the ticket, marked returned."}] : [])],
     validate:v => v.qty <= 0 ? "The quantity has to be more than zero." : v.qty > max ? "There " + (max === 1 ? "is only 1" : "are only " + max) + " on this line." : v.credit < 0 ? "A credit cannot be negative." : ""});
   const {o, inSheet, x} = partTarget(oid, x0.id);
   if (!v || !x || v.qty > partStillOn(x)){ if (cur) renderLines(); return; }
@@ -13665,8 +13690,10 @@ async function returnDialog(i){ return once("return", async () => {
      not fitted yet is still counted there, and a fitted one already left it. */
   if (v.to === "vendor") returnPartToVendor(x, v.qty, x.vendorId || "", v.why, v.credit, who, {shelf:!wasFitted && here, orderId:o.id});
   else returnROPartToStock(o, x, v.qty, v.why, who, {shelf:wasFitted});
+  if (v.off && !isFinal(o)) docTakeOff(o, x, v.qty);
   commitPart(o, inSheet);
-  toast("Return recorded." + (partSelling(x) > 0 && !isFinal(o) ? " The line is still on the customer's total: change or remove it if they should not pay for it." : ""), {ms:7000});
+  if (v.off && isFinal(o)){ toast("Return recorded."); return void setTimeout(() => docCorrect({lineId:x.id, qty:v.qty, why:v.why})); }
+  toast("Return recorded." + (v.off ? " It is off the customer's total." : partSelling(x) > 0 && !isFinal(o) ? " The customer is still charged for it." : ""), {ms:7000});
 }); }
 /* Fitting a part is what takes it off the shelf. */
 async function installPart(i){ return once("fit", async () => {
@@ -13677,6 +13704,7 @@ async function installPart(i){ return once("fit", async () => {
   if (short > 0 && !await askConfirm("Not enough on the shelf", "The book says there are not enough " + (x0.desc || "of these") + " on the shelf. Fit it anyway? The count goes to zero, not below.", "Fit it anyway")){ if (cur) renderLines(); return; }
   const {o, inSheet, x} = partTarget(oid, x0.id);
   if (!x) return;
+  if (partState(x) === "Returned" && !isFinal(o)) delete x.offQty;
   if (partState(x) === "Returned") delete x.returnedQty;      /* a fresh one in place of the one that went back */
   installROPart(o, x, db.settings.lastTech || "");
   commitPart(o, inSheet);
@@ -13880,6 +13908,7 @@ function renderDash(){
   os.forEach(o=>{ if(!isFinal(o)) return; const t=orderTotals(o);
     if(owesMoney(o,t)) owed+=t.balance;
     if(invoiceDay(o).slice(0,7)===month){ sales+=t.subtotal; inv++; } });
+  docCorrIn(month+"-01",month+"-31").forEach(c=>{ sales+=c.t.subtotal; });
   const tile=(label,val,act,sub)=>`<button type="button" class="dash-tile" onclick="${act}"><b>${val}</b><span>${label}</span>${sub?`<small>${sub}</small>`:""}</button>`;
   $("#app").innerHTML=`${bar}
   ${!os.length?dashStart():""}
@@ -14136,7 +14165,7 @@ function repData(){
     return {o,fin,t:orderTotals(o),day:fin||o.finalized||o.invoiceNo?invoiceDay(o):""}; });
 }
 function repSum(rows,a,b){
-  const s={sub:0,labor:0,parts:0,sublet:0,fees:0,disc:0,tax:0,total:0,cost:0,subCost:0,n:0,paidFor:0,cars:0,collected:0,lines:0,missing:0};
+  const s={sub:0,labor:0,parts:0,sublet:0,fees:0,disc:0,tax:0,total:0,cost:0,subCost:0,n:0,paidFor:0,cars:0,collected:0,lines:0,missing:0,corr:0};
   const cars=new Set();
   rows.forEach(r=>{
     (r.o.payments||[]).forEach(p=>{ const d=payDay(p,r.o); if(d&&d>=a&&d<=b) s.collected+=Number(p.amount)||0; });
@@ -14146,14 +14175,15 @@ function repSum(rows,a,b){
     if(r.o.vehicleId) cars.add(r.o.vehicleId);
     repCostLines(r.o).forEach(x=>{ s.lines++; if(costMissing(x.cost)) s.missing++; });
   });
-  ["sub","labor","parts","sublet","fees","disc","tax","total","cost","subCost","collected"].forEach(k=>s[k]=r2(s[k]));
+  docCorrSums(s,a,b);
+  ["sub","labor","parts","sublet","fees","disc","tax","total","cost","subCost","collected","corr"].forEach(k=>s[k]=r2(s[k]));
   s.cars=cars.size; s.avg=s.paidFor?r2(s.sub/s.paidFor):null;
   s.gp=r2(s.sub-s.cost-s.subCost); s.gpp=s.sub>0?s.gp/s.sub*100:null;
   return s;
 }
 /* Lines the shop buys in, so lines that ought to have a cost. */
 function repCostLines(o){
-  return (o.parts||[]).filter(p=>p.desc||partSelling(p)).concat((o.extras||[]).filter(x=>x.type==="sublet"&&(x.desc||Number(x.price))));
+  return (o.parts||[]).filter(p=>(p.desc||partSelling(p))&&!(Number(p.offQty)>0&&!(partBilled(p)>0))).concat((o.extras||[]).filter(x=>x.type==="sublet"&&(x.desc||Number(x.price))));
 }
 
 function repOverview(rows,R){
@@ -14163,7 +14193,7 @@ function repOverview(rows,R){
   const tile=(l,v,x)=>`<div class="dash-tile"><b>${v}</b><span>${l}</span>${x||""}</div>`;
   const M=(l,a,b,t)=>({c:[l,{v:a,t:t||"money"},{v:b,t:t||"money"},t==="pct"?null:pctCh(a,b)]});
   const lines=[M("Labor",s.labor,p.labor),M("Parts and materials",s.parts,p.parts),M("Sublet",s.sublet,p.sublet),M("Fees",s.fees,p.fees),M("Discounts",s.disc,p.disc),
-    M("Sales before tax",s.sub,p.sub),M("Sales tax charged",s.tax,p.tax),M("Total invoiced",s.total,p.total),M("Money collected",s.collected,p.collected),
+    ...(s.corr||p.corr?[M("Of that, corrections to invoices",s.corr,p.corr)]:[]),M("Sales before tax",s.sub,p.sub),M("Sales tax charged",s.tax,p.tax),M("Total invoiced",s.total,p.total),M("Money collected",s.collected,p.collected),
     M("Invoices",s.n,p.n,"num"),M("Different cars",s.cars,p.cars,"num"),M("Average ticket",s.avg,p.avg),
     M("Parts cost",s.cost,p.cost),M("Sublet cost",s.subCost,p.subCost),M(s.missing?"Gross profit (incomplete)":"Gross profit",s.gp,p.gp),M("Gross profit %",s.gpp,p.gpp,"pct")];
   const miss=[]; if(s.missing) rows.forEach(r=>{ if(r.fin&&r.day&&r.day>=R.from&&r.day<=R.to) repCostLines(r.o).forEach(x=>{ if(costMissing(x.cost))
@@ -14187,6 +14217,7 @@ function repChart(rows,R){
   const [y,m]=R.to.split("-").map(Number), keys=[];
   for(let i=11;i>=0;i--) keys.push(repYmd(y,m-1-i,1).slice(0,7));
   const sum={},cnt={}; rows.forEach(r=>{ if(r.fin&&r.day){ const k=r.day.slice(0,7); sum[k]=(sum[k]||0)+r.t.subtotal; cnt[k]=(cnt[k]||0)+1; } });
+  docCorrIn(keys[0]+"-01",keys[11]+"-31").forEach(c=>{ const k=docCorrDay(c).slice(0,7); sum[k]=(sum[k]||0)+c.t.subtotal; });
   const v=keys.map(k=>r2(sum[k]||0)), max=Math.max(...v);
   if(!(max>0)) return "";
   const raw=max/3, mag=Math.pow(10,Math.floor(Math.log10(raw))), step=[1,2,2.5,5,10].map(x=>x*mag).find(x=>x>=raw), top=step*3;
@@ -14224,18 +14255,19 @@ function repTax(rows,R){
   inv.forEach(r=>{ const cfg=taxCfg(r.o), k=Math.round((Number(cfg.taxRate)||0)*10000)/10000, g=rates[k]=rates[k]||{k,n:0,gross:0,taxable:0,tax:0};
     g.n++; g.gross+=r.t.subtotal; g.taxable+=r.t.taxable; g.tax+=r.t.tax;
     if(!cfg.taxLabor&&r.t.labor>0){ laborN++; laborAmt+=r.t.labor; } });
+  const fixes=docCorrIn(R.from,R.to); fixes.forEach(c=>{ const k=Math.round((Number(c.rate)||0)*10000)/10000, g=rates[k]=rates[k]||{k,n:0,gross:0,taxable:0,tax:0}; g.gross+=c.t.subtotal; g.taxable+=c.t.taxable; g.tax+=c.t.tax; });
   const list=Object.values(rates).sort((a,b)=>b.k-a.k), sum=k=>r2(list.reduce((s,g)=>s+g[k],0));
   const off=rows.filter(r=>!r.fin&&(r.o.invoiceNo||r.o.finalized)&&inR(r)).sort((a,b)=>a.day.localeCompare(b.day));
   const cols=[["Tax rate","text"],["Invoices","num"],["Gross sales","money"],["Taxable","money"],["Not taxable","money"],["Tax charged","money"]];
-  return `<div class="rep-say"><b>How this is counted.</b> Every invoice counts on its invoice date, the day the ticket became an invoice, whether or not it has been paid. Gross sales are after discounts and before tax. Tax is what was charged at the rate locked on each invoice, so changing the rate in Settings does not change it.
+  return `<div class="rep-say"><b>How this is counted.</b> Every invoice counts on its invoice date, the day the ticket became an invoice, whether or not it has been paid. Gross sales are after discounts and before tax. Tax is what was charged at the rate locked on each invoice, so changing the rate in Settings does not change it.${fixes.length?" A correction counts once, on the day it was made; the invoice it corrects stays in its own period.":""}
     This is a worksheet to help you fill in your Washington excise tax return, not tax advice. If you report on a cash basis, your figures go by payment date instead.</div>
   ${loose.length?`<div class="rep-warn"><b>${loose.length} old invoice${loose.length===1?" has":"s have"} no locked tax rate.</b> ${loose.length===1?"It was":"They were"} written before the program kept one, so today's rate from Settings is used here. Check against the paper copy: ${esc(loose.slice(0,8).map(r=>ticketNo(r.o)).join(", "))}${loose.length>8?"…":""}</div>`:""}
   ${laborN?`<div class="rep-warn"><b>Labor was not taxed on ${laborN} invoice${laborN===1?"":"s"} (${money(laborAmt)}).</b> Washington generally treats vehicle repair labor as a taxable retail sale, so check this with the Department of Revenue or your accountant before you file.</div>`:""}
   ${repTable("taxrate","Sales tax by rate",cols,list.map(g=>({c:[g.k+"%",g.n,r2(g.gross),r2(g.taxable),r2(g.gross-g.taxable),r2(g.tax)]})),
     {foot:["Total",sum("n"),sum("gross"),sum("taxable"),r2(sum("gross")-sum("taxable")),sum("tax")],note:"By invoice date, not payment date. A worksheet, not tax advice."+(loose.length?` ${loose.length} old invoice${loose.length===1?"":"s"} had no locked rate, so today's rate was used.`:""),empty:"No invoices in this period."})}
   ${repTable("taxinv","Invoices behind these figures",[["Invoice date","date"],["Invoice","code"],["Customer","text"],["Gross sales","money"],["Taxable","money"],["Not taxable","money"],["Rate","code"],["Tax","money"],["Total","money"]],
-    inv.map(r=>({order:r.o.id,c:[r.day,ticketNo(r.o),custName(r.o.customerId),r.t.subtotal,r.t.taxable,r2(r.t.subtotal-r.t.taxable),(Number(taxCfg(r.o).taxRate)||0)+"%",r.t.tax,r.t.total]})),
-    {foot:["Total","","",sum("gross"),sum("taxable"),r2(sum("gross")-sum("taxable")),"",sum("tax"),r2(inv.reduce((s,r)=>s+r.t.total,0))],empty:"No invoices in this period."})}
+    inv.map(r=>({order:r.o.id,c:[r.day,ticketNo(r.o),custName(r.o.customerId),r.t.subtotal,r.t.taxable,r2(r.t.subtotal-r.t.taxable),(Number(taxCfg(r.o).taxRate)||0)+"%",r.t.tax,r.t.total]})).concat(docCorrTaxRows(fixes)).sort((a,b)=>a.c[0].localeCompare(b.c[0])),
+    {foot:["Total","","",sum("gross"),sum("taxable"),r2(sum("gross")-sum("taxable")),"",sum("tax"),r2(inv.reduce((s,r)=>s+r.t.total,0)+fixes.reduce((s,c)=>s+c.t.total,0))],empty:"No invoices in this period."})}
   ${off.length?repTable("taxoff","Invoice numbers not counted",[["Invoice date","date"],["Invoice","code"],["Customer","text"],["Now","text"],["Total","money"],["Paid","money"]],
     off.map(r=>({order:r.o.id,c:[r.day,ticketNo(r.o),custName(r.o.customerId),canonStatus(r.o.status),r.t.total,r.t.paid]})),
     {note:"Cancelled, declined or moved back to open work after getting an invoice number. If one was already in a return you filed, it may need correcting there."}):""}`;
@@ -14258,7 +14290,7 @@ function repOwed(rows){
     Object.values(by).sort((a,b)=>b.sum-a.sum).map(g=>({cust:db.customers[g.k]?g.k:"",c:[custName(g.k),(db.customers[g.k]||{}).phone||""].concat(g.b.map(x=>r2(x)||null),[r2(g.sum)])})),
     {asOf:true,foot:["Total",""].concat(tot.map(r2),[all]),empty:"Nobody owes you anything."})}
   ${due.length?repTable("owedinv","Unpaid invoices",[["Invoice date","date"],["Invoice","code"],["Customer","text"],["Vehicle","text"],["Total","money"],["Paid","money"],["Owed","money"],["Days","num"]],
-    sorted.map(d=>({order:d.r.o.id,c:[d.r.day,ticketNo(d.r.o),custName(d.r.o.customerId),vehLabel(d.r.o.vehicleId),d.r.t.total,d.r.t.paid,d.r.t.balance,d.age]})),{asOf:true,foot:["Total","","","",r2(due.reduce((s,d)=>s+d.r.t.total,0)),r2(due.reduce((s,d)=>s+d.r.t.paid,0)),all,null],note:"Age is counted from the invoice date."}):""}
+    sorted.map(d=>({order:d.r.o.id,c:[d.r.day,ticketNo(d.r.o),custName(d.r.o.customerId),vehLabel(d.r.o.vehicleId),r2(d.r.t.total+(d.r.t.corr||0)),d.r.t.paid,d.r.t.balance,d.age]})),{asOf:true,foot:["Total","","","",r2(due.reduce((s,d)=>s+d.r.t.total+(d.r.t.corr||0),0)),r2(due.reduce((s,d)=>s+d.r.t.paid,0)),all,null],note:"Age is counted from the invoice date."}):""}
   ${held.length?repTable("held","Deposits held",cols("Held"),held.map(r=>line(r,r.t.paid)),{asOf:true,foot:["Total","","","","",r2(held.reduce((s,r)=>s+r.t.paid,0))],note:"Money taken on tickets that are not invoices. It is the customer's until the work is invoiced; on a cancelled or declined ticket it may need to go back."}):""}
   ${over.length?repTable("over","Overpaid",cols("Over by"),over.map(r=>line(r,-r.t.balance)),{asOf:true,note:"These customers have paid more than their invoice."}):""}
   ${none.length?repTable("nopay","Closed with no payment recorded",cols("Total"),none.map(r=>line(r,r.t.total)),{asOf:true,limit:10,note:"Marked paid and closed, but no payment was written down. They are treated as paid, not as money owed."}):""}`;
@@ -14303,6 +14335,7 @@ function repWork(rows,R){
   const jobs={};
   rows.forEach(r=>{ if(!r.fin||!r.day||r.day<R.from||r.day>R.to) return;
     (r.o.labor||[]).forEach(l=>{ const d=String(l.desc||"").trim(); if(!d) return; const k=d.toLowerCase(), g=jobs[k]=jobs[k]||{d,n:0,h:0,v:0}; g.n++; g.h+=lineHours(l); g.v+=lineAmount(l,r.o); }); });
+  docCorrIn(R.from,R.to).forEach(c=>c.lines.forEach(l=>{ const d=String(l.desc||"").trim(); if(l.k!=="labor"||!d) return; const k=d.toLowerCase(), g=jobs[k]=jobs[k]||{d,n:0,h:0,v:0}; g.v+=l.diff; }));
   /* The same sums as Shop Floor > Production (soldHours over the clock on that
      job), read through an index because a big book has thousands of sessions,
      and by the shop's own calendar day. */
@@ -14314,7 +14347,7 @@ function repWork(rows,R){
     const x=tech(l.tech); x.jobs++; x.sold+=soldHours(l); (idx[r.o.id+"|"+l.id]||[]).forEach(s=>{ if(s.tech===l.tech) x.clock+=hrs(sessionMs(s)); }); }); });
   const list=Object.values(T).sort((a,b)=>b.sold-a.sold), S=k=>list.reduce((s,x)=>s+x[k],0), eff=(s,c)=>c>0?Math.round(s/c*1000)/10:null;
   const top=Object.values(jobs).sort((a,b)=>b.v-a.v||b.n-a.n);
-  return `${repTable("jobs","Top jobs",[["Job","text"],["Times","num"],["Hours sold","hours"],["Labor sales","money"],["Average","money"]],top.map(g=>({c:[g.d,g.n,r2(g.h),r2(g.v),r2(g.v/g.n)]})),
+  return `${repTable("jobs","Top jobs",[["Job","text"],["Times","num"],["Hours sold","hours"],["Labor sales","money"],["Average","money"]],top.map(g=>({c:[g.d,g.n,r2(g.h),r2(g.v),g.n?r2(g.v/g.n):null]})),
     {limit:15,note:"Labor lines on invoices in this period, by labor sales. Lines with the same wording are one job.",empty:"No invoiced labor in this period."})}
   ${repTable("techs","Technician hours",[["Technician","text"],["Jobs finished","num"],["Sold hours","hours"],["Clock hours","hours"],["Efficiency","pct"],["All time on the clock","hours"]],
     list.map(x=>({c:[x.n,x.jobs,r2(x.sold),r2(x.clock),eff(x.sold,x.clock),r2(x.all)]})),
@@ -14387,6 +14420,7 @@ function renderVehicleDetail(id){const v=db.vehicles[id];if(!v){go("vehicles");r
   ${photoStrip("vehicle",id)}
   </div>
   ${vehicleBuilds(id)}
+  ${docWarrCard(id)}
   ${vehicleDeclinedPanel(id)}
   ${csVehicleCards(id)}
   ${fuPlanPanel(id)}
@@ -14551,7 +14585,7 @@ async function editCatItem(kind,id){
 function delCatItem(kind,id){const it=db.catalog[kind][id];if(!it)return;delete db.catalog[kind][id];save();render();
   toast((it.desc||it.name)+" deleted.",{action:"Undo",onAction:()=>{db.catalog[kind][id]=it;save();render();}});}
 function catSelect(kind){const items=vals(db.catalog[kind]);if(!items.length)return "";const opts=items.map(it=>`<option value="${it.id}">${esc(kind==="labor"?it.desc:it.name)}</option>`).join("");return `<select class="sm" style="max-width:230px" onchange="insertCat('${kind}',this.value);this.selectedIndex=0"><option value="">Insert saved ${kind}…</option>${opts}</select>`;}
-function insertCat(kind,id){if(!id)return;pullWO();const it=db.catalog[kind][id];if(!it)return;if(kind==="labor")cur.labor.push({id:uid("ln"),type:"manual-labor",desc:it.desc,hours:it.hours||"",rate:it.rate||shopRate(),bill:"H",rateSource:"manual",source:SRC_MANUAL});else cur.parts.push({id:uid("ln"),type:"part",desc:it.name,qty:"1",cost:"",markup:db.settings.partsMarkup,price:it.price||""});renderLines();updateTotals();woTouched();}
+function insertCat(kind,id){if(!id||docLocked())return;pullWO();const it=db.catalog[kind][id];if(!it)return;if(kind==="labor")cur.labor.push({id:uid("ln"),type:"manual-labor",desc:it.desc,hours:it.hours||"",rate:it.rate||shopRate(),bill:"H",rateSource:"manual",source:SRC_MANUAL});else cur.parts.push({id:uid("ln"),type:"part",desc:it.name,qty:"1",cost:"",markup:db.settings.partsMarkup,price:it.price||""});renderLines();updateTotals();woTouched();}
 function saveLinesToCatalog(kind){pullWO();const store=db.catalog[kind];let n=0;if(kind==="labor"){cur.labor.forEach(l=>{if(!l.desc)return;const ex=vals(store).find(x=>(x.desc||"").toLowerCase()===l.desc.toLowerCase());if(ex){ex.hours=l.hours;ex.rate=l.rate;}else{const id=uid("cl");store[id]={id,desc:l.desc,hours:l.hours,rate:l.rate};}n++;});}else{cur.parts.forEach(p=>{if(!p.desc)return;const ex=vals(store).find(x=>(x.name||"").toLowerCase()===p.desc.toLowerCase());if(ex){ex.price=p.price;}else{const id=uid("cp");store[id]={id,name:p.desc,price:p.price};}n++;});}save();alert(n?`Saved ${n} ${kind} item(s) to the catalog.`:"Nothing to save — add a line first.");drawWO();}
 
 /* ---------- settings ---------- */
@@ -14566,6 +14600,8 @@ function renderSettings(){const s=db.settings; const kept=settingsKept();
   <label>Legal name line (printed small at the foot of every customer document)</label><input id="s_legalLine" placeholder="e.g. JZAC DESIGNS LLC" value="${esc(s.legalLine||"")}">
     <div class="fr-hint">The logo already says <b>Werksform by JZD Inc.</b> Put the registered business name here once it is confirmed; leave it empty to print nothing.</div>
   <label>Invoice footer / terms</label><textarea id="s_terms">${esc(s.terms)}</textarea>
+  <label>Warranty wording for invoices</label><textarea id="s_warrantyText" placeholder="Empty: nothing is printed">${esc(s.warrantyText||"")}</textarea>
+  <div class="fr-hint">Your own words, printed under Warranty on every invoice. To give one job or part its own months or miles, use <b>Warranty…</b> on its line.</div>
   <label style="display:flex;align-items:center;gap:8px;margin:8px 0 0"><input type="checkbox" id="s_waNotice" ${s.waEstimateNotice!==false?"checked":""} style="width:auto"> Print the Washington written-estimate choices on estimates</label>
   <div class="fr-hint">The wording is from RCW 46.71.025, with a place for the customer to choose and sign.</div>
   </div>
@@ -14706,7 +14742,7 @@ async function saveSettings(quiet){
   if (!$("#s_shopName")) return false;                 /* the page changed while a question was open */
   /* Only what was changed on this screen: another computer may have changed the rest since it was drawn. */
   const changed = id => { const el = $("#" + id); return !!el && fieldChanged(el); }, left = [];
-  ["shopName","legalLine","tagline","addr","phone","email","terms"].forEach(k => { if (changed("s_" + k)) s[k] = g("s_" + k); });
+  ["shopName","legalLine","tagline","addr","phone","email","terms","warrantyText"].forEach(k => { if (changed("s_" + k)) s[k] = g("s_" + k); });
   if (!s.shopName) s.shopName = "Werksform";
   if (fieldChanged($("#s_dayStart")) || fieldChanged($("#s_dayEnd"))){
     const a = Number(g("s_dayStart")), b = Number(g("s_dayEnd"));
@@ -15334,6 +15370,7 @@ function drawWO(){const o=cur; if(!o) return;
   const t=orderTotals(o);
   $("#woSheet").innerHTML=`
   ${woHead(o,st,t)}
+  ${docWarrNote(o)}${final?docLockBox(o,t):""}
   <div class="row" id="wos-who">
     <div><label>Customer</label><div style="display:flex;gap:6px">${woComboHtml("cust",o.customerId,o.customerId?custName(o.customerId):"","Type a name, phone, plate or VIN")}<button class="sm" onclick="quickCustomer()">+ New</button></div></div>
     <div><label>Vehicle</label><div style="display:flex;gap:6px">${woComboHtml("veh",o.vehicleId,db.vehicles[o.vehicleId]?vehLabel(o.vehicleId)+(db.vehicles[o.vehicleId].plate?" · "+db.vehicles[o.vehicleId].plate:""):"","Type a year, make, model, plate or VIN")}<button class="sm" onclick="quickVehicle()">+ New</button></div></div>
@@ -15341,7 +15378,7 @@ function drawWO(){const o=cur; if(!o) return;
   ${contactNote(o,"woAddContact()")}
   <div class="row">
     <div><label>Date</label><input id="o_date" type="${o.date&&!/^\d{4}-\d\d-\d\d$/.test(o.date)?"text":"date"}" value="${esc(o.date)}"></div>
-    <div><label>Status</label><select id="o_status">${STATUSES.map(x=>`<option value="${x}" ${x===st?"selected":""}>${x}</option>`).join("")}</select></div>
+    <div><label>Status</label><select id="o_status">${STATUSES.filter(x=>!final||isFinal({status:x})).map(x=>`<option value="${x}" ${x===st?"selected":""}>${x}</option>`).join("")}</select></div>
     <div><label>Mileage In</label><input id="o_mIn" value="${esc(o.mileageIn)}"></div>
     <div><label>Mileage Out</label><input id="o_mOut" value="${esc(o.mileageOut)}"></div>
   </div>
@@ -15351,7 +15388,6 @@ function drawWO(){const o=cur; if(!o) return;
   ${woFold(o,"diag","Diagnosis",(d=>d?(diagnosed(d)?"root cause recorded":"started, no root cause yet"):"not started")(diagFor(o,false)),diagPanel(o))}
   ${priorDeclinedPanel(o)}
 
-  ${final?`<div class="authbox wait"><b>THIS IS A FINAL INVOICE</b><div class="authline">Settings can no longer change it, but typing here can. Change a line only to correct what the customer was billed.</div></div>`:""}
   <div id="numWrap">${numBanner(o,t)}</div>
   <div class="secthead" id="wos-labor"><h3>Labor</h3></div>
   <div class="linerow"><div class="lbl">Description</div><div class="lbl">Hours</div><div class="lbl">Rate/hr</div><div class="lbl right">Amount</div><div></div></div>
@@ -15395,6 +15431,7 @@ function drawWO(){const o=cur; if(!o) return;
       <div class="totrow sub"><span>Subtotal</span><b id="tSub">${money(t.subtotal)}</b></div>
       <div class="totrow"><span>Tax (${taxCfg(o).taxRate}%${final?" — as invoiced":""})</span><b id="tTax">${money(t.tax)}</b></div>
       <div class="totrow grand"><span>Total</span><b id="tTotal">${money(t.total)}</b></div>
+      ${t.corr?`<div class="totrow"><span>Corrections</span><b>${money(t.corr)}</b></div>`:""}
       ${t.paid?`<div class="totrow"><span>${final?"Paid":"Paid so far"}</span><b id="tPaid">${money(t.paid)}</b></div>`:""}
       ${(t.paid||final)?`<div class="totrow bal ${t.balance<=0.004?"clear":""}"><span id="tBalWord">${t.balance<-0.004?"Credit to the customer":"Balance due"}</span><b id="tBal">${money(Math.abs(t.balance))}</b></div>`:""}
     </div>
@@ -15413,10 +15450,10 @@ function drawWO(){const o=cur; if(!o) return;
     ${(o.payments||[]).length?`<button onclick="printReceipt()">Print receipt</button>`:""}
     <div class="grow"></div>
     ${db.orders[o.id]?`<span class="wo-end"><button onclick="dupTicket('${o.id}')" title="A new estimate with the same work">Duplicate</button>
-    ${mustKeep(o)?(st==="Cancelled"?"":`<button class="danger" onclick="delOrder('${o.id}')">Cancel ticket…</button>`):`<button class="danger" onclick="delOrder('${o.id}')">Delete</button>`}</span>`:""}
+    ${mustKeep(o)?(st==="Cancelled"?"":final?`<button class="danger" onclick="docCorrect({all:true})">Credit the whole invoice…</button>`:`<button class="danger" onclick="delOrder('${o.id}')">Cancel ticket…</button>`):`<button class="danger" onclick="delOrder('${o.id}')">Delete</button>`}</span>`:""}
   </div>`;
   $("#woSheet").dataset.order=o.id;
-  renderLines(); drawOptions();
+  renderLines(); drawOptions(); docLockSheet(o);
   woCombo("cust"); woCombo("veh");
   $("#o_cust").onchange=e=>woSetCustomer(e.target.value);
   $("#o_veh").onchange=e=>woSetVehicle(e.target.value);
@@ -15433,7 +15470,7 @@ function changeStatus(next){
   if(!cur.customerId&&!db.orders[cur.id]){ woNeedCustomer(); drawWO(); return; }
   if(isFinal({status:next})&&!isFinal(cur)&&invoiceBlockedByPrices(cur)){ drawWO(); return; }
   if(isFinal(cur)&&!isFinal({status:next})){
-    if(!confirm(`This ticket is already ${from}. Moving it back to ${next} keeps the invoice number and the rates it was invoiced at.\n\nContinue?`)){ drawWO(); return; }
+    docLocked(); drawWO(); return;
   }
   if(next==="Paid / Closed"&&from!==next){
     const owed=orderTotals(cur).balance;
@@ -15450,12 +15487,13 @@ function authPanel(o,t){
   const approved=authorizedTotal(o);
   const cls=need?"warn":(a.state==="Approved"?"ok":(a.state==="Awaiting Approval"?"wait":""));
   const entries=(a.entries||[]).slice().reverse().map(e=>
-    `<div class="authline">${esc(e.decision)} ${money(e.amount)} — ${esc(e.who||"customer")} by ${esc(e.method)} on ${esc(whenLocal(e.at))}${e.note?" — "+esc(e.note):""}</div>`).join("");
+    `<div class="authline">${esc(e.decision)} ${money(e.amount)} — ${esc(e.who||"customer")} by ${esc(e.method)}${e.phone?" ("+esc(e.phone)+")":""} on ${esc(whenLocal(e.at))}${e.by?", taken by "+esc(e.by):""}${e.note?" — "+esc(e.note):""}${docAddedHtml(e)}</div>`).join("");
   return `<div class="authbox ${cls}">
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
       <b>Customer authorization:</b> <span>${esc(a.state)}</span>
       ${approved?`<span class="muted">approved to ${money(approved)}</span>`:""}
       <div class="grow"></div>
+      ${isFinal(o)||isDead(o)?"":`<button class="sm" onclick="docSign('estimate')">Customer signs here…</button>`}
       <button class="sm" onclick="askAuthorization('Approved')">Record approval…</button>
       <button class="sm" onclick="askAuthorization('Declined')">Record decline…</button>
     </div>
@@ -15464,7 +15502,7 @@ function authPanel(o,t){
       <div class="authline">This ticket now totals ${money(t.total)}. The customer has approved ${money(approved)}.
       Get approval for the extra ${money(r2(t.total-approved))} before the work goes ahead, then record it above, or offer it as optional work.</div>`:""}
     ${lawLine(o,t)}
-    ${entries}
+    ${docSignHtml(o,"estimate",t)}${entries}
   </div>`;
 }
 /* Whether the pre-tax total has passed what Washington allows. */
@@ -15501,15 +15539,17 @@ async function askAuthorization(decision){
   if(woNeedCustomer()) return;
   const o=cur, t=orderTotals(o), approved=authorizedTotal(o), yes=decision==="Approved";
   const f=[{key:"who",label:yes?"Who authorized this?":"Who said no?",value:custName(o.customerId),required:true},
-    {key:"method",label:"How?",type:"pick",options:AUTH_METHODS,value:"Phone"}];
+    {key:"method",label:"How?",type:"pick",options:AUTH_METHODS,value:"Phone"},...docCallFields(o)];
   if(yes) f.push({key:"amount",label:approved?"Amount approved now, on top of the "+money(approved)+" already approved":"Amount approved, tax included",type:"money",required:true,value:Math.max(0,r2(t.total-approved)).toFixed(2)});
   else if(approved) f.push({key:"what",label:"What did they say no to?",type:"pick",value:"extra",options:[{value:"extra",label:"Only the added work"},{value:"all",label:"The whole ticket"}]});
   f.push({key:"note",label:"Note (optional)"});
-  const v=await askForm({title:yes?"Record an approval":"Record a decline",intro:`This ticket totals ${money(t.total)}, tax included.`,ok:"Record it",fields:f,
-    validate:x=>yes&&x.amount<0?"An amount cannot be negative.":""});
+  const ask=askForm({title:yes?"Record an approval":"Record a decline",intro:`This ticket totals ${money(t.total)}, tax included.`,ok:"Record it",fields:f,
+    validate:x=>yes&&x.amount<0?"An amount cannot be negative.":docCallBad(x)});
+  docCallWire();
+  const v=await ask;
   if(!v||cur!==o) return;
   const extraOnly=!yes&&v.what==="extra";
-  recordAuthorization(o,decision,v.who,v.method,yes?v.amount:extraOnly?Math.max(0,r2(t.total-approved)):t.total,v.note,extraOnly);
+  recordAuthorization(o,decision,v.who,v.method,yes?v.amount:extraOnly?Math.max(0,r2(t.total-approved)):t.total,v.note,extraOnly,docCallKeep(v));
   woStore(); drawWO();
   toast(yes?`Approval recorded: ${money(v.amount)} by ${v.who}.`:extraOnly?"Decline recorded. Take the added work off the ticket, or move it to optional work.":"Decline recorded.");
 }
@@ -15520,7 +15560,7 @@ function paymentPanel(o,t){
   const clear=!dead&&t.balance<=0.004&&t.total>0, credit=dead?t.paid:-t.balance;
   return `<div class="authbox ${clear?"ok":""}">
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-      <b>Payments:</b> <span>${list.length||isFinal(o)?money(t.paid)+" of "+money(t.total):"none yet"}</span>
+      <b>Payments:</b> <span>${list.length||isFinal(o)?money(t.paid)+" of "+money(r2(t.total+(t.corr||0))):"none yet"}</span>
       ${dead?"":credit>0.004?`<span class="badge b-override">CREDIT ${money(credit)}</span>`:clear?`<span class="badge b-vehicle">PAID IN FULL</span>`:list.length||isFinal(o)?`<span class="muted">balance ${money(t.balance)}</span>`:""}
       <div class="grow"></div>
       ${credit>0.004&&t.paid>0.004?`<button class="sm" onclick="askRefund()">Record refund…</button>`:""}
@@ -15614,7 +15654,7 @@ function renderLines(){const o=cur;
       if(k==="labor"&&f==="rate")line.rateSource="manual";
       /* Cost or markup moves the suggested price, but only while the writer has
          not set a price of their own. Their number is never overwritten. */
-      if(k==="parts"&&(f==="cost"||f==="markup")&&!line.priceEdited){
+      if(k==="parts"&&(f==="cost"||f==="markup")&&!line.priceEdited&&!isFinal(cur)){
         line.price=suggestedPrice(line.cost,line.markup!=null&&line.markup!==""?line.markup:db.settings.partsMarkup);
         const pf=$("#woSheet").querySelector(`[data-k="parts"][data-i="${i}"][data-f="price"]`);
         if(pf)pf.value=line.price;
@@ -15625,7 +15665,7 @@ function renderLines(){const o=cur;
     };
     if(inp.type==="checkbox"||inp.tagName==="SELECT")inp.onchange=handler; else inp.oninput=handler;
   });
-  drawVerifyBanner(); markBadNumbers(); woReturn(spot);
+  drawVerifyBanner(); markBadNumbers(); docLockLines(o); woReturn(spot);
 }
 /* Parts carry cost AND price, always. The difference is the shop's margin and
    the whole basis of any profit reporting later, so a price typed over the top
@@ -15653,7 +15693,7 @@ function partRow(x,i,o){
     </div>
     <div class="linemeta">
       <span class="badge b-manual">${esc(kind.toUpperCase())}</span>
-      <span data-live="price">${partPriceBadge(x)}</span>
+      <span data-live="price">${partPriceBadge(x)}</span>${docOffBadge(x,i,o)}${docLineBadge(o,x.id)}
       ${x.seedPart?`<span class="badge b-manual" title="What this job usually needs. Check fitment for the vehicle when ordering.">SHOP SEED — VERIFY FITMENT</span>`:""}
       ${x.unit&&x.unit!=="ea"?`<span class="muted" style="font-size:11.5px">${esc(x.unit)}</span>`:""}
       ${x.note?`<span class="muted" style="font-size:11.5px">${esc(x.note)}</span>`:""}
@@ -15677,7 +15717,7 @@ function partRow(x,i,o){
         <label>Internal note<input data-k="parts" data-i="${i}" data-f="intNote" value="${esc(x.intNote||"")}" placeholder="internal note" style="width:200px"></label>
         ${jobs.length?`<label>For which job<select style="max-width:190px" title="which job this part is for" onchange="setPartField(${i},'jobLineId',this.value)">
         <option value="">whole ticket</option>${jobs.map(l=>`<option value="${l.id}" ${partJobId(x)===l.id?"selected":""}>${esc(String(l.desc).slice(0,40))}</option>`).join("")}</select></label>`:""}
-        ${optionalBtn("parts",i,o)}
+        ${docWarrBtn("parts",i,o)}${optionalBtn("parts",i,o)}
       </div></details>
       ${lineTools("parts",i,o)}
     </div>
@@ -15692,6 +15732,7 @@ function setPartState(i,v){
   if(v==="Returned"&&was!=="Returned") return returnDialog(i);
   x.procurement=v;
   if(v==="Received"&&!x.receivedAt) x.receivedAt=new Date().toISOString();
+  if(was==="Returned"&&!isFinal(cur)) delete x.offQty;
   if(was==="Returned") delete x.returnedQty;              /* a replacement is needed for all of it */
   /* no longer fitted: written through, so the shelf gets it back now */
   if(was==="Installed"){ delete x.installedAt; commitPart(cur,true); return; }
@@ -15770,7 +15811,7 @@ function laborRow(l,i,o){
   </div>`;
 }
 function lineMeta(l,i,o){
-  if(!l.serviceId && !l.source) return `<div class="linemeta"><span data-live="hours">${laborGapBadge(l)}</span>${optionalBtn("labor",i,o)}${lineTools("labor",i,o)}</div>`;
+  if(!l.serviceId && !l.source) return `<div class="linemeta"><span data-live="hours">${laborGapBadge(l)}</span>${docLineBadge(o,l.id)}${docWarrBtn("labor",i,o)}${optionalBtn("labor",i,o)}${lineTools("labor",i,o)}</div>`;
   if(!l.id) l.id=uid("ln");
   const bits=[];
   const src=l.source||SRC_MANUAL;
@@ -15781,7 +15822,7 @@ function lineMeta(l,i,o){
   if(l.bill==="F") bits.push(`<span>menu price — not multiplied by the door rate</span>`);
   if(l.overlap) bits.push(`<span>overlap ${l.overlap>0?"+":""}${esc(l.overlap)} hr → ${esc(lineHours(l))} hr billed</span>`);
   if(l.override) bits.push(`<span>overridden by ${esc(l.override.who)}: ${esc(l.override.reason)}</span>`);
-  bits.push(`<span data-live="hours">${laborGapBadge(l)}</span>`);
+  bits.push(`<span data-live="hours">${laborGapBadge(l)}</span>${docLineBadge(o,l.id)}`);
   const js=jobState(l);
   bits.push(`<select class="sm" style="height:26px;font-size:11.5px;max-width:150px" onchange="setJobState(${i},this.value)">
     ${JOB_STATES.map(x=>`<option value="${x}" ${x===js?"selected":""}>${x}</option>`).join("")}</select>`);
@@ -15802,7 +15843,7 @@ function lineMeta(l,i,o){
   if(o.vehicleId) more.push(`<button class="sm" onclick="openJobTech('${o.id}','${l.id}')">Tech data…</button>`);
   more.push(`<button class="sm" onclick="openRefs('${o.id}','${l.id}')">References${l.refs&&["procedure","spec","torque","wiring","techNote"].some(k=>l.refs[k])?" ✓":""}…</button>`);
   if(torqueJob(l)||(l.torque||[]).length) more.push(`<button class="sm" onclick="openTorque('${o.id}','${l.id}')">Wheel torque${(l.torque||[]).length?" ("+l.torque.length+")":""}…</button>`);
-  bits.push(`<details class="wo-more" ${(woMoreOpen[l.id]!=null?woMoreOpen[l.id]:done)?"open":""} ontoggle="woMoreOpen['${l.id}']=this.open"><summary>More…</summary><div class="wo-morebody">${more.join("")}${optionalBtn("labor",i,o)}</div></details>`);
+  bits.push(`<details class="wo-more" ${(woMoreOpen[l.id]!=null?woMoreOpen[l.id]:done)?"open":""} ontoggle="woMoreOpen['${l.id}']=this.open"><summary>More…</summary><div class="wo-morebody">${more.join("")}${docWarrBtn("labor",i,o)}${optionalBtn("labor",i,o)}</div></details>`);
   bits.push(lineTools("labor",i,o));
   return `<div class="linemeta">${bits.join("")}</div>
   ${(l.finding||l.workPerformed)?`<div class="linemeta" style="padding-top:0">${l.finding?`<span><b>Found:</b> ${esc(l.finding)}</span>`:""}${l.workPerformed?`<span><b>Done:</b> ${esc(l.workPerformed)}</span>`:""}</div>`:""}`;
@@ -15860,13 +15901,13 @@ function updateTotals(){
   const base={labor:t.labor,parts:t.parts,sublet:t.sublet,pre:r2(t.labor+t.parts+t.sublet)};
   const erows=$("#extraRows").querySelectorAll(".linerow");
   (cur.extras||[]).forEach((x,i)=>{const row=erows[i];if(row)row.children[4].textContent=money(extraAmount(x,base));});}
-function addLine(k,kind){pullWO();
+function addLine(k,kind){if(docLocked()) return; pullWO();
   const l=k==="labor"?{id:uid("ln"),type:"manual-labor",desc:"",hours:"",rate:shopRate(),bill:"H",rateSource:"shop",source:SRC_MANUAL}
     :k==="parts"?{id:uid("ln"),type:kind||"part",desc:"",qty:"1",cost:"",markup:db.settings.partsMarkup,price:""}
     :{id:uid("ln"),type:kind||"fee",desc:"",mode:"amount",value:"",base:"labor"};
   cur[k].push(l);
   renderLines();updateTotals();woFocusLine(l.id);}
-function delLine(k,i){pullWO();
+function delLine(k,i){if(docLocked()) return; pullWO();
   const gone=cur[k][i], o=cur, wasFinal=isFinal(cur), out=[[k,i,gone]];
   if(!gone) return;
   cur[k].splice(i,1);
@@ -16234,6 +16275,7 @@ function moveLine(k,i,d){
 }
 /* What this line earns, or that nobody has entered what it cost. */
 function partMargin(x){
+  if(Number(x.offQty)>0&&!(partBilled(x)>0)) return "";
   if(!(Number(x.cost)>0)) return `<span>no cost entered — profit reporting will not see this line</span>`;
   const ext=partSelling(x), gp=r2(ext-partCost(x)), pct=ext>0?Math.round(gp/ext*100):0;
   return `<span class="gp ${pct<20?"thin":""}">cost ${money(partCost(x))} · margin ${money(gp)} (${pct}%)</span>`;
@@ -16266,7 +16308,7 @@ function tireFeeFor(o){
   let n=0, amount=0;
   (o.parts||[]).forEach(x=>{
     if(x.type!=="tire"||/\b(used|retread(ed)?|recap(ped)?)\b/i.test(x.desc||"")||partState(x)==="Returned"||partState(x)==="Cancelled") return;
-    const q=Math.max(0,Math.floor(readNum(x.qty).n)); if(!q||!(x.desc||x.partNo||x.price)) return;
+    const q=Math.max(0,Math.floor(readNum(x.qty).n-(Number(x.offQty)||0))); if(!q||!(x.desc||x.partNo||x.price)) return;
     n+=q; amount+=q*(isStudded(x.desc)?10:5);
   });
   return {n,amount};
@@ -16390,10 +16432,11 @@ async function acceptOption(id){
   /* Once a customer has approved an amount, more work needs its own yes. */
   let ok=null;
   if(["Approved","Partially Approved"].indexOf(o.auth.state)>=0){
-    ok=await askForm({title:"Accept: "+name,intro:`This adds ${money(extra)} to a ticket the customer has already approved.`,ok:"Accept",fields:[
+    ok=askForm({title:"Accept: "+name,intro:`This adds ${money(extra)} to a ticket the customer has already approved.`,ok:"Accept",fields:[
       {key:"who",label:"Who said yes?",value:custName(o.customerId),required:true},
-      {key:"method",label:"How?",type:"pick",options:AUTH_METHODS,value:"Phone"},
-      {key:"rec",label:`Record it as approval for the extra ${money(extra)}`,type:"checkbox",value:true}]});
+      {key:"method",label:"How?",type:"pick",options:AUTH_METHODS,value:"Phone"},...docCallFields(o),
+      {key:"rec",label:`Record it as approval for the extra ${money(extra)}`,type:"checkbox",value:true}],validate:x=>x.rec?docCallBad(x):""});
+    docCallWire(); ok=await ok;
     if(!ok||cur!==o||optState(p)!=="Offered") return;
   }
   p.labor.concat(p.parts).forEach(l=>{ l.optionId=p.id; });
@@ -16402,7 +16445,7 @@ async function acceptOption(id){
   p.labor=[]; p.parts=[]; p.state="Accepted"; p.total=extra; p.decidedAt=new Date().toISOString(); p.by=ok?ok.who:"";
   const st=canonStatus(o.status);
   o.history.push({at:p.decidedAt,from:st,to:st,note:`optional work accepted: ${name}, ${money(extra)}`});
-  if(ok&&ok.rec) recordAuthorization(o,"Approved",ok.who,ok.method,extra,"Optional work: "+name);
+  if(ok&&ok.rec) recordAuthorization(o,"Approved",ok.who,ok.method,extra,"Optional work: "+name,false,docCallKeep(ok));
   woStore(); drawWO();
   toast(`${name} is on the ticket, ${money(extra)}.`);
 }
@@ -16455,6 +16498,7 @@ function dupTicket(id){
 function mustKeep(o){ return !!(o&&(o.invoiceNo||(o.payments||[]).length||(o.voidedPayments||[]).length)); }
 async function delOrder(id){
   const o=db.orders[id]; if(!o) return;
+  if(cur&&cur.id===id&&isFinal(cur)) return docCorrect({all:true});
   if(mustKeep(o)||(cur&&cur.id===id&&mustKeep(cur))) return cancelTicket(id);
   const did=[(db.timeSessions||[]).some(s=>s.orderId===id)?"clock time":"",inspectionFor(o)?"an inspection":"",(o.parts||[]).some(p=>p.poId||partState(p)==="Installed")?"parts ordered or fitted":""].filter(Boolean);
   if(did.length&&!await askConfirm("Delete "+ticketNo(o)+"?","This ticket has "+did.join(", ")+". To keep that on record, set the status to Cancelled instead.","Delete it",true)) return;
@@ -16639,12 +16683,12 @@ function docCharges(o,opt){
   const row=(cat,desc,qty,each,amount)=>rows.push(`<tr><td class="no">${String(rows.length+1).padStart(2,"0")}</td><td><span class="cat">${cat}</span>${desc}</td>`+
     (amount==null?`<td class="q">${qty}</td><td colspan="2" class="a"><i>price to follow</i></td>`:`<td class="q">${qty}</td><td class="a">${each}</td><td class="a">${money(amount)}</td>`)+`</tr>`);
   (o.labor||[]).filter(l=>l.desc||lineAmount(l,o)).forEach(l=>
-    row("LABOR",(esc(l.desc)||"Labor")+(opt.did&&l.workPerformed?`<div class="did">${esc(l.workPerformed)}</div>`:""),
+    row("LABOR",(esc(l.desc)||"Labor")+(opt.did&&l.workPerformed?`<div class="did">${esc(l.workPerformed)}</div>`:"")+(opt.did?docWarrLine(l):""),
       l.bill==="F"?"":esc(lineHours(l))+" hr",l.bill==="F"?"Menu price":money(effRate(l,o)),lineAmount(l,o)));
   /* a part nobody has priced yet says so, rather than showing the customer $0.00 */
   (o.parts||[]).filter(x=>x.desc||partSelling(x)).forEach(x=>
-    row(x.type==="tire"?"TIRE":x.type==="fluid"?"FLUID":"PART",(esc(x.desc)||"Part")+(x.partNo?` <span class="pn">P/N ${esc(x.partNo)}</span>`:"")+partTags(x),
-      (esc(x.qty)||1)+(x.unit&&x.unit!=="ea"?" "+esc(x.unit):""),money(x.price),partUnpriced(x)?null:partSelling(x)));
+    row(x.type==="tire"?"TIRE":x.type==="fluid"?"FLUID":"PART",(esc(x.desc)||"Part")+(x.partNo?` <span class="pn">P/N ${esc(x.partNo)}</span>`:"")+partTags(x)+docOffLine(x)+(opt.did?docWarrLine(x):""),
+      (x.offQty?esc(partBilled(x)):esc(x.qty)||1)+(x.unit&&x.unit!=="ea"?" "+esc(x.unit):""),money(x.price),partUnpriced(x)?null:partSelling(x)));
   const base={labor:t.labor,parts:t.parts,sublet:t.sublet,pre:r2(t.labor+t.parts+t.sublet)};
   (o.extras||[]).filter(x=>extraAmount(x,base)).forEach(x=>{
     const word=x.type==="sublet"?"Sublet":x.type==="discount"?"Discount":"Fee";
@@ -16658,8 +16702,8 @@ function docCharges(o,opt){
       ${sum("Subtotal",t.subtotal,"s")}${t.tax||cfg.taxRate?sum("Sales tax ("+esc(cfg.taxRate)+"%)",t.tax):""}
     </tbody></table>
     <div>${totalBlock(opt.label||"Total",t.total)}
-      ${t.paid?`<div class="paidrow"><span>Paid</span><span>${money(t.paid)}</span></div>
-      <div class="paidrow due"><span>${settled?"Paid in full":bal<0?"Credit to customer":opt.due||"Remaining"}</span><span>${settled?money(0):money(Math.abs(bal))}</span></div>`:""}
+      ${t.corr?docCorrsOf(o).map(c=>`<div class="paidrow"><span>Correction ${esc(docCorrNo(c))}</span><span>${money(c.t.total)}</span></div>`).join(""):""}
+      ${t.paid?`<div class="paidrow"><span>Paid</span><span>${money(t.paid)}</span></div>`:""}${t.paid||t.corr?`<div class="paidrow due"><span>${settled?"Paid in full":bal<0?"Credit to customer":opt.due||"Remaining"}</span><span>${settled?money(0):money(Math.abs(bal))}</span></div>`:""}
     </div></div>`;
 }
 function totalBlock(label,v){
@@ -16669,7 +16713,7 @@ function totalBlock(label,v){
 /* Only a decision somebody actually made is worth ink. */
 function authStamp(o){
   const e=(o.auth&&o.auth.entries)||[], last=e.slice(-1)[0], yes=e.filter(x=>x.decision==="Approved");
-  const by=x=>`by ${esc(x.who||"customer")}${x.phone?" ("+esc(x.phone)+")":""}${x.method?", "+esc(x.method):""}, ${esc(docWhen(x.at))}`;
+  const by=x=>`by ${esc(x.who||"customer")}${x.phone?" ("+esc(x.phone)+")":""}${x.method?", "+esc(x.method):""}, ${esc(docWhen(x.at))}${x.by?", taken by "+esc(x.by):""}${docAddedHtml(x)}`;
   if(last&&last.decision==="Declined") return `<div class="authstamp"><b>Declined</b> ${by(last)}</div>`;
   if(!yes.length) return "";
   return `<div class="authstamp"><b>Approved: ${money(authorizedTotal(o))}</b> ${yes.length>1?`in ${yes.length} approvals<br>`+yes.map(x=>money(x.amount)+" "+by(x)).join("<br>"):by(yes[0])}</div>`;
@@ -16730,7 +16774,7 @@ function docEstimate(o){
     ${db.settings.terms?`<div class="note">${esc(db.settings.terms)}</div>`:""}
     <div class="keep">${docChoice(o)}
     ${authStamp(o)}
-    ${approved?"":signRow("Customer authorization — "+no+", "+money(t.total))}</div>
+    ${docSignPaper(o,"estimate","Customer authorization — "+no+", "+money(t.total))||(approved?"":signRow("Customer authorization — "+no+", "+money(t.total)))}</div>
   </div>`;
 }
 /* The shop's own copy. It carries the internal notes and the verification
@@ -16772,6 +16816,8 @@ function docInvoice(o){
     ${(o.payments||[]).length?`<h4>Payments</h4>${payRows(o.payments)}`:""}
     ${o.recommendation||o.custNotes?`<h4>The details</h4>${docNote("Notes",o.custNotes,"lead")}${docNote("Recommended next visit",o.recommendation)}`:""}
     ${authStamp(o)}
+    ${String(db.settings.warrantyText||"").trim()?`<h4>Warranty</h4><div class="note">${esc(db.settings.warrantyText)}</div>`:""}
+    ${docSignPaper(o,"pickup","Received by customer — INV-"+o.invoiceNo+", "+money(r2(t.total+(t.corr||0))))}
     <div class="foot">${esc(db.settings.terms||"")}${!t.total?"":t.balance>0.004?`<br><b>Balance due: ${money(t.balance)}</b>`:t.balance<-0.004?`<br><b>Credit to customer: ${money(-t.balance)}</b>`:`<br>Paid in full — thank you.`}</div>
   </div>`;
 }
@@ -16782,6 +16828,7 @@ function docReceipt(o,payId){
     <h4>Payment received</h4>${payRows(list)}
     <div class="sums"><table><tbody>
       <tr><td>${isFinal(o)?"Invoice":"Estimated"} total</td><td class="a">${money(t.total)}</td></tr>
+      ${t.corr?`<tr><td>Corrections</td><td class="a">${money(t.corr)}</td></tr>`:""}
       <tr><td>Paid to date</td><td class="a">${money(t.paid)}</td></tr>
       <tr class="s"><td>${t.balance<-0.004?"Credit to customer":"Remaining"}</td><td class="a">${money(Math.abs(t.balance))}</td></tr>
     </tbody></table>${totalBlock("Received",list.reduce((s,p)=>s+(Number(p.amount)||0),0))}</div>
@@ -17017,7 +17064,7 @@ function auditCard(){
    writer types what the customer actually said. */
 let jobQuery="", jobTab="Recommended", jobOption=null;
 /* With an option's id the job goes on that option instead of the ticket. */
-function openJobs(optId){ pullWO(); jobOption=optId||null; jobQuery=""; jobTab="Recommended"; drawJobs(); $("#jobOverlay").classList.add("on");
+function openJobs(optId){ if(docLocked()) return; pullWO(); jobOption=optId||null; jobQuery=""; jobTab="Recommended"; drawJobs(); $("#jobOverlay").classList.add("on");
   setTimeout(()=>{const q=$("#jobSearch"); if(q) q.focus();},30); }
 function closeJobs(){ $("#jobOverlay").classList.remove("on"); jobOption=null; pkgShow=null; pkgAll=false; }
 function setJobTab(t){ jobTab=t; drawJobs(); setTimeout(()=>{const q=$("#jobSearch"); if(q){q.focus(); q.setSelectionRange(q.value.length,q.value.length);} },10); }
@@ -17585,12 +17632,12 @@ function buildMoney(list){
     const t = orderTotals(o), final = isFinal(o);
     m.paid += t.paid;
     if (final){
-      m.invoiced += t.total; m.paidInv += t.paid;
+      m.invoiced += t.total + (t.corr || 0); m.paidInv += t.paid;
       if (t.balance > 0.004){ if (closedNoPayment(o)) m.settled += t.balance; else m.owed += t.balance; }
       else if (t.balance < -0.004) m.credit -= t.balance;
     } else m.ahead += t.paid;
     if (isDead(o)) return;
-    m.quoted += t.total;
+    m.quoted += t.total + (t.corr || 0);
     if (!final) m.unpriced += unpricedParts(o).length;
     m.sold += (o.labor || []).reduce((s, l) => s + soldHours(l), 0);
   });
@@ -18037,7 +18084,7 @@ function docBuildUpdate(p, since){
     ${ask.length ? `<h4>We need your answer</h4>${ask.map(d => `<div class="note"><b>${esc(d.question)}</b>${!bDay(d.due) ? "" : d.due < todayStr() ? " Please let us know as soon as you can." : " Please let us know by " + esc(docDate(d.due)) + "."}</div>`).join("")}` : ""}
     ${next ? `<h4>What happens next</h4><div class="note">${esc(next)}</div>` : ""}
     ${bills.length || m.paid ? `<div class="${bills.length < 12 ? "keep" : ""}"><h4>Your account</h4>${bills.length ? `<table class="bld-dl"><thead><tr><th>Invoice</th><th>For</th><th class="a">Total</th><th class="a">Paid</th><th class="a">Owed</th></tr></thead><tbody>${bills.map(o => { const t = orderTotals(o), s = bStage(p, o.stageId), set = closedNoPayment(o) && t.balance > 0.004;
-      return `<tr><td>${esc(ticketNo(o))}</td><td>${esc((s && s.name) || o.complaint || "Work on this build")}</td><td class="a">${money(t.total)}</td><td class="a">${set ? "Settled" : money(t.paid)}</td><td class="a">${set ? money(0) : t.balance < -0.004 ? money(-t.balance) + " credit" : money(t.balance)}</td></tr>`; }).join("")}</tbody></table>` : ""}
+      return `<tr><td>${esc(ticketNo(o))}</td><td>${esc((s && s.name) || o.complaint || "Work on this build")}</td><td class="a">${money(r2(t.total + (t.corr || 0)))}</td><td class="a">${set ? "Settled" : money(t.paid)}</td><td class="a">${set ? money(0) : t.balance < -0.004 ? money(-t.balance) + " credit" : money(t.balance)}</td></tr>`; }).join("")}</tbody></table>` : ""}
       <div class="sums"><table><tbody>${line("Invoiced", m.invoiced)}${m.settled ? line("Settled", m.settled) : ""}${line("Paid on invoices", m.paidInv)}${m.credit ? line("Credit to you", m.credit) : ""}${m.ahead ? line("Paid ahead, not invoiced yet", m.ahead) : ""}</tbody></table><div>${totalBlock("Owed now", m.owed)}</div></div></div>` : ""}
     <div class="fine" style="margin-top:10px">${m.invoiced ? "Invoiced amounts include sales tax where it applies. " : ""}Dates are plans and can change.</div></div>`;
 }
@@ -19389,6 +19436,7 @@ function scoreCalc(rows,a,b){
     const x=laborSplit(o,r.t); Object.keys(L).forEach(k=>L[k]+=x[k]);
     repCostLines(o).forEach(x=>{ if(x.type==="sublet") return; lines++; if(costMissing(x.cost)) noCost++; });
   });
+  docCorrLabor(L,a,b);
   ["h","menu","hourly","off","offMenu"].forEach(k=>L[k]=r2(L[k]));
   L.net=r2(L.hourly+L.off); L.all=r2(s.labor+L.off+L.offMenu);
   const est=scoreFrom(repEstimates,"est",rows,R), won=est&&est.rows.length?est.rows[0].c[1]:0, lost=est&&est.rows.length?est.rows[1].c[1]:0;
@@ -19548,7 +19596,7 @@ function profitRefresh(o,t){ const el=$("#profitWrap"); if(el) el.innerHTML=prof
 const STALE_DAYS={"Estimate":14,"Awaiting Approval":5,"Approved":5,"In Progress":3,"Waiting on Parts":5,"Completed":3};
 function staleLimit(st){ const v=(db.settings.staleDays||{})[st]; return costMissing(v)?(STALE_DAYS[st]||0):Math.max(0,Number(v)); }
 /* A ticket being stored says when, but only if something on it is different. */
-function stampChange(o){ if(!db.orders[o.id]||woPrint(o)!==woPrint(db.orders[o.id])) o.updatedAt=new Date().toISOString(); }
+function stampChange(o){ docKeepInvoice(o); if(!db.orders[o.id]||woPrint(o)!==woPrint(db.orders[o.id])) o.updatedAt=new Date().toISOString(); }
 let staleIdx=null;
 function staleIndex(){
   if(staleIdx) return staleIdx;
@@ -20646,6 +20694,364 @@ async function creditDialog(kind, orderId, lineId){ return once("credit", async 
   save(); render(); toast(money(v.n) + " credit recorded.");
 }); }
 /* ===== end 2.12 packages ===== */
+
+/* ===== 2.13 docs: signatures, corrections, returns, warranty ===== */
+/* Four rules. What a finished invoice says is never changed: a mistake on one is
+   put right by a correction, a record of its own with its own number and date. A
+   signature belongs to the exact lines and total it was given for. An approval
+   says who at the shop got it, from whom and at what number. And warranty words
+   are the owner's own; nothing is printed until somebody writes them. */
+
+/* ---------- a part that came back, on a ticket still open ----------
+   x.offQty is how many of the line the customer is no longer charged for. The
+   quantity, the price and the stock history stay as they were. */
+function partBilled(p){ const q = Number(p.qty) || 0, off = Number(p.offQty) || 0; return off > 0 ? Math.max(0, r2(q - off)) : q; }
+function docTakeOff(o, x, qty){
+  x.offQty = r2(Math.min(Number(x.qty) || 0, (Number(x.offQty) || 0) + qty));
+  if ((o.extras || []).some(f => f.tireFee)) tireFeeOnto(o);
+}
+function docOffBadge(x, i, o){
+  const off = Number(x.offQty) || 0, back = Number(x.returnedQty) || 0, fin = isFinal(o), btn = (on, t) => fin ? "" : `<button class="sm" onclick="docOffSet(${i},${on})">${t}</button>`;
+  return off > 0 ? `<span class="badge b-override">${esc(off)} RETURNED, NOT CHARGED</span>${btn(false, "Charge it again")}`
+    : back > 0 && partSelling(x) > 0 ? `<span class="badge b-override">${esc(back)} RETURNED${fin ? "" : ", STILL CHARGED"}</span>${btn(true, "Take it off the total")}` : "";
+}
+function docOffSet(i, on){
+  pullWO(); const x = cur.parts[i]; if (!x || isFinal(cur)) return;
+  delete x.offQty; docTakeOff(cur, x, on ? Number(x.returnedQty) || 0 : 0); if (!x.offQty) delete x.offQty;
+  renderLines(); updateTotals(); woTouched();
+}
+function docOffLine(x){ return Number(x.offQty) > 0 ? `<div class="did">${esc(x.offQty)} returned, not charged</div>` : ""; }
+
+/* ---------- a finished invoice is locked ---------- */
+const DOC_LOCK = {labor:["desc","bill","hours","billedHours","rate","price","warranty"], parts:["desc","partNo","type","qty","offQty","unit","price","markup","priceEdited","taxable","included","warranty"], extras:["type","desc","mode","base","value","qty","price","taxable"]};
+function docLocked(){
+  if (!cur || !isFinal(cur)) return false;
+  toast("INV-" + cur.invoiceNo + " is finished, so what it charges is locked.", {kind:"warn", ms:8000, action:"Correct it…", onAction:() => docCorrect()});
+  return true;
+}
+/* Whatever found its way into the open copy, the book keeps the lines as they
+   were invoiced. Costs, notes, states and everything else inside the shop pass. */
+function docKeepInvoice(o){
+  const s = o && db.orders[o.id];
+  if (!s || s === o || !isFinal(s) || !isFinal(o)) return;
+  Object.keys(DOC_LOCK).forEach(k => {
+    o[k] = (s[k] || []).map((was, i) => {
+      const l = was.id ? (o[k] || []).find(x => x.id === was.id) : (o[k] || [])[i]; if (!l) return JSON.parse(JSON.stringify(was));
+      DOC_LOCK[k].forEach(f => { if (was[f] === undefined) delete l[f]; else l[f] = JSON.parse(JSON.stringify(was[f])); });
+      return l; });
+  });
+  ["invoiceNo","finalized","customerId","vehicleId","date"].forEach(k => { if (s[k]) o[k] = s[k]; });
+}
+function docLockLines(o){
+  $("#woSheet").classList.toggle("wo-locked", isFinal(o)); if (!isFinal(o)) return;
+  $("#woSheet").querySelectorAll("[data-k]").forEach(el => { if (DOC_LOCK[el.dataset.k].indexOf(el.dataset.f) < 0) return; if (el.tagName === "SELECT" || el.type === "checkbox") el.disabled = true; else el.readOnly = true; });
+  $("#woSheet").querySelectorAll("button[onclick],select[onchange]").forEach(b => { if (/^(addLine|delLine|openJobs|pickPartDialog|saveLinesToCatalog|applyShopFees|overrideLine|clearLineOverride|moveLine|addRecToTicket|insertCat)\(/.test(b.getAttribute("onclick") || b.getAttribute("onchange"))) b.hidden = true; });
+}
+function docLockSheet(o){
+  if (!isFinal(o)) return;
+  [["o_custq", o.customerId], ["o_vehq", o.vehicleId], ["o_date", o.date]].forEach(([id, v]) => { const el = $("#" + id); if (el && v){ el.disabled = true; const b = el.closest(".wo-combo") && el.closest(".wo-combo").nextElementSibling; if (b) b.hidden = true; } });
+}
+function docLockBox(o, t){
+  const list = docCorrsOf(o);
+  return `<div class="authbox" id="docLock"><div class="dc-box"><div><b>FINISHED INVOICE, LOCKED</b>
+      <div class="authline">What it charges cannot be changed. Notes, photos, payments and your own costs can still be added.</div></div>
+    ${o.vehicleId ? `<button class="sm" onclick="docSign('pickup')">Customer signs at pickup…</button>` : ""}<button class="sm primary" onclick="docCorrect()">Correct this invoice…</button></div>
+    ${list.length ? `<div class="dc-list">${list.map(c => `<div><b>${esc(docCorrNo(c))}</b><span>${money(c.t.total)}</span><span class="muted">${esc(repNice(docCorrDay(c)))}${c.by ? ", " + esc(c.by) : ""}: ${esc(c.reason)}</span><button class="sm" onclick="docCorrPrint('${c.id}')">Print</button></div>`).join("")}
+      <div><span>INV-${esc(o.invoiceNo)} was ${money(t.total)}. With ${list.length === 1 ? "its correction" : "its corrections"} it comes to <b>${money(r2(t.total + t.corr))}</b>.</span></div></div>` : ""}
+    ${docSignHtml(o, "pickup")}</div>`;
+}
+
+/* ---------- corrections ----------
+   db.corrections[id] = {id, no, orderId, invoiceNo, at, by, reason, rate, lines, t}
+   t is the DIFFERENCE the correction makes, figure by figure: the invoice priced
+   again with the corrected lines, by the same engine and at its own locked tax
+   rate, less what it came to before. So percentage fees and discounts follow by
+   themselves, and crediting everything comes to exactly nothing owed. Numbers
+   come from the invoice series, so no two are ever the same. */
+const DOC_SUMS = ["labor","parts","sublet","fees","discounts","subtotal","taxable","tax","total","partsCost","subletCost"];
+function docCorrNo(c){ return "CR-" + c.no; }
+function docCorrDay(c){ return localDay(c.at); }
+function docCorrMap(){ const m = {}; vals(db.corrections).forEach(c => { if (c && c.t) (m[c.orderId] = m[c.orderId] || []).push(c); }); Object.values(m).forEach(l => l.sort((a, b) => String(a.at).localeCompare(String(b.at)))); return m; }
+function docCorrsOf(o){ if (!o || !o.id) return []; for (const k in db.corrections || {}) return drawOnceOf("corrections", docCorrMap)[o.id] || []; return []; }
+function docCorrSum(o){ return isFinal(o) ? r2(docCorrsOf(o).reduce((s, c) => s + (Number(c.t.total) || 0), 0)) : 0; }
+function docCorrIn(a, b){ return vals(db.corrections).filter(c => { const o = c && c.t && db.orders[c.orderId], d = o && isFinal(o) ? docCorrDay(c) : ""; return d && d >= a && d <= b; }); }
+function docCorrSums(s, a, b){
+  docCorrIn(a, b).forEach(({t}) => { [["sub","subtotal"],["corr","subtotal"],["labor","labor"],["parts","parts"],["sublet","sublet"],["fees","fees"],["disc","discounts"],["tax","tax"],["total","total"],["cost","partsCost"],["subCost","subletCost"]].forEach(([k, f]) => { s[k] += Number(t[f]) || 0; }); });
+}
+/* The labor rate figures: hours sold do not change, the money for them does. */
+function docCorrLabor(L, a, b){
+  docCorrIn(a, b).forEach(c => {
+    const o = db.orders[c.orderId], was = ticketTotals(o), x = laborSplit(o, was), pre = was.labor + was.parts + was.sublet + was.fees;
+    const menu = c.lines.reduce((s, l) => { const q = l.k === "labor" && (o.labor || []).find(y => y.id === l.lineId); return s + (q && !(lineHours(q) > 0) ? l.diff : 0); }, 0);
+    L.menu += menu; L.hourly += c.t.labor - menu;
+    if (pre > 0){ L.off += c.t.discounts * x.hourly / pre; L.offMenu += c.t.discounts * x.menu / pre; }
+  });
+}
+function docCorrTaxRows(list){ return list.map(c => { const o = db.orders[c.orderId]; return {order:c.orderId, c:[docCorrDay(c), docCorrNo(c) + " for INV-" + (c.invoiceNo || o.invoiceNo), custName(o.customerId), c.t.subtotal, c.t.taxable, r2(c.t.subtotal - c.t.taxable), (Number(c.rate) || 0) + "%", c.t.tax, c.t.total]}; }); }
+function docLineBadge(o, id){
+  const d = r2(docCorrsOf(o).reduce((s, c) => s + c.lines.filter(l => l.lineId === id).reduce((a, l) => a + l.diff, 0), 0));
+  return d ? `<span class="badge b-override">CORRECTED ${money(d)}</span>` : "";
+}
+/* Every line with what it comes to, the way the document prints it. */
+function docAmounts(w){
+  const t = ticketTotals(w), base = {labor:t.labor, parts:t.parts, sublet:t.sublet, pre:r2(t.labor + t.parts + t.sublet)}, out = [];
+  (w.labor || []).forEach(l => out.push({k:"labor", l, a:r2(lineAmount(l, w)), desc:l.desc || "Labor"}));
+  (w.parts || []).forEach(l => out.push({k:"parts", l, a:partSelling(l), desc:l.desc || "Part", qty:partBilled(l)}));
+  (w.extras || []).forEach(l => out.push({k:"extras", l, a:extraAmount(l, base), desc:l.desc || (l.type === "sublet" ? "Sublet" : l.type === "discount" ? "Discount" : "Fee"), auto:l.mode === "percent" && l.type !== "sublet" ? l.value + "%" : ""}));
+  return {t, rows:out.filter(x => x.a || x.l.desc)};
+}
+/* fixes: {lineId:{now, back, cost}}; now is the whole line, cost what the shop still has in it */
+function docFix(w, fixes){
+  Object.keys(DOC_LOCK).forEach(k => (w[k] || []).forEach(l => {
+    const f = fixes[l.id]; if (!f) return;
+    if (k === "labor"){ l.bill = "F"; l.price = f.now; }
+    else if (k === "parts"){ l.left = r2(docLeft(l) - (f.back || 0)); l.qty = 1; l.offQty = 0; l.price = f.now; l.cost = f.cost; }
+    else if (l.type === "sublet"){ l.qty = 1; l.price = f.now; }
+    else { l.mode = "amount"; l.value = Math.abs(f.now); }
+  }));
+  return w;
+}
+function docLeft(l){ return l.left != null ? l.left : partBilled(l); }
+/* The invoice as it stands: what was printed, then each correction in turn. */
+function docEffective(o){
+  const w = JSON.parse(JSON.stringify({status:o.status, finalized:o.finalized, labor:o.labor || [], parts:o.parts || [], extras:o.extras || []}));
+  docCorrsOf(o).forEach(c => { const f = {}; c.lines.forEach(l => { if (!l.auto) f[l.lineId] = l; }); docFix(w, f); });
+  return w;
+}
+function docOverlay(id, cls, html){
+  const from = document.activeElement, ov = document.createElement("div"); ov.id = id; ov.className = "overlay on askform " + cls; ov.innerHTML = html; document.body.appendChild(ov);
+  const close = () => { document.removeEventListener("keydown", key, true); ov.classList.remove("on"); ov.remove(); if (from && from.isConnected && from.focus) from.focus({preventScroll:true}); };
+  const key = e => { if (ov !== [...document.querySelectorAll(".askform")].pop()) return;
+    if (e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); close(); }
+    else if (e.key === "Tab"){ const els = [...ov.querySelectorAll("input,select,textarea,button")].filter(x => x.offsetParent), a = els[0], z = els[els.length - 1]; if (e.shiftKey && document.activeElement === a){ e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z){ e.preventDefault(); a.focus(); } } };
+  document.addEventListener("keydown", key, true);
+  const err = (m, el) => { const e = ov.querySelector(".aferr"); e.textContent = m; e.style.display = m ? "" : "none"; if (el) el.focus(); };
+  ov.querySelector(".afcancel").onclick = close;
+  return {ov, close, err};
+}
+/* opt: {lineId, qty, why} after a return, {all:true} to credit everything */
+function docCorrect(opt){
+  opt = opt || {};
+  if (!cur || !isFinal(cur) || $("#dcOv")) return;
+  pullWO(); if (!woStore()) return;                   /* an old invoice gets its locked rates first */
+  const o = cur, base = docEffective(o), was = docAmounts(base), start = {};
+  was.rows.forEach(x => { start[x.l.id] = opt.all ? 0 : x.a; });
+  const back = opt.lineId && was.rows.find(x => x.l.id === opt.lineId), left = back ? docLeft(back.l) : 0, n = Math.min(left, Number(opt.qty) || 0);
+  if (back && left > 0) start[opt.lineId] = cents(back.a * (left - n) / left);
+  const fee = back && back.l.type === "tire" && was.rows.find(x => x.l.tireFee);
+  if (fee) start[fee.l.id] = Math.max(0, r2(fee.a - Math.floor(n) * (isStudded(back.desc) ? 10 : 5)));
+  const {ov, close, err} = docOverlay("dcOv", "", `<form class="sheet" style="max-width:720px" role="dialog" aria-modal="true" aria-label="Correct INV-${esc(o.invoiceNo)}">
+    <div class="sheet-head"><h2>Correct INV-${esc(o.invoiceNo)}</h2><div class="grow"></div><button type="button" class="sm" id="dcAll">Credit all of it</button></div>
+    <p class="muted" style="margin:0 0 8px">Type what each line should have been. The invoice stays as it was printed; the difference becomes a correction with its own number.</p>
+    <div class="dc-tbl"><div class="dc-row head"><span>Line, before tax</span><span>Charged</span><span>Should be</span></div>
+      ${was.rows.map(x => `<div class="dc-row" data-dc="${esc(x.l.id)}"><span>${esc(x.desc)}${x.k === "parts" && docLeft(x.l) !== 1 ? ` <span class="muted">× ${esc(docLeft(x.l))}</span>` : ""}${x.auto ? `<small>${esc(x.auto)}, follows the lines</small>` : ""}</span><span>${money(x.a)}</span>${x.auto ? `<span class="auto"></span>` : `<input inputmode="decimal" autocomplete="off" aria-label="${esc(x.desc)} should be" value="${start[x.l.id].toFixed(2)}">`}</div>`).join("")}</div>
+    ${was.rows.some(x => x.k === "parts" && docLeft(x.l) > 0) && !back ? `<div class="afhint">If a part came back, use <b>Return…</b> on its line instead. It counts the part back in and then comes here.</div>` : ""}
+    <div class="dc-sum" id="dcSum" aria-live="polite"></div>
+    <div class="row"><div style="flex:2"><label for="af_reason">Reason, printed on the correction *</label><input id="af_reason" autocomplete="off" value="${esc(opt.why || "")}"></div><div><label for="af_by">Who is making it? *</label><input id="af_by" list="techlist" autocomplete="off" value="${esc(docMe())}"></div></div>
+    <div class="verifynote aferr" style="display:none" role="alert"></div>
+    <div class="toolbar" style="margin:14px 0 0"><div class="grow"></div><button type="button" class="afcancel">Cancel</button><button type="submit" class="primary afok">Make the correction</button></div></form>`);
+  const box = id => ov.querySelector(`[data-dc="${CSS.escape(id)}"]`);
+  /* what is typed now, as fixes; or the first thing wrong with it */
+  const read = () => {
+    const fixes = {}; let bad = null;
+    was.rows.forEach(x => { if (x.auto) return; const el = box(x.l.id).querySelector("input"), r = readNum(el.value), disc = x.l.type === "discount";
+      if (r.blank || r.bad){ bad = bad || [x.desc + ": " + (r.blank ? "type an amount, or 0." : "that is not a number."), el]; return; }
+      if (r.n < 0 && !disc && x.a >= 0){ bad = bad || [x.desc + ": an amount cannot be below zero.", el]; return; }
+      const now = cents(disc ? -Math.abs(r.n) : r.n); if (now === x.a) return;
+      const gone = back && x.l.id === opt.lineId ? n : 0, whole = partCost(x.l), c = x.k !== "parts" || costMissing(x.l.cost) ? "" : left > 0 && gone ? r2(whole * (left - gone) / left) : whole;
+      fixes[x.l.id] = {now, back:gone, cost:c}; });
+    const w = docFix(JSON.parse(JSON.stringify(base)), fixes), to = docAmounts(w), t = {};
+    DOC_SUMS.forEach(k => { t[k] = r2((to.t[k] || 0) - (was.t[k] || 0)); });
+    if (!bad && (to.t.total < -0.004 || to.t.overDiscount)) bad = ["The discount is now more than everything left on the invoice. Lower it too."];
+    if (!bad && !Object.keys(fixes).length) bad = ["Nothing has been changed yet."];
+    return {fixes, to, t, bad};
+  };
+  const draw = () => {
+    const r = read(), now = {}; (r.to.rows || []).forEach(x => { now[x.l.id] = x.a; });
+    was.rows.forEach(x => { const b = box(x.l.id), a = now[x.l.id] || 0; if (x.auto) b.querySelector(".auto").textContent = money(a); b.classList.toggle("on", a !== x.a); });
+    $("#dcSum").innerHTML = `<span>Before tax<b>${money(r.t.subtotal)}</b></span><span>Sales tax<b>${money(r.t.tax)}</b></span><span class="big">${r.t.total > 0 ? "Extra charge" : "Credit to the customer"}<b>${money(Math.abs(r.t.total))}</b></span><span>Invoice then comes to<b>${money(r.to.t.total)}</b></span>`;
+  };
+  ov.querySelector(".dc-tbl").oninput = draw;
+  $("#dcAll").onclick = () => { ov.querySelectorAll(".dc-row input").forEach(i => { i.value = "0.00"; }); draw(); $("#af_reason").focus(); };
+  ov.querySelector("form").onsubmit = e => {
+    e.preventDefault();
+    const r = read(), why = $("#af_reason").value.trim(), by = $("#af_by").value.trim();
+    if (r.bad) return err(r.bad[0], r.bad[1]);
+    if (!why) return err("A reason is needed.", $("#af_reason")); if (!by) return err("Who is making the correction?", $("#af_by"));
+    if (cur !== o){ close(); return; }
+    const now = {}, closed = canonStatus(o.status) === "Paid / Closed" && !closedNoPayment(o), lines = []; r.to.rows.forEach(x => { now[x.l.id] = x.a; });
+    was.rows.forEach(x => { const a = now[x.l.id] || 0, f = r.fixes[x.l.id]; if (!f && a === x.a) return;
+      lines.push({id:uid("cl"), lineId:x.l.id, k:x.k, desc:x.desc, was:x.a, now:a, diff:r2(a - x.a), ...(f ? {back:f.back, cost:f.cost} : {auto:true})}); });
+    const c = {id:uid("cor"), no:nextNumber("credit"), orderId:o.id, invoiceNo:o.invoiceNo, at:new Date().toISOString(), by, reason:why, rate:Number(taxCfg(o).taxRate) || 0, lines, t:r.t};
+    (db.corrections = db.corrections || {})[c.id] = c;
+    db.settings.lastTech = by; audit("invoice-corrected", "INV-" + o.invoiceNo, money(was.t.total), money(r.to.t.total), by, why);
+    const bal = orderTotals(o).balance; if (closed && bal > 0.004) setStatus(o, "Invoiced", "corrected by " + docCorrNo(c));
+    close(); woStore(); drawWO();
+    toast(`${docCorrNo(c)} recorded: ${money(r.t.total)}. ` + (bal < -0.004 ? money(-bal) + " is owed back to the customer. Use Record refund once it is paid." : bal > 0.004 && !closedNoPayment(o) ? money(bal) + " is left to pay." : ""), {ms:12000, action:"Print it", onAction:() => docCorrPrint(c.id)});
+  };
+  draw(); const f = back || opt.all ? $("#af_reason") : ov.querySelector(".dc-row input"); if (f){ f.focus(); if (f.select) f.select(); }
+}
+function docCorrection(c){
+  const o = db.orders[c.orderId], t = orderTotals(o), up = c.t.total > 0, rest = r2(c.t.subtotal - c.lines.reduce((s, l) => s + l.diff, 0)), row = (a, v, s) => `<tr${s ? ` class="s"` : ""}><td>${a}</td><td class="a">${money(v)}</td></tr>`;
+  return `<div class="inv">${docHead(o, "Invoice Correction", docCorrNo(c), {date:c.at, dates:[["Corrects", "INV-" + o.invoiceNo], ["Invoiced", docDate(invoiceDay(o))]]})}
+    <h4>What changed</h4><div class="note">${esc(c.reason)}</div>
+    <table class="lines"><thead><tr><th>Description</th><th class="a">Charged</th><th class="a">Corrected to</th><th class="a">Difference</th></tr></thead><tbody>${c.lines.map(l => `<tr><td>${esc(l.desc)}${l.back ? `<div class="did">${esc(l.back)} returned</div>` : ""}</td><td class="a">${money(l.was)}</td><td class="a">${money(l.now)}</td><td class="a">${money(l.diff)}</td></tr>`).join("")}</tbody></table>
+    <div class="sums"><table><tbody>${rest ? row("Rounding", rest) : ""}${row("Subtotal", c.t.subtotal, true)}${row("Sales tax (" + esc(c.rate) + "%)", c.t.tax)}</tbody></table><div>${totalBlock(up ? "Extra charge" : "Credit", Math.abs(c.t.total))}</div></div>
+    <h4>The account for INV-${esc(o.invoiceNo)}</h4><div class="sums"><table><tbody>${row("Invoice total", t.total)}${docCorrsOf(o).map(x => row("Correction " + esc(docCorrNo(x)), x.t.total)).join("")}${row("Paid", t.paid)}${row(t.balance < -0.004 ? "Credit to customer" : "Balance due", Math.abs(t.balance), true)}</tbody></table></div>
+    <div class="foot">This corrects invoice INV-${esc(o.invoiceNo)}. Please keep the two together.</div></div>`;
+}
+function docCorrPrint(id){ const c = (db.corrections || {})[id]; if (c && db.orders[c.orderId]) return printPaper(docCorrection(c), docTitle("Correction", docCorrNo(c), db.orders[c.orderId])); }
+
+/* ---------- who got the approval, from whom, at what number ----------
+   What RCW 46.71.025 lists for an approval given aloud: date and time, the added
+   parts and labor and their cost, the employee, and the name and telephone
+   number of the person who said yes. */
+function docMe(){ const t = (db.settings.techs || []).filter(Boolean); return (PHONE && phoneMe()) || db.settings.lastTech || (t.length === 1 ? t[0] : ""); }
+function docCallFields(o){
+  const c = db.customers[o.customerId] || {};
+  return [{key:"phone", label:"Number called or texted", value:c.phone || c.phone2 || ""},
+    {key:"by", label:"Who at the shop got the answer?", value:docMe(), list:"techlist", required:true},
+    {key:"when", label:"When", type:"datetime", value:dtInput(new Date().toISOString())}];
+}
+const docCalled = v => v.method === "Phone" || v.method === "Text";
+function docCallBad(v){
+  if (docCalled(v) && String(v.phone).replace(/\D/g, "").length < 7) return "Enter the number that was called or texted.";
+  return v.when && Date.parse(v.when) > Date.now() + 300000 ? "That time is in the future." : "";
+}
+function docCallWire(){
+  const f = [...document.querySelectorAll(".askform")].pop(), m = f && f.querySelector("#af_method"); if (!m) return;
+  const show = () => { const on = m.querySelector(".on"), y = on && docCalled({method:on.dataset.v}); f.querySelectorAll('#af_phone,label[for="af_phone"]').forEach(e => { e.style.display = y ? "" : "none"; }); };
+  m.addEventListener("click", show); show();
+}
+function docCallKeep(v){
+  const now = new Date().toISOString(), at = v.when && v.when.slice(0, 16) !== dtInput(now).slice(0, 16) ? dtFromInput(v.when) : "";
+  db.settings.lastTech = v.by;
+  return Object.assign({by:v.by}, docCalled(v) ? {phone:v.phone} : {}, at ? {at} : {});
+}
+/* The parts and labor that were not there, or cost less, at the last yes. */
+function docAddedSince(o){
+  const seen = {}; let any = false;
+  (o.auth && o.auth.entries || []).forEach(e => { if (e.decision === "Approved" && e.snapshot && e.snapshot.lines){ any = true; e.snapshot.lines.forEach(l => { seen[l.id] = Math.max(seen[l.id] || 0, Number(l.amount) || 0); }); } });
+  return !any ? [] : docAmounts(o).rows.filter(x => x.k !== "extras" && x.a > (seen[x.l.id] || 0) + 0.004).map(x => ({id:x.l.id, desc:x.desc, amount:r2(x.a - (seen[x.l.id] || 0))}));
+}
+function docAddedHtml(e){ return (e.added || []).length ? `<div class="fine muted">Added: ${e.added.map(l => esc(l.desc) + " " + money(l.amount)).join(", ")}, before tax</div>` : ""; }
+
+/* ---------- signatures ----------
+   A picture beside the ticket's photos, with a.sign = {kind, who, amount, key}.
+   key is a fingerprint of every line and figure that was on the screen. When the
+   ticket no longer matches it, the ticket says so and the paper leaves it out. */
+const DOC_SIGN = {
+  estimate:{title:"Approve this work", says:"I approve the work listed here and its total.", name:"Estimate"},
+  checkin:{title:"Vehicle condition", says:"This is how I left the vehicle.", name:"Vehicle condition"},
+  pickup:{title:"Pick up your vehicle", says:"I have received the vehicle and this invoice.", name:"Invoice"}};
+function docHash(s){ let a = 0xdeadbeef, b = 0x41c6ce57; for (let i = 0; i < s.length; i++){ const c = s.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); } a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909); return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36); }
+/* what the person is shown, and signs: [words, figure] */
+function docSignFor(o, kind){
+  if (kind === "checkin"){
+    const c = o.checkin || {}, rows = [["Mileage", docMiles(o.mileageIn)],["Fuel", c.fuel],["Keys", [c.keys, c.keyTag ? "tag " + c.keyTag : ""].filter(Boolean).join(", ")],["Concern", o.complaint],["Warning lights", c.warningsReported],["Drivability", c.drivability],["Noises", c.noises],["Leaks", c.leaks],["Items in the vehicle", c.valuables],["Condition", c.condition]]
+      .concat((c.damage || []).map(d => ["Damage, " + d.area, [d.type, d.severity, d.note].filter(Boolean).join(", ")])).filter(r => r[1] != null && String(r[1]).trim());
+    if (!(c.damage || []).length) rows.push(["Damage", "None recorded"]);
+    return {rows, total:null, key:docHash(JSON.stringify(rows))};
+  }
+  const a = docAmounts(kind === "pickup" ? docEffective(o) : o), rows = a.rows.map(x => [x.desc + (x.k === "parts" && docLeft(x.l) !== 1 ? " × " + docLeft(x.l) : ""), x.l.id && x.k === "parts" && partUnpriced(x.l) ? "price to follow" : money(x.a)]);
+  return {rows:rows.concat(a.t.tax ? [["Sales tax", money(a.t.tax)]] : []), total:a.t.total, key:docHash(JSON.stringify([rows.slice().sort(), a.t.tax, a.t.total]))};
+}
+function docSigns(o, kind){ return vals(db.attachments).filter(a => a.ctx === "sign" && a.ctxId === o.id && a.sign && a.sign.kind === kind).sort((a, b) => String(a.at).localeCompare(String(b.at))); }
+function docSigned(o, kind){ const l = docSigns(o, kind); if (!l.length) return null; const key = docSignFor(o, kind).key; return l.filter(a => a.sign.key === key).pop() || null; }
+function docSignHtml(o, kind){
+  const l = docSigns(o, kind), good = docSigned(o, kind), a = good || l[l.length - 1]; if (!a) return "";
+  const g = a.sign, for_ = g.amount == null ? "" : " for " + money(g.amount), now = kind === "checkin" ? null : docSignFor(o, kind).total;
+  return `<div class="sg-line" data-sign="${kind}">${a.thumb ? `<img src="${esc(a.thumb)}" alt="Signature of ${esc(g.who)}" onclick="viewPhoto('${a.id}')">` : ""}<div>${good ? "" : `<b style="color:var(--bad-ink)">CHANGED SINCE IT WAS SIGNED</b><br>`}Signed by ${esc(g.who)}${for_}, ${esc(whenLocal(a.at))}.${good ? "" : " " + (now != null && Math.abs(now - g.amount) > 0.004 ? "It is now " + money(now) + ", and this signature does not cover that." : "This signature does not cover what is here now.") + (isFinal(o) && kind === "estimate" ? "" : " Ask them to sign again.")}</div></div>`;
+}
+/* "" when there is no signature for exactly what this paper says */
+function docSignPaper(o, kind, label){
+  const a = docSigned(o, kind); if (!a || !a.thumb) return "";
+  return `<div class="sgp"><div><img src="${esc(a.thumb)}" alt="Signature"><span>${esc(label)}<br>Signed on screen by ${esc(a.sign.who)}${a.sign.amount == null ? "" : ", " + money(a.sign.amount)}</span></div><div><span>${esc(docWhen(a.at))}</span></div></div>`;
+}
+async function docSign(kind, then){ return once("sign", async () => {
+  if (!cur || $("#sgOv")) return;
+  pullWO(); if (woNeedCustomer()) return;
+  const o = cur, W = 700, K = DOC_SIGN[kind];
+  if (kind !== "checkin" && badNumbers(o).length && !isFinal(o)){ alert("Some numbers on this ticket need fixing before the customer signs."); return; }
+  if (kind === "checkin" && !shapeCheckin(o).at){ await stampCheckin(); if (cur !== o || !o.checkin.at) return; }
+  if (kind === "estimate") ensureNumber(o, "estimate");
+  if (!woStore()) return; drawWO();
+  const s = docSignFor(o, kind), yes = authorizedTotal(o), extra = kind === "estimate" && yes > 0 ? r2(s.total - yes) : 0;
+  const no = kind === "estimate" ? "EST-" + o.estimateNo : kind === "pickup" ? "INV-" + o.invoiceNo : ticketNo(o);
+  const {ov, close, err} = docOverlay("sgOv", "sg-ov", `<form class="sheet" style="max-width:740px" role="dialog" aria-modal="true" aria-label="${esc(K.title)}">
+    <div class="sheet-head"><h2>${esc(K.title)}</h2><span class="muted">${esc([o.vehicleId ? vehLabel(o.vehicleId) : "", no].filter(Boolean).join(" · "))}</span></div>
+    <div class="sg-what">${s.rows.map(r => `<div><span>${esc(r[0])}</span><span${kind === "checkin" ? ` style="white-space:normal;text-align:right"` : ""}>${esc(r[1])}</span></div>`).join("")}</div>
+    ${s.total == null ? "" : `<div class="sg-total"><span>Total${extra > 0.004 ? `<small>${money(yes)} approved before, this adds ${money(extra)}</small>` : ""}</span><span>${money(s.total)}</span></div>`}
+    ${kind === "estimate" && unpricedParts(o).length ? `<div class="verifynote">The total does not include the parts marked price to follow.</div>` : ""}
+    <p style="margin:10px 0 6px"><b>${esc(K.says)}</b></p>
+    <canvas class="sg-pad" width="${W * 2}" height="380" aria-label="Sign here"></canvas>
+    <label for="af_who">Name</label><input id="af_who" autocomplete="off" value="${esc(custName(o.customerId))}">
+    <div class="verifynote aferr" style="display:none" role="alert"></div>
+    <div class="toolbar" style="margin:14px 0 0"><button type="button" id="sgClear">Clear</button><div class="grow"></div><button type="button" class="afcancel">Cancel</button><button type="submit" class="primary afok">Accept and sign</button></div></form>`);
+  const pad = ov.querySelector("canvas"), shape = pad.getBoundingClientRect(), H = Math.round(W * Math.min(1.2, shape.height / shape.width || 190 / W)), g = (pad.height = H * 2, pad.getContext("2d")); let len = 0, last = null, busy = false;
+  const blank = () => { g.fillStyle = "#fff"; g.fillRect(0, 0, W * 2, H * 2); g.strokeStyle = g.fillStyle = "#c9c9ce"; g.fillRect(40, H * 2 - 70, W * 2 - 80, 2); g.strokeStyle = "#111"; g.lineWidth = 8; g.lineCap = g.lineJoin = "round"; len = 0; };
+  const at = e => { const b = pad.getBoundingClientRect(); return [(e.clientX - b.left) * W * 2 / b.width, (e.clientY - b.top) * H * 2 / b.height]; };
+  pad.onpointerdown = e => { if (e.button) return; e.preventDefault(); try { pad.setPointerCapture(e.pointerId); } catch(x){} last = at(e); g.beginPath(); g.moveTo(...last); g.lineTo(last[0] + .1, last[1]); g.stroke(); err(""); };
+  pad.onpointermove = e => { if (!last) return; (e.getCoalescedEvents && e.getCoalescedEvents().length ? e.getCoalescedEvents() : [e]).forEach(p => { const n = at(p); g.beginPath(); g.moveTo(...last); g.lineTo(...n); g.stroke(); len += Math.hypot(n[0] - last[0], n[1] - last[1]); last = n; }); };
+  pad.onpointerup = pad.onpointercancel = () => { last = null; };
+  ["touchstart", "touchmove"].forEach(t => pad.addEventListener(t, e => e.preventDefault(), {passive:false}));   /* or a flick at the end of a name makes the browser swallow the next tap */
+  blank(); $("#sgClear").onclick = () => { blank(); err(""); };
+  ov.querySelector("form").onsubmit = async e => {
+    e.preventDefault(); if (busy) return;
+    const who = $("#af_who").value.trim();
+    if (len < 60) return err("Sign in the white box first."); if (!who) return err("Type the name of the person signing.", $("#af_who"));
+    busy = true;
+    try {
+      const small = document.createElement("canvas"); small.width = W; small.height = H; small.getContext("2d").drawImage(pad, 0, 0, W, H);
+      const blob = await new Promise(r => pad.toBlob(r, "image/png"));
+      const a = await attAdd(new File([blob], "signature-" + no + ".png", {type:"image/png"}), "sign", o.id, {orderId:o.id, vehicleId:o.vehicleId || "", custVisible:true, thumb:small.toDataURL("image/png"), caption:`${K.name} ${no}, signed by ${who}${s.total == null ? "" : ", " + money(s.total)}`, sign:{kind, who, amount:s.total, key:s.key}});
+      if (kind === "estimate" && cur === o && !isFinal(o) && (r2(s.total - yes) > 0.004 || !yes)) recordAuthorization(o, "Approved", who, "In Person", Math.max(0, r2(s.total - yes)), "signed on screen", false, {signId:a.id, by:docMe()});
+    } catch(x){ busy = false; return err(String(x.message || x)); }
+    close(); if (cur === o){ woStore(); drawWO(); } else save();
+    toast("Signed by " + who + (s.total == null ? "." : " for " + money(s.total) + ".")); if (then) then();
+  };
+}); }
+async function docSignPhone(id){
+  const kind = await askChoice("What are they signing?", vehLabel((db.orders[id] || {}).vehicleId), [["checkin","Vehicle condition"],["estimate","The estimate","primary"]]);
+  if (!kind || !db.orders[id]) return;
+  editOrder(id); docSign(kind, () => { closeWO(); render(); });
+}
+
+/* ---------- warranty ----------
+   A line's own months or miles, as the shop set them. It runs from the day of
+   the invoice and the mileage written on it. */
+function docWarrText(w){ return w ? [w.months ? w.months + " month" + (w.months === 1 ? "" : "s") : "", w.miles ? Number(w.miles).toLocaleString("en-US") + " miles" : ""].filter(Boolean).join(" or ") + (w.months && w.miles ? ", whichever comes first" : "") : ""; }
+function docWarrLine(l){ const t = docWarrText(l.warranty); return t ? `<div class="did">Warranty: ${esc(t)}</div>` : ""; }
+function docWarrBtn(k, i, o){ const t = docWarrText(o[k][i] && o[k][i].warranty); return isFinal(o) ? t ? `<span class="muted">Warranty ${esc(t)}</span>` : "" : `<button class="sm" onclick="docWarr('${k}',${i})">${t ? "Warranty: " + esc(t) : "Warranty…"}</button>`; }
+async function docWarr(k, i){ return once("warr", async () => {
+  pullWO(); const o = cur, l = o && o[k][i]; if (!l || docLocked()) return;
+  const w = l.warranty || {}, whole = n => n == null || (n >= 0 && n === Math.floor(n));
+  const v = await askForm({title:"Shop warranty", intro:l.desc || "This line", fields:[{key:"months", label:"Months", type:"number", value:w.months || ""}, {key:"miles", label:"Miles", type:"number", value:w.miles || "", hint:"It ends at whichever comes first. Leave one empty to use only the other, or both for none. It prints on the invoice."}],
+    validate:v => whole(v.months) && whole(v.miles) && !(v.months > 1200) ? "" : "Use whole numbers."});
+  if (!v || cur !== o || !o[k].includes(l)) return;
+  if (v.months || v.miles) l.warranty = {months:v.months || null, miles:v.miles || null}; else delete l.warranty;
+  renderLines(); woTouched();
+}); }
+function docWarranties(vehicleId, miles){
+  const today = todayStr(), now = Math.max(vehicleMileage(vehicleId) || 0, miles || 0), out = [];
+  vals(db.orders).forEach(o => { if (o.vehicleId !== vehicleId || !isFinal(o)) return;
+    const gone = {}; docCorrsOf(o).forEach(c => c.lines.forEach(l => { if (!l.auto) gone[l.lineId] = !(l.now > 0.004); }));
+    (o.labor || []).concat(o.parts || []).forEach(l => { const w = l.warranty; if (!w || gone[l.id] || (Number(l.offQty) > 0 && !(partBilled(l) > 0))) return;
+      const day = invoiceDay(o), from = numOrNull(o.mileageOut) || numOrNull(o.mileageIn), end = w.months && day ? repShift(day, w.months) : "", top = w.miles && from ? from + w.miles : null;
+      if ((end && today > end) || (top && now > top)) return;
+      out.push({o, desc:l.desc || "Work", end, text:[end ? "until " + repNice(end) : "", top ? (end ? "or " : "until ") + top.toLocaleString("en-US") + " miles" : w.miles ? (end ? "or " : "for ") + w.miles.toLocaleString("en-US") + " miles from an invoice with no mileage on it" : ""].filter(Boolean).join(" ")}); }); });
+  return out.sort((a, b) => String(a.end || "9").localeCompare(String(b.end || "9")));
+}
+function docWarrCard(id){
+  const l = docWarranties(id); if (!l.length) return "";
+  return `<div class="card" id="docWarr"><h2 style="margin-top:0">Under shop warranty</h2>${l.map(x => `<div class="authline"><b>${esc(x.desc)}</b> ${esc(x.text)} <button class="sm" onclick="editOrder('${x.o.id}')">${esc(ticketNo(x.o))}</button></div>`).join("")}</div>`;
+}
+function docWarrNote(o){
+  if (!o.vehicleId || isFinal(o) || isDead(o)) return "";
+  const l = docWarranties(o.vehicleId, numOrNull(o.mileageIn)); if (!l.length) return "";
+  return `<div class="authbox" id="docWarr"><b>UNDER SHOP WARRANTY</b>${l.slice(0, 6).map(x => `<div class="authline">${esc(x.desc)} ${esc(x.text)}, ${esc(ticketNo(x.o))}</div>`).join("")}${l.length > 6 ? `<div class="authline muted">and ${l.length - 6} more on the vehicle's page</div>` : ""}</div>`;
+}
+/* ===== end 2.13 docs ===== */
 </script>
 </body>
 </html>
