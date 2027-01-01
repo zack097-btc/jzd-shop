@@ -863,6 +863,8 @@ fn main() {
             .inner_size(1280.0, 860.0)
             .min_inner_size(900.0, 600.0)
             .visible(!background)
+            // files dropped on a ticket (scan files) go to the page itself
+            .disable_drag_drop_handler()
             .build()?;
             if !background {
                 let _ = w.set_focus();

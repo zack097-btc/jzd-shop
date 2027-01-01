@@ -1082,6 +1082,21 @@
   .gd-doc h3{font-size:17px;margin:12px 0 2px}.gd-doc h5{margin:10px 0 2px;font-size:11px;break-after:avoid}.gd-doc p,.gd-doc li,.gd-pl{font-size:11.5px;line-height:1.4}.gd-doc ul{margin:4px 0;padding-left:16px}.gd-pl{display:grid;grid-template-columns:12px 1fr;gap:8px;padding:3px 0;break-inside:avoid}.gd-sq{width:10px;height:10px;border:1px solid #000;margin-top:3px}
   .gd-doc figure{margin:6px 0 8px 20px;break-inside:avoid}.gd-doc figure img{max-width:3.6in;max-height:2.6in}.gd-doc figcaption{font-size:10px}
   /* ===== end 2.13 guides ===== */
+  /* ===== 2.13 floor: time clock, loaners, labels, scan drop ===== */
+  .clk-row{display:grid;grid-template-columns:minmax(110px,1fr) minmax(180px,2fr) 130px auto;gap:14px;align-items:center;border-top:1px solid var(--line);padding:6px 0}.clk-row>*{overflow-wrap:anywhere}
+  .clk-n{font-variant-numeric:tabular-nums;color:var(--muted);text-align:right}.clk-acts{display:flex;justify-content:flex-end;min-width:226px}.clk-row .bigbtn{letter-spacing:0;font-size:13.5px}
+  .clk-week td,.clk-week th{font-variant-numeric:tabular-nums;white-space:nowrap}.clk-week tr.on td{background:var(--raise2)}
+  .clk-day{display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px;border-top:1px solid var(--line);padding:8px 0}.clk-day>div:first-child{display:flex;flex-direction:column;font-size:13px}
+  .clk-line{display:flex;gap:6px;align-items:flex-start;margin-bottom:5px}.clk-line>div{flex:1;min-width:0;overflow-wrap:anywhere}.clk-line small{display:block;color:var(--muted);font-size:12px}.clk-line.brk>div{padding-left:16px}.clk-line.gone>div{color:var(--muted);text-decoration:line-through}.clk-line.gone small{text-decoration:none;display:inline-block;width:100%}
+  .ln-box{border-top:1px solid var(--line);margin-top:12px;padding-top:8px}.ln-box h3{margin:0 0 6px;font-size:13.5px}.ln-now{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;overflow-wrap:anywhere}.ln-now+.ln-now{border-top:1px solid var(--line);margin-top:8px;padding-top:8px}
+  .ln-acts{display:flex;gap:6px;flex-wrap:wrap;align-items:flex-start;justify-content:flex-end}.ln-ph{grid-column:1/-1;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.ln-ph .photos{margin:0}.ln-ph .photos:empty{display:none}
+  .ready-sat{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.ready-sat>div{flex:1}
+  .lb{display:block;flex:none}.lb-show{overflow:auto;padding:14px;background:var(--raise2);border:1px solid var(--line)}.lb-show .lb{box-shadow:0 0 0 1px #999;margin:0 auto}
+  .lb-roll>div{break-after:page;overflow:hidden}.lb-roll>div:last-child{break-after:auto}.lb-sheet{font-size:0}.lb-sheet>div{display:inline-block;outline:1px dashed #999;break-inside:avoid}
+  .ln-blank{display:grid;grid-template-columns:repeat(3,1fr);gap:.3in;margin-top:.32in}.ln-blank>div{border-top:1px solid #333;padding-top:3px;font-size:8pt}
+  body.scan-drop::after{content:attr(data-drop);position:fixed;inset:14px;z-index:999;display:flex;align-items:center;justify-content:center;border:3px dashed var(--accent);background:color-mix(in srgb,var(--card) 88%,transparent);color:var(--ink);font-size:20px;font-weight:700;pointer-events:none}
+  @media (max-width:760px){.clk-row{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}.clk-acts{grid-column:1/-1;justify-content:flex-start;min-width:0}.clk-row>:nth-child(2){grid-column:1/-1;grid-row:2}.clk-day,.ln-now{grid-template-columns:minmax(0,1fr)}.clk-line{flex-wrap:wrap}.clk-line>div{flex-basis:100%}.ln-acts{justify-content:flex-start}}
+  /* ===== end 2.13 floor ===== */
 </style>
 <script>
 /* How this computer likes the program to look. Kept on this computer only, never
@@ -4204,6 +4219,7 @@ function checkinPanel(o){
       <button class="sm ${ci.at?"":"primary"}" onclick="stampCheckin()">${ci.at?"Update check-in":"Check vehicle in"}</button>
       <button class="sm" onclick="docSign('checkin')">Customer signs here…</button>
       <button class="sm" onclick="printCheckin('${o.id}')">Print condition report</button>
+      <button class="sm" onclick="labelKey()">Print key tag</button>
     </div>${docSignHtml(o,"checkin")}
     <h3 style="margin:14px 0 4px;font-size:13px">Pre-existing damage <span class="muted" style="font-weight:400">— recorded before the shop touches the vehicle</span></h3>
     ${(ci.damage||[]).length?`<table><thead><tr><th>Area</th><th>Damage</th><th>Severity</th><th>Note</th><th>Recorded</th><th></th></tr></thead><tbody>
@@ -4224,7 +4240,7 @@ function pullCheckin(){
 }
 async function stampCheckin(){ return once("checkin", async () => {
   pullWO();
-  const id=cur.id, c0=shapeCheckin(cur);
+  const id=cur.id, c0=shapeCheckin(cur), again=!!c0.at;
   const v=await askForm({title:c0.at?"Update check-in":"Check vehicle in", ok:c0.at?"Update":"Check in", fields:[
     {key:"by",label:"Checked in by",value:c0.by||db.settings.lastTech||"",list:"techlist",required:true},
     {key:"promised",label:"Promised back by",type:"datetime",value:dtInput(cur.promisedAt),hint:"Optional. The board flags it when it is late."}]});
@@ -4236,7 +4252,7 @@ async function stampCheckin(){ return once("checkin", async () => {
   db.settings.lastTech=ci.by;
   if(db.settings.techs.indexOf(ci.by)<0) db.settings.techs.push(ci.by);
   if(!woStore()) save();                  /* the car is here: that happened, whatever is typed next */
-  drawWO();
+  drawWO(); if(!again) toast("Checked in.",{action:"Print key tag",onAction:()=>{ if(cur&&cur.id===id) labelKey(); }});
 }); }
 function addDamageDialog(){
   pullWO(); pullCheckin();
@@ -6011,7 +6027,7 @@ async function floorDeliver(orderId){ return once("deliver" + orderId, async () 
   const loose = unfittedStock(o), bal = orderTotals(o).balance;
   const v = await askForm({title:"Deliver " + vehLabel(o.vehicleId), ok:"Mark delivered", fields:[
     ...(open.length ? [{key:"w1", type:"warn", label:open.length + (open.length === 1 ? " job is" : " jobs are") + " not finished: " + open.map(l => l.desc || "job").slice(0, 4).join(", ") + "."}] : []),
-    ...(isFinal(o) && bal > 0.004 ? [{key:"w2", type:"warn", label:"Balance still due: " + money(bal) + "."}] : []),
+    ...loanWarn(o), ...(isFinal(o) && bal > 0.004 ? [{key:"w2", type:"warn", label:"Balance still due: " + money(bal) + "."}] : []),
     {key:"by", label:"Delivered by", value:db.settings.lastTech || "", list:"techlist", required:true},
     ...(loose.length ? [{key:"take", label:"Take the parts it used off the shelf", type:"checkbox", value:true, hint:loose.map(x => x.qty + " × " + x.desc).join(", ") + " — on this ticket but never marked fitted."}] : [])]});
   if (!v) return;
@@ -6071,12 +6087,14 @@ function staleBanner(){
 let floorTab = "board", queueTech = "", prodFrom = "", prodTo = "";
 function renderBoard(){ return drawing(drawBoard); }
 function drawBoard(){
-  const tabs = [["board","Board"],["bays","Bays"],["dispatch","Dispatch"],["queue","Tech queue"],["production","Production"]];
+  const tabs = [["board","Board"],["bays","Bays"],["dispatch","Dispatch"],["queue","Tech queue"],["production","Production"]].concat(floorMoreTabs());
   let body = "";
   if (floorTab === "bays") body = baysTab();
   else if (floorTab === "dispatch") body = dispatchTab();
   else if (floorTab === "queue") body = queueTab();
   else if (floorTab === "production") body = productionTab();
+  else if (floorTab === "clock") body = clkTab();
+  else if (floorTab === "loaners") body = loanTab();
   else body = boardTab();
   /* a redraw keeps each column where the person had scrolled it */
   const kept = {}, kb = document.querySelector(".kanban"), left = kb ? kb.scrollLeft : 0;
@@ -6084,7 +6102,7 @@ function drawBoard(){
   $("#app").innerHTML = `
   <div class="toolbar"><h2 style="margin:0">Shop Floor</h2>
     <div class="tabs" style="margin:0">${tabs.map(([k, t]) => `<button class="${k === floorTab ? "on" : ""}" onclick="floorTab='${k}';renderBoard()">${t}</button>`).join("")}</div>
-    ${floorTab === "board" ? `<input class="search" id="bq" placeholder="Customer, VIN, plate, RO #…" value="${esc(boardQuery)}">` : ""}</div>
+    ${floorTab === "board" ? `<input class="search" id="bq" placeholder="Customer, VIN, plate, RO #…" value="${esc(boardQuery)}">` : ""}${tagScanButton()}</div>
   ${staleBanner()}
   ${body}`;
   const kn = document.querySelector(".kanban"); if (kn) kn.scrollLeft = left;
@@ -6124,7 +6142,7 @@ function floorCard(o, col){
   return `<div class="kcard pri-${esc(o.priority || "Normal")}" onclick="editOrder('${o.id}')">
     <div class="ktop"><b>${esc(ticketNo(o))}</b>${o.priority && o.priority !== "Normal" ? ` <span class="badge b-verify">${esc(o.priority.toUpperCase())}</span>` : ""}
       <span class="grow"></span><span class="muted" title="How long this car has been here">${fmtDuration(timeInShopMs(o))}</span></div>
-    ${promiseHtml(o)}
+    ${promiseHtml(o)}${readySatHtml(o)}
     <div class="kveh">${esc(vehLabel(o.vehicleId))}</div>
     <div class="ksub">${esc(custName(o.customerId))}${v.vin ? " · …" + esc(String(v.vin).slice(-8)) : ""}${o.mileageIn ? " · " + esc(o.mileageIn) + " mi" : ""}</div>
     <div class="kline"><span>Tech <b>${esc(techs.join(", ") || "—")}</b></span><span>Bay <b>${esc(o.bay || "—")}</b></span></div>
@@ -6371,7 +6389,9 @@ function floorPanel(o){
       <button class="sm ${qcWaiting ? "primary" : ""}" onclick="openQC('${o.id}','')">Quality control${qcWaiting ? " (" + qcWaiting + " waiting)" : ""}</button>
       ${cb ? "" : `<button class="sm" onclick="openComeback('${o.id}')">Flag comeback / recheck</button>`}
       ${boardColumn(o) === "READY FOR PICKUP" && !o.deliveredAt ? `<button class="sm green" onclick="floorDeliver('${o.id}')">Mark delivered</button>` : ""}
+      ${loanLendButton(o)}
     </div>
+    ${loanBox(o)}
     ${rep.length ? repeatedConcernBox(rep) : ""}
     ${cb ? comebackBox(cb) : ""}
     ${qcRoadList(o)}
@@ -6530,7 +6550,7 @@ function saveRoadTest(orderId){
 function diagPanel(o){
   const d = diagFor(o, false);
   if (!d) return `<div class="card" style="margin-top:12px"><div class="toolbar" style="margin:0"><b>Diagnosis</b><span class="muted">not started</span><div class="grow"></div>
-    <button class="sm primary" onclick="startDiag('${o.id}')">Start diagnosis record</button></div>${gdTicketBox(o)}</div>`;
+    <button class="sm primary" onclick="startDiag('${o.id}')">Start diagnosis record</button><button class="sm" onclick="pickScan('${o.id}')">Read a scan file…</button></div>${gdTicketBox(o)}</div>`;
   const ta = (k, label, ph) => `<div><label>${label}</label><textarea onchange="dxSet('${d.id}','${k}',this.value)" placeholder="${ph || ""}">${esc(d[k] || "")}</textarea></div>`;
   return `<details class="card dxbox" style="margin-top:12px" open><summary style="cursor:pointer;font-weight:700">Diagnosis
       ${diagnosed(d) ? `<span class="badge b-vehicle">ROOT CAUSE RECORDED</span>` : `<span class="badge b-override">NO ROOT CAUSE YET</span>`}
@@ -6678,10 +6698,10 @@ function scanNote(scan, phase){
   return `Scan ${scan.when || "with no date"}, ${phase.toLowerCase()}. ` + (said.length ? said.join("; ") : scan.codes.length + " codes") + ".";
 }
 function pickScan(orderId){
-  const f = document.createElement("input"); f.type = "file"; f.accept = ".json,application/json"; f.id = "scanFile"; f.hidden = true;
+  const f = document.createElement("input"); f.type = "file"; f.accept = ".json,application/json"; f.id = "scanFile"; f.hidden = true; f.multiple = true;
   const old = $("#scanFile"); if (old) old.remove();
   document.body.appendChild(f);
-  f.onchange = () => { const file = f.files[0]; f.remove(); if (file) takeScan(orderId, file); };
+  f.onchange = () => { const files = [...f.files]; f.remove(); if (files.length) takeScans(orderId, files); };
   f.click();
 }
 async function takeScan(orderId, file){
@@ -6697,14 +6717,21 @@ async function takeScan(orderId, file){
       silent.length ? [{key:"silent", type:"warn", label:`Not read: ${silent.join(", ")}. That does not mean no codes are stored there.`}] : [],
       [{key:"phase", label:"When was it taken?", type:"pick", value:canonStatus(o.status) === "Completed" || isFinal(o) ? "After repair" : "Before repair", options:DTC_PHASES}])});
   if (!ans) return;
-  const at = floorTarget(orderId); o = at.o; if (!o) return;      /* the ticket may have been closed or drawn again meanwhile */
+  scanOnto(orderId, [{scan, phase:ans.phase}]);
+}
+/* Several scans go on in one step, each with its own before or after. */
+function scanOnto(orderId, list){
+  const at = floorTarget(orderId), o = at.o; if (!o) return;      /* the ticket may have been closed or drawn again meanwhile */
   if (at.inSheet && !cur.customerId){ toast("Pick a customer for this ticket first.", {kind:"bad"}); return; }
-  const d = diagFor(o, true), add = scanNew(d, scan, ans.phase), note = scanNote(scan, ans.phase);
-  add.forEach(c => addDTC(d, {code:c.code, module:c.module, description:c.description, phase:ans.phase, status:c.pending ? "Pending" : c.permanent ? "Permanent" : "Stored", tech:d.tech || db.settings.lastTech || ""}));
-  if (String(d.tests || "").indexOf(note) < 0){ d.tests = [String(d.tests || "").trim(), note].filter(Boolean).join("\n"); d.updatedAt = floorNow(); }
+  const d = diagFor(o, true), silent = new Set(); let added = 0, had = 0;
+  list.forEach(({scan, phase}) => {
+    const add = scanNew(d, scan, phase), note = scanNote(scan, phase);
+    add.forEach(c => addDTC(d, {code:c.code, module:c.module, description:c.description, phase, status:c.pending ? "Pending" : c.permanent ? "Permanent" : "Stored", tech:d.tech || db.settings.lastTech || ""}));
+    if (String(d.tests || "").indexOf(note) < 0){ d.tests = [String(d.tests || "").trim(), note].filter(Boolean).join("\n"); d.updatedAt = floorNow(); }
+    added += add.length; had += scan.codes.length - add.length; scan.modules.filter(m => m.error).forEach(m => silent.add(m.name));
+  });
   commitFloor(o, at.inSheet);
-  const had = scan.codes.length - add.length;
-  toast(`${add.length} code${add.length === 1 ? "" : "s"} added.` + (had ? ` ${had} already on the ticket.` : "") + (silent.length ? ` Not read: ${silent.join(", ")}.` : ""));
+  toast(`${added} code${added === 1 ? "" : "s"} added.` + (had ? ` ${had} already on the ticket.` : "") + (silent.size ? ` Not read: ${[...silent].join(", ")}.` : ""));
 }
 
 
@@ -9428,7 +9455,7 @@ function renderPhoneHome(){
     ${now.map(o => `<div class="phonecard phonenow"><div class="phonecard-head"><b>${esc(vehLabel(o.vehicleId))}</b><span class="running">ON THE CLOCK</span></div>
       ${o.labor.filter(l => isRunning(o, l)).map(l => phoneJobHtml(o, l)).join("")}</div>`).join("")}
     <button class="phonebig primary" onclick="vinScanOpen({purpose:'new'})">📷 SCAN VIN — NEW VEHICLE</button>
-    ${phoneBuilds()}
+    ${tagScanButton(true)}${phoneBuilds()}
     <input class="search" id="phq" placeholder="Search vehicle, plate, VIN, customer, ticket" value="${esc(phoneQ)}">
     ${techs.length > 1 ? `<label class="phoneme">This phone is used by <select onchange="phoneSetMe(this.value)"><option value="">anyone</option>${techs.map(t => `<option value="${esc(t)}" ${t === me ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>` : ""}
     ${list.length ? list.map(o => {
@@ -9666,7 +9693,7 @@ async function vinBarcodes(canvas){
   const Z = await vinZxing();
   const data = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height);
   const res = await Z.readBarcodes(data, {formats:["Code39", "Code128", "DataMatrix", "QRCode", "PDF417", "Code93"], tryHarder:true, tryRotate:true, tryInvert:true, tryDownscale:true, maxNumberOfSymbols:8});
-  return res.filter(r => r.isValid && r.text).map(r => ({text:r.text, format:r.format}));
+  return tagSeen(res.filter(r => r.isValid && r.text).map(r => ({text:r.text, format:r.format})));
 }
 async function vinOcr(){
   if (!vinOcrWorker) vinOcrWorker = (async () => {
@@ -9765,6 +9792,7 @@ async function vinScanImage(file, progress){
 let vinScanCtx = null;
 function closeVin(){ vinLiveStop(); $("#vinOverlay").classList.remove("on"); }
 function vinScanOpen(ctx){
+  if (ctx && ctx.purpose === "tag") return tagScanOpen();
   vinScanCtx = ctx || {};
   const v = vinScanCtx.vehicleId ? db.vehicles[vinScanCtx.vehicleId] : null;
   vinLiveStop();
@@ -9882,7 +9910,7 @@ function vinLiveTick(){
       for (const b of list) vinLiveRead(st, id, vinCandidatesFromText(b.text, "barcode").map(c => Object.assign(c, {format:b.format})));
     }).catch(() => {}).finally(() => { st.bcBusy = false; });
   }
-  if (!st.ocrBusy && Date.now() - st.started > 900){
+  if (!st.ocrBusy && !tagMode() && Date.now() - st.started > 900){
     const frame = vinLiveFrame(st); if (!frame) return;
     const id = ++st.frames;
     st.ocrBusy = true;
@@ -9894,7 +9922,7 @@ function vinLiveTick(){
     })().catch(() => {}).finally(() => { st.ocrBusy = false; });
   }
   const secs = (Date.now() - st.started) / 1000;
-  if (secs > 12 && !st.hinted){ st.hinted = true;
+  if (secs > 12 && !st.hinted && !tagMode()){ st.hinted = true;
     vinLiveSay("Still looking. Get closer so the barcode or VIN fills the box, tilt a little to lose glare" + (st.torch ? "" : ", or turn on the light") + " — or press <b>READ THIS FRAME</b>."); }
 }
 /* A frame's reads. Two separate frames must agree exactly before anything is
@@ -11031,7 +11059,7 @@ function attWhat(a){
     }));
     return "Inspection: " + label;
   }
-  return ({vehicle:"Vehicle", damage:"Damage at check-in", diag:"Diagnosis", rec:"Recommendation", job:"Job", sign:"Signatures", expense:"Receipt"})[a.ctx] || a.ctx || "Photo";
+  return ({vehicle:"Vehicle", damage:"Damage at check-in", diag:"Diagnosis", rec:"Recommendation", job:"Job", sign:"Signatures", expense:"Receipt", loanout:"Loaner going out", loanin:"Loaner coming back"})[a.ctx] || a.ctx || "Photo";
 }
 /* a ticket's photographs, grouped by what they are of; tap one to see it */
 function orderPhotosHtml(o, only){
@@ -11876,7 +11904,7 @@ function quickSearch(q, opt){
     buildSearch(put, has, named, words);
     toolSearch(put, named, has, k);
     guideSearch(put, named, has, k);
-    pkgQuick(put, named, has);
+    pkgQuick(put, named, has); tagQuick(put, t);
     quickCommands().forEach(c => put(named(c.label, 640) || (words.every(w => (c.label + " " + c.words).toLowerCase().split(" ").some(p => p.indexOf(w) === 0)) ? 310 : 0), c));
   }
   return out.sort((a, b) => b.score - a.score || (b.at || "").localeCompare(a.at || "") || a.label.localeCompare(b.label));
@@ -13059,7 +13087,7 @@ function partsCatalog(){
       <td class="stock ${isLowStock(p)?"low":""}">${p.tracked?esc(partAvailable(p.id)):"—"}</td>
       <td class="right">${money(p.cost)}</td>
       <td class="right">${money(sug.price)}<div class="gp ${gp<=0?"thin":""}">${money(gp)} · ${sug.source}</div></td>
-      <td class="right"><button class="sm" onclick="event.stopPropagation();adjustStock('${p.id}')">Adjust</button></td></tr>`;}).join("")}
+      <td class="right"><button class="sm" onclick="event.stopPropagation();labelBin('${p.id}')" title="Print a bin label">Label</button> <button class="sm" onclick="event.stopPropagation();adjustStock('${p.id}')">Adjust</button></td></tr>`;}).join("")}
     </tbody></table>${listMore(list.length,partShow,"partShow+=400;renderParts()")}
     ${list.length?"":`<div class="empty">${partsQ?"Nothing matches that.":"No parts yet. Add the ones you keep on the shelf."}</div>`}
     <p class="muted" style="font-size:12px;margin-bottom:0">Cost, margin and stock are shown here for the shop. None of it reaches a customer document.</p></div>`;
@@ -13283,7 +13311,7 @@ function editPart(id, then, preset){
   <label>Notes</label><input id="p_notes" value="${esc(p.notes)}">
   ${id?partHistoryBlock(p):""}
   <div class="toolbar" style="margin-top:14px"><button class="green" id="p_save">Save part</button>
-    ${id?`<button class="sm" onclick="adjustStock('${id}')">Adjust stock…</button>`:""}</div>`;
+    ${id?`<button class="sm" onclick="adjustStock('${id}')">Adjust stock…</button><button class="sm" onclick="labelBin('${id}')">Print bin label</button>`:""}</div>`;
   $("#p_save").onclick = () => {
     ["desc","brand","category","sku","altSku","supersededBy","defaultVendorId","vendorSku","bin","unit","notes"]
       .forEach(k => { const el=$("#p_"+k); if(el) p[k]=el.value; });
@@ -13453,7 +13481,7 @@ function renderPO(){
     <td>${o?`<span class="clk" onclick="editOrder('${o.id}')">${esc(ticketNo(o))}</span><div class="muted" style="font-size:11.5px">${esc(vehLabel(o.vehicleId))}${isDead(o)?" · ticket "+canonStatus(o.status).toLowerCase():""}</div>`:l.orderId?"stock (ticket deleted)":"stock"}</td>
     <td><span class="badge ${l.status==="Backordered"?"b-verify":l.status==="Received"?"b-vehicle":"b-override"}">${esc(po.status==="Draft"&&l.status==="Ordered"?"Not ordered yet":l.status)}</span></td>
     <td class="right">${out&&open?`${po.status==="Draft"?"":`<button class="sm" onclick="receiveLine('${l.id}')">Receive…</button>
-      <button class="sm" onclick="backorderLine('${l.id}')">Backorder…</button> `}<button class="sm" onclick="editPOLine('${l.id}')">Edit…</button>`:""}</td></tr>`;}).join("")}
+      <button class="sm" onclick="backorderLine('${l.id}')">Backorder…</button> `}<button class="sm" onclick="editPOLine('${l.id}')">Edit…</button>`:""}${rl&&Number(l.qtyReceived)>0?` <button class="sm" onclick="labelPartOf('${o.id}','${rl.id}')">Print tag</button>`:""}</td></tr>`;}).join("")}
   </tbody></table>
   ${(po.lines||[]).length?"":`<div class="empty">Nothing on this purchase order yet.</div>`}</div>
   ${po.status==="Cancelled"?"":poInvoiceCard(po)}
@@ -13913,7 +13941,7 @@ function dashAttention(){
   buildAttention(add);
   /* No date at all may only mean an older version did the export, so a brand-new
      book is not nagged about it. */
-  staleAttention(add,groups,open); toolAttention(add);
+  staleAttention(add,groups,open); toolAttention(add); floorAttention(add);
   const last=localDay(db.settings.lastBackupAt), oldest=os.reduce((m,o)=>o.date&&(!m||o.date<m)?o.date:m,"");
   if(last?ageDays(last)>=14:(oldest&&ageDays(oldest)>=14))
     add("","Backup","",[{view:"settings",who:last?`Last backup was ${ageDays(last)} days ago`:"No backup on record",why:"Export one in Settings and keep it off this computer"}]);
@@ -13926,7 +13954,7 @@ function estSince(o){
 }
 function finishedDay(o){
   const h=(o.history||[]).filter(x=>canonStatus(x.to)==="Completed"&&canonStatus(x.from)!=="Completed").slice(-1)[0];
-  return h?localDay(h.at):isFinal(o)?invoiceDay(o):ordUpdated(o);
+  return h?localDay(h.at):isFinal(o)?invoiceDay(o):jobsDoneDay(o)||ordUpdated(o);
 }
 let dashMore={}, dashChip="";
 function dashAttentionHtml(){
@@ -14697,6 +14725,8 @@ function renderSettings(){const s=db.settings; const kept=settingsKept();
   ${thresholdCard()}
   ${fuSettingsCard()}
   ${scoreSettingsCard()}
+  ${floorMoreCard()}
+  ${labelCard()}
   ${feeCard()}
   ${shopSyncCard()}
   ${providerCard()}
@@ -15445,7 +15475,7 @@ function drawWO(){const o=cur; if(!o) return;
     <div><label>Vehicle</label><div style="display:flex;gap:6px">${woComboHtml("veh",o.vehicleId,db.vehicles[o.vehicleId]?vehLabel(o.vehicleId)+(db.vehicles[o.vehicleId].plate?" · "+db.vehicles[o.vehicleId].plate:""):"","Type a year, make, model, plate or VIN")}<button class="sm" onclick="quickVehicle()">+ New</button></div></div>
   </div>
   ${contactNote(o,"woAddContact()")}
-  <div id="acctWrap">${acctStrip(o,t)}</div>
+  <div id="acctWrap">${acctStrip(o,t)}</div>${pickupBanner(o)}
   <div class="row">
     <div><label>Date</label><input id="o_date" type="${o.date&&!/^\d{4}-\d\d-\d\d$/.test(o.date)?"text":"date"}" value="${esc(o.date)}"></div>
     <div><label>Status</label><select id="o_status">${STATUSES.filter(x=>!final||isFinal({status:x})).map(x=>`<option value="${x}" ${x===st?"selected":""}>${x}</option>`).join("")}</select></div>
@@ -15468,7 +15498,7 @@ function drawWO(){const o=cur; if(!o) return;
   <div class="secthead" id="wos-parts"><h3>Parts &amp; materials</h3><span class="muted" style="font-size:11.5px">cost and markup are yours — they never print on a customer document</span></div>
   <div class="linerow parts"><div class="lbl">Part / description</div><div class="lbl">Part #</div><div class="lbl">Qty</div><div class="lbl">Cost ea</div><div class="lbl">MU%</div><div class="lbl">Price ea</div><div class="lbl right">Amount</div><div></div></div>
   <div id="partsRows"></div>
-  <div style="display:flex;gap:8px;align-items:center;margin-top:4px;flex-wrap:wrap"><button class="sm primary" onclick="pickPartDialog()">+ From catalog</button><button class="sm" onclick="addLine('parts')">+ One-off part</button><button class="sm" onclick="addLine('parts','tire')">+ Tire</button><button class="sm" onclick="addLine('parts','fluid')">+ Fluid / material</button>${catSelect('parts')}<button class="sm" onclick="saveLinesToCatalog('parts')">Save these lines to reuse</button>${csTicketBits(o)}</div>
+  <div style="display:flex;gap:8px;align-items:center;margin-top:4px;flex-wrap:wrap"><button class="sm primary" onclick="pickPartDialog()">+ From catalog</button><button class="sm" onclick="addLine('parts')">+ One-off part</button><button class="sm" onclick="addLine('parts','tire')">+ Tire</button><button class="sm" onclick="addLine('parts','fluid')">+ Fluid / material</button>${catSelect('parts')}<button class="sm" onclick="saveLinesToCatalog('parts')">Save these lines to reuse</button>${(o.parts||[]).some(x=>x.desc)?`<button class="sm" onclick="labelParts()">Print part tags</button>`:""}${csTicketBits(o)}</div>
 
   <div class="secthead" id="wos-fees"><h3>Sublet, fees &amp; discounts</h3></div>
   <div class="linerow extra"><div class="lbl">Type</div><div class="lbl">Description</div><div class="lbl">Amount / %</div><div class="lbl">Taxable</div><div class="lbl right">Amount</div><div></div></div>
@@ -15518,6 +15548,7 @@ function drawWO(){const o=cur; if(!o) return;
     <button class="primary" onclick="printDoc('Invoice')">Print Invoice</button>
     <button onclick="sendDoc(isFinal(cur)?'Invoice':'Estimate')">Send…</button>
     ${(o.payments||[]).length?`<button onclick="printReceipt()">Print receipt</button>`:""}
+    ${o.vehicleId?`<button onclick="labelKey()">Key tag</button><button onclick="labelOil()">Oil sticker…</button>`:""}
     <div class="grow"></div>
     ${db.orders[o.id]?`<span class="wo-end"><button onclick="dupTicket('${o.id}')" title="A new estimate with the same work">Duplicate</button>${ticketFileBtn(o)}
     ${mustKeep(o)?(st==="Cancelled"?"":final?`<button class="danger" onclick="docCorrect({all:true})">Credit the whole invoice…</button>`:`<button class="danger" onclick="delOrder('${o.id}')">Cancel ticket…</button>`):`<button class="danger" onclick="delOrder('${o.id}')">Delete</button>`}</span>`:""}
@@ -15778,6 +15809,7 @@ function partRow(x,i,o){
       ${(x.core&&x.core.required)?`<span class="badge b-override">CORE ${money(x.core.charge)} · ${esc(x.core.status)}</span>
         <button class="sm" onclick="coreDialog(${i})">Core…</button>`:""}
       ${partState(x)!=="Returned"?`<button class="sm" onclick="returnDialog(${i})">Return…</button>`:""}
+      ${x.desc?`<button class="sm" onclick="labelParts('${x.id}')" title="Print a tag for this part">Tag</button>`:""}
       <span data-live="margin">${partMargin(x)}</span>
       <label style="display:flex;align-items:center;gap:4px;margin:0;font-weight:400"><input type="checkbox" data-k="parts" data-i="${i}" data-f="taxable" ${lineTaxable(x,taxCfg(o).taxParts)?"checked":""} style="width:auto"> taxable</label>
       <details class="wo-more" ${more?"open":""} ontoggle="woMoreOpen['${x.id}']=this.open"><summary>More…</summary><div class="wo-morebody">
@@ -16573,6 +16605,7 @@ async function delOrder(id){
   if(cur&&cur.id===id&&isFinal(cur)) return docCorrect({all:true});
   if(mustKeep(o)||(cur&&cur.id===id&&mustKeep(cur))) return cancelTicket(id);
   const did=[(db.timeSessions||[]).some(s=>s.orderId===id)?"clock time":"",inspectionFor(o)?"an inspection":"",(o.parts||[]).some(p=>p.poId||partState(p)==="Installed")?"parts ordered or fitted":""].filter(Boolean);
+  if(loanOn(id)) did.push("a loaner car that is still out");
   if(did.length&&!await askConfirm("Delete "+ticketNo(o)+"?","This ticket has "+did.join(", ")+". To keep that on record, set the status to Cancelled instead.","Delete it",true)) return;
   if(db.orders[id]!==o) return;
   delete db.orders[id]; save(); if(cur&&cur.id===id) closeWO(); render();
@@ -20415,6 +20448,7 @@ function pkgQuick(put, named, has){
 function partNumbers(p){ return [p.sku, p.altSku, p.vendorSku].concat((p.sources || []).map(s => s.vendorSku)).filter(Boolean); }
 function partsByNumber(code){
   const t = String(code || "").trim().toLowerCase(), k = flat(t); if (!k) return [];
+  if (/^wfp-/.test(t)) return vals(db.parts).filter(p => String(p.id).toLowerCase() === t.slice(4));       /* a bin label for a part with no number of its own */
   const live = vals(db.parts).filter(p => p.active !== false), exact = live.filter(p => partNumbers(p).some(n => String(n).trim().toLowerCase() === t));
   return exact.length ? exact : live.filter(p => partNumbers(p).some(n => flat(n) === k));       /* 11-42-7 and 11427 are the same label */
 }
@@ -20423,7 +20457,7 @@ function partScanBox(){
   return `<div class="pkg-scan"><input id="partScan" autocomplete="off" spellcheck="false" aria-label="Scan or type a part number" placeholder="${on ? "Scan to count one" : "Scan or type a part number"}"></div>`;
 }
 async function partScan(code){
-  code = String(code || "").trim(); if (!code) return;
+  code = String(code || "").trim(); if (!code || tagTicket(code)) return;
   const hits = partsByNumber(code), counting = partsTab === "count" && !!countNow();
   let id = hits.length === 1 ? hits[0].id : "";
   if (hits.length > 1){ const v = await askPick({title:"More than one part has that number", search:q => hits.filter(p => (partLabel(p) + " " + p.sku).toLowerCase().indexOf(q.toLowerCase()) >= 0).map(p => ({value:p.id, label:partLabel(p), sub:[p.sku, p.bin ? "bin " + p.bin : ""].filter(Boolean).join(" · ")}))}); if (!v) return; id = v.value; }
@@ -22557,6 +22591,453 @@ function gdPrint(gid,oid){
     <div class="foot">Shop copy. Not for customers.${g.rev?" Guide revision "+esc(g.rev)+".":""}</div></div>`,("Werksform guide "+g.title).replace(/[\\\/:*?"<>|]+/g," ").slice(0,120));
 }
 /* ===== end 2.13 guides ===== */
+
+/* ===== 2.13 floor: time clock, loaner cars, labels, cars waiting, scan files ===== */
+/* Four things that sit on screens the shop already has. The time clock is off
+   until it is switched on, and loaners stay out of sight until there is one. */
+function floorMoreTabs(){
+  const t = [];
+  if (clkOn()) t.push(["clock","Time clock"]);
+  if (loaners().length) t.push(["loaners","Loaners"]);
+  if ((floorTab === "clock" && !clkOn()) || (floorTab === "loaners" && !loaners().length)) floorTab = "board";
+  return t;
+}
+function floorAttention(add){ loanAttention(add); clkAttention(add); }
+
+/* ---------- the time clock ----------
+   When people are here, which is not the same as when a job timer runs. It never
+   reads or writes sold hours. A time that is put right keeps what it was and why.
+   Breaks are listed on their own: whether one is paid is the shop's to decide. */
+function clkOn(){ return db.settings.timeClock === true; }
+function clkAll(){ return vals(db.timeClock).filter(s => s && s.id && s.start && !s.removed); }
+function clkPeople(){ return [...new Set((db.settings.techs || []).concat(db.settings.clockPeople || [], clkAll().filter(s => !s.end).map(s => s.who)).filter(Boolean))]; }
+function clkOpen(who){ return clkAll().filter(s => !s.end && s.who === who).sort((a, b) => a.start.localeCompare(b.start)); }
+function clkBreaks(s){ return (s.breaks || []).filter(b => b && b.start && !b.removed); }
+function clkBreakNow(s){ return clkBreaks(s).find(b => !b.end) || null; }
+/* stretches of time as [from, to] pairs: joined up, cut out of each other, added up */
+function spanJoin(l){ const out = []; l.filter(x => x[1] > x[0]).sort((a, b) => a[0] - b[0]).forEach(x => { const z = out[out.length - 1]; if (z && x[0] <= z[1]) z[1] = Math.max(z[1], x[1]); else out.push([x[0], x[1]]); }); return out; }
+function spanCut(a, b){ let out = spanJoin(a); spanJoin(b).forEach(c => { out = out.flatMap(x => c[1] <= x[0] || c[0] >= x[1] ? [x] : [[x[0], c[0]], [c[1], x[1]]].filter(y => y[1] > y[0])); }); return out; }
+function spanMs(l){ return spanJoin(l).reduce((t, x) => t + x[1] - x[0], 0); }
+function spanOf(x){ const a = Date.parse(x.start), b = x.end ? Date.parse(x.end) : Date.now(); return isFinite(a) && isFinite(b) ? [a, b] : [0, 0]; }
+/* One person's day, in hours to the hundredth. Past midnight belongs to the next day. */
+function clkDay(who, day){
+  const a = new Date(day + "T00:00").getTime(), b = new Date(shiftDate(day, 1) + "T00:00").getTime(), clip = l => l.map(x => [Math.max(a, x[0]), Math.min(b, x[1])]);
+  const mine = clkAll().filter(s => s.who === who), here = clip(mine.map(spanOf)), off = clip(mine.flatMap(s => clkBreaks(s).map(spanOf)));
+  const work = spanCut(here, off), job = clip((db.timeSessions || []).filter(s => s.tech === who).map(spanOf)), rest = spanCut(work, job);
+  const hours = r2(hrs(spanMs(work))), onJobs = r2(hrs(spanMs(work) - spanMs(rest)));
+  return {day, hours, onJobs, idle:r2(hours - onJobs), breaks:r2(hrs(spanMs(here) - spanMs(work))), outside:r2(hrs(spanMs(spanCut(job, work)))), shifts:mine.filter(s => { const x = spanOf(s); return x[0] < b && (x[1] > a && x[0] >= a || x[1] > a); })};
+}
+function clkWeekStart(day){ const first = Number(db.settings.weekStart) === 0 && db.settings.weekStart != null ? 0 : 1; return shiftDate(day, -((new Date(day + "T12:00").getDay() - first + 7) % 7)); }
+function clkWeek(who, from){
+  const days = Array.from({length:7}, (_, i) => clkDay(who, shiftDate(from, i))), sum = k => r2(days.reduce((t, d) => t + d[k], 0));
+  return {who, from, days, hours:sum("hours"), onJobs:sum("onJobs"), idle:sum("idle"), breaks:sum("breaks"), outside:sum("outside")};
+}
+function clkTime(iso){ return iso ? prettyTime(whenLocal(iso).slice(11)) : ""; }
+function clkSpanText(x){ return clkTime(x.start) + " to " + (x.end ? (localDay(x.end) !== localDay(x.start) ? repNice(localDay(x.end)) + " " : "") + clkTime(x.end) : "now"); }
+function clkH(n){ return (Number(n) || 0).toFixed(2); }
+
+function clkPunch(who, act){
+  const at = floorNow(), open = clkOpen(who), s = open[0], T = db.timeClock = db.timeClock || {};
+  if (act === "in"){
+    if (s) return render();                      /* already in: pressed twice, or on the other computer */
+    const n = {id:uid("clk"), who, start:at, end:null, breaks:[], was:[]}; T[n.id] = n; save(); render();
+    return toast(who + " is clocked in.", {action:"Undo", onAction:() => { const x = db.timeClock[n.id]; if (x && !x.end && !x.breaks.length){ delete db.timeClock[n.id]; save(); render(); } }});
+  }
+  if (!s) return render();
+  const br = clkBreakNow(s);
+  if (act === "break" && !br) (s.breaks = s.breaks || []).push({id:uid("brk"), start:at, end:null});
+  if (act === "back" && br) br.end = at;
+  if (act === "out") open.forEach(x => { clkBreaks(x).forEach(b => { if (!b.end) b.end = at; }); x.end = at; });
+  save(); render();
+  if (act !== "out") return;
+  const run = openSessionsOf(who)[0], o = run && db.orders[run.orderId];
+  if (o) toast(who + " is clocked out, but a job timer is still running on " + ticketNo(o) + ".", {kind:"warn", ms:12000, action:"Pause it", onAction:() => { const t = floorTarget(o.id), l = t.o && findLine(t.o, run.lineId); if (l && openSessionOn(t.o, l)){ jobPause(t.o, l, {by:who, note:"clocked out"}); commitFloor(t.o, t.inSheet); } }});
+  else toast(who + " is clocked out. " + clkH(clkDay(who, todayStr()).hours) + " hours today.", {action:"Undo", onAction:() => { const x = db.timeClock[s.id]; if (x && x.end === at && !clkOpen(who).length){ x.end = null; save(); render(); } }});
+}
+async function clkAddPerson(){
+  const v = await askForm({title:"Add a person", intro:"For somebody who is not on the technician list.", ok:"Add", fields:[{key:"n", label:"Name", required:true}], validate:v => clkPeople().indexOf(v.n) >= 0 ? v.n + " is already here." : ""});
+  if (!v) return; db.settings.clockPeople = (db.settings.clockPeople || []).concat(v.n); save(); render();
+}
+/* Put a time right, or add one nobody pressed. bid: a break inside it, "new" for one to add. */
+async function clkFix(id, bid, who, day){ return once("clk" + id, async () => {
+  const get = () => { const s = id ? (db.timeClock || {})[id] : null, b = s && bid && bid !== "new" ? (s.breaks || []).find(x => x.id === bid) : null; return {s, b, x:bid ? b : s}; };
+  const g0 = get(), x0 = g0.x; if ((id && !g0.s) || (bid && bid !== "new" && !x0)) return;
+  const word = bid ? "break" : "time", near = g0.s ? g0.s.start : day ? dtFromInput(day + "T12:00") : "";
+  const f = await askForm({title:x0 ? "Fix this " + word : "Add a " + word, ok:x0 ? "Save the correction" : "Add it", intro:(g0.s ? g0.s.who : who) + "." + (x0 ? " What was recorded stays beside the correction." : ""),
+    fields:[{key:"start", label:bid ? "Break started" : "Clocked in", type:"datetime", required:true, value:x0 ? dtInput(x0.start) : near ? dtInput(near).slice(0, 11) + (bid ? "12:00" : "08:00") : ""},
+      {key:"end", label:bid ? "Break ended" : "Clocked out", type:"datetime", required:!x0 || !!x0.end, value:x0 ? dtInput(x0.end) : "", hint:x0 && !x0.end ? "Leave empty if it is still going." : ""},
+      {key:"reason", label:"Why", required:true, placeholder:"Forgot to clock out"}],
+    validate:v => {
+      const a = Date.parse(v.start), b = v.end ? Date.parse(v.end) : Date.now(), s = get().s;
+      if (!isFinite(a)) return "Enter when it started.";
+      if (a > Date.now() + 60000 || b > Date.now() + 60000) return "That is in the future.";
+      if (b <= a) return "It has to end after it started.";
+      const hit = l => l.find(x => { const y = spanOf(x); return y[0] < b - 59999 && y[1] > a + 59999; });
+      if (bid){ const y = spanOf(s); if (a < y[0] - 60000 || b > y[1] + 60000) return "The break has to be inside the time they were clocked in: " + clkSpanText(s) + "."; const h = hit(clkBreaks(s).filter(x => x.id !== bid)); return h ? "There is already a break then: " + clkSpanText(h) + "." : ""; }
+      const h = hit(clkAll().filter(x => x.id !== id && x.who === (s ? s.who : who))); if (h) return "They were already clocked in then: " + clkSpanText(h) + ". Fix that one first.";
+      const out = s && clkBreaks(s).find(y => { const z = spanOf(y); return z[0] < a - 60000 || z[1] > b + 60000; }); return out ? "A break from " + clkSpanText(out) + " would fall outside it. Fix or remove that break first." : ""; }});
+  if (!f) return; const g = get(); if ((id && !g.s) || (bid && bid !== "new" && !g.x)) return toast("That time was removed on another computer, so nothing was saved.", {kind:"warn", ms:8000});
+  const by = db.settings.lastTech || "", iso = (v, was) => v ? was && v === dtInput(was) ? was : dtFromInput(v) : null, was = g.x ? clkSpanText(g.x) : "";
+  const log = {id:uid("fix"), start:g.x ? g.x.start : "", end:g.x ? g.x.end || null : null, at:floorNow(), by, reason:f.reason};
+  let x = g.x; const start = iso(f.start, x && x.start), end = iso(f.end, x && x.end);
+  if (x) Object.assign(x, {start, end});
+  else if (bid) (g.s.breaks = g.s.breaks || []).push(x = {id:uid("brk"), start, end});
+  else { x = {id:uid("clk"), who, start, end, breaks:[], was:[]}; (db.timeClock = db.timeClock || {})[x.id] = x; }
+  (x.was = x.was || []).push(log);
+  audit("clock-corrected", (g.s ? g.s.who : who) + (bid ? " break" : ""), was, clkSpanText(x), by, f.reason); save(); render(); toast("Time corrected.");
+}); }
+async function clkRemove(id, bid){ return once("clk" + id, async () => {
+  const find = () => { const s = (db.timeClock || {})[id]; return s && bid ? (s.breaks || []).find(b => b.id === bid) : s; }, x0 = find(); if (!x0) return;
+  const v = await askForm({title:"Remove this " + (bid ? "break" : "time") + "?", intro:clkSpanText(x0) + ". It stops counting, and stays listed as removed.", ok:"Remove", danger:true, fields:[{key:"reason", label:"Why", required:true}]});
+  const x = find(); if (!v || !x) return;
+  x.removed = {at:floorNow(), by:db.settings.lastTech || "", reason:v.reason};
+  audit("clock-removed", db.timeClock[id].who + (bid ? " break" : ""), clkSpanText(x), "", x.removed.by, v.reason); save(); render(); toast("Removed.");
+}); }
+
+let clkFrom = "", clkWho = "";
+function clkTab(){
+  const today = todayStr(), now = clkWeekStart(today), from = clkFrom || now, people = clkPeople(), q = jsq;
+  const row = who => { const s = clkOpen(who)[0], br = s && clkBreakNow(s), n = clkDay(who, today).hours, b = (act, label, cls) => `<button class="bigbtn ${cls}" onclick="clkPunch(${q(who)},'${act}')">${label}</button>`;
+    return `<div class="clk-row"><b>${esc(who)}</b><span>${!s ? `<span class="muted">Not clocked in</span>` : br ? `<span class="tl-st soon">On a break since ${esc(friendlyWhen(br.start))}</span>` : `<span class="tl-st ok">Here since ${esc(friendlyWhen(s.start))}</span>`}</span>
+      <span class="clk-n">${n ? clkH(n) + " hours today" : ""}</span><span class="clk-acts">${!s ? b("in", "Clock in", "blue") : (br ? b("back", "End break", "blue") : b("break", "Start break", "")) + b("out", "Clock out", "")}</span></div>`; };
+  const seen = people.concat(clkAll().map(s => s.who)).filter((w, i, l) => l.indexOf(w) === i), weeks = seen.map(w => clkWeek(w, from)).filter(w => w.hours || w.breaks || people.indexOf(w.who) >= 0), to = shiftDate(from, 6);
+  if (!weeks.some(w => w.who === clkWho)) clkWho = weeks.length === 1 ? weeks[0].who : "";
+  const wk = weeks.find(w => w.who === clkWho), head = d => new Date(d + "T12:00").toLocaleDateString("en-US", {weekday:"short", day:"numeric"});
+  return `<div class="card"><div class="toolbar"><h2 style="margin:0">Who is here</h2><div class="grow"></div><button class="sm" onclick="clkAddPerson()">+ Add a person</button></div>
+      ${people.length ? people.map(row).join("") : `<div class="empty">Nobody on the list yet. Add the people who clock in.<br><br><button class="primary" onclick="clkAddPerson()">+ Add a person</button></div>`}</div>
+    ${weeks.length ? `<div class="card"><div class="toolbar"><h2 style="margin:0">Hours</h2><span style="display:inline-flex;align-items:center;gap:8px"><button class="sm" aria-label="Week before" onclick="clkFrom='${shiftDate(from, -7)}';renderBoard()">‹</button><b>${esc(repNice(from))} to ${esc(repNice(to))}</b><button class="sm" aria-label="Week after" ${from >= now ? "disabled" : ""} onclick="clkFrom='${shiftDate(from, 7)}';renderBoard()">›</button></span>${from === now ? "" : `<button class="sm" onclick="clkFrom='';renderBoard()">This week</button>`}</div>
+      <div class="rep-scroll"><table class="clk-week"><thead><tr><th>Person</th>${weeks[0].days.map(d => `<th class="right">${esc(head(d.day))}</th>`).join("")}<th class="right">Hours</th><th class="right">On jobs</th><th class="right">Not on a job</th></tr></thead><tbody>
+      ${weeks.map(w => `<tr class="clk ${w.who === clkWho ? "on" : ""}" ${ROW_KEYS} onclick="clkWho=${q(w.who === clkWho && weeks.length > 1 ? "" : w.who)};renderBoard()"><td><b>${esc(w.who)}</b></td>${w.days.map(d => `<td class="right">${d.hours ? clkH(d.hours) : `<span class="muted">–</span>`}</td>`).join("")}<td class="right"><b>${clkH(w.hours)}</b></td><td class="right">${clkH(w.onJobs)}</td><td class="right">${clkH(w.idle)}</td></tr>`).join("")}</tbody></table></div>
+      <p class="muted" style="font-size:12.5px;margin:8px 0 0">Hours are time clocked in, less breaks. On jobs is how much of that had a job timer running.${wk ? "" : " Pick a person to see and correct each day."}</p></div>` : ""}
+    ${wk ? clkSheet(wk) : ""}`;
+}
+function clkWas(x){ return (x.was || []).map(w => (w.start ? "was " + clkSpanText(w) : "added by hand") + ": " + w.reason + (w.by ? " (" + w.by + ")" : "")).concat(x.removed ? ["removed: " + x.removed.reason + (x.removed.by ? " (" + x.removed.by + ")" : "")] : []); }
+function clkSheet(w){
+  const gone = vals(db.timeClock).filter(s => s && s.removed && s.who === w.who && localDay(s.start) >= w.from && localDay(s.start) <= shiftDate(w.from, 6));
+  const say = x => clkWas(x).map(t => `<small>${esc(t)}</small>`).join("");
+  const line = s => `<div class="clk-line"><div><b>${esc(clkSpanText(s))}</b>${say(s)}</div><button class="sm" onclick="clkFix('${s.id}')">Fix…</button><button class="sm" onclick="clkFix('${s.id}','new')">+ Break</button><button class="sm" onclick="clkRemove('${s.id}')">Remove…</button></div>
+    ${(s.breaks || []).map(b => `<div class="clk-line brk ${b.removed ? "gone" : ""}"><div>Break ${esc(clkSpanText(b))}${say(b)}</div>${b.removed ? "" : `<button class="sm" onclick="clkFix('${s.id}','${b.id}')">Fix…</button><button class="sm" onclick="clkRemove('${s.id}','${b.id}')">Remove…</button>`}</div>`).join("")}`;
+  return `<div class="card" id="clkSheet"><div class="toolbar"><h2 style="margin:0">${esc(w.who)}</h2><span class="muted">${clkH(w.hours)} hours</span><div class="grow"></div><button class="sm" onclick="clkPaper(1)">Export CSV</button><button class="sm" onclick="clkPaper()">Print</button></div>
+    ${w.days.filter(d => d.day <= todayStr()).map(d => `<div class="clk-day"><div><b>${esc(new Date(d.day + "T12:00").toLocaleDateString("en-US", {weekday:"long", month:"short", day:"numeric"}))}</b><span class="muted">${d.hours || d.breaks ? clkH(d.hours) + " hours" + (d.breaks ? ", " + clkH(d.breaks) + " on breaks" : "") : "no time"}</span></div>
+      <div>${d.shifts.map(s => localDay(s.start) === d.day ? line(s) : `<div class="clk-line"><div class="muted">Carried over from ${esc(repNice(localDay(s.start)))}</div></div>`).join("")}<button class="sm clk-add" onclick="clkFix('','',${jsq(w.who)},'${d.day}')">+ Add time</button></div></div>`).join("")}
+    ${gone.length ? `<h3>Removed</h3>${gone.map(s => `<div class="clk-line gone"><div>${esc(repNice(localDay(s.start)))}, ${esc(clkSpanText(s))}${say(s)}</div></div>`).join("")}` : ""}
+    ${w.outside ? `<p class="muted" style="font-size:12.5px;margin-bottom:0">Another ${clkH(w.outside)} hours of job time was recorded while not clocked in.</p>` : ""}</div>`;
+}
+function clkPaper(csv){
+  const w = clkWeek(clkWho, clkFrom || clkWeekStart(todayStr())), end = shiftDate(w.from, 6);
+  repTables.clock = {title:"Hours, " + w.who + ", " + repNice(w.from) + " to " + repNice(end), asOf:true, cols:[["Day","text"],["Times","text"],["Breaks","num"],["Hours","num"],["On jobs","num"],["Not on a job","num"],["Corrections","text"]],
+    rows:w.days.map(d => { const own = d.shifts.filter(s => localDay(s.start) === d.day); return {c:[new Date(d.day + "T12:00").toLocaleDateString("en-US", {weekday:"short"}) + " " + d.day, own.map(clkSpanText).join("; "), d.breaks, d.hours, d.onJobs, d.idle, own.flatMap(s => clkWas(s).concat((s.breaks || []).flatMap(b => clkWas(b).map(t => "break " + t)))).join("; ")]}; }),
+    foot:["Total","",w.breaks,w.hours,w.onJobs,w.idle,""], note:"Hours are time clocked in, less breaks."};
+  if (csv) repTables.clock.rows.push({c:repTables.clock.foot});
+  if (csv) repCsv("clock"); else repPrint(["clock"]);
+}
+function clkAttention(add){
+  if (!clkOn()) return; const lim = Number(db.settings.timerWarnHours) || 10;
+  add("warn", "Still clocked in", "", clkAll().filter(s => !s.end && hrs(Date.now() - Date.parse(s.start)) > lim).map(s => ({view:"board", who:s.who, why:"Since " + friendlyWhen(s.start) + ". Fix it in Shop Floor, Time clock"})));
+}
+
+/* ---------- loaner cars ----------
+   A loan hangs on a ticket, so who has the car is whoever the ticket is for. */
+function loaners(all){ return vals(db.loaners).filter(l => l && l.id && (all || !l.retired)).sort((a, b) => String(a.name).localeCompare(String(b.name), undefined, {numeric:true})); }
+function loans(){ return vals(db.loans).filter(l => l && l.id && l.outAt); }
+function loanOn(orderId){ return loans().find(l => l.orderId === orderId && !l.inAt) || null; }
+function loanOut(carId){ return loans().find(l => l.loanerId === carId && !l.inAt) || null; }
+function loanCar(l){ const c = (db.loaners || {})[l.loanerId]; return c ? c.name : l.carName || "Loaner"; }
+function loanLate(l){ return !l.inAt && !!l.dueAt && Date.parse(l.dueAt) < Date.now(); }
+function loanWho(l){ const o = db.orders[l.orderId]; return o ? custName(o.customerId) + ", " + ticketNo(o) : "ticket deleted"; }
+function loanMiles(x){ return x == null || x === "" ? "" : Number(x).toLocaleString("en-US") + " miles"; }
+function loanAttention(add){ add("bad", "Loaner overdue", "", loans().filter(loanLate).sort((a, b) => a.dueAt.localeCompare(b.dueAt)).map(l => Object.assign({why:loanCar(l) + " was due back " + friendlyWhen(l.dueAt)}, db.orders[l.orderId] ? {o:db.orders[l.orderId]} : {view:"board", who:"Ticket deleted"}))); }
+function loanWarn(o){ const l = loanOn(o.id); return l ? [{key:"wl", type:"warn", label:"They still have the loaner, " + loanCar(l) + "."}] : []; }
+async function editLoaner(id){ return once("loaner", async () => {
+  const c0 = id ? (db.loaners || {})[id] : null, ks = ["name","plate","vin","color","notes"], was = {}; ks.forEach(k => was[k] = c0 ? c0[k] || "" : "");
+  const v = await askForm({title:c0 ? "Edit loaner" : "Add a loaner car", ok:c0 ? "Save" : "Add loaner", fields:[{key:"name", label:"Car", required:true, value:was.name, placeholder:"2015 Honda Fit"}, {key:"plate", label:"Plate", value:was.plate}, {key:"color", label:"Color", value:was.color}, {key:"vin", label:"VIN (optional)", value:was.vin}, {key:"notes", label:"Notes for the shop (optional)", value:was.notes}]});
+  if (!v) return;
+  if (c0){ const c = db.loaners[id]; if (!c) return toast("That loaner was deleted on another computer.", {kind:"warn"}); if (toolWrite(c, was, v, ks)) save(); return render(); }
+  const at = floorNow(), n = Object.assign({id:uid("loaner")}, v, {createdAt:at, updatedAt:at}); (db.loaners = db.loaners || {})[n.id] = n; save(); render();
+  toast(n.name + " added. Lend it from a ticket, or in Shop Floor, Loaners.", {ms:6000});
+}); }
+async function loanerGone(id){
+  const c = db.loaners[id]; if (!c) return; const n = loans().filter(l => l.loanerId === id);
+  if (loanOut(id)) return toast("It is still out. Take it back first.", {kind:"warn"});
+  if (!n.length) return await askConfirm("Delete " + c.name + "?", "It has never been lent out.", "Delete", true) && db.loaners[id] && removeRecords([["loaners", id]], c.name);
+  if (!await askConfirm("Take " + c.name + " off the list?", "Who had it and when stays on the tickets.", "Take it off") || !db.loaners[id]) return;
+  db.loaners[id].retired = true; save(); render(); toast(c.name + " is off the list.", {action:"Undo", onAction:() => { if (db.loaners[id]){ db.loaners[id].retired = false; save(); render(); } }});
+}
+function loanLendButton(o){ return o.deliveredAt || isDead(o) || loanOn(o.id) || !loaners().length ? "" : `<button class="sm" onclick="loanGive('${o.id}')">Lend a loaner…</button>`; }
+async function loanGive(orderId, carId){ return once("loan", async () => {
+  if (!orderId){
+    const list = vals(db.orders).filter(o => !isDead(o) && !o.deliveredAt && canonStatus(o.status) !== "Paid / Closed" && !loanOn(o.id));
+    const p = await askPick({title:"Who is it for?", placeholder:"Ticket, name or car", empty:"There is no open ticket to put it on.", search:q => list.filter(o => q.toLowerCase().split(/\s+/).every(w => (ticketNo(o) + " " + custName(o.customerId) + " " + vehLabel(o.vehicleId)).toLowerCase().indexOf(w) >= 0)).sort((a, b) => String(b.date).localeCompare(String(a.date))).map(o => ({value:o.id, label:custName(o.customerId), sub:ticketNo(o) + " · " + vehLabel(o.vehicleId)}))});
+    if (!p) return; orderId = p.value;
+  }
+  let {o} = floorTarget(orderId); if (!o) return; if (!o.customerId) return void alert("Pick a customer for this ticket first.");
+  const free = loaners().filter(c => !loanOut(c.id)); if (!free.length) return toast("Every loaner is out.", {kind:"warn"});
+  const last = id => loans().filter(l => l.loanerId === id && l.inAt).sort((a, b) => b.inAt.localeCompare(a.inAt))[0] || {}, one = free.find(c => c.id === carId) || (free.length === 1 ? free[0] : null), l0 = one ? last(one.id) : {};
+  const v = await askForm({title:one ? "Lend the " + one.name : "Lend a loaner", intro:custName(o.customerId) + ", " + vehLabel(o.vehicleId), ok:"Hand it over", fields:[
+      ...one ? [] : [{key:"car", label:"Loaner", type:"select", options:free.map(c => ({value:c.id, label:c.name + (c.plate ? ", " + c.plate : "")}))}],
+      {key:"miles", label:"Mileage going out", type:"number", required:true, value:l0.inMiles == null ? "" : l0.inMiles}, {key:"fuel", label:"Fuel", type:"select", required:true, value:l0.inFuel || "", options:[{value:"", label:"Pick one"}].concat(FUEL_LEVELS)},
+      {key:"due", label:"Due back", type:"datetime", value:o.promisedAt && Date.parse(o.promisedAt) > Date.now() ? dtInput(o.promisedAt) : "", hint:"The dashboard says when it is late. Leave empty if there is no date."},
+      {key:"note", label:"Marks and damage already on it (optional)"}, {key:"by", label:"Handed over by", value:db.settings.lastTech || "", list:"techlist"}],
+    validate:v => v.miles < 0 ? "Mileage cannot be below zero." : v.due && Date.parse(v.due) < Date.now() ? "The day it is due back has already passed." : ""});
+  if (!v) return; const car = (db.loaners || {})[one ? one.id : v.car], at = floorTarget(orderId); o = at.o; if (!car || !o) return toast("That loaner or ticket was deleted on another computer, so nothing was saved.", {kind:"warn", ms:8000});
+  if (loanOut(car.id) || loanOn(o.id)) return toast("It was already lent out on another computer.", {kind:"warn", ms:8000});
+  const n = {id:uid("loan"), loanerId:car.id, carName:car.name + (car.plate ? ", " + car.plate : ""), orderId:o.id, outAt:floorNow(), outBy:v.by, outMiles:v.miles, outFuel:v.fuel, outNote:v.note, dueAt:dtFromInput(v.due), inAt:null};
+  (db.loans = db.loans || {})[n.id] = n; commitFloor(o, at.inSheet);
+  toast(car.name + " is with " + custName(o.customerId) + ".", {ms:12000, action:"Print the agreement", onAction:() => loanPrint(n.id)});
+}); }
+async function loanBack(id){ return once("loan", async () => {
+  const l0 = (db.loans || {})[id]; if (!l0 || l0.inAt) return;
+  const v = await askForm({title:"Take back " + loanCar(l0), intro:loanWho(l0) + ". Went out with " + loanMiles(l0.outMiles) + " and " + l0.outFuel + " fuel.", ok:"It is back", fields:[
+      {key:"miles", label:"Mileage now", type:"number", required:true}, {key:"fuel", label:"Fuel", type:"select", required:true, value:"", options:[{value:"", label:"Pick one"}].concat(FUEL_LEVELS)}, {key:"note", label:"New marks or problems (optional)"}, {key:"by", label:"Taken back by", value:db.settings.lastTech || "", list:"techlist"}],
+    validate:v => v.miles < Number(l0.outMiles) ? "That is less than when it went out (" + loanMiles(l0.outMiles) + ")." : ""});
+  const l = (db.loans || {})[id]; if (!v || !l) return; if (l.inAt) return toast("It was already taken back on another computer.", {kind:"warn"});
+  Object.assign(l, {inAt:floorNow(), inBy:v.by, inMiles:v.miles, inFuel:v.fuel, inNote:v.note}); save();
+  if (cur && $("#woOverlay").classList.contains("on")){ pullWO(); drawWO(); } else render();
+  const low = FUEL_LEVELS.indexOf(v.fuel) < FUEL_LEVELS.indexOf(l.outFuel);
+  toast(loanCar(l) + " is back. " + loanMiles(r2(v.miles - l.outMiles)) + " driven." + (low ? " Less fuel than it left with: " + l.outFuel + " then, " + v.fuel + " now." : ""), {ms:9000});
+}); }
+function loanPhotos(l, k){ return `<div class="ln-ph"><span class="muted">${k === "loanout" ? "Going out" : "Coming back"}</span>${photoStrip(k, l.id, {readonly:true})}<button class="addphoto" onclick="pickPhotos('${k}','${l.id}',{orderId:'${l.orderId}'})">+ Photo</button></div>`; }
+function loanFacts(l){ return [loanMiles(l.outMiles), l.outFuel + " fuel", l.outNote].filter(Boolean).join(", "); }
+function loanDue(l){ return l.dueAt ? `<span class="tl-st ${loanLate(l) ? "over" : "ok"}">${loanLate(l) ? "Was due back" : "Due back"} ${esc(friendlyWhen(l.dueAt))}</span>` : `<span class="muted">No date set</span>`; }
+function loanHtml(l){
+  return `<div class="ln-now"><div><b>${esc(loanCar(l))}</b> ${l.inAt ? `<span class="muted">back ${esc(friendlyWhen(l.inAt))}, ${esc(loanMiles(r2(l.inMiles - l.outMiles)))} driven, ${esc(l.inFuel)} fuel${l.inNote ? ", " + esc(l.inNote) : ""}</span>` : loanDue(l)}<div class="muted">Out ${esc(friendlyWhen(l.outAt))}: ${esc(loanFacts(l))}</div></div>
+    <div class="ln-acts">${l.inAt ? "" : `<button class="sm primary" onclick="loanBack('${l.id}')">Take it back…</button><button class="sm" onclick="loanDueSet('${l.id}')">Change the date…</button>`}<button class="sm" onclick="loanPrint('${l.id}')">Print agreement</button></div>${loanPhotos(l, "loanout")}${l.inAt ? loanPhotos(l, "loanin") : ""}</div>`;
+}
+function loanBox(o){ const l = loans().filter(l => l.orderId === o.id).sort((a, b) => b.outAt.localeCompare(a.outAt)); return l.length ? `<div class="ln-box"><h3>Loaner car</h3>${l.map(loanHtml).join("")}</div>` : ""; }
+async function loanDueSet(id){
+  const l0 = (db.loans || {})[id]; if (!l0) return;
+  const v = await askForm({title:"Due back", intro:loanCar(l0) + ", " + loanWho(l0), fields:[{key:"due", label:"Due back", type:"datetime", value:dtInput(l0.dueAt)}]}), l = (db.loans || {})[id];
+  if (!v || !l) return; l.dueAt = dtFromInput(v.due); save(); if (cur && $("#woOverlay").classList.contains("on")){ pullWO(); drawWO(); } else render();
+}
+function loanTab(){
+  const card = c => { const l = loanOut(c.id), past = loans().filter(x => x.loanerId === c.id && x.inAt).sort((a, b) => b.inAt.localeCompare(a.inAt));
+    return `<div class="card"><div class="toolbar"><h2 style="margin:0">${esc(c.name)}</h2><span class="muted">${esc([c.plate, c.color].filter(Boolean).join(", "))}</span>${l ? "" : `<span class="tl-st ok">Here</span>`}<div class="grow"></div>${l ? "" : `<button class="primary" onclick="loanGive('','${c.id}')">Lend it…</button>`}<button class="sm" onclick="editLoaner('${c.id}')">Edit</button><button class="sm" onclick="loanerGone('${c.id}')">Remove</button></div>
+      ${c.notes ? `<p class="muted" style="margin:0 0 8px">${esc(c.notes)}</p>` : ""}${l ? `<div style="margin-bottom:6px">With ${db.orders[l.orderId] ? `<span class="clk" role="link" tabindex="0" onkeydown="if(event.key==='Enter')this.click()" onclick="editOrder('${l.orderId}')"><b>${esc(loanWho(l))}</b></span>` : `<b>${esc(loanWho(l))}</b>`}</div>${loanHtml(l)}` : ""}
+      ${past.length ? `<details style="margin-top:8px"><summary>Lent out before (${past.length})</summary>${past.slice(0, 30).map(x => `<div class="authline">${esc(repNice(localDay(x.outAt)))} to ${esc(repNice(localDay(x.inAt)))}, ${esc(loanWho(x))}, ${esc(loanMiles(r2(x.inMiles - x.outMiles)))}</div>`).join("")}</details>` : ""}</div>`; };
+  const late = c => { const l = loanOut(c.id); return l ? loanLate(l) ? 0 : 1 : 2; };
+  return `<div class="toolbar"><div class="grow"></div><button class="sm" onclick="editLoaner()">+ Add a loaner</button></div>${loaners().sort((a, b) => late(a) - late(b)).map(card).join("")}`;
+}
+/* The shop's own words, if it has written any. Nothing legal is made up here. */
+function loanDoc(l){
+  const o = db.orders[l.orderId], c = db.loaners[l.loanerId] || {name:l.carName}, terms = String(db.settings.loanerTerms || "").trim(), pics = photoRow(custPhotos("loanout", l.id));
+  return `<div class="inv">${docHead(o, "Loaner agreement", ticketNo(o) === "—" ? "" : ticketNo(o), {date:localDay(l.outAt)})}
+    <h4>The loaner</h4>${specGrid([[["Loaner car", c.name, 1.5], ["Plate", c.plate], ["Color", c.color], ["VIN", c.vin, 1.5]], [["Going out", docWhen(l.outAt)], ["Mileage out", docMiles(l.outMiles)], ["Fuel out", l.outFuel], ["Due back", l.dueAt ? docWhen(l.dueAt) : ""]], [["Marks and damage already on it", l.outNote]]])}${pics}
+    ${terms ? `<h4>Agreement</h4><div class="note" style="white-space:pre-wrap">${esc(terms)}</div>` : ""}
+    ${signRow("Customer signature, car received")}
+    <h4>Coming back</h4>${l.inAt ? specGrid([[["Returned", docWhen(l.inAt)], ["Mileage in", docMiles(l.inMiles)], ["Fuel in", l.inFuel]], [["New marks or problems", l.inNote]]]) : `<div class="ln-blank"><div>Date and time</div><div>Mileage</div><div>Fuel</div></div>`}
+    ${signRow("Customer signature, car returned")}${signRow("For the shop")}</div>`;
+}
+function loanPrint(id){ const l = (db.loans || {})[id], o = l && db.orders[l.orderId]; if (!o) return toast("Its ticket was deleted, so there is nobody to print it for.", {kind:"warn"}); return printPaper(loanDoc(l), docTitle("Loaner Agreement", ticketNo(o) === "—" ? "" : ticketNo(o), o)); }
+
+/* ---------- finished and still here ----------
+   It counts days and offers a message. It never adds a charge. */
+DEFAULT.settings.followUp.texts.ready = "Your {car} is ready to be picked up. Let us know when you would like to come by.";
+FU_TEXTS.splice(FU_TEXTS.length - 1, 0, ["ready", "Ready, not picked up"]);
+function jobsDoneDay(o){ return (o.labor || []).map(l => localDay(l.completedAt)).filter(Boolean).sort().pop() || ""; }
+function pickupLimit(){ const n = Number(db.settings.pickupDays); return db.settings.pickupDays == null || db.settings.pickupDays === "" || !(n >= 0) ? 3 : n; }
+function readySat(o){ const lim = pickupLimit(); if (!lim || !readyForPickup(o)) return 0; const n = ageDays(finishedDay(o)); return n >= lim ? n : 0; }
+function pickupAsked(o){ const a = (o.pickupAsks || []).slice(-1)[0]; return a ? "Last reminder " + repNice(localDay(a.at)) + ", " + (a.how === "Copy" ? "copied" : "opened as " + (a.how === "Email" ? "an email" : "a text")) + "." : ""; }
+function pickupBanner(o){
+  const n = readySat(o); if (!n) return "";
+  return `<div class="authbox wait ready-sat"><div><b>Ready for pickup for ${n} days</b><div class="authline">${esc(pickupAsked(o) || "No reminder yet.")}</div></div><button onclick="pickupRemind('${o.id}')">Remind the customer…</button></div>`;
+}
+function readySatHtml(o){ const n = readySat(o); return n ? `<div class="kprom late">Waiting ${n} days for pickup <button class="sm" title="${esc(pickupAsked(o))}" onclick="event.stopPropagation();pickupRemind('${o.id}')">Remind…</button></div>` : ""; }
+async function pickupRemind(id){ return once("pickup" + id, async () => {
+  const {o} = floorTarget(id); if (!o || !fuMayContact(o.customerId)) return;
+  const d = fuData(o.customerId, o.vehicleId), how = await fuOpenMessage(o.customerId, {subject:"Your " + d.car + " is ready", text:["hello", "ready", "bye"].map(k => fuFill(fuText(k), d)).filter(Boolean).join(" ")});
+  if (!how) return;
+  const x = {id:uid("ask"), at:floorNow(), how}, open = cur && cur.id === id ? cur : null;
+  [db.orders[id], open].forEach(t => { if (t) (t.pickupAsks = t.pickupAsks || []).push(Object.assign({}, x)); });
+  save(); if (open){ pullWO(); drawWO(); } else render();
+}); }
+
+/* ---------- labels ----------
+   Drawn here, in points, as one picture the size of the label, so what is on the
+   screen is what comes out. The bars are Code 128, which the program's own
+   camera scanner and an ordinary counter scanner both read. */
+const LABEL_SIZES = [["sheet","Plain letter paper, to cut out",3.5,2],["d30334","Dymo 30334, 2-1/4 x 1-1/4 in",2.25,1.25],["d30336","Dymo 30336, 2-1/8 x 1 in",2.125,1],["d30252","Dymo 30252 address, 3-1/2 x 1-1/8 in",3.5,1.125],["d30256","Dymo 30256 shipping, 4 x 2-5/16 in",4,2.3125],
+  ["bdk1209","Brother DK-1209, 62 x 29 mm",62/25.4,29/25.4],["bdk1201","Brother DK-1201, 90 x 29 mm",90/25.4,29/25.4],["bdk1202","Brother DK-1202 shipping, 100 x 62 mm",100/25.4,62/25.4],["z21","Zebra style roll, 2 x 1 in",2,1],["z32","Zebra style roll, 3 x 2 in",3,2],["z46","Zebra style roll, 4 x 6 in",4,6],["own","Another size",0,0]];
+function labelSize(){
+  const s = db.settings.label || {}, z = LABEL_SIZES.find(x => x[0] === s.size) || LABEL_SIZES[0], ok = (n, d, a, b) => n >= a && n <= b ? Number(n) : d;
+  return z[0] === "own" ? {k:"own", w:ok(s.w, 2, 0.75, 8.5), h:ok(s.h, 1, 0.5, 11)} : {k:z[0], w:z[2], h:z[3]};
+}
+const C128 = "212222222122222221121223121322131222122213122312132212221213221312231212112232122132122231113222123122123221223211221132221231213212223112312131311222321122321221312212322112322211212123212321232121111323131123131321112313132113132311211313231113231311112133112331132131113123113321133121313121211331231131213113213311213131311123311321331121312113312311332111314111221411431111111224111422121124121421141122141221112214112412122114122411142112142211241211221114413111241112134111111242121142121241114212124112124211411212421112421211212141214121412121111143111341131141114113114311411113411311113141114131311141411131211412211214211232".match(/.{6}/g);
+/* Code set B. Widths of bars and gaps in turn, starting with a bar. */
+function code128(text){
+  const v = [...text].map(c => c.charCodeAt(0) - 32); if (!v.length || v.some(n => n < 0 || n > 94)) return "";
+  const sum = v.reduce((t, n, i) => t + n * (i + 1), 104) % 103;
+  return [104].concat(v, sum).map(n => C128[n]).join("") + "2331112";
+}
+const codeWide = bars => [...bars].reduce((t, n) => t + Number(n), 0) + 20;      /* with the empty margin a scanner needs at each end */
+const CODE_THIN = 0.55;                                       /* thinnest bar, in points: below this a label printer smears it */
+function labelSvg(L, size){
+  const W = size.w * 72, H = size.h * 72, pad = Math.min(8, Math.max(4, H * 0.05)), wide = W - 2 * pad, cx = labelSvg.c || (labelSvg.c = document.createElement("canvas").getContext("2d")), fam = "Arial,Helvetica,sans-serif";
+  const bars = L.code ? code128(L.code) : "", bar = bars ? Math.min(1.5, wide / codeWide(bars)) : 0, code = bar >= CODE_THIN, ch = code ? Math.min(54, Math.max(16, H * 0.26)) : 0;
+  const lines = L.lines.filter(x => x && String(x.t || "").trim()), room = H - 2 * pad - (code ? ch + 3 : 0), unit = Math.min(20, room / (lines.reduce((t, x) => t + (x.s || 1), 0) * 1.16));
+  let y = pad + Math.max(0, (room - unit * 1.16 * lines.reduce((t, x) => t + (x.s || 1), 0)) / 2), out = "";
+  lines.forEach(x => {
+    const full = unit * (x.s || 1); let t = String(x.t).replace(/\s+/g, " ").trim(), f = full;
+    const w = () => { cx.font = `${x.b ? 700 : 400} ${f}px ${fam}`; return cx.measureText(t).width; };
+    if (w() > wide) f = Math.max(Math.min(full, 6.5), f * wide / w());
+    if (w() > wide){ while (t.length > 1 && w() > wide) t = t.slice(0, -2).trimEnd() + "…"; }
+    y += full * 1.16; out += `<text x="${(W / 2).toFixed(2)}" y="${(y - full * 1.16 / 2 + f * 0.36).toFixed(2)}" font-size="${f.toFixed(2)}" font-weight="${x.b ? 700 : 400}" text-anchor="middle">${esc(t)}</text>`;
+  });
+  if (code){ let x = (W - bar * (codeWide(bars) - 20)) / 2, d = ""; [...bars].forEach((n, i) => { const w = bar * n; if (i % 2 === 0) d += `M${x.toFixed(3)} ${(H - pad - ch).toFixed(2)}h${w.toFixed(3)}v${ch.toFixed(2)}h-${w.toFixed(3)}z`; x += w; }); out += `<path d="${d}" shape-rendering="crispEdges"/>`; }
+  return `<svg class="lb" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W.toFixed(3)} ${H.toFixed(3)}" style="width:${size.w}in;height:${size.h}in" font-family="${fam}" role="img" aria-label="${esc(lines.map(x => x.t).join(", "))}" ${L.code ? `data-code="${esc(code ? L.code : "")}"` : ""}><rect width="100%" height="100%" fill="#fff"/><g fill="#000">${out}</g></svg>`;
+}
+function labelEnd(){ const st = document.getElementById("labelPage"); if (!st) return; st.remove(); const f = document.getElementById("docPageCss"); if (f) f.disabled = false; ["afterprint","pointerdown","keydown"].forEach(e => window.removeEventListener(e, labelEnd)); }
+let labelLast = {};
+function labelPrint(list, title){
+  const z = labelSize(), sheet = z.k === "sheet", html = `<div class="lb-${sheet ? "sheet" : "roll"}">${list.map(L => `<div>${labelSvg(L, z)}</div>`).join("")}</div>`, now = performance.now();
+  if (labelLast.html === html && now - labelLast.at < 600) return;            /* the second half of a double-click */
+  labelLast = {html, at:now}; labelEnd();
+  $("#printArea").innerHTML = html;
+  const f = document.getElementById("docPageCss"), st = document.createElement("style"); if (f) f.disabled = true; st.id = "labelPage";
+  st.textContent = sheet ? "@page{size:Letter;margin:.5in}@page:first{margin:.5in}" : `@page{size:${z.w.toFixed(4)}in ${z.h.toFixed(4)}in;margin:0}@page:first{margin:0}`;
+  document.head.appendChild(st); ["afterprint","pointerdown","keydown"].forEach(e => window.addEventListener(e, labelEnd));
+  const was = document.title; document.title = title; window.print(); document.title = was;
+}
+/* the open ticket, saved first so the number on the tag is in the book */
+function labelTicket(){
+  pullWO(); const o = cur; if (!o || !commitTicket(o)) return null;
+  if (ticketNo(o) === "—") ensureNumber(o, "estimate");
+  return o;
+}
+function labelKept(o){ storeTicket(o); drawWO(); }
+function tagUsed(){ if (!db.settings.tagsUsed){ db.settings.tagsUsed = true; save(); toast("To open a ticket from its tag, press Scan a tag on the Shop Floor.", {ms:8000}); } }
+function lastName(c){ return c ? c.last || c.company || String(c.name || "").trim().split(/\s+/).pop() || "" : ""; }
+function keyLabel(o){
+  const v = db.vehicles[o.vehicleId] || {}, at = String((o.checkin || {}).location || o.bay || "").trim();
+  return {code:ticketNo(o), lines:[{t:ticketNo(o), s:1.9, b:1}, {t:o.vehicleId ? vehLabel(o.vehicleId) : "", b:1}, {t:lastName(db.customers[o.customerId])}, {t:[v.plate, at ? "Parked: " + at : ""].filter(Boolean).join("   ")}]};
+}
+function labelKey(){ const o = labelTicket(); if (!o) return; labelKept(o); labelPrint([keyLabel(o)], "Key tag " + ticketNo(o)); tagUsed(); }
+function tagTail(id){ return String(id).replace(/[^A-Za-z0-9]/g, "").slice(-6); }
+function partLabelOf(o, x){ return {code:ticketNo(o) + "/" + tagTail(x.id), lines:[{t:x.desc, s:1.35, b:1}, {t:[x.partNo, "Qty " + (x.qty || 1)].filter(Boolean).join("   ")}, {t:ticketNo(o), s:1.35, b:1}, {t:o.vehicleId ? vehLabel(o.vehicleId) : ""}]}; }
+function labelParts(id){
+  const o = labelTicket(); if (!o) return; const list = (o.parts || []).filter(x => x.desc && (id ? x.id === id : ["Cancelled","Returned"].indexOf(partState(x)) < 0));
+  labelKept(o); if (!list.length) return toast("There is no part to print a tag for.", {kind:"warn"});
+  labelPrint(list.map(x => partLabelOf(o, x)), "Part tags " + ticketNo(o)); tagUsed();
+}
+function labelPartOf(orderId, id){ const o = db.orders[orderId], x = o && (o.parts || []).find(y => y.id === id); if (!x) return; labelPrint([partLabelOf(o, x)], "Part tag " + ticketNo(o)); tagUsed(); }
+/* A part's own number when it fits and is the only one like it, so a counter scanner finds it too. */
+function binLabel(p, z){
+  const own = String(p.sku || "").trim(), bars = own && code128(own), one = bars && partsByNumber(own).length === 1, fits = one && (z.w * 72 - 16) / codeWide(bars) >= CODE_THIN;
+  return {code:fits ? own : "WFP-" + tagTail(p.id), lines:[{t:p.bin ? "Bin " + p.bin : "", s:1.6, b:1}, {t:p.desc || partLabel(p), s:1.1, b:1}, {t:[own, p.brand].filter(Boolean).join("   ")}]};
+}
+function labelBin(id){ const p = db.parts[id]; if (p) labelPrint([binLabel(p, labelSize())], "Bin label " + partLabel(p)); }
+function oilLabel(n){ const s = db.settings; return {lines:[{t:s.shopName || ""}, {t:"NEXT OIL CHANGE", s:1.1, b:1}, {t:n.miles == null || n.miles === "" ? "" : loanMiles(n.miles), s:1.9, b:1}, {t:n.date ? (n.miles ? "or " : "") + repNice(n.date) : "", s:n.miles ? 1.2 : 1.9, b:1}, {t:n.oil || ""}, {t:s.phone || ""}]}; }
+async function labelOil(){ return once("oil", async () => {
+  if (!cur) return; const id = cur.id, n = cur.oilNext || {}, now = readNum(cur.mileageOut || cur.mileageIn).n;
+  const v = await askForm({title:"Oil change sticker", intro:vehLabel(cur.vehicleId) + (now ? ", " + loanMiles(now) + " now" : ""), ok:"Print sticker", fields:[{key:"miles", label:"Next change at (miles)", type:"number", value:n.miles}, {key:"date", label:"Or by this date", type:"date", value:n.date}, {key:"oil", label:"Oil used (optional)", value:n.oil, placeholder:"5W-30 synthetic"}],
+    validate:v => v.miles == null && !v.date ? "Enter a mileage, a date, or both." : v.miles != null && (v.miles <= 0 || (now && v.miles <= now)) ? "The next mileage has to be more than it has now." : v.date && v.date <= todayStr() ? "The next date has to be after today." : ""});
+  if (!v || !cur || cur.id !== id) return; const o = labelTicket(); if (!o) return;
+  o.oilNext = v; labelKept(o); labelPrint([oilLabel(v)], "Oil sticker " + ticketNo(o));
+}); }
+
+/* ---------- reading a tag ---------- */
+function tagMode(){ return !!(vinScanCtx && vinScanCtx.purpose === "tag" && $("#vinOverlay").classList.contains("on")); }
+function tagFind(text){
+  const t = String(text || "").trim(), m = /^(RO|EST|INV)-(\d+)(?:\/([A-Za-z0-9]{1,6}))?$/i.exec(t), part = p => ({label:partLabel(p), sub:p.sku || "", run:() => { go("parts"); editPart(p.id); }});
+  if (!m) return partsByNumber(t).map(part);
+  const f = {RO:"roNo", EST:"estimateNo", INV:"invoiceNo"}[m[1].toUpperCase()];
+  return vals(db.orders).filter(o => String(o[f] || "") === m[2]).map(o => { const x = m[3] && (o.parts || []).find(y => tagTail(y.id) === m[3]); return {label:ticketNo(o) + "  " + vehLabel(o.vehicleId), sub:custName(o.customerId) + (x ? " · " + x.desc : ""), run:() => { editOrder(o.id); if (x) setTimeout(() => woFocusLine(x.id), 60); }}; });
+}
+async function tagOpen(text){
+  const l = tagFind(text); let r = l[0];
+  if (!r){ toast("Nothing in the book has the tag " + text + ".", {kind:"warn", ms:6000}); return false; }
+  if (l.length > 1){ const v = await askPick({title:"Which one?", search:q => l.map((x, i) => ({value:i, label:x.label, sub:x.sub})).filter(x => (x.label + x.sub).toLowerCase().indexOf(q.toLowerCase()) >= 0)}); if (!v) return true; r = l[v.value]; }
+  if (await quickLeave()) r.run(); return true;
+}
+function tagTicket(text){ if (!/^(RO|EST|INV)-\d+(\/[A-Za-z0-9]{1,6})?$/i.test(text)) return false; tagOpen(text); return true; }
+function tagQuick(put, t){ if (/^((ro|est|inv)-\d+\/|wfp-)/.test(t)) tagFind(t).forEach(r => put(1000, {kind:"Tag", label:r.label, sub:r.sub, run:r.run})); }
+/* every barcode the camera reads passes here; only a tag we are waiting for is acted on */
+function tagSeen(list){ if (tagMode()){ const b = list.find(x => tagFind(x.text).length) || list[0]; if (b){ vinLiveStop(); closeVin(); vinScanCtx = null; tagOpen(b.text); } } return list; }
+function tagScanButton(phone){ return db.settings.tagsUsed ? `<button ${phone ? `class="phonebig"` : ""} onclick="tagScanOpen()">${phone ? "SCAN A TAG" : "Scan a tag"}</button>` : ""; }
+function tagScanOpen(){
+  vinLiveStop(); vinScanCtx = {purpose:"tag"};
+  const cam = vinLiveAvailable();
+  $("#vinSheet").innerHTML = `<div class="sheet-head"><h2>Scan a tag</h2><div class="grow"></div><button onclick="closeVin()">Close</button></div>
+    <label for="tagIn">Scan it, or type what is on it</label><input id="tagIn" autocomplete="off" spellcheck="false" placeholder="RO-123 or a part number">
+    <div class="toolbar" style="margin:12px 0 0">${cam ? `<button onclick="tagLive()">Use the camera</button>` : ""}<button onclick="tagPhoto()">${PHONE ? "Take a photo" : "Read a photo"}</button><div class="grow"></div><button class="primary" onclick="tagTyped()">Open it</button></div><div id="vinWork" style="margin-top:10px"></div>`;
+  $("#vinOverlay").classList.add("on"); const f = $("#tagIn"); f.onkeydown = e => { if (e.key === "Enter"){ e.preventDefault(); tagTyped(); } }; if (!PHONE) f.focus();
+}
+async function tagTyped(){ const f = $("#tagIn"), t = f && f.value.trim(); if (!t) return; if (!tagFind(t).length){ tagOpen(t); f.select(); return; } closeVin(); vinScanCtx = null; tagOpen(t); }
+async function tagLive(){ await vinLive(); if (!vinLiveState) return; vinLiveSay("Fill the box with the bars on the tag and hold still."); document.querySelectorAll('#vinWork [onclick="vinLiveCapture()"]').forEach(b => b.remove()); }
+function tagPhoto(){
+  const f = document.createElement("input"); f.type = "file"; f.accept = "image/*"; if (PHONE) f.setAttribute("capture", "environment");
+  f.onchange = async () => { const box = $("#vinWork"); if (!f.files[0] || !box) return; box.innerHTML = `<div class="verifynote">Reading…</div>`;
+    try { if (!(await vinBarcodes(await vinLoadImage(f.files[0]))).length) box.innerHTML = `<div class="verifynote">No bars found in that photo. Get closer, so they fill most of it.</div>`; }
+    catch(e){ box.innerHTML = `<div class="verifynote">${esc("Could not read that photo: " + (e.message || e))}</div>`; } };
+  f.click();
+}
+
+/* ---------- in Settings ---------- */
+function floorSetRow(b, t, btn, fn){ return `<div class="sc-set"><div><b>${b}</b><div class="fr-hint">${t}</div></div><button class="sm" onclick="${fn}">${btn}</button></div>`; }
+function floorMoreCard(){
+  const s = db.settings, n = loaners().length, on = clkOn(), lim = pickupLimit();
+  return `<div class="card"><h2>Time clock and loaners</h2>
+    ${floorSetRow("Time clock", on ? "On. It is on the Shop Floor. The week starts on " + (s.weekStart === 0 ? "Sunday" : "Monday") + "." : "Off. Turn it on if people clock in and out. It is separate from job timers.", on ? "Turn off" : "Turn on", "clkSwitch()")}
+    ${on ? floorSetRow("First day of the week", "Used for the weekly hours sheet.", s.weekStart === 0 ? "Use Monday" : "Use Sunday", "db.settings.weekStart=" + (s.weekStart === 0 ? 1 : 0) + ";save();render()") : ""}
+    ${floorSetRow("Loaner cars", n ? loaners().map(c => esc(c.name)).join(", ") + ". Lend them from a ticket." : "None. Add one and it shows on the Shop Floor and on tickets.", "+ Add a loaner", "editLoaner()")}
+    ${n || s.loanerTerms ? floorSetRow("Loaner agreement wording", String(s.loanerTerms || "").trim() ? "Your wording prints above the signature." : "Empty. The page prints the car, mileage, fuel and lines to sign. Add the wording you want people to agree to.", "Change…", "loanTerms()") : ""}
+    ${floorSetRow("Cars waiting for pickup", lim ? "Pointed out after " + lim + " day" + (lim === 1 ? "" : "s") + ", with a reminder to send. No fee is ever added." : "Not pointed out.", "Change…", "pickupSet()")}</div>`;
+}
+function clkSwitch(){ const on = db.settings.timeClock = !clkOn(); save(); render(); toast(on ? "The time clock is on. It is on the Shop Floor." : "The time clock is off. The hours already recorded are kept."); }
+async function loanTerms(){ const was = db.settings.loanerTerms || "", v = await askForm({title:"Loaner agreement wording", width:620, intro:"Printed on the loaner agreement, above the signature. This program does not suggest any wording: use what your insurer or attorney gives you.", fields:[{key:"t", label:"Wording", type:"textarea", value:was}]}); if (v && v.t !== was){ db.settings.loanerTerms = v.t; save(); render(); } }
+async function pickupSet(){ const was = pickupLimit(), v = await askForm({title:"Cars waiting for pickup", fields:[{key:"n", label:"Point out after (days)", type:"number", required:true, value:was, hint:"0 turns it off."}], validate:v => v.n < 0 || v.n !== Math.floor(v.n) ? "Use whole days, 0 or more." : ""}); if (v && v.n !== was){ db.settings.pickupDays = v.n; save(); render(); } }
+let labelShow = "key";
+const LABEL_TRY = {key:["Key tag", () => ({code:"RO-1234", lines:[{t:"RO-1234", s:1.9, b:1}, {t:"2008 BMW M3", b:1}, {t:"Sample"}, {t:"ABC1234   Parked: Lot"}]})], part:["Part tag", () => ({code:"RO-1234/a1b2c3", lines:[{t:"Front brake pads", s:1.35, b:1}, {t:"BP-100   Qty 1"}, {t:"RO-1234", s:1.35, b:1}, {t:"2008 BMW M3"}]})],
+  bin:["Bin label", () => ({code:"OF-100", lines:[{t:"Bin A3", s:1.6, b:1}, {t:"Oil filter", s:1.1, b:1}, {t:"OF-100"}]})], oil:["Oil sticker", () => oilLabel({miles:12345, date:shiftDate(todayStr(), 1), oil:"Sample"})]};
+function labelCard(){
+  const z = labelSize(), s = db.settings.label || {}, L = LABEL_TRY[labelShow][1]();
+  return `<div class="card" id="labelCard"><h2>Labels</h2><div class="row"><div><label for="lb_size">Label size</label><select id="lb_size" onchange="labelSet({size:this.value})">${LABEL_SIZES.map(x => `<option value="${x[0]}" ${x[0] === z.k ? "selected" : ""}>${esc(x[1])}</option>`).join("")}</select></div>
+    ${z.k === "own" ? `<div><label for="lb_w">Width (inches)</label><input id="lb_w" inputmode="decimal" value="${z.w}" onchange="labelSet({w:this.value})"></div><div><label for="lb_h">Height (inches)</label><input id="lb_h" inputmode="decimal" value="${z.h}" onchange="labelSet({h:this.value})"></div>` : ""}</div>
+    <div class="toolbar" style="margin:12px 0 8px"><div class="tabs" style="margin:0">${Object.keys(LABEL_TRY).map(k => `<button class="${k === labelShow ? "on" : ""}" onclick="labelShow='${k}';labelRedraw()">${LABEL_TRY[k][0]}</button>`).join("")}</div><div class="grow"></div><button class="sm" onclick="labelPrint([LABEL_TRY[labelShow][1]()],'Test label')">Print this sample</button></div>
+    <div class="lb-show">${labelSvg(L, z)}</div><div class="fr-hint">A sample at its real size, on a screen set to 100%. In the print window pick the label printer and the same label size, with scaling off.${L.code && code128(L.code) && Math.min(1.5, (z.w * 72 - 16) / codeWide(code128(L.code))) < CODE_THIN ? " This label is too narrow for the bars, so they are left off." : ""}</div></div>`;
+}
+function labelRedraw(){ const c = $("#labelCard"); if (!c) return; const at = c.dataset.set, d = document.createElement("div"); d.innerHTML = labelCard(); d.firstElementChild.dataset.set = at; c.replaceWith(d.firstElementChild); }
+function labelSet(x){
+  const L = db.settings.label = db.settings.label || {};
+  for (const k in x){ if (k === "size"){ L.size = x[k]; continue; } const n = readNum(x[k]), lim = k === "w" ? [0.75, 8.5] : [0.5, 11]; if (n.bad || n.blank || n.n < lim[0] || n.n > lim[1]) toast(`Use a number of inches from ${lim[0]} to ${lim[1]}.`, {kind:"warn"}); else L[k] = n.n; }
+  save(); labelRedraw(); const f = $("#lb_" + Object.keys(x)[0]); if (f) f.focus();
+}
+
+/* ---------- scan files: several at once, or dropped on the ticket ---------- */
+async function takeScans(orderId, files){
+  if (files.length === 1) return takeScan(orderId, files[0]);
+  const got = [], bad = [];
+  for (const f of files){ try { if (f.size > 5e6) throw 0; got.push(readScan(await f.text())); } catch(e){ bad.push(f.name); } }
+  if (bad.length) toast("Not a WERKSFORM TS scan: " + bad.join(", ") + ".", {kind:"bad", ms:8000});
+  const {o} = floorTarget(orderId); if (!o || !got.length) return;
+  got.sort((a, b) => a.when.localeCompare(b.when));
+  const v = db.vehicles[o.vehicleId], vin = String((v && v.vin) || "").toUpperCase(), other = s => !!(s.vin && vin && s.vin !== vin), usual = canonStatus(o.status) === "Completed" || isFinal(o) ? "After repair" : "Before repair", silent = [...new Set(got.flatMap(s => s.modules.filter(m => m.error).map(m => m.name)))];
+  const ans = await askForm({title:`Read these ${got.length} scans?`, ok:"Add to the ticket", width:560, intro:`This ticket is for ${v ? vehLabel(v.id) : "no car yet"}.`,
+    fields:got.flatMap((s, i) => [].concat(other(s) ? [{key:"x" + i, type:"warn", label:`The next scan is from a different car. It says VIN ${s.vin}, this ticket's car is ${vin}.`}] : [],
+      [{key:"p" + i, type:"pick", label:`${s.when || "No date"}, ${s.car || "no car named"}: ${s.codes.length} code${s.codes.length === 1 ? "" : "s"}`, options:DTC_PHASES.concat("Leave out"), value:other(s) ? "Leave out" : usual}]))
+      .concat(silent.length ? [{key:"silent", type:"warn", label:`Not read: ${silent.join(", ")}. That does not mean no codes are stored there.`}] : [])});
+  if (!ans) return; const list = got.map((scan, i) => ({scan, phase:ans["p" + i]})).filter(x => x.phase !== "Leave out");
+  if (list.length) scanOnto(orderId, list);
+}
+/* Dropped with no ticket open: the VIN in the file says whose it is. */
+async function scanLoose(files){
+  let s; try { s = readScan(await files[0].text()); } catch(e){ return toast(e.message, {kind:"bad"}); }
+  const cars = s.vin ? vals(db.vehicles).filter(v => String(v.vin || "").toUpperCase() === s.vin).map(v => v.id) : [], os = vals(db.orders).filter(o => cars.indexOf(o.vehicleId) >= 0 && !isDead(o) && !isFinal(o));
+  if (!os.length) return toast(s.vin ? "No open ticket is for the car in that scan. Open the ticket and drop it there." : "That scan does not say which car it is from. Open the ticket and drop it there.", {kind:"warn", ms:8000});
+  let id = os[0].id; if (os.length > 1){ const v = await askPick({title:"Which ticket?", search:q => os.filter(o => (ticketNo(o) + vehLabel(o.vehicleId)).toLowerCase().indexOf(q.toLowerCase()) >= 0).map(o => ({value:o.id, label:ticketNo(o) + "  " + vehLabel(o.vehicleId), sub:o.complaint || ""}))}); if (!v) return; id = v.value; }
+  editOrder(id); takeScans(id, files);
+}
+const dropFiles = e => !!(e.dataTransfer && [...e.dataTransfer.types].indexOf("Files") >= 0);
+function dropShow(on){ document.body.classList.toggle("scan-drop", on); document.body.dataset.drop = cur ? "Drop scan files to add them to this ticket" : "Drop a scan file to open its ticket"; }
+window.addEventListener("dragover", e => { if (!dropFiles(e)) return; e.preventDefault(); const ok = cur ? woOnTop() : !document.querySelector(".overlay.on"); e.dataTransfer.dropEffect = ok ? "copy" : "none"; dropShow(ok); });
+window.addEventListener("dragleave", e => { if (!e.relatedTarget) dropShow(false); });
+window.addEventListener("drop", e => {
+  if (!dropFiles(e)) return; e.preventDefault(); dropShow(false);               /* otherwise the window would open the file in place of the program */
+  const files = [...e.dataTransfer.files], scans = files.filter(f => /\.json$/i.test(f.name));
+  if (!files.length || (cur ? !woOnTop() : !!document.querySelector(".overlay.on"))) return;
+  if (!scans.length) return toast("Only WERKSFORM TS scan files can be dropped here. Add photos with + Photo.", {kind:"warn", ms:6000});
+  if (cur) takeScans(cur.id, scans); else scanLoose(scans);
+});
+/* ===== end 2.13 floor ===== */
 </script>
 </body>
 </html>
