@@ -1014,6 +1014,20 @@
     .cnt-row>.right{text-align:left}
   }
   /* ===== end 2.12 packages ===== */
+  /* ===== 2.13 money: accounts, statements, expenses, day close, QuickBooks ===== */
+  .ratepick{height:26px;font-size:11.5px;max-width:190px;width:auto}
+  .mn-acct{border:1px solid var(--line);border-radius:5px;padding:9px 12px;margin-top:12px}.mn-acct>summary{cursor:pointer}.mn-acct>summary .muted{font-size:12.5px}
+  .mn-strip{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:13px;margin:8px 0 0}.mn-strip i{width:1px;height:14px;background:var(--line2)}.verifynote.mn-strip{display:block}
+  .mn-acts{display:flex;gap:6px;justify-content:flex-end}.mn-small{font-size:12.5px;margin:4px 0 8px}
+  .mn-row{display:grid;grid-template-columns:minmax(0,1fr) 190px 150px auto;gap:14px;align-items:center;border-top:1px solid var(--line);padding:8px 0;font-size:13.5px}.mn-row .tl-name .muted{font-size:12.5px}.mn-amt{text-align:right;font-variant-numeric:tabular-nums}
+  .mn-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:34px;align-items:start}.mn-two h3{margin:12px 0 8px}.mn-two .totrow{max-width:none}
+  .mn-diff{min-height:28px;font-size:16px;font-weight:700;padding:3px 0}.mn-diff.ok{color:var(--accent2)}.mn-diff.bad{color:var(--bad)}
+  .fr-stats .mn-link{display:block;font-size:12.5px}
+  .mn-link{border:0;background:transparent;padding:0;font:inherit;color:inherit;text-decoration:underline}
+  .mn-exp .photos{margin:0;gap:4px}.mn-exp .thumb{width:40px;height:40px}.mn-exp .thumb .tag{display:none}.mn-exp .addphoto{width:auto;height:auto;min-height:0;padding:3px 8px;font-size:12px}.mn-exp td{vertical-align:middle}
+  .mn-step{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:14px;align-items:center;border-top:1px solid var(--line);padding:11px 0}.mn-step .n{width:26px;height:26px;border-radius:50%;background:var(--solid);color:var(--on-solid);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}.mn-step .muted{font-size:12.5px}
+  @media (max-width:900px){.mn-two{grid-template-columns:minmax(0,1fr);gap:0}.mn-row{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}.mn-step{grid-template-columns:28px minmax(0,1fr)}.mn-step button{grid-column:2}}
+  /* ===== end 2.13 money ===== */
 </style>
 <script>
 /* How this computer likes the program to look. Kept on this computer only, never
@@ -2398,6 +2412,7 @@ function seedCharge(row){
 function effRate(line, order){
   if (line.bill === "F") return 0;
   if (line.rateSource === "shop" && !isFinal(order)) return shopRate();
+  if (line.rateSource === "named" && !isFinal(order)) return namedRate(line);
   return Number(line.rate) || 0;
 }
 function lineHours(line){ return Number(line.billedHours != null ? line.billedHours : line.hours) || 0; }
@@ -2482,7 +2497,8 @@ function shapeOrder(o){
 function taxCfg(o){
   if (o && o.finalized) return o.finalized;
   const s = db.settings;
-  return {taxRate:Number(s.taxRate) || 0, taxLabor:!!s.taxLabor, taxParts:s.taxParts !== false, taxFees:!!s.taxFees};
+  const cfg = {taxRate:Number(s.taxRate) || 0, taxLabor:!!s.taxLabor, taxParts:s.taxParts !== false, taxFees:!!s.taxFees};
+  return o && o.account ? Object.assign(cfg, acctFreeze(o)) : cfg;
 }
 /* A line may override the shop-wide setting - some parts genuinely are not
    taxable - but only when someone deliberately set it on that line. */
@@ -2563,7 +2579,7 @@ function ticketTotals(o){
      pay is the kind of error that is noticed. */
   const preTaxBase = R(labor + parts + sublet + fees);
   if (discounts && preTaxBase > 0) taxable += discounts * (taxable / preTaxBase);
-  taxable = R(Math.max(0, taxable));
+  taxable = cfg.exempt ? 0 : R(Math.max(0, taxable));
 
   const tax = R(taxable * (Number(cfg.taxRate) || 0) / 100);
   const total = R(subtotal + tax);
@@ -2616,9 +2632,9 @@ function finalizeOrder(o){
   if (!o.finalized){
     const s = db.settings;
     o.finalized = {at:new Date().toISOString(), taxRate:Number(s.taxRate) || 0, taxLabor:!!s.taxLabor,
-                   taxParts:s.taxParts !== false, taxFees:!!s.taxFees, laborRate:shopRate(), calc:2};
+                   taxParts:s.taxParts !== false, taxFees:!!s.taxFees, laborRate:shopRate(), calc:2, ...acctFreeze(o)};
   }
-  (o.labor || []).forEach(l => { if (l.rateSource === "shop"){ l.rate = shopRate(); l.rateSource = "locked"; } });
+  (o.labor || []).forEach(l => { if (l.rateSource === "shop"){ l.rate = shopRate(); l.rateSource = "locked"; } else if (l.rateSource === "named") lockNamedRate(l); });
 }
 function freezeIfFinal(o){ if (isFinal(o)) finalizeOrder(o); }
 
@@ -3419,7 +3435,7 @@ function inspIntake(orderId){
     if (val("ik_plate")) v.plate = val("ik_plate");
     if (val("ik_miles")){ v.mileage = val("ik_miles"); o.mileageIn = val("ik_miles"); }
     if (!v.customerId) v.customerId = c.id;
-    o.customerId = c.id;
+    if (o.customerId !== c.id){ o.customerId = c.id; acctStamp(o); }
     o.complaint = val("ik_reason");
     if (noContact(c)) o.contactLater = true;
     audit("intake", o.id, "", c.id, db.settings.lastTech || "", "checked in for inspection" + (noContact(c) ? ", no phone or email yet" : ""));
@@ -5457,7 +5473,7 @@ function oemAddToEstimate(vehicleId, opKey){
   if (!o){
     o = shapeOrder({id:uid("o"), invoiceNo:null, customerId:v.customerId || "", vehicleId, date:todayStr(), status:"Estimate", complaint:"",
       mileageIn:v.mileage || "", mileageOut:"", labor:[], parts:[], extras:[], payments:[], history:[], notes:"", recommendation:"", custNotes:"", internalNotes:""});
-    ensureNumber(o, "estimate");
+    acctStamp(o); ensureNumber(o, "estimate");
     db.orders[o.id] = o;
   }
   o.labor.push(line);
@@ -9918,7 +9934,7 @@ function vinNewTicket(vehicleId){
   const v = db.vehicles[vehicleId];
   const o = shapeOrder({id:uid("o"), invoiceNo:null, customerId:v.customerId || "", vehicleId, date:todayStr(), status:"Estimate", complaint:"", mileageIn:v.mileage || "", mileageOut:"",
     labor:[], parts:[], extras:[], payments:[], history:[], notes:"", recommendation:"", custNotes:"", internalNotes:v.customerId ? "" : "Checked in by VIN scan — customer to be added."});
-  ensureNumber(o, "estimate");
+  acctStamp(o); ensureNumber(o, "estimate");
   db.orders[o.id] = o;
   save();
   if (PHONE) render(); else editOrder(o.id);
@@ -10950,7 +10966,7 @@ function attWhat(a){
     }));
     return "Inspection: " + label;
   }
-  return ({vehicle:"Vehicle", damage:"Damage at check-in", diag:"Diagnosis", rec:"Recommendation", job:"Job"})[a.ctx] || a.ctx || "Photo";
+  return ({vehicle:"Vehicle", damage:"Damage at check-in", diag:"Diagnosis", rec:"Recommendation", job:"Job", expense:"Receipt"})[a.ctx] || a.ctx || "Photo";
 }
 /* a ticket's photographs, grouped by what they are of; tap one to see it */
 function orderPhotosHtml(o, only){
@@ -11321,9 +11337,10 @@ function mergePlan(keepId, dropId){
   if (line(drop) && ADDR.every(k => blank(keep[k]) || same(keep[k], drop[k]))) ADDR.forEach(k => { if (blank(keep[k]) && !blank(drop[k])) fill[k] = drop[k]; });
   else if (line(drop) && !same(line(keep), line(drop))) differ("address", line(drop), line(keep));
   Object.keys(drop).forEach(k => {
-    if (["id","name","first","last","phone","phone2","createdAt","updatedAt","archived"].concat(ADDR).indexOf(k) >= 0 || blank(drop[k])) return;
+    if (["id","name","first","last","phone","phone2","createdAt","updatedAt","archived"].concat(ADDR, ACCT_TAX_KEYS, "statementAt").indexOf(k) >= 0 || blank(drop[k])) return;
     if (blank(keep[k])) fill[k] = drop[k]; else if (!same(keep[k], drop[k])) differ(k, drop[k], keep[k]);
   });
+  acctMerge(keep, drop, fill, differ);
   const moves = recordsFor("customerId", dropId);
   const recs = [].concat(...moves.filter(x => x.name === "vehicles").map(x => vals(db.recommendations).filter(r => r.vehicleId === x.rec.id).map(rec => ({name:"recommendations", rec}))));
   return {keep, drop, fill, lost, moves, recs};
@@ -11651,7 +11668,7 @@ function arriveAppointment(a){
     notes:"", recommendation:"", custNotes:"", internalNotes:a.notes || "",
     appointmentId:a.id
   };
-  shapeOrder(o);
+  shapeOrder(o); acctStamp(o);
   ensureNumber(o, "estimate");
   db.orders[o.id] = o;
   a.orderId = o.id;
@@ -12358,7 +12375,7 @@ function renderCustomerProfile(){
     <button class="sm" onclick="mergeDialog('${c.id}','${dupes[0].customer.id}')">Compare and merge…</button> <span class="muted">Nothing is merged until you say so.</span></div>`:""}
   <div class="fr-stats">
     <div><span>Lifetime billed</span><b>${money(m.billed)}</b></div>
-    <div class="${m.owes?"owes":""}"><span>Open balance</span><b>${money(m.owes)}</b></div>
+    <div class="${m.owes?"owes":""}"><span>Open balance</span><b>${money(m.owes)}</b>${m.owes>0.004?`<button type="button" class="mn-link" onclick="printStatement('${c.id}')">Print statement</button>`:""}</div>
     <div><span>Last visit</span><b>${m.last?esc(shortDate(m.last)):"None yet"}</b><span>${m.visits} visit${m.visits===1?"":"s"}</span></div>
     <div><span>Open estimates</span><b>${m.estimates}</b>${m.estimates?`<span>${money(m.estTotal)}</span>`:""}</div>
     ${next?`<div><span>Next appointment</span><b>${esc(shortDate(next.date).replace(/, \d{4}$/,""))}</b><span>${esc(prettyTime(next.time))}</span></div>`:""}
@@ -12369,6 +12386,7 @@ function renderCustomerProfile(){
     <div><h3>Address</h3>${esc(c.address||"—")}<br>${[c.city,c.state,c.zip].filter(Boolean).map(esc).join(" ")}</div>
     <div style="flex:2;min-width:240px"><label for="cp_notes"><b>Notes</b> (for the shop, never printed)</label><textarea id="cp_notes" placeholder="Anything worth remembering about this customer" onchange="saveCustomerNote(this)">${esc(c.notes)}</textarea></div>
   </div></div>
+  ${acctCard(c,m)}
   <div class="card"><div class="toolbar"><h2 style="margin:0">Vehicles</h2><span class="muted">${vs.length}</span>
     <div class="grow"></div><button class="sm" onclick="editVehicle(null,'${c.id}')">+ Add vehicle</button></div>
     ${vs.length?`<table><thead><tr><th>Vehicle</th><th>Plate</th>${vs.some(v=>v.unit)?"<th>Unit</th>":""}<th>VIN</th><th>Mileage</th><th></th></tr></thead><tbody>
@@ -14236,6 +14254,7 @@ function repTax(rows,R){
   ${repTable("taxinv","Invoices behind these figures",[["Invoice date","date"],["Invoice","code"],["Customer","text"],["Gross sales","money"],["Taxable","money"],["Not taxable","money"],["Rate","code"],["Tax","money"],["Total","money"]],
     inv.map(r=>({order:r.o.id,c:[r.day,ticketNo(r.o),custName(r.o.customerId),r.t.subtotal,r.t.taxable,r2(r.t.subtotal-r.t.taxable),(Number(taxCfg(r.o).taxRate)||0)+"%",r.t.tax,r.t.total]})),
     {foot:["Total","","",sum("gross"),sum("taxable"),r2(sum("gross")-sum("taxable")),"",sum("tax"),r2(inv.reduce((s,r)=>s+r.t.total,0))],empty:"No invoices in this period."})}
+  ${exemptTable(inv)}
   ${off.length?repTable("taxoff","Invoice numbers not counted",[["Invoice date","date"],["Invoice","code"],["Customer","text"],["Now","text"],["Total","money"],["Paid","money"]],
     off.map(r=>({order:r.o.id,c:[r.day,ticketNo(r.o),custName(r.o.customerId),canonStatus(r.o.status),r.t.total,r.t.paid]})),
     {note:"Cancelled, declined or moved back to open work after getting an invoice number. If one was already in a return you filed, it may need correcting there."}):""}`;
@@ -14254,6 +14273,7 @@ function repOwed(rows){
   const cols=l=>[["Date","date"],["Ticket","code"],["Customer","text"],["Vehicle","text"],["Status","text"],[l,"money"]];
   return `<div class="dash-tiles"><div class="dash-tile"><b>${money(all)}</b><span>Owed to you</span><small>as of ${esc(repNice(todayStr()))}</small></div>
     ${tot.map((v,i)=>`<div class="dash-tile ${i===3&&v>0?"bad":""}"><b>${money(r2(v))}</b><span>${AGE_LABELS[i]}</span></div>`).join("")}</div>
+  ${statementList()}
   ${repTable("owedcust","Owed by customer",[["Customer","text"],["Phone","code"]].concat(AGE_LABELS.map(l=>[l,"money"]),[["Total","money"]]),
     Object.values(by).sort((a,b)=>b.sum-a.sum).map(g=>({cust:db.customers[g.k]?g.k:"",c:[custName(g.k),(db.customers[g.k]||{}).phone||""].concat(g.b.map(x=>r2(x)||null),[r2(g.sum)])})),
     {asOf:true,foot:["Total",""].concat(tot.map(r2),[all]),empty:"Nobody owes you anything."})}
@@ -14324,10 +14344,10 @@ function repWork(rows,R){
 function renderReports(){
   const R=repRange(), rows=repData();
   repTables={};
-  const f={score:repScore,overview:repOverview,tax:repTax,owed:repOwed,payments:repPayments,estimates:repEstimates,work:repWork}[rep.tab]||repOverview;
-  const lost=rows.filter(r=>r.fin&&!r.day), owed=rep.tab==="owed";
-  $("#app").innerHTML=`<div class="card rep-top"><div class="toolbar" style="margin:0"><h2 style="margin:0">Reports</h2><span class="muted" id="repRange">${esc(owed?"As of "+repNice(todayStr()):rangeText(R.from,R.to))}</span>
-      <div class="grow"></div><button onclick="repPrint()">Print this report</button></div>
+  const f={score:repScore,overview:repOverview,tax:repTax,owed:repOwed,payments:repPayments,estimates:repEstimates,work:repWork,cash:repCash,close:repClose,qb:repQb}[rep.tab]||repOverview;
+  const lost=rows.filter(r=>r.fin&&!r.day), owed=rep.tab==="owed"||rep.tab==="close";
+  $("#app").innerHTML=`<div class="card rep-top"><div class="toolbar" style="margin:0"><h2 style="margin:0">Reports</h2><span class="muted" id="repRange">${esc(rep.tab==="close"?"":owed?"As of "+repNice(todayStr()):rangeText(R.from,R.to))}</span>
+      <div class="grow"></div>${rep.tab==="close"||rep.tab==="qb"?"":`<button onclick="repPrint()">Print this report</button>`}</div>
     <div class="tabs" style="margin:10px 0 0">${REP_TABS.map(t=>`<button class="${t[0]===rep.tab?"on":""}" aria-pressed="${t[0]===rep.tab}" data-rep="${t[0]}" onclick="openReports('${t[0]}')">${t[1]}</button>`).join("")}</div>
     ${owed?"":`<div class="rep-period">${REP_PERIODS.map(p=>`<button type="button" class="ordchip ${p[0]===rep.period?"on":""}" aria-pressed="${p[0]===rep.period}" data-period="${p[0]}" onclick="repPeriod('${p[0]}')">${p[1]}</button>`).join("")}
       ${rep.period==="custom"?`<input type="date" class="orddatein" id="repFrom" aria-label="From" value="${esc(R.from)}"><span class="muted">to</span><input type="date" class="orddatein" id="repTo" aria-label="To" value="${esc(R.to)}">`:""}</div>`}</div>
@@ -14583,6 +14603,7 @@ function renderSettings(){const s=db.settings; const kept=settingsKept();
       <label class="afcheck" style="margin:0"><input type="checkbox" id="s_taxFees" ${s.taxFees?"checked":""}> Shop fees are taxable</label></div>
   <div class="fr-price" id="setPrice" aria-live="polite"></div>
   </div>
+  ${ratesCard()}
   <div class="card"><h2>Numbers and approvals</h2>
   <div class="row"><div><label>Next estimate #</label><input id="s_nextEstimate" inputmode="numeric" value="${esc(s.nextEstimate)}"></div>
     <div><label>Next RO #</label><input id="s_nextRO" inputmode="numeric" value="${esc(s.nextRO)}"></div>
@@ -15152,6 +15173,7 @@ function editCustomer(id,then){
     <div><label>ZIP</label><input id="c_zip" value="${esc(c.zip)}"></div></div>
   <label class="afcheck" style="margin:12px 0 0"><input type="checkbox" id="c_dnc" ${c.doNotContact?"checked":""}> Do not contact (leaves them off Follow-ups)</label>
   <label>Notes</label><textarea id="c_notes">${esc(c.notes)}</textarea>
+  ${acctForm(c)}
   <div id="c_dupes"></div>
   <div class="toolbar" style="margin-top:14px"><button class="green" id="c_save">Save Customer</button>${id?`<div class="grow"></div>${c.archived?`<button onclick="closeRec();setArchived('customers','${id}',false)">Restore</button>`:`<button onclick="archiveCustomer('${id}')">Archive</button>`}<button class="danger" onclick="delCustomer('${id}')">Delete</button>`:""}</div>`;
   wirePhones(["c_phone","c_phone2"]);
@@ -15159,6 +15181,7 @@ function editCustomer(id,then){
     ["first","last","company","phone","phone2","email","address","city","state","zip","notes","contactBy"]
       .forEach(k=>{const el=$("#c_"+k); if(el) c[k]=el.value;});
     if($("#c_dnc")){ if($("#c_dnc").checked) c.doNotContact=true; else delete c.doNotContact; }
+    acctRead(c);
     return c;
   };
   /* Somebody ringing back is not a new customer. The warning appears as the
@@ -15179,6 +15202,7 @@ function editCustomer(id,then){
     read();
     c.phone=formatPhone(c.phone); c.phone2=formatPhone(c.phone2);
     if(!customerName(c)){toast("Enter a name, or a business name.",{kind:"bad"});$("#c_first").focus();return;}
+    if(acctBad()) return;
     saveCustomer(c); save(); closeRec();
     if(then) then(c.id); else { if(!id&&view==="customers") openCustomer(c.id); else render(); toast(id?"Saved.":customerLabel(c)+" added."); }
   };
@@ -15319,7 +15343,7 @@ function editOrder(id,preset){
   if(id&&!db.orders[id]) return;
   cur=id?JSON.parse(JSON.stringify(db.orders[id])):{id:uid("o"),invoiceNo:null,customerId:"",vehicleId:"",date:todayStr(),status:"Estimate",complaint:"",mileageIn:"",mileageOut:"",labor:[],parts:[],extras:[],payments:[],history:[],notes:"",recommendation:"",custNotes:"",internalNotes:""};
   shapeOrder(cur);
-  if(!id&&preset){cur.customerId=preset.customerId||"";cur.vehicleId=preset.vehicleId||"";const pv=db.vehicles[cur.vehicleId];if(pv&&pv.mileage)cur.mileageIn=pv.mileage;}
+  if(!id&&preset){cur.customerId=preset.customerId||"";cur.vehicleId=preset.vehicleId||"";const pv=db.vehicles[cur.vehicleId];if(pv&&pv.mileage)cur.mileageIn=pv.mileage;acctStamp(cur);}
   if(!isFinal(cur)) normNumbers(cur);
   woOpenedAs=JSON.stringify(db.orders[cur.id]||null); $("#woSheet").dataset.order="";
   $("#woOverlay").classList.add("on"); drawWO(); $("#woOverlay").scrollTop=0;
@@ -15339,6 +15363,7 @@ function drawWO(){const o=cur; if(!o) return;
     <div><label>Vehicle</label><div style="display:flex;gap:6px">${woComboHtml("veh",o.vehicleId,db.vehicles[o.vehicleId]?vehLabel(o.vehicleId)+(db.vehicles[o.vehicleId].plate?" · "+db.vehicles[o.vehicleId].plate:""):"","Type a year, make, model, plate or VIN")}<button class="sm" onclick="quickVehicle()">+ New</button></div></div>
   </div>
   ${contactNote(o,"woAddContact()")}
+  <div id="acctWrap">${acctStrip(o,t)}</div>
   <div class="row">
     <div><label>Date</label><input id="o_date" type="${o.date&&!/^\d{4}-\d\d-\d\d$/.test(o.date)?"text":"date"}" value="${esc(o.date)}"></div>
     <div><label>Status</label><select id="o_status">${STATUSES.map(x=>`<option value="${x}" ${x===st?"selected":""}>${x}</option>`).join("")}</select></div>
@@ -15393,7 +15418,7 @@ function drawWO(){const o=cur; if(!o) return;
       ${t.fees?`<div class="totrow"><span>Fees</span><b>${money(t.fees)}</b></div>`:""}
       ${t.discounts?`<div class="totrow"><span>Discounts</span><b>${money(t.discounts)}</b></div>`:""}
       <div class="totrow sub"><span>Subtotal</span><b id="tSub">${money(t.subtotal)}</b></div>
-      <div class="totrow"><span>Tax (${taxCfg(o).taxRate}%${final?" — as invoiced":""})</span><b id="tTax">${money(t.tax)}</b></div>
+      <div class="totrow"><span>${taxCfg(o).exempt?"No sales tax":`Tax (${taxCfg(o).taxRate}%${final?" — as invoiced":""})`}</span><b id="tTax">${money(t.tax)}</b></div>
       <div class="totrow grand"><span>Total</span><b id="tTotal">${money(t.total)}</b></div>
       ${t.paid?`<div class="totrow"><span>${final?"Paid":"Paid so far"}</span><b id="tPaid">${money(t.paid)}</b></div>`:""}
       ${(t.paid||final)?`<div class="totrow bal ${t.balance<=0.004?"clear":""}"><span id="tBalWord">${t.balance<-0.004?"Credit to the customer":"Balance due"}</span><b id="tBal">${money(Math.abs(t.balance))}</b></div>`:""}
@@ -15611,7 +15636,7 @@ function renderLines(){const o=cur;
       const k=inp.dataset.k,i=+inp.dataset.i,f=inp.dataset.f;
       const line=cur[k][i]; if(!line)return;
       line[f]=(inp.type==="checkbox")?inp.checked:NUM_FIELDS[k].indexOf(f)>=0?plainNum(inp.value):inp.value;
-      if(k==="labor"&&f==="rate")line.rateSource="manual";
+      if(k==="labor"&&f==="rate"){line.rateSource="manual";rateTyped(line,inp);}
       /* Cost or markup moves the suggested price, but only while the writer has
          not set a price of their own. Their number is never overwritten. */
       if(k==="parts"&&(f==="cost"||f==="markup")&&!line.priceEdited){
@@ -15770,7 +15795,7 @@ function laborRow(l,i,o){
   </div>`;
 }
 function lineMeta(l,i,o){
-  if(!l.serviceId && !l.source) return `<div class="linemeta"><span data-live="hours">${laborGapBadge(l)}</span>${optionalBtn("labor",i,o)}${lineTools("labor",i,o)}</div>`;
+  if(!l.serviceId && !l.source) return `<div class="linemeta">${ratePick(l,i,o)}<span data-live="hours">${laborGapBadge(l)}</span>${optionalBtn("labor",i,o)}${lineTools("labor",i,o)}</div>`;
   if(!l.id) l.id=uid("ln");
   const bits=[];
   const src=l.source||SRC_MANUAL;
@@ -15778,6 +15803,7 @@ function lineMeta(l,i,o){
   bits.push(`<span class="badge ${cl}">${esc(src)}</span>`);
   if(l.cls) bits.push(`<span class="badge b-cls">${esc(CLS_LABEL[l.cls]||l.cls)}</span>`);
   if(l.verify) bits.push(`<span class="badge b-verify">VERIFY</span>`);
+  bits.push(ratePick(l,i,o));
   if(l.bill==="F") bits.push(`<span>menu price — not multiplied by the door rate</span>`);
   if(l.overlap) bits.push(`<span>overlap ${l.overlap>0?"+":""}${esc(l.overlap)} hr → ${esc(lineHours(l))} hr billed</span>`);
   if(l.override) bits.push(`<span>overridden by ${esc(l.override.who)}: ${esc(l.override.reason)}</span>`);
@@ -15847,6 +15873,7 @@ function updateTotals(){
   const tw=$("#tireFeeWrap"); if(tw) tw.innerHTML=tireFeeChip(cur)+pkgChip(cur);
   markBadNumbers(); optPrices(); profitRefresh(cur,t);
   const live=(row,k,html)=>{ const el=row&&row.parentElement.querySelector(`[data-live="${k}"]`); if(el&&el.innerHTML!==html) el.innerHTML=html; };
+  const ac=$("#acctWrap"); if(ac){ const h=acctStrip(cur,t); if(ac.innerHTML!==h) ac.innerHTML=h; }
   const pb=$("#partsWrap"); if(pb) pb.innerHTML=partsBanner(cur);
   const aw=$("#authWrap"); if(aw) aw.innerHTML=authPanel(cur,t);
   const pw=$("#payWrap");  if(pw) pw.innerHTML=paymentPanel(cur,t);
@@ -15893,8 +15920,8 @@ function pullWO(){if(!cur)return;const g=id=>{const el=$("#"+id);return el?el.va
   Object.keys(map).forEach(id=>{const v=g(id);if(v!==undefined)cur[map[id]]=v;});
   pullCheckin();}
 function woAddContact(){pullWO();editCustomer(cur.customerId,()=>drawWO());}
-function quickCustomer(){pullWO();editCustomer(null,cid=>{cur.customerId=cid;cur.vehicleId="";drawWO();});}
-function quickVehicle(){pullWO();editVehicle(null,cur.customerId,vid=>{const v=db.vehicles[vid];if(v&&!cur.customerId)cur.customerId=v.customerId;cur.vehicleId=vid;drawWO();});}
+function quickCustomer(){pullWO();editCustomer(null,cid=>{cur.customerId=cid;cur.vehicleId="";acctStamp(cur);drawWO();});}
+function quickVehicle(){pullWO();editVehicle(null,cur.customerId,vid=>{const v=db.vehicles[vid];if(v&&!cur.customerId){cur.customerId=v.customerId;acctStamp(cur);}cur.vehicleId=vid;drawWO();});}
 function saveOrder(){if(!cur) return; pullWO();
   if(!woCanSave()) return;
   ensureNumber(cur,"estimate");                     /* every ticket is at least an estimate */
@@ -16178,7 +16205,7 @@ function woCombo(kind){
   box.onmousedown=e=>{ e.preventDefault(); const d=e.target.closest("[data-n]"); if(d) pick(d.dataset.n==="new"?"new":+d.dataset.n); };
 }
 function woSetCustomer(id){
-  pullWO(); cur.customerId=id;
+  const was=cur.customerId; pullWO(); cur.customerId=id; if(was!==id) acctStamp(cur);
   const v=db.vehicles[cur.vehicleId];
   if(!v||v.customerId!==id){
     const mine=id?vals(db.vehicles).filter(x=>x.customerId===id):[];
@@ -16188,7 +16215,7 @@ function woSetCustomer(id){
 }
 function woSetVehicle(id){
   cur.vehicleId=id; pullWO();
-  const v=db.vehicles[id]; if(v&&!cur.customerId&&v.customerId) cur.customerId=v.customerId;
+  const v=db.vehicles[id]; if(v&&!cur.customerId&&v.customerId){ cur.customerId=v.customerId; acctStamp(cur); }
   drawWO(); woTouched();
 }
 
@@ -16298,7 +16325,7 @@ function copyLines(labor,parts){
   const L=(labor||[]).map(l=>{
     const n=take(l,["type","desc","serviceId","bill","hours","billedHours","overlap","price","source","cls","verify","provenance","override","custNote","pkgId","pkgAddId","pkgName","quoteId"]);
     n.type=n.type||"manual-labor"; n.bill=n.bill==="F"?"F":"H";
-    if(n.bill==="F"){ n.rate=0; n.rateSource="fixed"; } else { n.rate=shopRate(); n.rateSource="shop"; }
+    if(n.bill==="F"){ n.rate=0; n.rateSource="fixed"; } else { n.rate=shopRate(); n.rateSource="shop"; if(l.rateId) nameRate(n,l.rateId); }
     if(n.verify) n.verified=false;
     if(l.id) map[l.id]=n.id;
     return n;
@@ -16441,7 +16468,7 @@ function dupTicket(id){
     editOrder(null,{customerId:src.customerId,vehicleId:src.vehicleId});
     const c=copyLines(src.labor,src.parts);
     cur.labor=c.labor; cur.parts=c.parts;
-    cur.extras=src.extras.map(x=>{ const n=JSON.parse(JSON.stringify(x)); n.id=uid("ln"); return n; });
+    cur.extras=src.extras.map(x=>{ const n=JSON.parse(JSON.stringify(x)); n.id=uid("ln"); return n; }); acctStamp(cur);
     cur.complaint=src.complaint||""; cur.copiedFrom=ticketNo(src);
     normNumbers(cur); drawWO(); woDraftKeep(); $("#woOverlay").scrollTop=0;
     toast(`Copied from ${ticketNo(src)}. Hourly labor is at today's rate, ${money(shopRate())}. Save to keep it.`,{ms:6000});
@@ -16655,7 +16682,7 @@ function docCharges(o,opt){
     ${rows.length?`<table class="lines"><thead><tr><th class="no">#</th><th>Description</th><th class="q">Qty</th><th class="a e">Each</th><th class="a t">Amount</th></tr></thead><tbody>${rows.join("")}</tbody></table>`:`<div class="note">Nothing has been priced yet.</div>`}
     <div class="sums"><table><tbody>
       ${t.labor?sum("Total labor",t.labor):""}${t.parts?sum("Total parts",t.parts):""}${t.sublet?sum("Sublet",t.sublet):""}${t.fees?sum("Fees",t.fees):""}${t.discounts?sum("Discounts",t.discounts):""}
-      ${sum("Subtotal",t.subtotal,"s")}${t.tax||cfg.taxRate?sum("Sales tax ("+esc(cfg.taxRate)+"%)",t.tax):""}
+      ${sum("Subtotal",t.subtotal,"s")}${cfg.exempt?sum(docExempt(cfg.exempt),0):t.tax||cfg.taxRate?sum("Sales tax ("+esc(cfg.taxRate)+"%)",t.tax):""}
     </tbody></table>
     <div>${totalBlock(opt.label||"Total",t.total)}
       ${t.paid?`<div class="paidrow"><span>Paid</span><span>${money(t.paid)}</span></div>
@@ -16727,7 +16754,7 @@ function docEstimate(o){
     <h4>The details</h4>
     ${docNote("Notes",o.custNotes,"lead")}${docNote("Recommendation",o.recommendation)}
     <div class="note">This is an estimate. Additional parts or labor found during the repair will be quoted for approval before the work is carried out.</div>
-    ${db.settings.terms?`<div class="note">${esc(db.settings.terms)}</div>`:""}
+    ${acctTerms(o)?`<div class="note">${esc(acctTerms(o))}</div>`:""}
     <div class="keep">${docChoice(o)}
     ${authStamp(o)}
     ${approved?"":signRow("Customer authorization — "+no+", "+money(t.total))}</div>
@@ -16766,13 +16793,13 @@ function payRows(list){
 }
 function docInvoice(o){
   const t=orderTotals(o), billed=o.finalized?docDate(o.finalized.at):"";
-  return `<div class="inv">${docHead(o,"Invoice","INV-"+(o.invoiceNo||"draft"),{dates:billed&&billed!==docDate(o.date)?[["Invoiced",billed]]:[]})}
+  return `<div class="inv">${docHead(o,"Invoice","INV-"+(o.invoiceNo||"draft"),{dates:(billed&&billed!==docDate(o.date)?[["Invoiced",billed]]:[]).concat(acctDocDates(o))})}
     ${o.complaint||o.notes?`<h4>The job</h4>${docNote("Requested",o.complaint)}${docNote("Work performed",o.notes)}`:""}
     ${docCharges(o,{did:true,due:"Balance due"})}
     ${(o.payments||[]).length?`<h4>Payments</h4>${payRows(o.payments)}`:""}
     ${o.recommendation||o.custNotes?`<h4>The details</h4>${docNote("Notes",o.custNotes,"lead")}${docNote("Recommended next visit",o.recommendation)}`:""}
     ${authStamp(o)}
-    <div class="foot">${esc(db.settings.terms||"")}${!t.total?"":t.balance>0.004?`<br><b>Balance due: ${money(t.balance)}</b>`:t.balance<-0.004?`<br><b>Credit to customer: ${money(-t.balance)}</b>`:`<br>Paid in full — thank you.`}</div>
+    <div class="foot">${esc(acctTerms(o))}${!t.total?"":t.balance>0.004?`<br><b>Balance due: ${money(t.balance)}</b>`:t.balance<-0.004?`<br><b>Credit to customer: ${money(-t.balance)}</b>`:`<br>Paid in full — thank you.`}</div>
   </div>`;
 }
 /* One payment, or everything paid on the ticket so far. */
@@ -18746,7 +18773,7 @@ async function csPutOn(q, c){
   }
   const t = csTicket(q, c), keepL = l => !mine(l) && (l.desc || l.hours || l.price || l.serviceId), keepP = p => !mine(p) && (p.desc || p.partNo || p.price || p.cost);
   o.labor = o.labor.filter(keepL).concat(t.labor); o.parts = o.parts.filter(keepP).concat(t.parts);
-  if (!o.vehicleId && q.vehicleId) o.vehicleId = q.vehicleId; if (!o.customerId && q.customerId) o.customerId = q.customerId;
+  if (!o.vehicleId && q.vehicleId) o.vehicleId = q.vehicleId; if (!o.customerId && q.customerId){ o.customerId = q.customerId; acctStamp(o); }
   if (q.fee !== false && !(o.extras || []).some(x => x.type === "fee" && !x.tireFee && /tire fee/i.test(x.desc || ""))) tireFeeOnto(o);
   if (q.shopFees) shopFeesOnto(o);
   drawWO(); woTouched(); woJump("parts");
@@ -20646,6 +20673,511 @@ async function creditDialog(kind, orderId, lineId){ return once("credit", async 
   save(); render(); toast(money(v.n) + " credit recorded.");
 }); }
 /* ===== end 2.12 packages ===== */
+
+/* ===== 2.13 money: rates, accounts, statements, expenses, closing the day, QuickBooks ===== */
+BOOK_LISTS.push("expenses", "dayCloses", "qbExports");
+REP_TABS.push(["cash","Money in and out"],["close","Close the day"],["qb","QuickBooks"]);
+const S_ = n => n === 1 ? "" : "s";
+
+/* ---------- named labor rates ----------
+   settings.laborRates = [{id, name, rate, off}]. A line that uses one carries
+   rateSource "named", the id, the name and the amount. Like the shop rate, an
+   open ticket follows the list and a finished one keeps what it was billed at.
+   A version that does not know "named" reads the amount on the line. */
+function rateList(){ return (db.settings.laborRates || []).filter(r => r && r.id); }
+function rateById(id){ return rateList().find(r => r.id === id) || null; }
+function namedRate(l){ const r = rateById(l.rateId); return r ? Number(r.rate) || 0 : Number(l.rate) || 0; }
+function nameRate(l, id){ const r = rateById(id); if (!r || l.bill === "F") return; l.rateSource = "named"; l.rateId = r.id; l.rateName = r.name; l.rate = Number(r.rate) || 0; }
+function lockNamedRate(l){ const r = rateById(l.rateId); if (r){ l.rate = Number(r.rate) || 0; l.rateName = r.name; } l.rateSource = "locked"; }
+function unnameRate(l){ delete l.rateId; delete l.rateName; }
+function rateTyped(l, inp){ unnameRate(l); const s = inp.closest(".lineblk").querySelector(".ratepick"); if (s) s.value = "typed"; }
+function ratePick(l, i, o){
+  if (l.bill === "F") return "";
+  if (isFinal(o)) return l.rateName ? `<span class="muted">${esc(l.rateName)} rate</span>` : "";
+  const named = l.rateSource === "named", list = rateList().filter(r => !r.off || (named && r.id === l.rateId));
+  if (!list.length) return named ? `<span class="muted">${esc(l.rateName || "")} rate</span>` : "";
+  const shop = l.rateSource === "shop", gone = named && !rateById(l.rateId);
+  return `<select class="sm ratepick" aria-label="Labor rate for this line" onchange="setLineRate(${i},this.value)">
+    <option value="shop" ${shop ? "selected" : ""}>Shop rate, ${money(shopRate())}</option>${list.map(r => `<option value="${r.id}" ${named && r.id === l.rateId ? "selected" : ""}>${esc(r.name)}, ${money(r.rate)}</option>`).join("")}
+    ${gone ? `<option value="typed" selected>${esc(l.rateName || "Rate")}, ${money(l.rate)}</option>` : `<option value="typed" ${shop || named ? "" : "selected"} ${shop || named ? "hidden" : ""}>Typed in</option>`}</select>`;
+}
+function setLineRate(i, v){
+  pullWO(); const l = cur && cur.labor[i]; if (!l || isFinal(cur) || v === "typed") return;
+  if (v === "shop"){ unnameRate(l); l.rateSource = "shop"; l.rate = shopRate(); } else nameRate(l, v);
+  renderLines(); updateTotals(); woTouched();
+}
+function ratesCard(){
+  const list = rateList().filter(r => !r.off);
+  return `<div class="card"><div class="toolbar"><h2 style="margin:0">Other labor rates</h2><div class="grow"></div><button class="sm" onclick="editRate()">+ Add rate</button></div>
+    ${list.length ? list.map(r => `<div class="sc-set"><div><b>${esc(r.name)}</b><div class="fr-hint">${money(r.rate)} an hour</div></div><div class="mn-acts"><button class="sm" onclick="editRate('${r.id}')">Edit</button><button class="sm" onclick="dropRate('${r.id}')">Remove</button></div></div>`).join("")
+      : `<div class="empty">None. Every hour is billed at the shop rate. Add one if some work is charged differently, such as diagnosis or fabrication.</div>`}
+    <div class="fr-hint" style="margin-top:8px">Pick one under a labor line. Open tickets follow a change made here. Invoices keep the rate they were made at.</div></div>`;
+}
+async function editRate(id){ return once("rate" + (id || ""), async () => {
+  const r0 = id ? rateById(id) : null; if (id && !r0) return;
+  const v = await askForm({title:r0 ? "Edit labor rate" : "Add a labor rate", ok:r0 ? "Save" : "Add rate", fields:[
+      {key:"name", label:"Name", required:true, value:r0 ? r0.name : "", placeholder:"Diagnosis"}, {key:"rate", label:"Dollars an hour", type:"money", required:true, value:r0 ? r0.rate : ""}],
+    validate:v => v.rate < 0 ? "A rate cannot be below zero." : rateList().some(r => r.id !== id && !r.off && r.name.toLowerCase() === v.name.toLowerCase()) ? "There is already a rate with that name." : ""});
+  if (!v) return;
+  const r = id ? rateById(id) : null, was = r ? money(r.rate) : "";
+  if (id && !r){ toast("That rate was removed on another computer, so nothing was saved.", {kind:"warn"}); render(); return; }
+  if (r){ r.name = v.name; r.rate = r2(v.rate); } else (db.settings.laborRates = db.settings.laborRates || []).push({id:uid("rate"), name:v.name, rate:r2(v.rate)});
+  if (was !== money(v.rate)) audit("shop-rate", v.name + " $/hr", was, money(v.rate), db.settings.lastTech || "shop", "labor rate changed in Settings");
+  save(); render(); toast(r ? "Rate saved." : v.name + " added. Pick it under a labor line.");
+}); }
+/* Switched off, not deleted: an open ticket that uses it still knows what it is. */
+function dropRate(id){
+  const r = rateById(id); if (!r) return; r.off = true; save(); render();
+  toast(r.name + " removed. Tickets that already use it keep it.", {action:"Undo", onAction:() => { const r = rateById(id); if (r){ delete r.off; save(); render(); } }});
+}
+
+/* ---------- a customer's account ----------
+   Flat fields on the customer, all optional: taxExempt, taxCertType, taxCertNo,
+   taxCertUntil, discountPct, payTerms (days, as text), creditLimit. A ticket
+   takes a copy (o.account) when it gets its customer, so editing the customer
+   later changes no ticket that is already there; the ticket offers to take the
+   new one. The discount is an ordinary discount line anybody can see and remove.
+   Names and lengths of permits: Washington Department of Revenue, "Reseller
+   permits" and "Approved exemption certificates for wholesale purchases",
+   read January 2027. */
+const CERT_TYPES = ["Reseller permit","Streamlined Sales Tax exemption certificate","Uniform resale certificate (multijurisdiction)","Farmer's certificate","Other certificate"];
+const ACCT_TAX_KEYS = ["taxExempt","taxCertType","taxCertNo","taxCertUntil"];
+const PAY_TERMS = [["","Not set"],["0","Due on receipt"],["10","Net 10"],["15","Net 15"],["30","Net 30"],["45","Net 45"],["60","Net 60"]];
+Object.assign(MERGE_LABEL, {discountPct:"Standing discount", payTerms:"Payment terms", creditLimit:"Credit limit"});
+function termsText(d){ const t = PAY_TERMS.find(x => x[0] === String(d)); return t && t[0] !== "" ? t[1] : ""; }
+function acctNum(v){ const r = readNum(v); return r.blank || r.bad || !(r.n > 0) ? 0 : r.n; }
+function acctHas(c){ return !!(c && (c.taxExempt || acctNum(c.discountPct) || termsText(c.payTerms) || acctNum(c.creditLimit))); }
+function acctNow(cid){
+  const c = db.customers[cid], a = {}; if (!c) return null;
+  if (c.taxExempt) a.tax = {type:c.taxCertType || CERT_TYPES[0], no:c.taxCertNo || "", until:c.taxCertUntil || ""};
+  if (termsText(c.payTerms)) a.terms = String(c.payTerms);
+  if (acctNum(c.discountPct)) a.discount = Math.min(100, acctNum(c.discountPct));
+  return Object.keys(a).length ? a : null;
+}
+function acctStamp(o){
+  if (!o || isFinal(o) || o.finalized) return;
+  const a = acctNow(o.customerId);
+  if (Array.isArray(o.extras)) o.extras = o.extras.filter(x => !x.acct);
+  if (!a){ delete o.account; return; }
+  o.account = a;
+  if (a.discount) (o.extras = o.extras || []).push({id:uid("ln"), type:"discount", desc:"Customer discount", mode:"percent", value:String(a.discount), base:"labor", acct:true});
+}
+function acctKey(a){ const t = a && a.tax; return [t ? [t.type, t.no, t.until].join("|") : "", a && a.terms || "", a && a.discount || ""].join("¦"); }
+/* What is wrong with a certificate today, in words, or "". */
+function certProblem(t){
+  const what = t.type === CERT_TYPES[4] ? "certificate" : t.type.charAt(0).toLowerCase() + t.type.slice(1);
+  if (!String(t.no || "").trim()) return "The " + what + " has no number on file.";
+  if (t.type === CERT_TYPES[0] && !t.until) return "The " + what + " has no expiry date on file.";
+  if (t.until && t.until < todayStr()) return "The " + what + " expired on " + repNice(t.until) + ".";
+  return "";
+}
+/* The certificate a ticket is not taxed under, or null when tax is charged. */
+function acctExempt(o){
+  const a = o && o.account; if (!a || !a.tax || a.how === "charge") return null;
+  if (a.how !== "exempt" && certProblem(a.tax)) return null;
+  const e = {type:a.tax.type, no:a.tax.no, until:a.tax.until};
+  if (a.how === "exempt") Object.assign(e, {forced:true, by:a.howBy || "", why:a.howWhy || ""});
+  return e;
+}
+function acctFreeze(o){ const e = acctExempt(o); return e ? {taxRate:0, exempt:e} : {}; }
+function docExempt(e){ return e.no && !(e.until && e.forced) ? esc("Tax exempt: " + e.type + " " + e.no) : "Sales tax not charged"; }
+function acctDue(o){ const d = invoiceDay(o), n = Number(o.account && o.account.terms) || 0; return d && n ? shiftDate(d, n) : d; }
+function acctDocDates(o){ const t = o.account && termsText(o.account.terms); return t ? [["Terms", t]].concat(Number(o.account.terms) ? [["Due", docDate(acctDue(o))]] : []) : []; }
+/* The shop's own footer. "Due on receipt" in it would contradict a customer who has 30 days, so that sentence is left off for them. */
+function acctTerms(o){
+  const s = db.settings.terms || "", d = Number(o.account && o.account.terms) || 0; if (!d) return s;
+  return [s.replace(/[^.!\n]*\bdue (?:up)?on receipt\b[^.!\n]*[.!]?/gi, "").trim(), "Payment terms: " + termsText(d) + "."].filter(Boolean).join(" ");
+}
+function custOwes(cid){ return r2(vals(db.orders).reduce((s, o) => { if (o.customerId !== cid || !isFinal(o)) return s; const t = orderTotals(o); return owesMoney(o, t) ? s + t.balance : s; }, 0)); }
+
+function acctForm(c){
+  const has = acctHas(c), t = CERT_TYPES.concat(c.taxCertType && CERT_TYPES.indexOf(c.taxCertType) < 0 ? [c.taxCertType] : []);
+  return `<details class="mn-acct" id="c_acct" ${has ? "open" : ""}><summary><b>Account</b> <span class="muted">tax exempt, standing discount, payment terms, credit limit</span></summary>
+    <div class="row"><div><label for="c_discountPct">Standing discount (%)</label><input id="c_discountPct" inputmode="decimal" value="${esc(c.discountPct == null ? "" : c.discountPct)}"></div>
+      <div><label for="c_payTerms">Payment terms</label><select id="c_payTerms">${PAY_TERMS.map(x => `<option value="${x[0]}" ${String(c.payTerms == null ? "" : c.payTerms) === x[0] ? "selected" : ""}>${x[1]}</option>`).join("")}</select></div>
+      <div><label for="c_creditLimit">Warn when they owe more than ($)</label><input id="c_creditLimit" inputmode="decimal" value="${esc(c.creditLimit == null ? "" : c.creditLimit)}"></div></div>
+    <label class="afcheck" style="margin:12px 0 0"><input type="checkbox" id="c_taxExempt" ${c.taxExempt ? "checked" : ""} onchange="$('#c_cert').hidden=!this.checked"> Tax exempt, or buying for resale</label>
+    <div id="c_cert" ${c.taxExempt ? "" : "hidden"}><div class="row"><div style="flex:1.4"><label for="c_taxCertType">Kind of certificate</label><select id="c_taxCertType">${t.map(x => `<option ${x === (c.taxCertType || t[0]) ? "selected" : ""}>${esc(x)}</option>`).join("")}</select></div>
+      <div><label for="c_taxCertNo">Number</label><input id="c_taxCertNo" value="${esc(c.taxCertNo || "")}"></div><div><label for="c_taxCertUntil">Expires</label><input id="c_taxCertUntil" type="date" value="${esc(c.taxCertUntil || "")}"></div></div>
+      <div class="fr-hint">A Washington reseller permit is generally good for four years, or two for some businesses. The last two digits of its number are the year it ends. Keep a copy. The Department of Revenue's Business Lookup shows whether it is still valid. If the number or date is missing or past, tax is charged.</div></div>
+    <div class="fr-hint" style="margin-top:8px">New tickets use these. Tickets already written are not changed.</div></details>`;
+}
+function acctRead(c){
+  if (!$("#c_acct")) return;
+  if ($("#c_taxExempt").checked) c.taxExempt = true; else delete c.taxExempt;
+  ["taxCertType","taxCertNo","taxCertUntil","discountPct","payTerms","creditLimit"].forEach(k => {
+    const v = $("#c_" + k).value.trim();
+    if (v === "" || (/^taxCert/.test(k) && !c.taxExempt && !c.taxCertNo)) delete c[k]; else c[k] = k === "discountPct" || k === "creditLimit" ? plainNum(v) : v; });
+}
+function acctBad(){
+  const say = (id, why) => { $("#c_acct").open = true; toast(why, {kind:"bad"}); $("#" + id).focus(); return true; };
+  if (!$("#c_acct")) return false;
+  const d = readNum($("#c_discountPct").value), l = readNum($("#c_creditLimit").value), n = $("#c_taxCertNo").value.trim(), u = $("#c_taxCertUntil").value;
+  if (d.bad || d.n < 0 || d.n > 100) return say("c_discountPct", "The discount has to be a number from 0 to 100.");
+  if (l.bad || l.n < 0) return say("c_creditLimit", "The credit limit is not an amount.");
+  if ($("#c_taxExempt").checked && $("#c_taxCertType").value === CERT_TYPES[0] && u && /\d\d$/.test(n) && n.slice(-2) !== u.slice(2, 4))
+    toast("Check the permit: its number ends in " + n.slice(-2) + ", but the date is in " + u.slice(0, 4) + ".", {kind:"warn", ms:9000});
+  return false;
+}
+/* Exempt, its kind, number and date are one fact and travel together. */
+function acctMerge(keep, drop, fill, differ){
+  if (!drop.taxExempt) return;
+  const say = c => c.taxExempt ? [c.taxCertType, c.taxCertNo].filter(Boolean).join(" ") || "exempt" : "taxed";
+  if (!keep.taxExempt) ACCT_TAX_KEYS.forEach(k => { if (drop[k] != null) fill[k] = drop[k]; }); else if (say(keep) !== say(drop)) differ("taxCertNo", say(drop), say(keep));
+}
+Object.assign(MERGE_LABEL, {taxExempt:"Tax exempt", taxCertType:"Certificate", taxCertNo:"Certificate number", taxCertUntil:"Certificate expires"});
+function acctCard(c, m){
+  if (!acctHas(c)) return "";
+  const bad = c.taxExempt ? certProblem(acctNow(c.id).tax) : "", lim = acctNum(c.creditLimit), fact = (l, v) => v ? `<div><span class="muted">${l}</span><b>${esc(v)}</b></div>` : "";
+  return `<div class="card"><div class="toolbar"><h2 style="margin:0">Account</h2></div><div class="tl-facts">
+    ${c.taxExempt ? fact("Tax exempt", [c.taxCertType || CERT_TYPES[0], c.taxCertNo].filter(Boolean).join(" ")) + fact("Expires", c.taxCertUntil ? repNice(c.taxCertUntil) : "") : ""}
+    ${fact("Standing discount", acctNum(c.discountPct) ? acctNum(c.discountPct) + "%" : "")}${fact("Payment terms", termsText(c.payTerms))}${fact("Credit limit", lim ? money(lim) : "")}</div>
+    ${bad ? `<div class="verifynote" style="margin-top:10px"><b>${esc(bad)}</b> Sales tax is charged on new work until it is put right.</div>` : ""}
+    ${lim && m.owes > lim + 0.004 ? `<div class="verifynote" style="margin-top:10px"><b>Over the credit limit.</b> They owe ${money(m.owes)}.</div>` : ""}</div>`;
+}
+/* One line under the customer on a ticket. Nothing at all for most people. */
+function acctStrip(o, t){
+  const c = db.customers[o.customerId]; if (!c) return "";
+  const a = o.account || {}, cfg = taxCfg(o), out = [], warn = [];
+  if (isFinal(o)) return cfg.exempt ? `<div class="mn-strip"><b>Not taxed.</b> ${esc(cfg.exempt.type + " " + (cfg.exempt.no || ""))}${cfg.exempt.forced ? esc(". Decided by " + cfg.exempt.by + ": " + cfg.exempt.why) : ""}</div>` : "";
+  if (isDead(o)) return "";
+  if (a.tax && !o.finalized){
+    const bad = certProblem(a.tax), b = (v, l) => `<button class="sm" onclick="acctHow('${v}')">${l}</button>`;
+    if (a.how === "exempt") out.push(`<b>No sales tax on this ticket.</b> ${bad ? esc(bad) + " " : ""}${esc(a.howBy)}: ${esc(a.howWhy)} ${b("", "Undo")}`);
+    else if (a.how === "charge") out.push(`<b>Sales tax is charged on this ticket</b>, though they are exempt. ${b("", "Undo")}`);
+    else if (bad) warn.push(`<b>${esc(bad)}</b> Sales tax is being charged. ${b("exempt", "Leave the tax off anyway…")}`);
+    else out.push(`<b>Tax exempt.</b> ${esc(a.tax.type + " " + a.tax.no)} ${b("charge", "Charge tax on this ticket")}`);
+  }
+  if (a.discount) out.push(esc(a.discount) + "% standing discount");
+  if (a.terms) out.push(esc(termsText(a.terms)));
+  const lim = acctNum(c.creditLimit);
+  if (lim){ const owes = custOwes(c.id), all = r2(owes + Math.max(0, t.balance)); if (all > lim + 0.004) warn.push(`<b>Over the credit limit of ${money(lim)}.</b> They owe ${money(owes)}, and ${money(all)} with this ticket.`); }
+  if (!o.finalized && acctKey(a) !== acctKey(acctNow(c.id))) out.push(`The customer's account is different now. <button class="sm" onclick="acctRetake()">Use it on this ticket</button>`);
+  return (warn.length ? `<div class="verifynote mn-strip">${warn.join("<br>")}</div>` : "") + (out.length ? `<div class="mn-strip">${out.join(" <i></i> ")}</div>` : "");
+}
+function acctRetake(){ if (!cur) return; pullWO(); acctStamp(cur); drawWO(); woTouched(); toast("This ticket now uses the customer's account."); }
+async function acctHow(v){
+  if (!cur || !cur.account) return; pullWO(); const o = cur;
+  if (v === "exempt"){
+    const r = await askForm({title:"Leave the sales tax off?", ok:"Leave it off", intro:"The shop may have to pay this tax itself if the paperwork never comes. Washington gives a seller up to 120 days from the sale to collect it.",
+      fields:[{key:"by", label:"Who decided", required:true, list:"techlist", value:db.settings.lastTech || ""}, {key:"why", label:"Why", required:true, placeholder:"New permit is in the mail"}]});
+    if (!r || cur !== o || !o.account) return;
+    Object.assign(o.account, {how:"exempt", howBy:r.by, howWhy:r.why, howAt:new Date().toISOString()});
+  } else { ["how","howBy","howWhy","howAt"].forEach(k => delete o.account[k]); if (v) o.account.how = v; }
+  drawWO(); woTouched();
+}
+function exemptTable(inv){
+  const l = inv.filter(r => taxCfg(r.o).exempt); if (!l.length) return "";
+  return repTable("taxexempt", "Not taxed because of a certificate", [["Invoice date","date"],["Invoice","code"],["Customer","text"],["Certificate","text"],["Number","text"],["Expires","date"],["Decision","text"],["Sales","money"]],
+    l.map(r => { const e = taxCfg(r.o).exempt; return {order:r.o.id, c:[r.day, ticketNo(r.o), custName(r.o.customerId), e.type, e.no || "", e.until || null, e.forced ? "Tax left off by " + e.by + ": " + e.why : "", r.t.subtotal]}; }),
+    {foot:["Total","","","","","","",r2(l.reduce((s, r) => s + r.t.subtotal, 0))], note:"These sales are in the totals above with no tax. Keep a copy of each certificate."});
+}
+
+/* ---------- statements ----------
+   What one customer owes today, on paper. The same rule as Reports, Money owed:
+   owesMoney() decides, orderTotals() counts. */
+function statementOf(cid, all){
+  const mine = (all || vals(db.orders).filter(o => o.customerId === cid)).filter(o => !isDead(o)), today = todayStr(), age = [0, 0, 0, 0], credits = [];
+  const open = mine.filter(o => isFinal(o)).map(o => ({o, t:orderTotals(o), day:invoiceDay(o)})).filter(x => owesMoney(x.o, x.t))
+    .map(x => Object.assign(x, {age:ageDays(x.day), due:acctDue(x.o)})).sort((a, b) => String(a.day).localeCompare(String(b.day)) || String(a.o.invoiceNo).localeCompare(String(b.o.invoiceNo), undefined, {numeric:true}));
+  open.forEach(x => { age[ageBucket(x.age)] += x.t.balance; x.late = !!x.due && x.due < today && !!(x.o.account && x.o.account.terms); });
+  mine.forEach(o => { const t = orderTotals(o); if (isFinal(o) ? t.balance < -0.004 : t.paid > 0.004) credits.push({o, amount:r2(isFinal(o) ? -t.balance : t.paid), what:isFinal(o) ? "Overpaid on " : "Deposit on "}); });
+  return {open, age:age.map(r2), credits, total:r2(open.reduce((s, x) => s + x.t.balance, 0)), late:r2(open.filter(x => x.late).reduce((s, x) => s + x.t.balance, 0)), oldest:open.reduce((m, x) => Math.max(m, x.age), 0)};
+}
+function docStatement(cid){
+  const s = statementOf(cid), pays = [];
+  s.open.forEach(x => (x.o.payments || []).forEach(p => pays.push({p, o:x.o}))); pays.sort((a, b) => String(a.p.at).localeCompare(String(b.p.at)));
+  return `<div class="inv">${docHead({customerId:cid, date:todayStr()}, "Statement", "")}
+    <h4>Open invoices</h4><table><thead><tr><th>Date</th><th>Invoice</th><th>Vehicle</th><th>Due</th><th class="a">Total</th><th class="a">Paid</th><th class="a">Owed</th><th class="a">Days</th></tr></thead><tbody>
+    ${s.open.map(x => `<tr><td>${esc(docDate(x.day))}</td><td>${esc(ticketNo(x.o))}</td><td>${esc(vehLabel(x.o.vehicleId) === "—" ? "" : vehLabel(x.o.vehicleId))}</td><td>${esc(docDate(x.due))}${x.late ? ` <span class="tagx">PAST DUE</span>` : ""}</td><td class="a">${money(x.t.total)}</td><td class="a">${money(x.t.paid)}</td><td class="a">${money(x.t.balance)}</td><td class="a">${x.age}</td></tr>`).join("")}</tbody></table>
+    ${pays.length ? `<h4>Payments on these invoices</h4><table><thead><tr><th>Date</th><th>Invoice</th><th>Method</th><th class="a">Amount</th></tr></thead><tbody>${pays.map(x => `<tr><td>${esc(docDate(x.p.at))}</td><td>${esc(ticketNo(x.o))}</td><td>${esc(x.p.method)}${Number(x.p.amount) < 0 ? " (handed back)" : ""}</td><td class="a">${money(x.p.amount)}</td></tr>`).join("")}</tbody></table>` : ""}
+    <div class="sums"><table><tbody>${s.age.map((v, i) => `<tr><td>${AGE_LABELS[i]}</td><td class="a">${money(v)}</td></tr>`).join("")}</tbody></table>${totalBlock("Please pay", s.total)}</div>
+    ${s.credits.length ? `<div class="note" style="margin-top:.1in">${s.credits.map(x => esc(x.what + ticketNo(x.o) + ": " + money(x.amount))).join("<br>")}<br>Held for you, and not taken off the amount above.</div>` : ""}
+    <div class="foot">Days are counted from the invoice date. Thank you.</div></div>`;
+}
+async function printStatement(cid){
+  const c = db.customers[cid]; if (!c) return;
+  if (!statementOf(cid).open.length){ toast("They have nothing to pay.", {kind:"warn"}); return; }
+  const done = printPaper(docStatement(cid), docTitle("Statement", todayStr(), {customerId:cid}));
+  c.statementAt = new Date().toISOString(); save(); render(); await done;
+}
+function statementList(){
+  const by = {}; vals(db.orders).forEach(o => (by[o.customerId] = by[o.customerId] || []).push(o));
+  const l = Object.keys(by).filter(id => db.customers[id] && by[id].some(o => isFinal(o) && owesMoney(o))).map(id => ({c:db.customers[id], s:statementOf(id, by[id])})).sort((a, b) => b.s.late - a.s.late || b.s.oldest - a.s.oldest || b.s.total - a.s.total); if (!l.length) return "";
+  const lim = rep.show.statements || 25;
+  return `<div class="card"><div class="toolbar"><h2 style="margin:0">Send a statement</h2><span class="muted">${l.length} customer${S_(l.length)} owe${l.length === 1 ? "s" : ""} you, the longest waiting first</span></div>
+    ${l.slice(0, lim).map(({c, s}) => `<div class="mn-row"><button type="button" class="tl-name" onclick="openCustomer('${c.id}')"><b>${esc(customerLabel(c))}</b><span class="muted">${s.open.length} invoice${S_(s.open.length)}, oldest ${s.oldest} day${S_(s.oldest)}${s.late ? `, <b class="pf-bad">${money(s.late)} past due</b>` : ""}</span></button>
+      <span class="muted">${c.statementAt ? "Last printed " + esc(repNice(localDay(c.statementAt))) : "No statement yet"}</span><b class="mn-amt">${money(s.total)}</b><button class="sm" onclick="printStatement('${c.id}')">Print statement</button></div>`).join("")}
+    ${l.length > lim ? `<div class="ordmorebar"><span class="muted">Showing ${lim} of ${l.length}.</span><button class="ordmore" onclick="rep.show.statements=${lim + 200};renderReports()">Show more</button></div>` : ""}</div>`;
+}
+
+/* ---------- expenses, and money in against money out ----------
+   db.expenses = {id, date, vendor, category, amount, paidWith, note, poId}.
+   Parts are the trap. A purchase order already says what parts cost, so it is
+   counted from the order, when they arrive. A typed expense tied to an order is
+   the same money again: it is listed, and adds nothing. The part costs written
+   on tickets are never added here: they say what a job used, not what was paid. */
+const EXP_CATS = ["Shop supplies","Parts and materials","Tools and equipment","Rent and utilities","Insurance","Software and phone","Advertising","Vehicle and fuel","Wages","Taxes and licenses","Bank and card fees","Other"];
+const EXP_WITH = [{value:"Card", label:"Card"},{value:"Check", label:"Check"},{value:"Bank Transfer", label:"Bank"},{value:"Cash", label:"Cash from the drawer"},{value:"Other", label:"Other"}];
+const expenses = () => db.expenses = db.expenses || {};
+const expDay = e => /^\d{4}-\d\d-\d\d$/.test(e.date || "") ? e.date : localDay(e.createdAt);
+const expPO = e => e.poId && db.purchaseOrders[e.poId] || null;
+const inR = (d, a, b) => !!d && d >= a && d <= b;
+/* What came in on a purchase order: [{day, amount}]. Charges go with the first delivery. */
+function poSpent(po){
+  const got = (po.lines || []).filter(l => (Number(l.qtyReceived) || 0) > 0).map(l => ({day:localDay(l.receivedAt || po.receivedAt || po.orderedAt || po.createdAt), amount:r2(Number(l.qtyReceived) * ((Number(l.unitCost) || 0) + (Number(l.core) || 0)))}));
+  const more = r2(poMoney(po.freight) + poMoney(po.tax) + poMoney(po.other));
+  if (got.length && more) got.push({day:got.map(x => x.day).sort()[0], amount:more});
+  return got;
+}
+function vendorCredits(){
+  const out = [];
+  vals(db.orders).forEach(o => (o.parts || []).forEach(x => [x.vendorReturn, x.core].forEach(r => { if (r && Number(r.actualCredit) > 0) out.push({day:localDay(r.at), amount:r2(r.actualCredit)}); })));
+  return out;
+}
+function cashData(){
+  const inn = [], out = [], twice = [];
+  vals(db.orders).forEach(o => (o.payments || []).forEach(p => inn.push({day:payDay(p, o), amount:Number(p.amount) || 0, back:Number(p.amount) < 0})));
+  vals(expenses()).forEach(e => (expPO(e) ? twice : out).push({day:expDay(e), amount:Number(e.amount) || 0, kind:e.category || "Other"}));
+  vals(db.purchaseOrders).forEach(po => poSpent(po).forEach(x => out.push(Object.assign(x, {kind:"po"}))));
+  vendorCredits().forEach(x => out.push({day:x.day, amount:-x.amount, kind:"credit"}));
+  return {inn, out, twice};
+}
+function repCash(rows, R){
+  const D = cashData(), sum = (l, f) => r2(l.reduce((s, x) => inR(x.day, R.from, R.to) && (!f || f(x)) ? s + x.amount : s, 0));
+  const inn = sum(D.inn), out = sum(D.out), list = vals(expenses()).filter(e => inR(expDay(e), R.from, R.to)).sort((a, b) => expDay(b).localeCompare(expDay(a)) || String(b.createdAt).localeCompare(String(a.createdAt)));
+  const cats = EXP_CATS.concat(Array.from(new Set(D.out.map(x => x.kind))).filter(k => EXP_CATS.indexOf(k) < 0 && k !== "po" && k !== "credit")), tile = (l, v, x) => `<div class="dash-tile"><b>${money(v)}</b><span>${l}</span>${x ? `<small>${x}</small>` : ""}</div>`;
+  const lines = [["Payments received", sum(D.inn, x => !x.back)], ["Money handed back", sum(D.inn, x => x.back)], ["Money in", inn]].concat(cats.map(k => [k, sum(D.out, x => x.kind === k)]).filter(x => x[1]),
+    [["Parts that arrived on purchase orders", sum(D.out, x => x.kind === "po")], ["Credits back from vendors", sum(D.out, x => x.kind === "credit")]].filter(x => x[1]), [["Money out", out], ["Left over", r2(inn - out)]]);
+  const months = {}, mk = d => months[d.slice(0, 7)] = months[d.slice(0, 7)] || {i:0, e:0, p:0};
+  D.inn.forEach(x => { if (inR(x.day, R.from, R.to)) mk(x.day).i += x.amount; });
+  D.out.forEach(x => { if (inR(x.day, R.from, R.to)) mk(x.day)[x.kind === "po" || x.kind === "credit" ? "p" : "e"] += x.amount; });
+  const typed = r2(list.filter(e => !expPO(e)).reduce((s, e) => s + (Number(e.amount) || 0), 0)), lim = rep.show.expenses || 50;
+  repTables.expenses = {title:"Expenses", cols:[["Date","date"],["Vendor","text"],["Category","text"],["Paid with","text"],["Purchase order","code"],["Note","text"],["Amount","money"],["Counted","money"]],
+    rows:list.map(e => ({c:[expDay(e), e.vendor || "", e.category || "", e.paidWith || "", expPO(e) ? poLabel(expPO(e)) : "", e.note || "", Number(e.amount) || 0, expPO(e) ? 0 : Number(e.amount) || 0]})), foot:["Total","","","","","",r2(list.reduce((s, e) => s + (Number(e.amount) || 0), 0)),typed], note:"A bill for a purchase order counts as zero here, because the order already counts it."};
+  return `<div class="dash-tiles">${tile("Money in", inn, "payments, less refunds")}${tile("Money out", out, "expenses and parts received")}${tile("Left over", r2(inn - out), "not the same as profit")}</div>
+  <div class="card"><div class="toolbar"><h2 style="margin:0">Expenses</h2><span class="muted">${money(typed)} in this period</span><div class="grow"></div>${list.length ? `<button class="sm" onclick="repCsv('expenses')">Export CSV</button><button class="sm" onclick="repPrint(['expenses'])">Print</button>` : ""}<button class="primary" onclick="editExpense()">+ Add expense</button></div>
+    <p class="muted rep-note">Parts on a purchase order are counted from the order when they arrive, so they are not typed again here. Enter everything else you paid for.</p>
+    ${list.length ? `<table class="ordtable mn-exp"><thead><tr><th>Date</th><th>Vendor</th><th>Category</th><th>Paid with</th><th>Receipt</th><th class="right">Amount</th></tr></thead><tbody>${list.slice(0, lim).map(e => `<tr class="clk" ${ROW_KEYS} onclick="if(!event.target.closest('.photos'))editExpense('${e.id}')"><td class="nw">${esc(repNice(expDay(e)))}</td><td><b>${esc(e.vendor || "")}</b>${e.note ? `<div class="muted">${esc(e.note)}</div>` : ""}</td><td>${esc(e.category || "")}</td><td>${esc((EXP_WITH.find(x => x.value === e.paidWith) || {label:e.paidWith || ""}).label)}</td>
+      <td onkeydown="event.stopPropagation()">${photoStrip("expense", e.id)}</td><td class="right nw">${money(e.amount)}${expPO(e) ? `<div class="muted">counted in ${esc(poLabel(expPO(e)))}</div>` : ""}</td></tr>`).join("")}</tbody></table>${list.length > lim ? `<div class="ordmorebar"><span class="muted">Showing ${lim} of ${list.length}.</span><button class="ordmore" onclick="rep.show.expenses=${lim + 200};renderReports()">Show more</button></div>` : ""}`
+      : `<div class="empty">No expenses in this period. Click <b>+ Add expense</b> for rent, supplies, insurance or anything bought without a purchase order.</div>`}</div>
+  ${repTable("cashlines", "Money in and money out", [["","text"],["Amount","money"]], lines.map(x => ({c:x})), {note:"This is not a tax return and not profit. Money in includes sales tax you have collected and still owe to the state. Parts count on the day they arrived, at the price on the order, even if the vendor's bill is paid later."})}
+  ${repTable("cashmonths", "By month", [["Month","text"],["Money in","money"],["Expenses","money"],["Parts received, less credits","money"],["Money out","money"],["Left over","money"]], Object.keys(months).sort().map(k => { const m = months[k]; return {c:[REP_MONTHS[+k.slice(5) - 1] + " " + k.slice(0, 4), r2(m.i), r2(m.e), r2(m.p), r2(m.e + m.p), r2(m.i - m.e - m.p)]}; }),
+    {foot:["Total", inn, typed, r2(out - typed), out, r2(inn - out)], note:"Only the days inside the period are counted."})}`;
+}
+async function editExpense(id){ return once("expense" + (id || ""), async () => {
+  const e0 = id ? expenses()[id] : null; if (id && !e0) return;
+  const pos = vals(db.purchaseOrders).filter(po => po.status !== "Cancelled" || poSpent(po).length).sort((a, b) => Number(b.no) - Number(a.no)).slice(0, 60);
+  if (e0 && expPO(e0) && pos.indexOf(expPO(e0)) < 0) pos.push(expPO(e0));
+  const ks = ["date","vendor","amount","category","paidWith","note","poId"], was = {}; ks.forEach(k => was[k] = e0 ? e0[k] : null);
+  const cats = EXP_CATS.concat(was.category && EXP_CATS.indexOf(was.category) < 0 ? [was.category] : []);
+  const v = await askForm({title:e0 ? "Edit expense" : "Add an expense", ok:e0 ? "Save" : "Add expense", width:500, fields:[
+      {key:"vendor", label:"Who was paid", required:true, value:was.vendor}, {key:"amount", label:"Amount", type:"money", required:true, value:was.amount},
+      {key:"date", label:"Date", type:"date", required:true, value:was.date || todayStr()}, {key:"category", label:"Category", type:"select", value:was.category || EXP_CATS[0], options:cats},
+      {key:"paidWith", label:"Paid with", type:"pick", value:was.paidWith || "Card", options:EXP_WITH}, {key:"note", label:"Note (optional)", value:was.note}]
+      .concat(pos.length ? [{key:"poId", label:"Is this the bill for a purchase order?", type:"select", value:was.poId || "", options:[{value:"", label:"No"}].concat(pos.map(po => ({value:po.id, label:poLabel(po) + ", " + (vendorName(po.vendorId) || "no vendor") + ", " + money(poTotal(po))}))), hint:"Then it is not counted a second time."}] : [])
+      .concat(e0 ? [{key:"gone", label:"Delete this expense", type:"checkbox"}] : []),
+    validate:v => v.gone ? "" : !v.amount ? "Enter an amount. For money back, put a minus in front." : v.date > todayStr() ? "That date is in the future." : ""});
+  if (!v) return;
+  const e = id ? expenses()[id] : null;
+  if (id && !e){ toast("That expense was deleted on another computer, so nothing was saved.", {kind:"warn", ms:8000}); render(); return; }
+  if (v.gone){ removeRecords([["expenses", id]].concat(attsFor("expense", id).map(a => ["attachments", a.id])), (e.vendor || "Expense") + " " + money(e.amount)); return; }
+  v.amount = r2(v.amount); if (v.poId == null) v.poId = was.poId || "";
+  if (!v.poId){
+    const like = pos.find(po => String(vendorName(po.vendorId) || "").trim().toLowerCase() === v.vendor.toLowerCase() && [poTotal(po), poCheck(po).sum, poCheck(po).inv].some(n => n > 0 && Math.abs(n - v.amount) < 0.005) && !vals(expenses()).some(x => x.id !== id && x.poId === po.id));
+    if (like && (!e0 || String(was.amount) !== String(v.amount))){
+      const a = await askWhich("Is this the bill for " + poLabel(like) + "?", "Same vendor and same amount. The order already counts this money.", [{value:"yes", label:"Yes, count it once", primary:true}, {value:"no", label:"No, it is something else"}], "Cancel");
+      if (!a) return; if (a === "yes") v.poId = like.id;
+    }
+  }
+  if (e0){ if (!expenses()[id]){ render(); return; } if (toolWrite(expenses()[id], was, v, ks)) save(); render(); return; }
+  const at = new Date().toISOString(), n = Object.assign({id:uid("exp"), createdAt:at, updatedAt:at}, v); delete n.gone;
+  expenses()[n.id] = n; save();
+  render(); const R = repRange(); toast(money(n.amount) + " to " + n.vendor + " added." + (view === "reports" && !inR(n.date, R.from, R.to) ? " It is outside the period on screen." : ""), {action:"Add receipt photo", ms:7000, onAction:() => pickPhotos("expense", n.id)});
+}); }
+
+/* ---------- closing the day ----------
+   db.dayCloses keeps what was counted and what the book said at that moment.
+   A close is never edited: counting again writes a second one beside it. */
+const dayCloses = () => db.dayCloses = db.dayCloses || {};
+let cl = {day:""};
+function dayMoney(day){
+  const M = {}, out = {list:[], deposits:0, paidOut:0, out:[]};
+  vals(db.orders).forEach(o => (o.payments || []).forEach(p => { if (payDay(p, o) !== day) return;
+    const n = Number(p.amount) || 0, m = p.method || "Other", g = M[m] = M[m] || {id:m, in:0, back:0}; if (n < 0) g.back += n; else g.in += n;
+    if (!isFinal(o)) out.deposits += n; out.list.push({p, o, m, n}); }));
+  out.methods = PAY_METHODS.concat(Object.keys(M).filter(m => PAY_METHODS.indexOf(m) < 0)).filter(m => M[m]).map(m => ({id:m, in:r2(M[m].in), back:r2(M[m].back)}));
+  out.out = vals(expenses()).filter(e => e.paidWith === "Cash" && expDay(e) === day); out.paidOut = r2(out.out.reduce((s, e) => s + (Number(e.amount) || 0), 0));
+  const c = M.Cash || {in:0, back:0}; out.cashIn = r2(c.in); out.cashBack = r2(c.back); out.deposits = r2(out.deposits); out.total = r2(out.list.reduce((s, x) => s + x.n, 0));
+  return out;
+}
+function closesOn(day){ return vals(dayCloses()).filter(c => c.day === day).sort((a, b) => String(a.at).localeCompare(String(b.at))); }
+function lastClose(before){ return vals(dayCloses()).filter(c => c.day < before).sort((a, b) => a.day.localeCompare(b.day) || String(a.at).localeCompare(String(b.at))).pop() || null; }
+const closeLeft = c => r2((Number(c.counted) || 0) - (Number(c.bank) || 0));
+function closeDay(d){ cl = {day:d > todayStr() ? todayStr() : d}; render(); }
+function closeSums(D){ const n = k => readNum(cl[k]), start = n("start"), counted = n("counted"), bank = n("bank"), expected = r2(start.n + D.cashIn + D.cashBack - D.paidOut);
+  return {start, counted, bank, expected, diff:r2(counted.n - expected)}; }
+const diffWord = d => Math.abs(d) < 0.005 ? "Exactly right" : money(Math.abs(d)) + (d > 0 ? " over" : " short");
+function closeTable(ms, total, doc){
+  const r = doc ? "a" : "right";
+  return `<table ${doc ? "" : `class="ordtable"`}><thead><tr><th>Method</th><th class="${r}">Taken</th><th class="${r}">Handed back</th><th class="${r}">Net</th></tr></thead><tbody>${ms.map(m => `<tr><td>${esc(m.id)}</td><td class="${r}">${money(m.in)}</td><td class="${r}">${m.back ? money(m.back) : "—"}</td><td class="${r}">${money(r2(m.in + m.back))}</td></tr>`).join("")}<tr class="rep-foot"><td><b>Total</b></td><td></td><td></td><td class="${r}"><b>${money(total)}</b></td></tr></tbody></table>`;
+}
+function repClose(){
+  if (!cl.day || cl.day > todayStr()) cl = {day:todayStr()};
+  const day = cl.day, D = dayMoney(day), done = closesOn(day), c = !cl.again && done[done.length - 1], prev = lastClose(day), today = day === todayStr();
+  if (!c && cl.start == null){ cl.start = done.length ? String(done[done.length - 1].start) : prev ? String(closeLeft(prev)) : ""; cl.by = db.settings.lastTech || ""; }
+  const gap = []; if (!c && prev && !done.length) for (let d = shiftDate(prev.day, 1), i = 0; d < day && i < 60; d = shiftDate(d, 1), i++){ const g = dayMoney(d); if (g.cashIn || g.cashBack || g.paidOut) gap.push(d); }
+  const f = (k, l, ph, x) => `<div><label for="cl_${k}">${l}</label><input id="cl_${k}" value="${esc(cl[k] == null ? "" : cl[k])}" placeholder="${ph || ""}" autocomplete="off" oninput="closeTyped(this,'${k}')" ${x || 'inputmode="decimal"'}></div>`;
+  const past = vals(dayCloses()).sort((a, b) => b.day.localeCompare(a.day) || String(b.at).localeCompare(String(a.at))), lim = rep.show.closes || 15, newest = {}; past.forEach(x => { if (!newest[x.day]) newest[x.day] = x.id; });
+  const moved = c && (Math.abs(D.total - c.total) > 0.004 || Math.abs(r2(D.cashIn + D.cashBack - D.paidOut) - r2(c.cashIn + c.cashBack - c.paidOut)) > 0.004);
+  return `<div class="card"><div class="toolbar"><button class="sm" aria-label="The day before" onclick="closeDay('${shiftDate(day, -1)}')">◀</button><input type="date" class="orddatein" aria-label="Day" value="${day}" max="${todayStr()}" onchange="if(this.value)closeDay(this.value)"><button class="sm" aria-label="The day after" ${today ? "disabled" : ""} onclick="closeDay('${shiftDate(day, 1)}')">▶</button>
+      <h2 style="margin:0">${today ? "Today" : esc(repNice(day))}</h2>${c ? `<span class="tl-st ok">Closed by ${esc(c.by)}, ${esc(whenLocal(c.at))}</span>` : ""}<div class="grow"></div>${c ? `<button class="sm" onclick="cl={day:'${day}',again:1};renderReports()">Count again</button><button class="primary" onclick="printClose('${c.id}')">Print</button>` : ""}</div>
+    ${moved ? `<div class="verifynote"><b>Money was added or changed after this day was closed.</b> The book now says ${money(D.total)} for the day; it was ${money(c.total)}. Count again if the drawer is affected.</div>` : ""}
+    <div class="mn-two"><div><h3>What came in</h3>${c ? (c.methods || []).length ? closeTable(c.methods, c.total) : `<div class="empty">No payments that day.</div>` : D.methods.length ? closeTable(D.methods, D.total) : `<div class="empty">No payments recorded ${today ? "today" : "that day"}.</div>`}
+      ${(c || D).deposits ? `<p class="muted mn-small">${money((c || D).deposits)} of this is deposits on tickets that are not invoices yet.</p>` : ""}
+      ${!c && D.list.length ? `<details class="rep-det"><summary>Show each payment</summary><table class="ordtable"><tbody>${D.list.map(x => `<tr class="clk" ${ROW_KEYS} onclick="editOrder('${x.o.id}')"><td>${esc(ticketNo(x.o))}</td><td>${esc(custName(x.o.customerId))}</td><td>${esc(x.m)}</td><td class="right">${money(x.n)}</td></tr>`).join("")}</tbody></table></details>` : ""}</div>
+    <div><h3>Cash drawer</h3>${c ? closeRows(c) : `<form onsubmit="event.preventDefault();closeSave()">
+      <div class="mn-calc">${f("start", "In the drawer at the start", "0.00")}<p class="muted mn-small">${prev && !done.length ? `Left in the drawer on ${esc(repNice(prev.day))}.` : done.length ? "From the first count." : "Type what you keep in the drawer for change."}</p>
+        <div class="totrow"><span>Cash taken</span><span>${money(D.cashIn)}</span></div>${D.cashBack ? `<div class="totrow"><span>Cash handed back</span><span>${money(D.cashBack)}</span></div>` : ""}${D.paidOut ? `<div class="totrow"><span>Paid out of the drawer</span><span>${money(-D.paidOut)}</span></div>` : ""}
+        <div class="totrow sub"><span><b>Should be there</b></span><b id="clExp">${money(closeSums(D).expected)}</b></div></div>
+      ${gap.length ? `<div class="verifynote">Cash also moved on ${esc(gap.slice(0, 4).map(repNice).join(", "))}${gap.length > 4 ? " and " + (gap.length - 4) + " more" : ""}, and ${gap.length === 1 ? "that day was" : "those days were"} not closed. Check the starting amount.</div>` : ""}
+      ${f("counted", "Counted in the drawer", "0.00")}<div id="clDiff" class="mn-diff${closeSay(D)[1]}" role="status">${closeSay(D)[0]}</div>
+      <div class="row">${f("by", "Closed by", "", 'list="techlist"')}${f("note", "Note (optional)", "", "")}</div>
+      <details class="rep-det" ${cl.bank ? "open" : ""}><summary>Taking some to the bank?</summary>${f("bank", "Taken out for the bank", "0.00")}<p class="muted mn-small">The rest is tomorrow's starting amount.</p></details>
+      <div class="toolbar" style="margin:12px 0 0"><div class="grow"></div>${cl.again ? `<button type="button" onclick="closeDay('${day}')">Cancel</button>` : ""}<button class="primary" type="submit">Close the day</button></div></form>`}</div></div></div>
+  ${past.length ? `<div class="card"><h2 style="margin-top:0">Days closed</h2><table class="ordtable"><thead><tr><th>Day</th><th>Closed by</th><th class="right">Taken that day</th><th class="right">Should be there</th><th class="right">Counted</th><th class="right">Difference</th><th>Note</th><th></th></tr></thead><tbody>
+    ${past.slice(0, lim).map(x => `<tr class="${newest[x.day] === x.id ? "" : "fr-arch"}"><td class="nw"><button type="button" class="mn-link" onclick="closeDay('${x.day}')">${esc(repNice(x.day))}</button>${newest[x.day] === x.id ? "" : ` <span class="fr-tag">counted again</span>`}</td><td>${esc(x.by)}</td><td class="right">${money(x.total)}</td><td class="right">${money(x.expected)}</td><td class="right">${money(x.counted)}</td><td class="right ${Math.abs(x.diff) < 0.005 ? "" : "pf-bad"}">${money(x.diff)}</td><td>${esc(x.note || "")}</td><td class="right"><button class="sm" onclick="printClose('${x.id}')">Print</button></td></tr>`).join("")}</tbody></table>
+    ${past.length > lim ? `<div class="ordmorebar"><span class="muted">Showing ${lim} of ${past.length}.</span><button class="ordmore" onclick="rep.show.closes=${lim + 200};renderReports()">Show more</button></div>` : ""}</div>` : ""}`;
+}
+function closeRows(c, doc){
+  const r = (l, v, b) => doc ? `<tr${b ? ' class="s"' : ""}><td>${l}</td><td class="a">${v}</td></tr>` : `<div class="totrow ${b ? "sub" : ""}"><span>${l}</span><b>${v}</b></div>`;
+  return r("In the drawer at the start", money(c.start)) + r("Cash taken", money(c.cashIn)) + (c.cashBack ? r("Cash handed back", money(c.cashBack)) : "") + (c.paidOut ? r("Paid out of the drawer", money(-c.paidOut)) : "") + r("Should be there", money(c.expected), 1) + r("Counted", money(c.counted)) + r("Difference", diffWord(c.diff), 1)
+    + (c.bank ? r("Taken out for the bank", money(c.bank)) + r("Left in the drawer", money(closeLeft(c))) : "") + (c.note && !doc ? `<p class="muted mn-small">${esc(c.note)}</p>` : "");
+}
+function closeSay(D){ const s = closeSums(D), on = !s.counted.blank && !s.counted.bad; return [on ? diffWord(s.diff) : "", on ? Math.abs(s.diff) < 0.005 ? " ok" : " bad" : ""]; }
+function closeTyped(el, k){
+  cl[k] = el.value; const D = dayMoney(cl.day), s = closeSums(D), w = closeSay(D), d = $("#clDiff"); $("#clExp").textContent = money(s.expected);
+  [["start", s.start], ["counted", s.counted], ["bank", s.bank]].forEach(([k, r]) => $("#cl_" + k).classList.toggle("badnum", !!r.bad || r.n < 0));
+  d.textContent = w[0]; d.className = "mn-diff" + w[1];
+}
+async function closeSave(){ return once("closeday", async () => {
+  const day = cl.day, D = dayMoney(day), s = closeSums(D), no = (k, why) => { toast(why, {kind:"bad"}); const el = $("#cl_" + k); if (el) el.focus(); };
+  if (s.start.bad || s.start.n < 0) return no("start", "The starting amount is not a number.");
+  if (s.counted.blank || s.counted.bad || s.counted.n < 0) return no("counted", "Count the cash and type how much is there.");
+  if (!String(cl.by || "").trim()) return no("by", "Who is closing the day?");
+  if (s.bank.bad || s.bank.n < 0 || s.bank.n > s.counted.n + 0.004) return no("bank", "You cannot take more to the bank than was counted.");
+  const other = closesOn(day).pop();
+  if (other && !cl.again && !await askConfirm("This day was already closed", other.by + " closed it at " + whenLocal(other.at) + ". Keep both counts?", "Keep both")) { closeDay(day); return; }
+  const c = {id:uid("close"), day, at:new Date().toISOString(), by:String(cl.by).trim(), note:String(cl.note || "").trim(), start:r2(s.start.n), counted:r2(s.counted.n), bank:r2(s.bank.n), expected:s.expected, diff:s.diff,
+    cashIn:D.cashIn, cashBack:D.cashBack, paidOut:D.paidOut, deposits:D.deposits, total:D.total, methods:D.methods};
+  dayCloses()[c.id] = c; cl = {day}; save(); render(); toast(repNice(day) + " closed. " + diffWord(c.diff) + ".");
+}); }
+function docShopHead(title, meta){ return `<div class="wf-band">${DOC_LIVERY}<div><img src="${WF_LOGO.dark}" alt="Werksform by JZD Inc."></div><div><div class="doctype long">${esc(title)}<i>.</i></div><div class="wf-docmeta">${meta.map(x => `<span>${esc(x[0])}</span>${esc(x[1])}`).join("<br>")}</div></div></div>`; }
+function docClose(c){
+  return `<div class="inv">${docShopHead("Day close", [["DAY", docDate(c.day)], ["CLOSED", docWhen(c.at)], ["BY", c.by]])}
+    <h4>What came in</h4>${(c.methods || []).length ? closeTable(c.methods, c.total, true) : `<div class="note">No payments.</div>`}${c.deposits ? `<div class="fine">${money(c.deposits)} of this is deposits on tickets that were not invoices yet.</div>` : ""}
+    <h4>Cash drawer</h4><table><tbody>${closeRows(c, true)}</tbody></table>${c.note ? docNote("Note", c.note) : ""}${signRow("Counted by")}<div class="foot">Shop copy. Not for customers.</div></div>`;
+}
+function printClose(id){ const c = dayCloses()[id]; if (c) return printPaper(docClose(c), "Werksform Day Close " + c.day); }
+
+/* ---------- QuickBooks Online files ----------
+   From Intuit's US help pages, read January 2027:
+   - "Import multiple invoices": one row per line, each with invoice number,
+     customer, invoice date, due date and item amount; 1,000 rows and 100
+     invoices at a time; no negative charges; and NOT possible once sales tax is
+     set up in the account.
+   - "Which contact fields are imported from Excel": the customer columns and
+     their lengths. "Import customers": 2 MB or 1,000 rows, and a second import
+     makes duplicates.
+   - "Import products and services": 1,000 rows; its columns are only in a
+     sample file inside the account.
+   - "Manually upload transactions": Date, Description, Amount; money out is
+     negative; 1,000 lines, 350 KB; no digits or symbols in the description.
+     There is no other expense import on those pages.
+   db.qbExports keeps what each file held, so no invoice is ever touched:
+   {id, at, kind, from, to, map:{recordId:{t:total, n:name}}}. */
+const qbExports = () => db.qbExports = db.qbExports || {};
+const QB_ROWS = 998, QB_INV = 100;
+const QB_ITEMS = [["Labor","Labor"],["Parts","Parts and materials"],["Sublet","Work done by another shop"],["Shop fees","Shop fees"],["Sales tax charged","Sales tax charged to the customer"]];
+const qbDate = d => docDate(d), qbClean = (s, n) => String(s || "").replace(/[\t\r\n]+/g, " ").replace(/[:"]/g, "").replace(/^[\s=+\-@]+/, "").replace(/\s+/g, " ").trim().slice(0, n).trim();
+function qbSent(kind){ const out = {}; vals(qbExports()).filter(b => b.kind === kind).sort((a, b) => String(a.at).localeCompare(String(b.at))).forEach(b => Object.keys(b.map || {}).forEach(k => { out[k] = b.map[k]; })); return out; }
+/* QuickBooks will not take two people with one name, so the second gets a number, and keeps it. */
+function qbNames(){
+  const sent = qbSent("customers"), names = {}, used = new Set();
+  Object.keys(sent).forEach(k => { names[k] = sent[k].n; used.add(String(sent[k].n).toLowerCase()); });
+  vals(db.customers).filter(c => !names[c.id]).sort((a, b) => String(a.createdAt || "").localeCompare(String(b.createdAt || "")) || a.id.localeCompare(b.id)).forEach(c => {
+    const base = qbClean(customerLabel(c), 94) || "Customer"; let n = base, i = 2; while (used.has(n.toLowerCase())) n = base + " " + i++;
+    names[c.id] = n; used.add(n.toLowerCase()); });
+  return names;
+}
+/* One invoice as positive lines that add up to it exactly. Discounts and credits
+   are taken off every kind of work in proportion, to the cent. null when it
+   cannot be written that way. */
+function qbLines(t){
+  const k = [t.labor, t.parts, t.sublet, t.fees].map(x => Math.round(Math.max(0, x) * 100)), all = k.reduce((a, b) => a + b, 0), want = Math.round(t.subtotal * 100), tax = Math.round(t.tax * 100);
+  if (want < 0 || tax < 0 || want + tax <= 0 || (want && !all) || Math.abs(want + tax - Math.round(t.total * 100)) > 0) return null;
+  const s = k.map(x => all ? Math.round(x * want / all) : 0), big = k.indexOf(Math.max(...k)); s[big] += want - s.reduce((a, b) => a + b, 0);
+  return s.concat(tax).map((c, i) => [QB_ITEMS[i][0], c / 100, i < 4 && want !== all ? ", after discount" : ""]).filter(x => x[1]);
+}
+function qbPlan(rows, R){
+  const s = repSum(rows, R.from, R.to), sentI = qbSent("invoices"), sentC = qbSent("customers"), sentE = qbSent("expenses"), inv = rows.filter(r => r.fin && inR(r.day, R.from, R.to)).sort((a, b) => a.day.localeCompare(b.day) || ORD_SORTS.no(a, b));
+  const P = {s, fresh:[], before:[], cannot:[], zero:[], changed:[]};
+  inv.forEach(r => { if (sentI[r.o.id]) P.before.push(r); else if (Math.abs(r.t.total) < 0.005 && Math.abs(r.t.subtotal) < 0.005) P.zero.push(r); else { r.q = r.o.invoiceNo ? qbLines(r.t) : null; (r.q ? P.fresh : P.cannot).push(r); } });
+  const byId = {}; rows.forEach(r => byId[r.o.id] = r);
+  Object.keys(sentI).forEach(k => { const r = byId[k], now = r && r.fin ? r.t.total : 0; if (Math.abs(now - Number(sentI[k].t)) > 0.004) P.changed.push({id:r ? k : "", no:sentI[k].n, was:Number(sentI[k].t), now}); });
+  P.cust = Array.from(new Set(inv.map(r => r.o.customerId))).filter(id => db.customers[id] && !sentC[id]);
+  P.items = qbSent("items").items ? 0 : 1;
+  const ex = vals(expenses()).filter(e => inR(expDay(e), R.from, R.to) && Number(e.amount)).sort((a, b) => expDay(a).localeCompare(expDay(b))); P.exp = ex.filter(e => !sentE[e.id]); P.expBefore = ex.filter(e => sentE[e.id]);
+  return P;
+}
+const qbSum = (l, k) => r2(l.reduce((s, r) => s + r.t[k], 0)), expSum = l => r2(l.reduce((s, e) => s + Number(e.amount), 0));
+function qbCsv(rows){ return rows.map(r => r.map(v => typeof v === "number" ? v.toFixed(2) : csvCell(v)).join(",")).join("\r\n") + "\r\n"; }
+function qbChunks(groups, maxGroups){ const out = []; let n = 0; groups.forEach(g => { const c = out[out.length - 1]; if (!c || c.length >= maxGroups || n + g.length > QB_ROWS){ out.push([g]); n = g.length; } else { c.push(g); n += g.length; } }); return out.map(c => [].concat(...c)); }
+/* [{name, text, map}] for a list of records of one kind. */
+function qbFiles(kind, ids, span){
+  const names = qbNames(), make = (slug, head, groups, max) => qbChunks(groups, max || 1e9).map((rows, i, all) => ({name:"quickbooks-" + slug + "_" + span + (all.length > 1 ? "_" + (i + 1) + "-of-" + all.length : "") + ".csv", text:qbCsv([head].concat(rows))}));
+  if (kind === "customers") return make("customers", ["Full Name","Company","Email","Phone","Street","City","State","Zip Code","Resale Number"], ids.map(id => db.customers[id]).filter(Boolean).map(c => [[names[c.id], qbClean(c.company, 50),
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.email || "") && c.email.length <= 100 ? c.email : "", qbClean(c.phone, 21), qbClean(c.address, 2000), qbClean(c.city, 255), qbClean(c.state, 255), qbClean(c.zip, 30), c.taxExempt && String(c.taxCertNo || "").length <= 16 ? qbClean(c.taxCertNo, 16) : ""]]));
+  if (kind === "items") return make("products-and-services", ["Product/Service Name","Item Type","Description"], QB_ITEMS.map(x => [[x[0], "Service", x[1]]]));
+  if (kind === "invoices") return make("invoices", ["Invoice Number","Customer","Invoice Date","Due Date","Product/Service","Description","Quantity","Rate","Item Amount"], ids.map(id => db.orders[id]).filter(o => o && isFinal(o)).map(o => { const t = orderTotals(o), day = invoiceDay(o);
+    return (qbLines(t) || []).map(x => [ticketNo(o), names[o.customerId] || "Unknown customer", qbDate(day), qbDate(acctDue(o)), x[0], qbClean(x[0] + " on " + ticketNo(o) + x[2], 200), "1", x[1], x[1]]); }).filter(g => g.length), QB_INV);
+  const by = {}; ids.map(id => expenses()[id]).filter(Boolean).forEach(e => { const k = e.paidWith || "Other"; (by[k] = by[k] || []).push(e); });
+  return [].concat(...Object.keys(by).sort().map(k => make("expenses-paid-by-" + k.toLowerCase().replace(/[^a-z]+/g, "-"), ["Date","Description","Amount"], by[k].map(e => [[qbDate(expDay(e)), ((e.vendor || "") + " " + (e.category || "")).replace(/[^\p{L}\s]+/gu, " ").replace(/\s+/g, " ").trim().slice(0, 200) || "Expense", -Number(e.amount)]]))));
+}
+function qbDown(files){ files.forEach(f => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([f.text], {type:"text/csv;charset=utf-8"})); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 30000); }); }
+function qbExport(kind){ return once("qb" + kind, async () => {
+  const R = repRange(), P = qbPlan(repData(), R), names = qbNames(), map = {};
+  if (kind === "customers") P.cust.forEach(id => map[id] = {t:0, n:names[id]});
+  if (kind === "items") map.items = {t:0, n:"Products and services"};
+  if (kind === "invoices") P.fresh.forEach(r => map[r.o.id] = {t:r.t.total, n:ticketNo(r.o)});
+  if (kind === "expenses") P.exp.forEach(e => map[e.id] = {t:Number(e.amount), n:qbClean(e.vendor, 60)});
+  const ids = Object.keys(map); if (!ids.length) return;
+  const files = qbFiles(kind, ids, R.from + "_to_" + R.to), b = {id:uid("qb"), at:new Date().toISOString(), kind, from:R.from, to:R.to, map};
+  qbDown(files); qbExports()[b.id] = b; save(); render();
+  toast(files.length + " file" + S_(files.length) + " saved. " + (kind === "items" ? "" : ids.length + " " + kind.replace(/s$/, "") + S_(ids.length) + " marked as exported."), {ms:7000});
+}); }
+function qbAgain(id){ const b = qbExports()[id]; if (b) qbDown(qbFiles(b.kind, Object.keys(b.map), b.from + "_to_" + b.to)); }
+function qbUndo(id){ const b = qbExports()[id]; if (!b) return; delete qbExports()[id]; save(); render(); toast("They will be offered again. This does not remove anything from QuickBooks.", {ms:7000, action:"Undo", onAction:() => { qbExports()[id] = b; save(); render(); }}); }
+function repQb(rows, R){
+  const P = qbPlan(rows, R), s = P.s, invN = qbChunks(P.fresh.map(r => r.q), QB_INV).length, ways = new Set(P.exp.map(e => e.paidWith || "Other")).size;
+  const step = (n, kind, title, text, count, label) => `<div class="mn-step"><span class="n">${n}</span><div><b>${title}</b><div class="muted">${text}</div></div><button class="${kind === "invoices" && count ? "primary" : ""}" ${count ? "" : "disabled"} onclick="qbExport('${kind}')">${count ? label : "Nothing new"}</button></div>`;
+  const line = (l, k, t) => { const a = k === "n" ? s.n : s[k === "subtotal" ? "sub" : k], g = x => k === "n" ? x.length : qbSum(x, k), f = [P.fresh, P.before, P.cannot.concat(P.zero)].map(g), sum = r2(f.reduce((x, y) => x + y, 0)), ok = Math.abs(sum - a) < 0.005; P.ok = P.ok !== false && ok;
+    return {c:[l, {v:a, t}, {v:f[0], t}, {v:f[1], t}, {v:f[2], t}, ok ? "Equal" : "Off by " + (t === "num" ? sum - a : money(r2(sum - a)))]}; };
+  const table = [line("Invoices", "n", "num"), line("Sales before tax", "subtotal", "money"), line("Sales tax", "tax", "money"), line("Total", "total", "money"), {c:["Expenses", {v:r2(expSum(P.exp) + expSum(P.expBefore)), t:"money"}, {v:expSum(P.exp), t:"money"}, {v:expSum(P.expBefore), t:"money"}, {v:0, t:"money"}, "Equal"]}];
+  const past = vals(qbExports()).sort((a, b) => String(b.at).localeCompare(String(a.at))), KIND = {customers:"Customers", items:"Products and services", invoices:"Invoices", expenses:"Expenses"};
+  return `<div class="rep-warn"><b>Check this first: sales tax.</b> QuickBooks says it cannot import invoices from a file once sales tax is set up in the account, and that it takes no minus lines. So each invoice carries its tax as a line called <b>Sales tax charged</b>, and discounts are already taken off the other lines. Ask your accountant which account that line belongs to.</div>
+  <div class="card"><h2 style="margin-top:0">Files for QuickBooks Online</h2><p class="muted rep-note">In QuickBooks, import them in this order. Each file holds only what has not been exported yet.</p>
+    ${step(1, "customers", "Customers", "Name, company, phone, email and address. Never your notes.", P.cust.length, "Save " + P.cust.length + " customer" + S_(P.cust.length))}
+    ${step(2, "items", "Products and services", "Five names the invoices use: " + QB_ITEMS.map(x => x[0]).join(", ") + ". Needed once.", P.items, "Save the list")}
+    ${step(3, "invoices", "Invoices", P.fresh.length ? money(qbSum(P.fresh, "total")) + " in " + invN + " file" + S_(invN) + ", up to 100 invoices each. They arrive unpaid: payments are not in the file." : "Every invoice in this period that can be exported has been.", P.fresh.length, "Save " + P.fresh.length + " invoice" + S_(P.fresh.length))}
+    ${step(4, "expenses", "Expenses", "As bank transactions, one file for each way of paying. Skip this if QuickBooks already reads your bank or card, or they will be in there twice.", P.exp.length, "Save " + P.exp.length + " expense" + S_(P.exp.length) + (ways > 1 ? " in " + ways + " files" : ""))}</div>
+  ${P.changed.length ? `<div class="rep-warn"><b>Changed after export.</b> Put ${P.changed.length === 1 ? "this" : "these"} right in QuickBooks by hand: ${P.changed.slice(0, 12).map(x => `${x.id ? `<button type="button" class="mn-link" onclick="editOrder('${x.id}')">${esc(x.no)}</button>` : esc(x.no)} was ${money(x.was)}, now ${money(x.now)}`).join("; ")}${P.changed.length > 12 ? "…" : ""}</div>` : ""}
+  ${P.cannot.length ? `<div class="rep-warn"><b>Not in the file.</b> QuickBooks cannot take ${P.cannot.length === 1 ? "this one" : "these"} from a file, so type ${P.cannot.length === 1 ? "it" : "them"} in by hand: ${P.cannot.slice(0, 12).map(r => `<button type="button" class="mn-link" onclick="editOrder('${r.o.id}')">${esc(ticketNo(r.o))}</button> ${money(r.t.total)}`).join("; ")}${P.cannot.length > 12 ? "…" : ""}</div>` : ""}
+  ${repTable("qbsum", "Does it match Reports?", [["","text"],["Reports","money"],["Ready now","money"],["Exported before","money"],["Cannot be exported","money"],["Check","text"]], table, {note:"Reports is the same figure as Overview and Sales tax for this period." + (P.zero.length ? " Invoices for $0.00 are counted as not exported: " + P.zero.length + "." : "")})}
+  ${past.length ? `<div class="card"><h2 style="margin-top:0">Exported before</h2>${past.slice(0, rep.show.qb || 12).map(b => { const ids = Object.keys(b.map || {}), sum = r2(ids.reduce((x, k) => x + (Number(b.map[k].t) || 0), 0)); return `<div class="mn-row"><div><b>${KIND[b.kind] || esc(b.kind)}</b> <span class="muted">${esc(rangeText(b.from, b.to))}</span></div><span class="muted">${esc(whenLocal(b.at))}</span><span class="mn-amt">${b.kind === "items" ? "" : ids.length + (sum ? ", " + money(sum) : "")}</span><div class="mn-acts"><button class="sm" onclick="qbAgain('${b.id}')">Save the file again</button><button class="sm" onclick="qbUndo('${b.id}')">It did not import</button></div></div>`; }).join("")}${past.length > (rep.show.qb || 12) ? `<div class="ordmorebar"><button class="ordmore" onclick="rep.show.qb=500;renderReports()">Show all ${past.length}</button></div>` : ""}</div>` : ""}
+  <p class="muted mn-small">Made from Intuit's help pages for QuickBooks Online as they read in January 2027. It has not been tried in a real QuickBooks account. Import one customer and one invoice first. QuickBooks will ask you to match the columns: dates are month/day/year. To keep your invoice numbers, turn on Custom transaction numbers there first.</p>`;
+}
+/* ===== end 2.13 money ===== */
 </script>
 </body>
 </html>
