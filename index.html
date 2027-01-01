@@ -1014,6 +1014,32 @@
     .cnt-row>.right{text-align:left}
   }
   /* ===== end 2.12 packages ===== */
+  /* ===== 2.13 audit: calmer forms, one main button, nothing cut off ===== */
+  #recSheet{max-width:680px!important}
+  #recSheet .toolbar:has(>button.green:first-child){flex-direction:row-reverse}
+  #recSheet .toolbar>button.green{background:var(--accent);border-color:var(--accent);color:#fff}#recSheet .toolbar>button.green:hover{background:var(--red-dark);border-color:var(--red-dark)}
+  #recSheet .row{align-items:end}
+  label:has(>input[type=checkbox]),label:has(>input[type=radio]){font-family:var(--body);letter-spacing:0;text-transform:none;font-size:13.5px;color:var(--ink)}
+  .linemeta label:has(>input[type=checkbox]),.linerow label:has(>input[type=checkbox]){font-size:11.5px;color:var(--muted)}
+  .verifynote.au-info{background:var(--raise);border-color:var(--line);border-left:3px solid var(--line2);color:var(--mut-ink)}
+  .viewer .vbar input[type=checkbox]{min-width:0}.viewer .vbar #v_caption{width:min(440px,80vw)}.viewer .vbar{width:auto;max-width:92vw}.viewer .vbar label{color:#fff}
+  #woNextWrap{margin-left:auto;position:sticky;right:0;display:flex}#woNextWrap:empty{display:none}
+  .wo-jump #woNext{background:var(--accent);color:#fff;font-weight:700;font-size:13px;padding:7px 14px;border-radius:4px}.wo-jump #woNext:hover{background:var(--red-dark);color:#fff}
+  #woSheet .sm.primary{background:var(--card);border-color:var(--ink);color:var(--ink);font-weight:700}#woSheet .sm.primary:hover{background:var(--raise)}
+  @media (min-width:761px){body:not(.phone) #woSheet .jobctl .bigbtn{min-height:30px;min-width:0;padding:4px 12px;font-size:11.5px;border-radius:4px}
+    body:not(.phone) #woSheet .jobctl .bigbtn.blue{background:var(--card);border-color:var(--accent);color:var(--red-ink)}body:not(.phone) #woSheet .jobctl .bigbtn.blue:hover{background:var(--raise)}
+    body:not(.phone) #woSheet .wo-head[data-early="1"]~* .jobctl .bigbtn{border-color:var(--line2);color:var(--ink)}
+    #woSheet .lineblk>.linemeta:has(>.wo-tools){position:relative;padding-right:74px}#woSheet .lineblk>.linemeta>.wo-tools{position:absolute;right:0;top:3px}
+    #wos-insp .card>.toolbar:first-child{flex-wrap:nowrap}#wos-insp .card>.toolbar:first-child>:is(button,b,.pill){flex:none}}
+  #woSheet .card>.toolbar:only-child,#recSheet>.toolbar:last-child{margin-bottom:0}
+  .au-mon{margin:6px 0}.au-mon>summary{cursor:pointer;font-size:13px;color:var(--mut-ink);padding:6px 0}
+  #app:is([data-view=vehDetail],[data-view=build]) .card .primary{background:var(--card);border-color:var(--ink);color:var(--ink);font-weight:700}#app:is([data-view=vehDetail],[data-view=build]) .card .primary:hover{background:var(--raise)}
+  .pkg-scan{width:200px}.pkg-scan input{font-family:var(--body)}
+  .kcol:has(.kempty) .khead{flex-direction:column}.psb{white-space:nowrap}td.right:has(.bigbtn),#app[data-view=po] td:has(button){white-space:nowrap}#app[data-view=po] td>.verifynote,#app[data-view=techview] .card>div>button{align-self:flex-start}
+  .clk-hrs+button{margin-left:6px}td.nw,span.nw{white-space:nowrap}
+  .inv.rep-doc .wf-band .doctype{white-space:normal;max-width:200px;margin-left:auto}
+  @media (max-width:760px){body .jobrow{padding-left:10px;padding-right:10px}#woNextWrap{background:var(--card);padding-left:6px}}
+  /* ===== end 2.13 audit ===== */
 </style>
 <script>
 /* How this computer likes the program to look. Kept on this computer only, never
@@ -3481,12 +3507,12 @@ function renderInspection(){
       <span class="${pr.uninspected?"iunins":"muted"}" id="inspUninspected">UNINSPECTED: ${pr.uninspected}</span></div>
     ${filters.map(([k,label,n])=>`<div class="icount ${inspFilter===k?"on":""}" data-filter="${k}" onclick="filterInsp('${k}')">${n==null?"":`<b>${n}</b>`}${esc(label)}</div>`).join("")}
     <div class="grow"></div>
-    <button class="sm" onclick="markRestGood()" ${done?"disabled":""} title="Condition items only. Measured items stay as they are.">Mark remaining condition items Good</button>
+    <button class="sm" onclick="markRestGood()" ${done?"hidden":""} title="Condition items only. Measured items stay as they are.">Mark remaining condition items Good</button>
   </div>
   ${done?"":`<div class="muted ikeys">Keys on a status: <b>G</b> Good · <b>M</b> Monitor · <b>A</b> Needs Attention · <b>U</b> Urgent · <b>X</b> N/A · <b>1–9</b> nth choice · <b>0</b> clear · <b>.</b> repeat last<span id="inspLast">${inspLastState?" ("+esc(inspLastState)+")":""}</span> · <b>↑ ↓</b> item · <b>← →</b> choice · <b>Enter</b> in a box moves on</div>`}
   ${(insp.template.groups||[]).map(g=>inspGroupHtml(insp,g,done)).join("")}
   <div class="card"><div class="toolbar"><div class="grow"></div>
-    ${done?`<span class="muted">Completed by ${esc(insp.tech||"—")} on ${esc(whenLocal(insp.completedAt))}${insp.uninspectedAtCompletion?` · completed with ${esc(insp.uninspectedAtCompletion)} item(s) not inspected`:""}</span>`
+    ${done?`<span class="muted">Completed by ${esc(insp.tech||"—")} on ${esc(whenNice(insp.completedAt))}${insp.uninspectedAtCompletion?` · completed with ${esc(insp.uninspectedAtCompletion)} item(s) not inspected`:""}</span>`
           :`<button class="green" onclick="signOffInspection()">Complete inspection…</button>`}</div></div>`;
   const te = $("#i_tech"); if(te) te.onchange = () => { insp.tech = te.value; save(); };
   syncPresence("inspection:" + insp.id);
@@ -4102,8 +4128,8 @@ function checkinPanel(o){
   /* Open when it is the thing you are about to do. A new ticket is a vehicle
      arriving, so the check-in panel is open; once the car is checked in and the
      ticket has moved past being an estimate it folds away again. */
-  const open=!ci.at||canonStatus(o.status)==="Estimate"||((ci.damage||[]).length>0);
-  return `<details class="card" style="margin-top:12px" ${open?"open":""}><summary style="cursor:pointer;font-weight:700">Condition and belongings${ci.at?` <span class="muted" style="font-weight:400">— ${esc(whenLocal(ci.at))} by ${esc(ci.by||"—")}</span>`:""}${(ci.damage||[]).length?` <span class="badge b-override">${(ci.damage||[]).length} pre-existing</span>`:""}</summary>
+  const open=checkinOpen(o,ci);
+  return `<details class="card" style="margin-top:12px" ${open?"open":""}><summary style="cursor:pointer;font-weight:700">Condition and belongings${ci.at?` <span class="muted" style="font-weight:400">— ${esc(whenNice(ci.at))} by ${esc(ci.by||"—")}</span>`:""}${(ci.damage||[]).length?` <span class="badge b-override">${(ci.damage||[]).length} pre-existing</span>`:""}</summary>
     <div class="row" style="margin-top:10px">
       <div><label>Fuel level</label><select id="ci_fuel">${["",...FUEL_LEVELS].map(f=>`<option value="${f}" ${ci.fuel===f?"selected":""}>${f||"—"}</option>`).join("")}</select></div>
       <div><label>Keys received</label><input id="ci_keys" value="${esc(ci.keys)}" inputmode="numeric"></div>
@@ -4130,7 +4156,7 @@ function checkinPanel(o){
       ${ci.damage.map((d,i)=>{const ph=attsFor("damage",d.id);
         return `<tr><td><b>${esc(d.area)}</b></td><td>${esc(d.type)}</td><td>${esc(d.severity)}</td>
         <td>${esc(d.note||"")}${ph.length?`<div class="muted" style="font-size:11px">${ph.length} photo${ph.length===1?"":"s"}</div>`:""}</td>
-        <td class="muted">${esc(whenLocal(d.at))} ${esc(d.by||"")}</td>
+        <td class="muted">${esc(whenNice(d.at))} ${esc(d.by||"")}</td>
         <td class="right">${photoStrip("damage",d.id)}<button class="sm" onclick="delDamage(${i})">Remove</button></td></tr>`;}).join("")}
       </tbody></table>`:`<div class="empty">No pre-existing damage recorded.</div>`}
     <div class="toolbar" style="margin-top:8px"><button class="sm primary" onclick="addDamageDialog()">+ Record damage</button></div>
@@ -4196,7 +4222,7 @@ function inspectionPanel(o){
   if(!insp) return `<div class="card" style="margin-top:12px"><div class="toolbar"><b>Multipoint inspection</b><span class="muted">not started</span><div class="grow"></div>
     <button class="sm primary" onclick="openInspection('${o.id}')">Start inspection</button></div></div>`;
   const sum=inspSummary(insp);
-  const finds=inspFindings(insp);
+  const finds=inspFindings(insp); let findRow;
   return `<div class="card" style="margin-top:12px">
     <div class="toolbar"><b>Multipoint inspection</b><span class="pill st-${insp.state==="Completed"?"Completed":"InProgress"}">${esc(insp.state)}</span>
       <span class="muted">${sum.Good} good · ${sum.Monitor} monitor · ${sum["Needs Attention"]} attention · ${sum.Urgent} urgent${sum["Not Inspected"]?" · "+sum["Not Inspected"]+" not inspected":""}</span>
@@ -4205,12 +4231,12 @@ function inspectionPanel(o){
       <button class="sm" onclick="sendDoc('Inspection','${insp.id}')">Send…</button>
       <button class="sm primary" onclick="openInspection('${o.id}')">Open inspection</button></div>
     ${finds.length?`<table><thead><tr><th>Finding</th><th>Status</th><th>Detail</th><th></th></tr></thead><tbody>
-      ${finds.map(f=>{const rec=recsFor(o).find(r=>r.inspKey===f.key);
+      ${finds.filter(f=>f.state!=="Monitor"||!splitFinds(finds)).map(findRow=f=>{const rec=recsFor(o).find(r=>r.inspKey===f.key);
         return `<tr><td><b>${esc(f.name)}</b> <span class="muted">${esc(f.group)}</span></td>
         <td><span class="badge ${f.state==="Urgent"?"b-verify":"b-override"}">${esc(f.state)}</span></td>
         <td class="muted">${esc(describeFinding(f)).slice(0,90)}</td>
         <td class="right">${rec?`<span class="muted">${esc(rec.status)}</span>`:`<button class="sm" onclick="makeRec(${jsq(f.key)})">Recommend</button>`}</td></tr>`;}).join("")}
-      </tbody></table>`:""}
+      </tbody></table>${splitFinds(finds)?`<details class="au-mon"><summary>${finds.filter(f=>f.state==="Monitor").length} more to keep an eye on</summary><table><tbody>${finds.filter(f=>f.state==="Monitor").map(findRow).join("")}</tbody></table></details>`:""}`:""}
     ${recPanel(o)}</div>`;
 }
 function makeRec(key){
@@ -5729,7 +5755,7 @@ function searchHay(o){
   return [c.name,c.phone,c.email,v.year,v.make,v.model,v.plate,v.vin,
           v.vin?String(v.vin).slice(-8):"",ticketNo(o),o.estimateNo?"EST-"+o.estimateNo:"",
           o.roNo?"RO-"+o.roNo:"",o.invoiceNo?"INV-"+o.invoiceNo:"",o.invoiceNo,o.roNo,o.estimateNo,
-          o.complaint,canonStatus(o.status)].filter(Boolean).join(" ").toLowerCase();
+          o.complaint,canonStatus(o.status)].concat((o.labor||[]).map(l=>l.desc)).filter(Boolean).join(" ").toLowerCase();
 }
 function boardRows(list){
   return `<table><thead><tr><th>#</th><th>Customer</th><th>Vehicle</th><th>Tech</th><th>Status</th><th>Inspection</th><th>Jobs</th><th>Parts</th><th class="right">Total</th><th>Updated</th></tr></thead><tbody>
@@ -5737,7 +5763,7 @@ function boardRows(list){
     const techs=Array.from(new Set((o.labor||[]).map(l=>l.tech).filter(Boolean)));
     const upd=(o.history||[]).slice(-1)[0];
     return `<tr class="clk" onclick="editOrder('${o.id}')">
-      <td><b>${esc(ticketNo(o))}</b></td>
+      <td class="nw"><b>${esc(ticketNo(o))}</b></td>
       <td>${esc(custName(o.customerId))}</td>
       <td>${esc(vehLabel(o.vehicleId))}</td>
       <td>${esc(techs.join(", ")||"—")}</td>
@@ -5781,7 +5807,7 @@ function renderTechView(){
     <div class="grow"></div><button class="sm" onclick="editOrder('${o.id}')">Full ticket</button></div>
   <div class="card"><div style="display:flex;gap:20px;flex-wrap:wrap">
     <div><b style="font-size:16px">${esc(vehLabel(o.vehicleId))}</b><div class="muted">VIN ${esc(v.vin||"—")} · ${esc(v.plate||"—")}</div>
-      <div class="muted">Mileage in ${esc(o.mileageIn||"—")}${ci.fuel?" · fuel "+esc(ci.fuel):""}${ci.keys?" · "+esc(ci.keys)+" keys":""}${ci.location?" · "+esc(ci.location):""}</div></div>
+      <div class="muted">Mileage in ${esc(milesNice(o.mileageIn)||"—")}${ci.fuel?" · fuel "+esc(ci.fuel):""}${ci.keys?" · keys: "+esc(ci.keys):""}${ci.location?" · "+esc(ci.location):""}</div></div>
     <div class="grow"></div>
     ${insp?`<button class="primary" onclick="openInspection('${o.id}')">${insp.state==="Completed"?"View":"Continue"} inspection</button>`
           :`<button class="primary" onclick="openInspection('${o.id}')">Start inspection</button>`}
@@ -5968,7 +5994,7 @@ function jobControls(o, l){
 }
 function clockLine(o, l){
   const run = openSessionOn(o, l);
-  return `<span class="clk-hrs"><b>${fmtHrs(soldHours(l))}</b> sold · <b>${fmtHrs(clockHours(o, l))}</b> clock${run ? ` · <span class="running">RUNNING since ${esc(whenLocal(run.start).slice(11))}${run.tech ? " (" + esc(run.tech) + ")" : ""}</span>` : ""}</span>${sessionsFor(o, l).length ? `<button class="sm" title="See or correct the clock time" onclick="event.stopPropagation();openTimes('${o.id}','${l.id}')">Time…</button>` : ""}`;
+  return `<span class="clk-hrs"><b>${fmtHrs(soldHours(l))}</b> sold · <b>${fmtHrs(clockHours(o, l))}</b> clock${run ? ` · <span class="running">RUNNING since ${esc(clockNice(run.start))}${run.tech ? " (" + esc(run.tech) + ")" : ""}</span>` : ""}</span>${sessionsFor(o, l).length ? `<button class="sm" title="See or correct the clock time" onclick="event.stopPropagation();openTimes('${o.id}','${l.id}')">Time…</button>` : ""}`;
 }
 function workloadStrip(w){
   const cell = (n, label, cls) => `<div class="wcell ${cls || ""}"><b>${n}</b><span>${label}</span></div>`;
@@ -5983,7 +6009,7 @@ function staleBanner(){
   const st = timerProblems();
   if (!st.length) return "";
   return `<div class="authbox warn" style="margin-top:0;margin-bottom:12px"><b>TIMER LEFT RUNNING</b>
-    ${st.map(({s, o, l, why}) => `<div class="authline">${esc(s.tech)} — ${o ? esc(ticketNo(o) + " " + vehLabel(o.vehicleId)) : "deleted ticket"}${l ? " · " + esc(l.desc) : ""} · since ${esc(whenLocal(s.start))} · ${esc(why)}
+    ${st.map(({s, o, l, why}) => `<div class="authline">${esc(s.tech)} — ${o ? esc(ticketNo(o) + " " + vehLabel(o.vehicleId)) : "deleted ticket"}${l ? " · " + esc(l.desc) : ""} · since ${esc(whenNice(s.start))} · ${esc(why)}
         ${o && l ? `<button class="sm" onclick="fixSession('${s.id}')">Fix the time…</button> <button class="sm" onclick="floorAct('${o.id}','${l.id}','pause')">Pause it</button>` : `<button class="sm" onclick="dropSession('${s.id}')">Stop it</button>`}</div>`).join("")}</div>`;
 }
 
@@ -6026,7 +6052,7 @@ function boardTab(){
   const due = o => o.promisedAt ? Date.parse(o.promisedAt) : Infinity;
   if (!w.vehicles && !q) return `<div class="card"><div class="empty">No vehicles in the shop.<br>A car shows here once it is checked in or its work is approved.</div></div>`;
   return `${workloadStrip(w)}
-  <div class="kanban" style="grid-template-columns:${BOARD_COLUMNS.map(c => cols[c].length ? "minmax(180px,1fr)" : "100px").join(" ")}">${BOARD_COLUMNS.map(c => `<div class="kcol" data-col="${esc(c)}">
+  <div class="kanban" style="grid-template-columns:${BOARD_COLUMNS.map(c => cols[c].length ? "minmax(150px,1fr)" : "74px").join(" ")}">${BOARD_COLUMNS.map(c => `<div class="kcol" data-col="${esc(c)}">
     <div class="khead">${esc(c)} <span>${cols[c].length}</span></div>
     <div class="kbody">${cols[c].sort((a, b) => (pri[a.priority || "Normal"] - pri[b.priority || "Normal"]) || (promiseLate(b) - promiseLate(a)) || (due(a) === due(b) ? 0 : due(a) - due(b)) || (timeInShopMs(b) - timeInShopMs(a))).map(o => floorCard(o, c)).join("") || `<div class="kempty">—</div>`}</div>
   </div>`).join("")}</div>
@@ -6046,7 +6072,7 @@ function floorCard(o, col){
       <span class="grow"></span><span class="muted" title="How long this car has been here">${fmtDuration(timeInShopMs(o))}</span></div>
     ${promiseHtml(o)}
     <div class="kveh">${esc(vehLabel(o.vehicleId))}</div>
-    <div class="ksub">${esc(custName(o.customerId))}${v.vin ? " · …" + esc(String(v.vin).slice(-8)) : ""}${o.mileageIn ? " · " + esc(o.mileageIn) + " mi" : ""}</div>
+    <div class="ksub">${esc(custName(o.customerId))}<br><span class="nw">${[v.vin ? "…" + esc(String(v.vin).slice(-8)) : "", o.mileageIn ? esc(milesNice(o.mileageIn)) + " mi" : ""].filter(Boolean).join(" · ")}</span></div>
     <div class="kline"><span>Tech <b>${esc(techs.join(", ") || "—")}</b></span><span>Bay <b>${esc(o.bay || "—")}</b></span></div>
     ${cj ? `<div class="kjob">${esc(cj.desc || "job")} · ${esc(jobState(cj))}</div>` : ""}
     <div class="kline"><span><b>${fmtHrs(sold)}</b> sold hr</span><span><b>${done}/${jobs.length}</b> jobs</span></div>
@@ -6069,7 +6095,7 @@ function baysTab(){
       ${occ.map(o => `<div class="bayocc" onclick="editOrder('${o.id}')">
         <b>${esc(ticketNo(o))}</b> ${esc(vehLabel(o.vehicleId))}
         <div class="muted" style="font-size:12px">${esc(custName(o.customerId))} · tech ${esc(o.bayTech || Array.from(new Set((o.labor || []).map(l => l.tech).filter(Boolean))).join(", ") || "—")}
-          · since ${esc(whenLocal(o.bayAt || "") || "—")}${o.bayNote ? " · " + esc(o.bayNote) : ""}</div>
+          ${o.bayAt ? " · since " + esc(friendlyWhen(o.bayAt)) : ""}${o.bayNote ? " · " + esc(o.bayNote) : ""}</div>
         <div class="muted" style="font-size:12px">${esc(boardColumn(o))}</div>
         <button class="sm" onclick="event.stopPropagation();floorSetBay('${o.id}','')">Release bay</button>
         <button class="sm" onclick="event.stopPropagation();bayNoteDialog('${o.id}')">Tech / note…</button></div>`).join("")}
@@ -6269,7 +6295,7 @@ async function quickFloor(orderId){ return once("quick" + orderId, async () => {
 
 /* ---------- on the ticket: the floor ---------- */
 function floorPanel(o){
-  const col = (o.customerId && (o.labor || []).length) || o.bay || (o.checkin && o.checkin.at) ? boardColumn(o) : "";
+  const col = isDead(o) ? "" : (o.customerId && (o.labor || []).length) || o.bay || (o.checkin && o.checkin.at) ? boardColumn(o) : "";
   const bays = db.settings.bays || [];
   const rep = o.vehicleId ? repeatedConcerns(o.vehicleId) : [];
   const cb = comebackFor(o);
@@ -6307,9 +6333,9 @@ function qcRoadList(o){
   const qcs = qcFor(o), rts = roadTestsFor(o);
   if (!qcs.length && !rts.length) return "";
   return `<table style="margin-top:10px"><thead><tr><th>When</th><th>Record</th><th>By</th><th>Result / detail</th></tr></thead><tbody>
-    ${qcs.map(q => ({at:q.at, html:`<tr><td class="muted">${esc(whenLocal(q.at))}</td><td><b>QC</b> ${q.lineIds.map(id => esc((findLine(o, id) || {}).desc || "")).join(", ")}</td><td>${esc(q.by)}</td>
+    ${qcs.map(q => ({at:q.at, html:`<tr><td class="muted">${esc(whenNice(q.at))}</td><td><b>QC</b> ${q.lineIds.map(id => esc((findLine(o, id) || {}).desc || "")).join(", ")}</td><td>${esc(q.by)}</td>
       <td><span class="psb ${q.result === "Pass" ? "ps-ok" : "ps-wait"}">${q.result === "Pass" ? "PASSED" : "FAILED"}</span> ${esc((q.failedItems || []).join(", "))}${q.returnTo ? " → back to " + esc(q.returnTo) : ""}${q.roadTestResult ? " · road test: " + esc(q.roadTestResult) : ""}${q.notes ? " · " + esc(q.notes) : ""}</td></tr>`}))
-      .concat(rts.map(r => ({at:r.at, html:`<tr><td class="muted">${esc(whenLocal(r.at))}</td><td><b>${esc(r.kind)} road test</b></td><td>${esc(r.tech)}</td>
+      .concat(rts.map(r => ({at:r.at, html:`<tr><td class="muted">${esc(whenNice(r.at))}</td><td><b>${esc(r.kind)} road test</b></td><td>${esc(r.tech)}</td>
       <td>${esc([r.mileageStart && r.mileageEnd ? r.mileageStart + "→" + r.mileageEnd + " mi" : "", r.symptoms, r.steering && "steering " + r.steering, r.braking && "braking " + r.braking, r.vibration && "vibration " + r.vibration, r.noise && "noise " + r.noise, r.powertrain && "powertrain " + r.powertrain, r.warningLights && "lights " + r.warningLights, r.result, r.notes].filter(Boolean).join(" · "))}</td></tr>`})))
       .sort((a, b) => String(a.at).localeCompare(String(b.at))).map(x => x.html).join("")}
   </tbody></table>`;
@@ -6349,7 +6375,7 @@ function drawQC(){
     <div style="display:flex;gap:6px;margin-top:6px"><input id="qc_extra" placeholder="Add a check for this job (e.g. DCT adaptation run)"><button class="sm" onclick="qcAddExtra()">Add</button></div>
     <div class="row">
       <div><label>QC performed by</label><input id="qc_by" value="${esc(qcDraft.by || db.settings.lastTech || "")}" list="techlist"></div>
-      <div><label>Road test</label><select id="qc_rt"><option value="">— none —</option>${posts.map(r => `<option value="${r.id}" ${qcDraft.roadTestId === r.id ? "selected" : ""}>${esc(r.kind)} · ${esc(whenLocal(r.at).slice(11))} · ${esc(r.tech)}</option>`).join("")}</select></div>
+      <div><label>Road test</label><select id="qc_rt"><option value="">— none —</option>${posts.map(r => `<option value="${r.id}" ${qcDraft.roadTestId === r.id ? "selected" : ""}>${esc(r.kind)} · ${esc(clockNice(r.at))} · ${esc(r.tech)}</option>`).join("")}</select></div>
       <div><label>Road-test result</label><select id="qc_rtres">${["","Pass","Fail","Not road tested"].map(v => `<option ${qcDraft.roadTestResult === v ? "selected" : ""} value="${v}">${v || "—"}</option>`).join("")}</select></div>
     </div>
     <label>If anything fails, send the job back to</label>
@@ -6462,7 +6488,7 @@ function diagPanel(o){
     <h3 style="margin:12px 0 4px">Measurements</h3>
     ${d.measurements.length ? `<table><thead><tr><th>Measurement</th><th>Value</th><th>Expected</th><th>Spec source</th><th>Tech</th><th>When</th></tr></thead><tbody>
       ${d.measurements.map(m => `<tr><td><b>${esc(m.type)}</b>${m.label ? " — " + esc(m.label) : ""}${m.note ? `<div class="muted" style="font-size:11.5px">${esc(m.note)}</div>` : ""}</td>
-        <td><b>${esc(m.value)}</b> ${esc(m.unit)}</td><td>${esc(m.spec || "—")}</td><td class="muted">${esc(m.spec ? m.specSource : "no spec entered")}</td><td>${esc(m.tech)}</td><td class="muted">${esc(whenLocal(m.at).slice(11))}</td></tr>`).join("")}</tbody></table>` : `<div class="muted">None recorded.</div>`}
+        <td><b>${esc(m.value)}</b> ${esc(m.unit)}</td><td>${esc(m.spec || "—")}</td><td class="muted">${esc(m.spec ? m.specSource : "no spec entered")}</td><td>${esc(m.tech)}</td><td class="muted">${esc(clockNice(m.at))}</td></tr>`).join("")}</tbody></table>` : `<div class="muted">None recorded.</div>`}
     <button class="sm" style="margin-top:6px" onclick="openMeasurement('${o.id}')">+ Measurement</button>
     <h3 style="margin:12px 0 4px">Trouble codes</h3>
     ${d.dtcs.length ? `<table><thead><tr><th>Code</th><th>Module</th><th>Description</th><th>Status</th><th>Phase</th><th>Freeze frame</th></tr></thead><tbody>
@@ -6697,7 +6723,7 @@ function openRefs(orderId, lineId){
   const r = l.refs || {};
   const f = (k, label, ph) => `<label>${label}</label><input id="rf_${k}" value="${esc(r[k] || "")}" placeholder="${ph || ""}">`;
   $("#recSheet").innerHTML = `<div class="sheet-head"><h2>References — ${esc(l.desc || "job")}</h2><div class="grow"></div><button onclick="closeRec()">Close</button></div>
-    <div class="verifynote">These are references the shop types in — a manual page, a document number, a link. They are not OEM procedures and are never labelled as such. Licensed repair data is not connected.</div>
+    <div class="verifynote au-info">These are references the shop types in — a manual page, a document number, a link. They are not OEM procedures and are never labelled as such. Licensed repair data is not connected.</div>
     ${f("procedure", "Procedure reference")}${f("spec", "Specification reference")}${f("torque", "Torque reference")}${f("wiring", "Wiring reference")}
     <label>Technician note</label><textarea id="rf_techNote">${esc(r.techNote || "")}</textarea>
     <label style="display:flex;align-items:center;gap:8px;margin-top:10px"><input type="checkbox" id="rf_qc" style="width:auto" ${qcNeeded(l) ? "checked" : ""}> This job goes through quality control when it is completed</label>
@@ -6719,8 +6745,8 @@ function openTorque(orderId, lineId){
   $("#recSheet").innerHTML = `<div class="sheet-head"><h2>Wheel torque — ${esc(l.desc || "job")}</h2><div class="grow"></div><button onclick="closeRec()">Close</button></div>
     ${(l.torque || []).length ? `<table><thead><tr><th>Position</th><th>Specification</th><th>Source</th><th>Actual</th><th>Confirmed</th><th>Tech</th><th>When</th></tr></thead><tbody>
       ${l.torque.map(t => `<tr><td>${esc(t.position)}</td><td>${t.specUnknown ? `<span class="badge b-verify">SPEC UNKNOWN / VERIFY</span>` : "<b>" + esc(t.spec) + "</b> " + esc(t.unit)}</td>
-        <td class="muted">${esc(t.specSource || "—")}</td><td>${esc(t.actual || "—")}${torqueToolText(t)}</td><td>${t.confirmed ? "yes" : "no"}</td><td>${esc(t.tech)}</td><td class="muted">${esc(whenLocal(t.at))}</td></tr>`).join("")}</tbody></table>` : `<div class="muted">Nothing recorded yet.</div>`}
-    <div class="verifynote">This program does not supply torque figures. Enter the specification from your service information, or leave it as SPEC UNKNOWN / VERIFY.</div>
+        <td class="muted">${esc(t.specSource || "—")}</td><td>${esc(t.actual || "—")}${torqueToolText(t)}</td><td>${t.confirmed ? "yes" : "no"}</td><td>${esc(t.tech)}</td><td class="muted">${esc(whenNice(t.at))}</td></tr>`).join("")}</tbody></table>` : `<div class="muted">Nothing recorded yet.</div>`}
+    <div class="verifynote au-info">This program does not supply torque figures. Enter the specification from your service information, or leave it as SPEC UNKNOWN / VERIFY.</div>
     <div class="row">
       <div><label>Position</label><select id="tq_pos">${["All wheels","LF","RF","LR","RR","Front axle","Rear axle","Other"].map(p => `<option>${p}</option>`).join("")}</select></div>
       <div><label>Specification</label><input id="tq_spec" inputmode="decimal" placeholder="blank = unknown"></div>
@@ -6770,14 +6796,14 @@ function timelineTable(vehicleId){
   if (!list.length) return `<div class="empty">${q ? "Nothing in this vehicle's history matches that." : "No history yet."}</div>`;
   return `<table><thead><tr><th>Date</th><th>What</th><th>Detail</th><th>Mileage</th><th>Tech</th><th>RO</th></tr></thead><tbody>
     ${list.slice(0, 300).map(e => `<tr class="${e.orderId ? "clk" : ""}" ${e.orderId ? `onclick="editOrder('${e.orderId}')"` : ""}>
-      <td class="muted" style="white-space:nowrap">${esc(dayOf(e.at))}</td><td><span class="tlk tl-${esc(e.kind.replace(/[^A-Za-z]/g, ""))}">${esc(e.kind)}</span> <b>${esc(e.title)}</b></td>
-      <td class="muted">${esc(String(e.detail).slice(0, 120))}</td><td>${esc(e.mileage || "")}</td><td>${esc(e.tech || "")}</td><td>${esc(e.ticket || "")}</td></tr>`).join("")}</tbody></table>`;
+      <td class="muted" style="white-space:nowrap">${esc(repNice(dayOf(e.at)))}</td><td><span class="tlk tl-${esc(e.kind.replace(/[^A-Za-z]/g, ""))}">${esc(e.kind)}</span> <b>${esc(e.title)}</b></td>
+      <td class="muted">${esc(String(e.detail).slice(0, 120))}</td><td class="nw">${esc(milesNice(e.mileage))}</td><td>${esc(e.tech || "")}</td><td class="nw">${esc(e.ticket || "")}</td></tr>`).join("")}</tbody></table>`;
 }
 function installedPartsPanel(vehicleId){
   const list = installedParts(vehicleId);
   return `<details class="card" ${list.length ? "open" : ""}><summary style="cursor:pointer"><b style="font-size:17px">Installed parts</b> <span class="muted">${list.length}</span></summary>
     ${list.length ? `<table><thead><tr><th>Part</th><th>Part #</th><th>Brand</th><th>Installed</th><th>Mileage</th><th>RO / job</th><th>Vendor</th><th>Core / warranty</th></tr></thead><tbody>
-    ${list.map(p => `<tr class="clk" onclick="editOrder('${p.orderId}')"><td><b>${esc(p.desc)}</b></td><td>${esc(p.partNo || "—")}</td><td>${esc(p.brand || "—")}</td><td>${esc(p.date)}</td><td>${esc(p.mileage || "—")}</td>
+    ${list.map(p => `<tr class="clk" onclick="editOrder('${p.orderId}')"><td><b>${esc(p.desc)}</b></td><td>${esc(p.partNo || "—")}</td><td>${esc(p.brand || "—")}</td><td class="nw">${esc(repNice(p.date))}</td><td class="nw">${esc(milesNice(p.mileage) || "—")}</td>
       <td>${esc(p.ticket)}${p.job ? `<div class="muted" style="font-size:11.5px">${esc(p.job)}</div>` : ""}</td><td>${esc(p.vendor || "—")}</td><td class="muted">${esc([p.core, p.warranty].filter(Boolean).join(" · ") || "—")}</td></tr>`).join("")}</tbody></table>`
     : `<div class="empty">No parts recorded as installed on this vehicle.</div>`}</details>`;
 }
@@ -9046,9 +9072,9 @@ function drawShopSyncLive(){
           <div><label>Pairing code</label><input id="ss_code" inputmode="numeric" placeholder="482 193"></div>
           <div><label>This computer's name</label><input id="ss_name" value="Shop Laptop"></div></div>
         <button class="primary" onclick="shopSyncJoin()">CONNECT TO SHOP HUB</button>
-        ${j.state === "connecting" ? `<div class="verifynote">Connecting…</div>` : ""}
+        ${j.state === "connecting" ? `<div class="verifynote au-info">Connecting…</div>` : ""}
         ${j.state === "verify" ? `<div class="verifynote" id="ss_verify"><b>Check the host screen shows ${esc(j.verify)}</b>, then approve this computer there. If the numbers differ, deny it on the host.</div>` : ""}
-        ${j.state === "approved" ? `<div class="verifynote">Approved. Receiving the shop from ${esc(j.shopName || "the Shop Hub")}…</div>` : ""}
+        ${j.state === "approved" ? `<div class="verifynote au-info">Approved. Receiving the shop from ${esc(j.shopName || "the Shop Hub")}…</div>` : ""}
         ${j.state === "failed" ? `<div class="verifynote" style="border-color:var(--bad)"><b>Not connected:</b> ${esc(j.error)}</div>` : ""}
       </div>`;
     keepTyped();
@@ -9752,7 +9778,7 @@ function vinLiveFrame(st, whole){
 async function vinLive(){
   vinLiveStop();
   const box = $("#vinWork"); if (!box) return;
-  box.innerHTML = `<div class="verifynote">Opening the camera…</div>`;
+  box.innerHTML = `<div class="verifynote au-info">Opening the camera…</div>`;
   let stream;
   try {
     stream = await navigator.mediaDevices.getUserMedia({audio:false, video:{facingMode:{ideal:"environment"}, width:{ideal:1920}, height:{ideal:1080}}});
@@ -9767,7 +9793,7 @@ async function vinLive(){
   box.innerHTML = `<div class="vinlive">
       <video id="vinVideo" playsinline muted autoplay></video>
       <div class="vinguide"></div></div>
-    <div id="vinLiveSay" class="verifynote" style="margin-top:8px">Fill the box with the <b>barcode</b> on the door-jamb sticker, or the VIN itself. Hold still.</div>
+    <div id="vinLiveSay" class="verifynote au-info" style="margin-top:8px">Fill the box with the <b>barcode</b> on the door-jamb sticker, or the VIN itself. Hold still.</div>
     <div class="phonebtns" style="margin-top:6px">
       <button onclick="vinLiveCapture()">READ THIS FRAME</button>
       ${caps && caps.torch ? `<button id="vinTorch" onclick="vinLiveTorch()">💡 LIGHT</button>` : ""}
@@ -10342,7 +10368,7 @@ function techSectionHtml(v){
   if (t === "COMPLAINTS"){
     const c = R("COMPLAINTS");
     return `<div class="card"><div class="toolbar" style="margin:0"><h2 style="margin:0">NHTSA CONSUMER COMPLAINTS — INFORMATIONAL</h2><div class="grow"></div><button class="primary" onclick="loadTech('COMPLAINTS')">Load complaints</button></div>
-      <div class="verifynote"><b>Informational only.</b> These are owner reports to NHTSA. They are unverified, they are not a diagnosis, and a count of complaints does not prove a common failure. Nothing here creates a diagnosis or an estimate.</div>
+      <div class="verifynote au-info"><b>Informational only.</b> These are owner reports to NHTSA. They are unverified, they are not a diagnosis, and a count of complaints does not prove a common failure. Nothing here creates a diagnosis or an estimate.</div>
       ${lookupStateHtml(c, "NHTSA lists no complaints for this year, make and model.")}
       ${(c && c.answers || []).map(a => `${cacheNote(a)}<div class="cmpcounts">${complaintCountsByComponent(a.results).slice(0, 12).map(x => `<span>${esc(x.component)} <b>${x.count}</b></span>`).join("")}</div>
         <input id="cmpQ" class="search" placeholder="Search complaints" value="${esc(techComplaintQuery)}" style="max-width:320px;margin:6px 0">
@@ -10352,7 +10378,7 @@ function techSectionHtml(v){
   if (t === "INVESTIGATIONS"){
     const inv = R("INVESTIGATIONS");
     return `<div class="card"><div class="toolbar" style="margin:0"><h2 style="margin:0">NHTSA DEFECT INVESTIGATIONS</h2><div class="grow"></div><button class="primary" onclick="loadTech('INVESTIGATIONS')">Load investigations</button></div>
-      <div class="verifynote">An NHTSA defect investigation is NHTSA looking into a possible safety defect across many vehicles. It is <b>not a recall</b>, <b>not a confirmed defect on this VIN</b>, <b>not a diagnosis</b> and <b>not a required repair</b>.</div>
+      <div class="verifynote au-info">An NHTSA defect investigation is NHTSA looking into a possible safety defect across many vehicles. It is <b>not a recall</b>, <b>not a confirmed defect on this VIN</b>, <b>not a diagnosis</b> and <b>not a required repair</b>.</div>
       <div class="muted" style="font-size:12.5px"> ${datasetMetaCache.nhtsa_investigations ? "" : "<b>Not downloaded yet</b> — Settings → Data Providers → NHTSA Defect Investigations → Update NHTSA data."}</div>
       ${lookupStateHtml(inv, "No investigations for this year, make and model.")}
       ${(inv && inv.answers || []).map(a => a.results.slice(0, 80).map(x => `<div class="techrow">
@@ -11070,7 +11096,7 @@ async function viewPhoto(id){
       <button class="sm danger" onclick="removePhoto()">Remove</button>
       <button class="sm" onclick="closeViewer()">Close</button>
     </div>
-    <div class="vbar muted" style="color:#cfcfd4;font-size:11.5px">${esc(a.name)} · ${Math.round((a.size||0)/1024)} KB · ${esc(whenLocal(a.at))}${a.tech?" · "+esc(a.tech):""}</div>`;
+    <div class="vbar muted" style="color:#cfcfd4;font-size:11.5px">${esc(a.name)} · ${Math.round((a.size||0)/1024)} KB · ${esc(whenNice(a.at))}${a.tech?" · "+esc(a.tech):""}</div>`;
 }
 function savePhotoMeta(){
   const a = db.attachments[viewingId]; if (!a) return;
@@ -12130,7 +12156,7 @@ function renderAppointment(){
     </tbody></table></div>`:""}
 
   ${(a.history||[]).length?`<div class="card"><h3 style="margin-top:0">Appointment history</h3>
-    ${a.history.slice().reverse().map(h=>`<div class="authline">${esc(whenLocal(h.at))} — ${esc(h.from)} → ${esc(h.to)}${h.note?" · "+esc(h.note):""}</div>`).join("")}
+    ${a.history.slice().reverse().map(h=>`<div class="authline">${esc(whenNice(h.at))} — ${esc(h.from)} → ${esc(h.to)}${h.note?" · "+esc(h.note):""}</div>`).join("")}
   </div>`:""}`;
   $("#a_cust").onchange = () => { pullAppt(); const a2 = apptNow(); const own = vehiclesOf(a2.customerId).filter(v => !v.archived); a2.vehicleId = own.length === 1 ? own[0].id : ""; save(); renderAppointment(); };
   $("#a_veh").onchange = () => { pullAppt(); save(); renderAppointment(); };
@@ -12373,7 +12399,7 @@ function renderCustomerProfile(){
     <div class="grow"></div><button class="sm" onclick="editVehicle(null,'${c.id}')">+ Add vehicle</button></div>
     ${vs.length?`<table><thead><tr><th>Vehicle</th><th>Plate</th>${vs.some(v=>v.unit)?"<th>Unit</th>":""}<th>VIN</th><th>Mileage</th><th></th></tr></thead><tbody>
       ${vs.map(v=>`<tr class="clk ${v.archived?"fr-arch":""}" onclick="openVehicle('${v.id}')"><td><b>${esc(vehLabel(v.id))}</b>${v.archived?`<span class="fr-tag">archived</span>`:""}</td><td>${esc(v.plate||"—")}</td>
-        ${vs.some(x=>x.unit)?`<td>${esc(v.unit||"—")}</td>`:""}<td class="muted">${esc(v.vin||"—")}</td><td>${esc(v.mileage||"—")}</td>
+        ${vs.some(x=>x.unit)?`<td>${esc(v.unit||"—")}</td>`:""}<td class="muted">${esc(v.vin||"—")}</td><td class="nw">${esc(milesNice(v.mileage)||"—")}</td>
         <td class="right fr-acts">${v.vin?`<button class="sm" onclick="event.stopPropagation();copyVin('${v.id}')">Copy VIN</button>`:""}<button class="sm" onclick="event.stopPropagation();newAppointmentFor('${c.id}','${v.id}')">Book</button><button class="sm" onclick="event.stopPropagation();newTicketFor('${v.id}')">New ticket</button></td></tr>`).join("")}
     </tbody></table>`:`<div class="empty">No vehicles yet.</div>`}</div>
   ${openOrders.some(isEst)?`<div class="card"><h2 style="margin-top:0">Open estimates</h2>${tableOrders(openOrders.filter(isEst))}</div>`:""}
@@ -13010,7 +13036,7 @@ function partsMoves(){
   const list = db.movements.slice().reverse().slice(0,200);
   return `<div class="card"><h2 style="margin-top:0">Stock movements</h2>
     ${list.length?`<table><thead><tr><th>When</th><th>Part</th><th>Change</th><th>Why</th><th>Reference</th><th>Who</th></tr></thead><tbody>
-    ${list.map(m=>`<tr><td>${esc(whenLocal(m.at))}</td>
+    ${list.map(m=>`<tr><td>${esc(whenNice(m.at))}</td>
       <td>${esc(partLabel(db.parts[m.partId]))}</td>
       <td class="stock ${m.qty<0?"low":""}">${m.qty>0?"+":""}${esc(m.qty)}</td>
       <td>${esc(m.type)}</td>
@@ -13236,10 +13262,10 @@ function partHistoryBlock(p){
   const hist = (p.costHistory||[]).slice().reverse().slice(0,8);
   const moves = movementsFor(p.id).slice(0,8);
   return `${hist.length?`<h3 style="margin:14px 0 4px;font-size:13px">What it has cost</h3>
-    <table><tbody>${hist.map(h=>`<tr><td>${esc(localDay(h.at))}</td><td>${esc(vendorName(h.vendorId)||"—")}</td>
+    <table><tbody>${hist.map(h=>`<tr><td>${esc(repNice(localDay(h.at)))}</td><td>${esc(vendorName(h.vendorId)||"—")}</td>
       <td>${esc(h.poNo||"")}</td><td class="right">${money(h.cost)}</td></tr>`).join("")}</tbody></table>`:""}
   ${moves.length?`<h3 style="margin:14px 0 4px;font-size:13px">Stock movements</h3>
-    <table><tbody>${moves.map(m=>`<tr><td>${esc(localDay(m.at))}</td><td>${m.qty>0?"+":""}${esc(m.qty)}</td>
+    <table><tbody>${moves.map(m=>`<tr><td>${esc(repNice(localDay(m.at)))}</td><td>${m.qty>0?"+":""}${esc(m.qty)}</td>
       <td>${esc(m.type)}</td><td class="muted">${esc(m.note||"")}</td></tr>`).join("")}</tbody></table>`:""}`;
 }
 async function adjustStock(id){ return once("stock" + id, async () => {
@@ -13361,7 +13387,7 @@ function renderPO(){
   <table><thead><tr><th>Part</th><th>Vendor #</th><th>Ordered</th><th>Received</th><th class="right">Unit cost</th><th class="right">Core</th><th>For</th><th>Status</th><th></th></tr></thead><tbody>
   ${(po.lines||[]).map(l=>{const o=db.orders[l.orderId];
     const rl=o&&(o.parts||[]).find(x=>x.id===l.roLineId), out=l.status!=="Cancelled"&&(Number(l.qtyReceived)||0)<(Number(l.qty)||0);
-    return `<tr class="${l.status==="Cancelled"?"flgone":""}"><td><b>${esc(l.desc)}</b>${l.partId&&db.parts[l.partId]?` <span class="muted">${esc(db.parts[l.partId].sku||"")}</span>`:""}
+    return `<tr class="${l.status==="Cancelled"?"flgone":""}"><td><b>${esc(l.desc)}</b>${l.partId&&db.parts[l.partId]?` <span class="muted nw">${esc(db.parts[l.partId].sku||"")}</span>`:""}
       ${rl&&out?`<div>${fitBadge(o,rl)}</div>`:""}</td>
     <td class="muted">${esc(l.vendorSku||"")}</td><td>${esc(l.qty)}</td>
     <td class="${out?"stock low":"stock"}">${esc(l.qtyReceived||0)}</td>
@@ -13374,7 +13400,7 @@ function renderPO(){
   ${(po.lines||[]).length?"":`<div class="empty">Nothing on this purchase order yet.</div>`}</div>
   ${po.status==="Cancelled"?"":poInvoiceCard(po)}
   ${(po.history||[]).length?`<div class="card"><h3 style="margin-top:0">History</h3>
-    ${po.history.slice().reverse().map(h=>`<div class="authline">${esc(whenLocal(h.at))} — ${esc(h.from)} → ${esc(h.to)}${h.note?" · "+esc(h.note):""}</div>`).join("")}</div>`:""}`;
+    ${po.history.slice().reverse().map(h=>`<div class="authline">${esc(whenNice(h.at))} — ${esc(h.from)} → ${esc(h.to)}${h.note?" · "+esc(h.note):""}</div>`).join("")}</div>`:""}`;
 }
 function poField(k,v){ const po=db.purchaseOrders[poId]; if(!po)return; po[k]=v; save(); }
 async function poOrdered(){ return once("po", async () => {
@@ -13396,11 +13422,11 @@ async function poCancel(){ return once("po", async () => {
 /* One picker for the parts catalog wherever a part is chosen. */
 function pickCatalogPart(title, extra){
   return askPick(Object.assign({title, placeholder:"Number, description, brand or bin", empty:"No parts in the catalog yet.",
-    search:q=>searchParts(q).filter(p=>p.active!==false).map(p=>({value:p.id, label:partLabel(p), sub:[p.sku,p.bin?"bin "+p.bin:"",p.tracked?partFree(p.id)+" available":"non-stock"].filter(Boolean).join(" · "), right:money(suggestPrice(p.cost,p).price)}))}, extra||{}));
+    search:q=>searchParts(q).filter(p=>p.active!==false).map(p=>({value:p.id, label:partLabel(p), sub:[p.sku,p.bin?"bin "+p.bin:"",p.tracked?(partFree(p.id)<0?-partFree(p.id)+" short":partFree(p.id)+" available"):"non-stock"].filter(Boolean).join(" · "), right:(extra||{}).cost?"costs "+money(vendorCostOf(p,p.cost)):money(suggestPrice(p.cost,p).price)}))}, extra||{}));
 }
 async function addPOLineDialog(){ return once("poline", async () => {
   const id=poId;
-  const pick=await pickCatalogPart("Add to this purchase order",{free:q=>q?"Order “"+q+"” as a one-off":""});
+  const pick=await pickCatalogPart("Add to this purchase order",{cost:true,free:q=>q?"Order “"+q+"” as a one-off":""});
   if(!pick) return;
   const part=pick.value?shapePart(db.parts[pick.value]):null;
   const v=await askForm({title:part?partLabel(part):pick.text, ok:"Add the line", fields:[
@@ -13716,7 +13742,7 @@ function go(v){if(!mayLeave(v))return;const from=here,y=scrollY;goNow(v);
   $("#app").style.minHeight="";
   /* the inspection and the phone list find their own place again */
   if(v!=="insp"&&v!=="phone")scrollTo(0,to);}
-function goNow(v){view=v;if(typeof syncPresence==="function"&&v!=="insp")syncPresence(null);document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.view===v||NAV_PARENT[v]===b.dataset.view));frameMoved(); render();}
+function goNow(v){view=v;$("#app").dataset.view=v;if(typeof syncPresence==="function"&&v!=="insp")syncPresence(null);document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.view===v||NAV_PARENT[v]===b.dataset.view));frameMoved(); render();}
 $("#newWO").onclick=()=>editOrder(null);
 $("#brandTop").onclick=()=>go("dash");
 
@@ -14363,7 +14389,7 @@ function renderVehicles(){const vs=vals(db.vehicles).map(v=>[[v.make,v.model,v.y
   const list=match.filter(v=>vehArchived||!vehicleArchived(v)), hidden=match.length-list.length, archived=vs.filter(vehicleArchived).length;
   $("#app").innerHTML=`<div class="card"><div class="toolbar"><h2 style="margin:0">Vehicles</h2><span class="muted">${vs.length-archived}</span><input class="search" id="vf" placeholder="Make, owner, VIN or plate" value="${esc(vehFilter)}">${archived?`<label class="fr-check"><input type="checkbox" ${vehArchived?"checked":""} onchange="vehArchived=this.checked;renderVehicles()"> Show archived (${archived})</label>`:""}<div class="grow"></div><button class="primary" onclick="editVehicle(null)">+ Add Vehicle</button></div>
   ${list.length?`<table><thead><tr><th>Vehicle</th><th>Owner</th><th>VIN</th><th>Plate</th><th>Mileage</th><th></th></tr></thead><tbody>
-  ${list.slice(0,vehShow).map(v=>`<tr class="clk ${vehicleArchived(v)?"fr-arch":""}" onclick="openVehicle('${v.id}')"><td><b>${esc(vehLabel(v.id))}</b>${v.color?' · '+esc(v.color):''}${v.unit?` <span class="fr-tag">${esc(v.unit)}</span>`:""}${v.archived?`<span class="fr-tag">archived</span>`:vehicleArchived(v)?`<span class="fr-tag">owner archived</span>`:""}</td><td>${db.customers[v.customerId]?esc(custName(v.customerId)):`<span class="muted">no owner</span>`}</td><td class="muted">${esc(v.vin||"")}</td><td>${esc(v.plate||"")}</td><td>${esc(v.mileage||"")}</td><td class="right fr-acts">${v.archived?`<button class="sm" onclick="event.stopPropagation();setArchived('vehicles','${v.id}',false)">Restore</button>`:`<button class="sm" onclick="event.stopPropagation();newTicketFor('${v.id}')">New ticket</button>`}</td></tr>`).join("")}
+  ${list.slice(0,vehShow).map(v=>`<tr class="clk ${vehicleArchived(v)?"fr-arch":""}" onclick="openVehicle('${v.id}')"><td><b>${esc(vehLabel(v.id))}</b>${v.color?' · '+esc(v.color):''}${v.unit?` <span class="fr-tag">${esc(v.unit)}</span>`:""}${v.archived?`<span class="fr-tag">archived</span>`:vehicleArchived(v)?`<span class="fr-tag">owner archived</span>`:""}</td><td>${db.customers[v.customerId]?esc(custName(v.customerId)):`<span class="muted">no owner</span>`}</td><td class="muted">${esc(v.vin||"")}</td><td>${esc(v.plate||"")}</td><td>${esc(milesNice(v.mileage))}</td><td class="right fr-acts">${v.archived?`<button class="sm" onclick="event.stopPropagation();setArchived('vehicles','${v.id}',false)">Restore</button>`:`<button class="sm" onclick="event.stopPropagation();newTicketFor('${v.id}')">New ticket</button>`}</td></tr>`).join("")}
   </tbody></table>${listMore(list.length,vehShow,"vehShow+=400;renderVehicles()")}`:`<div class="empty">${f?"No vehicle matches that.":vs.length?"Every vehicle is archived.":"No vehicles yet. Add a customer first, then their car."}</div>`}
   ${hidden?`<p class="muted" style="margin:10px 0 0">${hidden} archived vehicle${hidden===1?"":"s"} ${f?"also match"+(hidden===1?"es":""):"not shown"}. <button class="sm" onclick="vehArchived=true;renderVehicles()">Show</button></p>`:""}</div>`;
   $("#vf").oninput=e=>{vehFilter=e.target.value;vehShow=200;const s=e.target.selectionStart;renderVehicles();const el=$("#vf");el.focus();el.setSelectionRange(s,s);};
@@ -14374,9 +14400,9 @@ function renderVehicleDetail(id){const v=db.vehicles[id];if(!v){go("vehicles");r
   const hist=vals(db.orders).filter(o=>o.vehicleId===id).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
   const m=customerMoney(hist);
   $("#app").innerHTML=`
-  <div class="toolbar"><button onclick="go('vehicles')">← Vehicles</button><h2 style="margin:0">${esc(vehLabel(id))}</h2>${v.plate?`<span class="muted">${esc(v.plate)}</span>`:""}${v.archived?`<span class="fr-tag">archived</span>`:""}<div class="grow"></div>${v.archived?`<button onclick="setArchived('vehicles','${id}',false)">Restore</button>`:""}<button onclick="openTechData('${id}')">Technical data</button><button onclick="editVehicle('${id}')">Edit Vehicle</button><button onclick="newAppointmentFor('${v.customerId||""}','${id}')">Book</button><button class="primary" onclick="newTicketFor('${id}')">+ New Work Order</button></div>
+  <div class="toolbar"><button onclick="go('vehicles')">← Vehicles</button><h2 style="margin:0">${esc(vehLabel(id))}</h2>${v.plate?`<span class="muted">${esc(v.plate)}</span>`:""}${v.archived?`<span class="fr-tag">archived</span>`:""}<div class="grow"></div>${v.archived?`<button onclick="setArchived('vehicles','${id}',false)">Restore</button>`:""}<button onclick="openTechData('${id}')">Technical data</button><button onclick="editVehicle('${id}')">Edit</button><button onclick="newAppointmentFor('${v.customerId||""}','${id}')">+ Appointment</button><button class="primary" onclick="newTicketFor('${id}')">+ Work Order</button></div>
   <div class="card"><div class="row">
-    <div><h3>Vehicle</h3>${esc(v.year||"")} ${esc(v.make||"")} ${esc(v.model||"")}<br>Color: ${esc(v.color||"—")}<br>Plate: ${esc(v.plate||"—")}${v.unit?`<br>Unit: ${esc(v.unit)}`:""}<br>VIN: ${v.vin?`${esc(v.vin)} <button class="sm" onclick="copyVin('${id}')">Copy VIN</button>`:"—"}<br>Current mileage: ${esc(v.mileage||"—")}</div>
+    <div><h3>Vehicle</h3>${esc(v.year||"")} ${esc(v.make||"")} ${esc(v.model||"")}<br>Color: ${esc(v.color||"—")}<br>Plate: ${esc(v.plate||"—")}${v.unit?`<br>Unit: ${esc(v.unit)}`:""}<br>VIN: ${v.vin?`${esc(v.vin)} <button class="sm" onclick="copyVin('${id}')">Copy VIN</button>`:"—"}<br>Current mileage: ${esc(milesNice(v.mileage)||"—")}</div>
     <div><h3>Owner</h3>${c?`<button class="sm" onclick="openCustomer('${c.id}')"><b>${esc(customerLabel(c))}</b></button>${contactLinks(c)}`:`<span class="muted">No owner recorded</span><br>`}
       <div style="margin-top:6px"><button class="sm" onclick="changeOwner('${id}')">${c?"Change owner…":"Set the owner…"}</button></div></div>
     <div><h3>History</h3>${m.visits} visit${m.visits===1?"":"s"}${m.last?`, last ${esc(shortDate(m.last))}`:""}<br>Total billed: <b>${money(m.billed)}</b>${m.owes?`<br>Still owed: <b>${money(m.owes)}</b>`:""}${m.estimates?`<br>${m.estimates} open estimate${m.estimates===1?"":"s"}, ${money(m.estTotal)}`:""}</div>
@@ -14393,8 +14419,8 @@ function renderVehicleDetail(id){const v=db.vehicles[id];if(!v){go("vehicles");r
   ${vehicleTechPanels(id)}
   <div class="card"><h2 style="margin-top:0">Service History</h2>
   ${hist.length?`<table><thead><tr><th>#</th><th>Date</th><th>Mileage</th><th>Work performed</th><th>Status</th><th class="right">Total</th></tr></thead><tbody>
-  ${hist.map(o=>{const t=orderTotals(o);const insp=inspectionFor(o);const work=o.complaint||(o.labor||[]).map(l=>l.desc).filter(Boolean).join(", ")||"—";return `<tr class="clk" onclick="editOrder('${o.id}')"><td><b>${esc(ticketNo(o))}</b>${insp?`<div class="muted" style="font-size:11px">MPI ${insp.state==="Completed"?inspSummary(insp).Urgent+"U/"+inspSummary(insp)["Needs Attention"]+"A":"in progress"}</div>`:""}</td><td class="nw">${esc(o.date?repNice(o.date):"")}</td><td>${esc(o.mileageOut||o.mileageIn||"")}</td><td>${esc(work.slice(0,70))}</td><td><span class="pill st-${statusClass(o.status)}">${esc(canonStatus(o.status))}</span></td><td class="right">${money(t.total)}</td></tr>`;}).join("")}
-  </tbody></table>`:`<div class="empty">No service history yet. Click <b>+ New Work Order</b> to log the first visit for this vehicle.</div>`}</div>`;
+  ${hist.map(o=>{const t=orderTotals(o);const insp=inspectionFor(o);const work=o.complaint||(o.labor||[]).map(l=>l.desc).filter(Boolean).join(", ")||"—";return `<tr class="clk" onclick="editOrder('${o.id}')"><td><b>${esc(ticketNo(o))}</b>${insp?`<div class="muted" style="font-size:11px">MPI ${insp.state==="Completed"?inspSummary(insp).Urgent+"U/"+inspSummary(insp)["Needs Attention"]+"A":"in progress"}</div>`:""}</td><td class="nw">${esc(o.date?repNice(o.date):"")}</td><td class="nw">${esc(milesNice(o.mileageOut||o.mileageIn))}</td><td>${esc(work.slice(0,70))}</td><td><span class="pill st-${statusClass(o.status)}">${esc(canonStatus(o.status))}</span></td><td class="right">${money(t.total)}</td></tr>`;}).join("")}
+  </tbody></table>`:`<div class="empty">No service history yet. Press <b>+ Work Order</b> to write up the first visit.</div>`}</div>`;
   wireVehicleTech(id);
 }
 /* ---------- catalog ---------- */
@@ -14445,7 +14471,7 @@ function renderServices(){
   ${list.map(r=>{const e=effectiveSeed(r);const dis=!!db.catalog.disabled[r.id];
     return `<tr>
       <td style="${dis?"opacity:.55":""}"><b>${esc(r.svc)}</b>${dis?`<span class="fr-tag">hidden from tickets</span>`:""}<div class="sub" style="font-size:11.5px;color:var(--muted)">
-        <span class="badge ${e.source===SRC_OVERRIDE?"b-override":"b-seed"}">${esc(e.source)}</span>
+        ${e.source===SRC_OVERRIDE?`<span class="badge b-override">${esc(e.source)}</span>`:""}
         ${r.ver?`<span class="badge b-verify">VERIFY</span>`:""}
         ${esc(r.id)} · ${esc(r.cat)}${e.override?`<div>was ${isFixed(r)?money(r.fix):esc(r.hrs)+" hr"}, changed by ${esc(e.override.who)}: ${esc(e.override.reason||"no reason given")}</div>`:""}</div></td>
       <td>${esc(r.scope)}</td>
@@ -15406,9 +15432,9 @@ function drawWO(){const o=cur; if(!o) return;
     <button class="green" onclick="saveOrder()">Save and close</button>
     <button onclick="openTechView('${o.id}')">Shop copy</button>
     ${o.vehicleId?`<button onclick="openTechData('${o.vehicleId}','${o.id}')">Technical data</button>`:""}
-    <button onclick="printDoc('Estimate')">Print Estimate</button>
-    <button onclick="printDoc('RepairOrder')">Print Repair Order</button>
-    <button class="primary" onclick="printDoc('Invoice')">Print Invoice</button>
+    <button class="${mainPaper(o)==="Estimate"?"primary":""}" onclick="printDoc('Estimate')">Print Estimate</button>
+    <button class="${mainPaper(o)==="RepairOrder"?"primary":""}" onclick="printDoc('RepairOrder')">Print Repair Order</button>
+    <button class="${mainPaper(o)==="Invoice"?"primary":""}" onclick="printDoc('Invoice')">Print Invoice</button>
     <button onclick="sendDoc(isFinal(cur)?'Invoice':'Estimate')">Send…</button>
     ${(o.payments||[]).length?`<button onclick="printReceipt()">Print receipt</button>`:""}
     <div class="grow"></div>
@@ -15450,7 +15476,7 @@ function authPanel(o,t){
   const approved=authorizedTotal(o);
   const cls=need?"warn":(a.state==="Approved"?"ok":(a.state==="Awaiting Approval"?"wait":""));
   const entries=(a.entries||[]).slice().reverse().map(e=>
-    `<div class="authline">${esc(e.decision)} ${money(e.amount)} — ${esc(e.who||"customer")} by ${esc(e.method)} on ${esc(whenLocal(e.at))}${e.note?" — "+esc(e.note):""}</div>`).join("");
+    `<div class="authline">${esc(e.decision)} ${money(e.amount)} — ${esc(e.who||"customer")} by ${esc(e.method)} on ${esc(whenNice(e.at))}${e.note?" — "+esc(e.note):""}</div>`).join("");
   return `<div class="authbox ${cls}">
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
       <b>Customer authorization:</b> <span>${esc(a.state)}</span>
@@ -15516,7 +15542,7 @@ async function askAuthorization(decision){
 function paymentPanel(o,t){
   const list=o.payments||[], dead=isDead(o);
   const rows=list.slice().reverse().map(p=>
-    `<div class="authline">${p.amount<0?"Refund "+money(-p.amount):money(p.amount)+(p.type==="deposit"?" deposit":"")} — ${esc(p.method)} on ${esc(whenLocal(p.at))}${p.note?" — "+esc(p.note):""} ${p.id?`<button class="sm" onclick="askRemovePayment('${esc(p.id)}')">Remove…</button>`:""}</div>`).join("");
+    `<div class="authline">${p.amount<0?"Refund "+money(-p.amount):money(p.amount)+(p.type==="deposit"?" deposit":"")} — ${esc(p.method)} on ${esc(whenNice(p.at))}${p.note?" — "+esc(p.note):""} ${p.id?`<button class="sm" onclick="askRemovePayment('${esc(p.id)}')">Remove…</button>`:""}</div>`).join("");
   const clear=!dead&&t.balance<=0.004&&t.total>0, credit=dead?t.paid:-t.balance;
   return `<div class="authbox ${clear?"ok":""}">
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -15549,6 +15575,7 @@ async function askPayment(){
       return `That is ${money(r2(v.amount-due))} more than the ${money(due)} balance. Correct the amount, or tick the box to keep the extra as credit.`;
     return ""; }});
   const af=document.getElementById("af_amount"); if(af){ af.focus(); af.select(); }
+  payOverOnlyWhenOver(af,due,final||t.total>0);
   /* a final payment is usually the whole balance, a deposit never is: offer it, never over a typed amount */
   const kind=document.getElementById("af_kind");
   if(kind&&af) kind.addEventListener("click",e=>{ const b=e.target.closest("[data-v]"); if(!b) return;
@@ -15659,15 +15686,13 @@ function partRow(x,i,o){
       ${x.note?`<span class="muted" style="font-size:11.5px">${esc(x.note)}</span>`:""}
       <select class="sm" style="height:26px;font-size:11.5px;max-width:140px" onchange="setPartState(${i},this.value)">
         ${PART_STATES.map(st=>`<option value="${st}" ${partState(x)===st?"selected":""}>${st}</option>`).join("")}</select>
-      ${x.partId&&db.parts[x.partId]?(()=>{const short=stockShortfall(x);const avail=partAvailable(x.partId);
-        return short>0?`<span class="badge b-verify">INSUFFICIENT STOCK — ${esc(avail)} available</span>`
-                      :`<span class="badge b-vehicle">IN STOCK — ${esc(avail)} available</span>`;})():""}
+      ${stockBadge(x)}
       ${x.poId&&db.purchaseOrders[x.poId]?`<span class="clk" onclick="openPO('${x.poId}')">${esc(poLabel(db.purchaseOrders[x.poId]))}</span>`
         :`<button class="sm" onclick="orderPartDialog(null,'${x.id}')">Order…</button>`}
       ${fitBadge(o,x)}
       ${(x.core&&x.core.required)?`<span class="badge b-override">CORE ${money(x.core.charge)} · ${esc(x.core.status)}</span>
         <button class="sm" onclick="coreDialog(${i})">Core…</button>`:""}
-      ${partState(x)!=="Returned"?`<button class="sm" onclick="returnDialog(${i})">Return…</button>`:""}
+      ${["Received","Installed"].indexOf(partState(x))>=0?`<button class="sm" onclick="returnDialog(${i})">Return…</button>`:""}
       <span data-live="margin">${partMargin(x)}</span>
       <label style="display:flex;align-items:center;gap:4px;margin:0;font-weight:400"><input type="checkbox" data-k="parts" data-i="${i}" data-f="taxable" ${lineTaxable(x,taxCfg(o).taxParts)?"checked":""} style="width:auto"> taxable</label>
       <details class="wo-more" ${more?"open":""} ontoggle="woMoreOpen['${x.id}']=this.open"><summary>More…</summary><div class="wo-morebody">
@@ -15712,14 +15737,15 @@ function partsBanner(o){
   return priceBox+partsBannerStock(o,out);
 }
 function partsBannerStock(o,out){
+  out=out.filter(x=>!partReady(x));        /* on the shelf and not spoken for is not waiting */
   if(!out.length){
     return partsReady(o)?`<div class="authbox ok"><b>PARTS READY</b>
       <div class="authline">Everything this ticket needs is on hand or already fitted.</div></div>`:"";
   }
-  return `<div class="authbox wait"><b>WAITING ON PARTS</b>
+  return `<div class="authbox wait"><b>${["Estimate","Awaiting Approval"].indexOf(canonStatus(o.status))>=0?"PARTS TO ORDER ONCE IT IS APPROVED":"WAITING ON PARTS"}</b>
     <div class="authline">${out.length} part${out.length===1?"":"s"} still needed:</div>
     ${out.map(x=>{const po=x.poId?db.purchaseOrders[x.poId]:null;
-      return `<div class="authline">• ${esc(x.desc||"part")} — ${esc(partState(x))}${po?" · "+esc(poLabel(po)):""}${x.vendor?" · "+esc(x.vendor):""}${x.expected?" · expected "+esc(repNice(x.expected)):""}${x.partId?" · "+esc(partAvailable(x.partId))+" on the shelf":""}</div>`;}).join("")}</div>`;
+      return `<div class="authline">• ${esc(x.desc||"part")} — ${esc(partState(x))}${po?" · "+esc(poLabel(po)):""}${x.vendor?" · "+esc(x.vendor):""}${x.expected?" · expected "+esc(repNice(x.expected)):""}${stockWords(x)}</div>`;}).join("")}</div>`;
 }
 function extraRow(x,i,o){
   const base=(()=>{const t=orderTotals(o);return {labor:t.labor,parts:t.parts,sublet:t.sublet,pre:r2(t.labor+t.parts+t.sublet)};})();
@@ -15792,7 +15818,7 @@ function lineMeta(l,i,o){
   if(l.hold) bits.push(`<span class="badge b-verify">HOLD — ${esc(l.hold.reason)}</span><button class="sm" onclick="floorAct('${o.id}','${l.id}','release')">Release hold</button>`);
   else if(JOB_DONE.indexOf(js)<0&&JOB_CLOSED.indexOf(js)<0) bits.push(`<button class="sm" onclick="floorAct('${o.id}','${l.id}','hold')">Hold…</button>`);
   if(l.provenance&&l.provenance.providerId&&l.provenance.providerId!=="shop_seed") bits.push(sourceBadge(Object.assign({},l.provenance,{providerName:l.provenance.provider})));
-  if(l.startedAt) bits.push(`<span class="muted">started ${esc(String(l.startedAt).slice(11,16))}${l.completedAt?" · done "+esc(String(l.completedAt).slice(11,16)):""}</span>`);
+  if(l.startedAt) bits.push(`<span class="muted">started ${esc(friendlyWhen(l.startedAt))}${l.completedAt?" · done "+esc(friendlyWhen(l.completedAt)):""}</span>`);
   if(l.serviceId){
     bits.push(`<button class="sm" onclick="overrideLine(${i})">Override…</button>`);
     if(l.override) bits.push(`<button class="sm" onclick="clearLineOverride(${i})">Undo override</button>`);
@@ -15844,6 +15870,7 @@ function updateTotals(){
      the moment somebody needs to be told. */
   const nw=$("#numWrap"); if(nw) nw.innerHTML=numBanner(cur,t);
   const mw=$("#woMoney"); if(mw) mw.innerHTML=woMoney(cur,t);
+  woNextDraw(cur,t);
   const tw=$("#tireFeeWrap"); if(tw) tw.innerHTML=tireFeeChip(cur)+pkgChip(cur);
   markBadNumbers(); optPrices(); profitRefresh(cur,t);
   const live=(row,k,html)=>{ const el=row&&row.parentElement.querySelector(`[data-live="${k}"]`); if(el&&el.innerHTML!==html) el.innerHTML=html; };
@@ -16086,13 +16113,13 @@ function woJumpBad(){ const el=$("#woSheet .badnum"); if(el){ el.scrollIntoView(
 const WO_JUMPS=[["who","Customer"],["checkin","Check-in"],["floor","Floor"],["insp","Inspection"],["diag","Diagnosis"],["labor","Labor"],["parts","Parts"],["fees","Fees"],["options","Options"],["notes","Notes"],["auth","Approval"],["pay","Payment"]];
 function woHead(o,st,t){
   const v=db.vehicles[o.vehicleId];
-  return `<div class="wo-head">
+  return `<div class="wo-head" data-early="${st==="Estimate"||st==="Awaiting Approval"?1:0}">
     <div class="sheet-head wo-top"><h2>${esc(ticketNo(o)==="—"?"New ticket":ticketNo(o))}</h2><span class="pill st-${statusClass(st)}">${esc(st)}</span>${buildChip(o)}
       <div class="wo-who"><b>${o.customerId?esc(custName(o.customerId)):"No customer yet"}</b>${v?`<span>${esc(vehLabel(v.id))}${v.plate?" · "+esc(v.plate):""}</span>`:""}</div>
       <div class="wo-money" id="woMoney">${woMoney(o,t)}</div>
       <span class="wo-state" id="woState" role="status"></span>
       <button class="green" onclick="saveWO()" title="Ctrl+S">Save</button><button onclick="askCloseWO()" title="Esc">Close</button></div>
-    <div class="wo-jump" role="navigation" aria-label="Go to">${WO_JUMPS.map(([k,l])=>`<button onclick="woJump('${k}')">${l}</button>`).join("")}</div>
+    <div class="wo-jump" role="navigation" aria-label="Go to">${WO_JUMPS.map(([k,l])=>`<button onclick="woJump('${k}')">${l}</button>`).join("")}<span id="woNextWrap">${woNextHtml(o,t)}</span></div>
   </div>`;
 }
 function woJump(k){
@@ -16114,7 +16141,7 @@ function woFold(o,key,title,sum,html,action){
 function woFloorPanels(o){
   const ci=o.checkin||{}, insp=inspectionFor(o), d=diagFor(o,false), rep=o.vehicleId?repeatedConcerns(o.vehicleId).length:0;
   const sum=insp?inspSummary(insp):null, dmg=(ci.damage||[]).length;
-  return woFold(o,"checkin","Vehicle check-in",(ci.at?`checked in ${esc(whenLocal(ci.at))} by ${esc(ci.by||"—")}`:"not checked in yet")+(dmg?` · ${dmg} pre-existing damage`:""),checkinPanel(o))
+  return woFold(o,"checkin","Vehicle check-in",(ci.at?`checked in ${esc(whenNice(ci.at))} by ${esc(ci.by||"—")}`:"not checked in yet")+(dmg?` · ${dmg} pre-existing damage`:""),checkinPanel(o))
     +woFold(o,"floor","On the floor",[o.bay?esc(o.bay):"no bay",o.priority&&o.priority!=="Normal"?esc(o.priority):""].filter(Boolean).join(" · ")+(rep?` <span class="badge b-override">REPEATED CONCERN</span>`:"")+(comebackFor(o)?` <span class="badge b-verify">COMEBACK</span>`:""),floorPanel(o))
     +woFold(o,"insp","Multipoint inspection",insp?`${esc(insp.state)} · ${sum.Good} good · ${sum.Monitor} monitor · ${sum["Needs Attention"]} attention · ${sum.Urgent} urgent`:"not started",inspectionPanel(o),
       `<button class="sm" onclick="event.preventDefault();openInspection('${o.id}')">${insp?"Open inspection":"Start inspection"}</button>`);
@@ -16479,7 +16506,7 @@ function woHistory(o){
   const rows=(o.history||[]).map(h=>({at:h.at,text:(h.from===h.to?h.note||h.to:h.from+" → "+h.to+(h.note?": "+h.note:""))}))
     .concat((o.voidedPayments||[]).map(p=>({at:p.removedAt,text:`payment of ${money(p.amount)} (${p.method}) removed${p.removedBy?" by "+p.removedBy:""}: ${p.reason}`})))
     .sort((a,b)=>String(b.at).localeCompare(String(a.at)));
-  return rows.length||o.copiedFrom?`<details class="wo-hist"><summary>Ticket history (${rows.length})</summary>${rows.map(r=>`<div class="authline">${esc(whenLocal(r.at))} — ${esc(r.text)}</div>`).join("")}${o.copiedFrom?`<div class="authline">Copied from ${esc(o.copiedFrom)}</div>`:""}</details>`:"";
+  return rows.length||o.copiedFrom?`<details class="wo-hist"><summary>Ticket history (${rows.length})</summary>${rows.map(r=>`<div class="authline">${esc(whenNice(r.at))} — ${esc(r.text)}</div>`).join("")}${o.copiedFrom?`<div class="authline">Copied from ${esc(o.copiedFrom)}</div>`:""}</details>`:"";
 }
 
 /* ---------- documents: printing ----------
@@ -17064,7 +17091,7 @@ function jobRowHtml(r){
         <span class="badge b-cls">${esc(CLS_LABEL[r.cls]||r.cls)}</span>
         ${row.ver?`<span class="badge b-verify">VERIFY</span>`:""}
         <span>${esc(row.cat)} · ${esc(row.scope)}</span>
-        ${r.why?`<span>· ${esc(r.why)}</span>`:""}
+        ${r.why&&r.why!==row.scope?`<span>· ${esc(r.why)}</span>`:""}
       </div>
     </div>
     <div>${fixed?"—":esc(e.hours)+" hr"}</div>
@@ -18533,7 +18560,7 @@ function csFit(vehicleId){
     const side = (k, name) => `<div><h3>${name}</h3>${F.map(f => `<label>${f[1]}<input data-w="${k}" data-f="${f[0]}" value="${esc(st[k][f[0]] || "")}" placeholder="${f[2]}" autocomplete="off"></label>`).join("")}</div>`;
     const root = csSheet(`${csHead("Wheel and tire math")}${v ? `<div class="toolbar" style="margin:0 0 10px"><b>${esc(vehLabel(vehicleId))}</b><div class="tabs" style="margin:0">${CS_AXLES.map(a => `<button type="button" class="${st.ax === a[0] ? "on" : ""}" aria-pressed="${st.ax === a[0]}" data-ax="${a[0]}">${a[1]}</button>`).join("")}</div><span class="muted">Current comes from the car sheet.</span></div>` : ""}
       <div class="cs-two">${side("a", "Current")}${side("b", "New")}</div><div id="cs_fitout" style="margin-top:12px" aria-live="polite"></div>
-      <div class="verifynote">This is math from the numbers above, not a promise that anything fits. It knows nothing about brakes, fenders, suspension or how wide a tire really is on the wheel. Test fit before you order.</div>`);
+      <div class="verifynote au-info">This is math from the numbers above, not a promise that anything fits. It knows nothing about brakes, fenders, suspension or how wide a tire really is on the wheel. Test fit before you order.</div>`);
     root.oninput = e => { const x = e.target.dataset; if (x.w){ st[x.w][x.f] = e.target.value.trim(); answer(); } };
     root.querySelectorAll("[data-ax]").forEach(b => b.onclick = () => { st.ax = b.dataset.ax; load(); draw(); $(`#recSheet [data-ax="${st.ax}"]`).focus(); });
     answer();
@@ -19694,9 +19721,9 @@ function renderTool(){
     ${t.out?`<div class="rep-warn"><b>Do not use.</b> ${esc(t.outWhy||"Marked out of service.")}</div>`:""}
     <div class="tl-two"><div class="card"><div class="tl-facts">${fact("Kind",t.kind)}${fact("Brand",t.brand)}${fact("Serial",t.serial)}${fact("Lives in",t.home)}${fact("Bought",t.boughtOn?repNice(t.boughtOn):"")}${fact("Value",costMissing(t.value)?"":money(t.value))}</div>
       ${t.notes?`<p style="white-space:pre-wrap;margin:10px 0 0">${esc(t.notes)}</p>`:""}<h3>Photos</h3>${photoStrip("tool",t.id)}</div>
-    <div class="card"><h2>${t.holder?esc(t.holder)+" has it":"In its place"}</h2><p class="muted" style="margin:0 0 10px">${t.holder?`Since ${esc(whenLocal(t.holderSince))}`:t.home?esc(t.home):"No place entered yet."}</p>
+    <div class="card"><h2>${t.holder?esc(t.holder)+" has it":"In its place"}</h2><p class="muted" style="margin:0 0 10px">${t.holder?`Since ${esc(whenNice(t.holderSince))}`:t.home?esc(t.home):"No place entered yet."}</p>
       <div class="toolbar" style="margin:0"><button class="${t.holder?"":"primary"}" ${t.out?"disabled title='It is out of service'":""} onclick="toolOut('${t.id}')">${t.holder?"Hand to someone else…":"Check out…"}</button>${t.holder?`<button class="primary" onclick="toolBack('${t.id}')">Return it</button>`:""}</div>
-      ${moves.length?`<h3>History</h3><div class="tl-log">${moves.slice(0,20).map(m=>`<div><span class="muted">${esc(whenLocal(m.at))}</span> ${esc((said[m.type]||said.out)(m))}${m.note?`<span class="muted">, ${esc(m.note)}</span>`:""}</div>`).join("")}${moves.length>20?`<div class="muted">and ${moves.length-20} earlier</div>`:""}</div>`:""}</div></div>
+      ${moves.length?`<h3>History</h3><div class="tl-log">${moves.slice(0,20).map(m=>`<div><span class="muted">${esc(whenNice(m.at))}</span> ${esc((said[m.type]||said.out)(m))}${m.note?`<span class="muted">, ${esc(m.note)}</span>`:""}</div>`).join("")}${moves.length>20?`<div class="muted">and ${moves.length-20} earlier</div>`:""}</div>`:""}</div></div>
     <div class="card"><div class="toolbar"><h2 style="margin:0">Scheduled care</h2><div class="grow"></div><button class="sm" onclick="editCare('${t.id}')">+ Add care</button></div>
       <p class="muted" style="margin:-6px 0 8px;font-size:12.5px">You set how often. Check the maker's instructions and any rule that applies to your shop.</p>
       ${care.length?care.map(x=>`<div class="tl-care"><div><b>${esc(x.c.kind)}</b>${x.c.name?` ${esc(x.c.name)}`:""}<div class="muted">${Number(x.c.months)>0?`Every ${x.c.months} month${Number(x.c.months)===1?"":"s"}`:"No interval set"}${x.done?`. Last done ${esc(repNice(x.done.on))}${x.done.by?" by "+esc(x.done.by):""}`:""}</div></div>${toolState(x)}
@@ -20391,11 +20418,11 @@ function partsCountTab(){
       <p class="muted" style="margin:0 0 10px;max-width:78ch">Count one bin, one vendor's parts or the low ones. Type what is really there. Nothing changes until you press Apply, and you can stop half way and carry on later.</p>
       ${open.map(x => { const s = countSums(x); return `<div class="toolbar" style="border-top:1px solid var(--line);padding-top:10px;margin-bottom:10px"><div><b>${esc(x.name)}</b><div class="muted" style="font-size:12.5px">${s.done} of ${s.all} counted · started ${esc(friendlyWhen(x.createdAt))}${x.by ? " by " + esc(x.by) : ""}</div></div><div class="grow"></div><button onclick="countDrop('${x.id}')">Throw away</button><button class="primary" onclick="countOpen('${x.id}')">Carry on</button></div>`; }).join("")}
       ${open.length ? "" : `<div class="empty">No count under way. Press <b>+ Start a count</b>.</div>`}</div>
-      ${done.length ? `<div class="card"><h2>Finished counts</h2><div class="pkg-scroll"><table><thead><tr><th>Count</th><th>Applied</th><th>Different</th><th class="right">Net value</th></tr></thead><tbody>${done.map(x => { const s = countSums(x); return `<tr class="clk" onclick="countOpen('${x.id}')"><td><b>${esc(x.name)}</b></td><td>${esc(whenLocal(x.appliedAt))}${x.appliedBy ? " · " + esc(x.appliedBy) : ""}</td><td>${s.off} of ${s.done}</td><td class="right pkg-num">${money(r2(s.up + s.down))}</td></tr>`; }).join("")}</tbody></table></div></div>` : ""}`;
+      ${done.length ? `<div class="card"><h2>Finished counts</h2><div class="pkg-scroll"><table><thead><tr><th>Count</th><th>Applied</th><th>Different</th><th class="right">Net value</th></tr></thead><tbody>${done.map(x => { const s = countSums(x); return `<tr class="clk" onclick="countOpen('${x.id}')"><td><b>${esc(x.name)}</b></td><td>${esc(whenNice(x.appliedAt))}${x.appliedBy ? " · " + esc(x.appliedBy) : ""}</td><td>${s.off} of ${s.done}</td><td class="right pkg-num">${money(r2(s.up + s.down))}</td></tr>`; }).join("")}</tbody></table></div></div>` : ""}`;
   }
   const open = c.state === "Open", s = countSums(c), rows = countRows(c), list = rows.filter(({l}) => countShow === "left" ? !countHas(l) || l.moved : countShow === "off" ? (open ? countDiff(l) || l.moved : l.diff) : true);
   const chip = (k, label, n) => `<button type="button" class="ordchip ${countShow === k ? "on" : ""}" aria-pressed="${countShow === k}" onclick="countShow='${k}';renderParts()">${label} <b>${n}</b></button>`;
-  return `<div class="card"><div class="toolbar"><button onclick="countId='';renderParts()">← Counts</button><h2 style="margin:0">${esc(c.name)}</h2>${open ? "" : `<span class="badge b-vehicle">APPLIED ${esc(whenLocal(c.appliedAt))}</span>`}<div class="grow"></div>${open ? `<button class="primary" onclick="countApply('${c.id}')">Apply the count…</button>` : ""}</div>
+  return `<div class="card"><div class="toolbar"><button onclick="countId='';renderParts()">← Counts</button><h2 style="margin:0">${esc(c.name)}</h2>${open ? "" : `<span class="badge b-vehicle">APPLIED ${esc(whenNice(c.appliedAt))}</span>`}<div class="grow"></div>${open ? `<button class="primary" onclick="countApply('${c.id}')">Apply the count…</button>` : ""}</div>
     <div class="pkg-sum" id="cntSum" style="margin:0 0 12px">${countSumHtml(c)}</div>
     <div class="ordchips">${chip("all", "All", s.all)}${open ? chip("left", "Still to count", s.all - s.done + s.moved) : ""}${chip("off", "Different", s.off + s.moved)}</div>
     <div class="cnt-row head"><div>Part</div><div class="right">Book</div><div class="right">Counted</div><div class="right">Difference</div><div class="right">Value</div></div>
@@ -20646,6 +20673,53 @@ async function creditDialog(kind, orderId, lineId){ return once("credit", async 
   save(); render(); toast(money(v.n) + " credit recorded.");
 }); }
 /* ===== end 2.12 packages ===== */
+/* ===== 2.13 audit: one obvious next step, and figures that read the same everywhere ===== */
+/* "2027-01-12 10:15" is for files. People read "Jan 12, 2027 10:15 AM". */
+function clockNice(iso){ const t = Date.parse(iso || ""); return isFinite(t) ? new Date(t).toLocaleTimeString("en-US", {hour:"numeric", minute:"2-digit"}) : ""; }
+function whenNice(iso){ const w = whenLocal(iso), d = w.slice(0, 10); return /^\d{4}-\d\d-\d\d$/.test(d) ? repNice(d) + (/T/.test(String(iso)) ? " " + clockNice(iso) : w.slice(10)) : w; }
+function milesNice(x){ return docMiles(x); }
+/* Check-in is open while it is the next thing to do. After that it is one line. */
+function checkinOpen(o, ci){ const st = canonStatus(o.status); return st === "Estimate" || st === "Awaiting Approval" || (st === "Approved" && !ci.at); }
+/* The one paper this ticket is most likely wanted on today. */
+function mainPaper(o){ const st = canonStatus(o.status); return st === "Estimate" || st === "Awaiting Approval" || st === "Declined" ? "Estimate" : st === "Completed" || isFinal(o) ? "Invoice" : st === "Cancelled" ? "" : "RepairOrder"; }
+/* What the shelf has to say about one line. Once the part is here or on order the shelf has no more to say. */
+function stockFree(x){ return Math.max(0, r2(partAvailable(x.partId) + (["Installed","Returned","Cancelled"].indexOf(partState(x)) < 0 ? partStillOn(x) : 0))); }
+function stockBadge(x){
+  const p = x.partId && db.parts[x.partId];
+  if (!p || !p.tracked || ["Needed","Quote Requested"].indexOf(partState(x)) < 0) return "";
+  return partReady(x) ? `<span class="badge b-vehicle">ON THE SHELF</span>` : `<span class="badge b-verify">NOT ENOUGH ON THE SHELF: ${esc(stockFree(x))} of ${esc(partStillOn(x))}</span>`;
+}
+function stockWords(x){ const p = x.partId && db.parts[x.partId]; return p && p.tracked ? " · " + esc(stockFree(x)) + " free on the shelf" : ""; }
+function splitFinds(finds){ const m = finds.filter(f => f.state === "Monitor").length; return m > 2 && m < finds.length; }
+/* The next thing this ticket needs, as one button that stays in sight. */
+function woNextStep(o, t){
+  const st = canonStatus(o.status), lines = (o.labor || []).some(l => l.desc) || (o.parts || []).some(x => x.desc);
+  if (isDead(o) || !o.customerId) return null;
+  if (isFinal(o)) return st === "Paid / Closed" ? null : t.balance > 0.004 ? ["Take payment…", "askPayment()"] : t.balance > -0.005 ? ["Mark Paid / Closed", "closePaid()"] : null;
+  if (!lines) return ["+ Add job", "openJobs()"];
+  if (st === "Estimate") return ["Send estimate…", "sendDoc('Estimate')"];
+  if (st === "Awaiting Approval" || needsAdditionalAuth(o)) return ["Record approval…", "askAuthorization('Approved')"];
+  if (st === "Completed") return ["Take payment…", "askPayment()"];
+  if (!(o.checkin && o.checkin.at)) return ["Check in…", "stampCheckin()"];
+  const order = (o.parts || []).filter(x => x.desc && !x.poId && partState(x) === "Needed" && !partReady(x)).length;
+  if (order) return [`Order ${order} part${order === 1 ? "" : "s"}…`, "woOrderParts()"];
+  const live = (o.labor || []).filter(l => l.desc && JOB_CLOSED.indexOf(jobState(l)) < 0);
+  if (live.some(l => jobState(l) === "QC Required") && live.every(l => JOB_DONE.concat("QC Required").indexOf(jobState(l)) >= 0)) return ["Quality check…", `openQC('${o.id}','')`];
+  if (live.length && live.every(l => JOB_DONE.indexOf(jobState(l)) >= 0)) return ["Mark completed", "changeStatusTo('Completed')"];
+  return null;
+}
+function woNextHtml(o, t){ const n = woNextStep(o, t); return n ? `<button id="woNext" title="The next step for this ticket" onclick="${n[1]}">${esc(n[0])}</button>` : ""; }
+function woNextDraw(o, t){ const w = $("#woNextWrap"), n = woNextStep(o, t), b = $("#woNext");
+  if (w && (n ? n.join("|") : "") !== (b ? b.textContent + "|" + b.getAttribute("onclick") : "")) w.innerHTML = woNextHtml(o, t); }
+function changeStatusTo(s){ pullWO(); changeStatus(s); }
+function woOrderParts(){ leaveSheetFor(() => { partsTab = "order"; go("parts"); }); }
+/* Asked only when it is true: most payments are never more than the balance. */
+function payOverOnlyWhenOver(af, due, matters){
+  const box = document.getElementById("af_over"), row = box && box.closest("label"); if (!row || !af) return;
+  const say = () => { const n = readNum(af.value), over = matters && !n.bad && !n.blank && n.n > due + 0.004; row.style.display = over ? "" : "none"; if (!over) box.checked = false; };
+  af.addEventListener("input", say); af.form.addEventListener("click", () => setTimeout(say)); say();
+}
+/* ===== end 2.13 audit ===== */
 </script>
 </body>
 </html>
