@@ -21742,7 +21742,8 @@ function ticketFileBtn(o){ return !PHONE && db.orders[o.id] ? `<button onclick="
 async function buildTicketFile(o){
   const s = db.settings, pick = (list, f) => Object.fromEntries(list.map(x => [x.id, f ? f(x) : x]));
   const p = btParts(Object.assign({}, db, {orders:Object.assign({}, db.orders, {[o.id]:o})}), o), lines = (o.parts || []).concat(...(o.options || []).map(x => x.parts || []));
-  const book = {settings:{shopName:s.shopName, laborRate:s.laborRate, taxRate:s.taxRate, taxLabor:!!s.taxLabor, taxParts:s.taxParts !== false, taxFees:!!s.taxFees},
+  const book = {settings:{shopName:s.shopName, laborRate:s.laborRate, taxRate:s.taxRate, taxLabor:!!s.taxLabor, taxParts:s.taxParts !== false, taxFees:!!s.taxFees, laborRates:rateList().filter(x => JSON.stringify(o).indexOf(x.id) >= 0)},
+    loans:pick(vals(db.loans).filter(l => l.orderId === o.id), l => ({id:l.id, orderId:l.orderId, carName:loanCar(l), inAt:l.inAt || null})),
     customers:db.customers[o.customerId] ? {[o.customerId]:db.customers[o.customerId]} : {}, vehicles:db.vehicles[o.vehicleId] ? {[o.vehicleId]:db.vehicles[o.vehicleId]} : {}, orders:{[o.id]:o},
     inspections:pick(p.insps), recommendations:pick(p.recs), diagnostics:pick(p.diags), attachments:pick(p.atts), qcRecords:pick(p.qc), roadTests:pick(p.road), comebacks:pick(p.back), carSetups:pick(p.sheets), timeSessions:p.clock,
     maintenance:{records:p.care}, oemMaint:{history:p.oem}, catalog:{},
@@ -21862,7 +21863,7 @@ function btSettle(g){
   return {m, cars, open:(g.c && !to ? 1 : 0) + cars.filter(x => !bt.car[x.v.id]).length};
 }
 function btDiff(a, b, keys){ return keys.filter(([k]) => a[k] && String(a[k]).trim() && flat(a[k]) !== flat(b[k])).map(([k, n]) => n + " " + String(a[k]).trim()); }
-const BT_CUST = [["phone","phone"],["email","email"],["address","address"]], BT_CAR = [["vin","VIN"],["plate","plate"],["color","color"]];
+const BT_CUST = [["phone","phone"],["email","email"],["address","address"],["taxCertNo","tax certificate"],["discountPct","standing discount percent"],["creditLimit","credit limit"]], BT_CAR = [["vin","VIN"],["plate","plate"],["color","color"]];
 function btDrawWho(focus){
   const gs = btGroups(), sheet = $("#recSheet"), n = btPicked().length, single = bt.rows.length === 1;
   let open = 0;
@@ -21899,9 +21900,18 @@ function btDrawWho(focus){
 /* ---------- writing them ---------- */
 /* An hourly line that follows the shop's rate keeps the rate it had there when
    this shop's is different. A price somebody was told does not move. */
+function btKeepRate(l){
+  if (!l || l.bill === "F") return l;
+  const st = bt.book.settings, there = Number(st.laborRate) || 0;
+  if (l.rateSource === "shop") return there !== shopRate() ? Object.assign({}, l, {rate:there, rateSource:"manual"}) : l;
+  if (l.rateSource !== "named") return l;
+  /* a named rate lives in the other book's settings; here it is only the same one if name list and amount agree */
+  const was = (st.laborRates || []).find(r => r && r.id === l.rateId), rate = was ? Number(was.rate) || 0 : Number(l.rate) || 0, mine = rateById(l.rateId);
+  if (mine && Number(mine.rate) === rate) return Object.assign({}, l, {rate});
+  const n = Object.assign({}, l, {rate, rateSource:"manual"}); unnameRate(n); return n;
+}
 function btKeepRates(o){
-  const there = Number(bt.book.settings.laborRate) || 0, fix = l => l && l.bill !== "F" && l.rateSource === "shop" && there !== shopRate() ? Object.assign({}, l, {rate:there, rateSource:"manual"}) : l;
-  return {labor:(o.labor || []).map(fix), options:(o.options || []).map(p => Object.assign({}, p, {labor:(p.labor || []).map(fix)}))};
+  return {labor:(o.labor || []).map(btKeepRate), options:(o.options || []).map(p => Object.assign({}, p, {labor:(p.labor || []).map(btKeepRate)}))};
 }
 /* Every reference inside one record, to the new ids. What a reference no longer
    finds here is dropped rather than left pointing at a stranger. */
@@ -21952,9 +21962,9 @@ function btBuild(){
   sets.forEach(({p}) => [["insps","insp"],["recs","rec"],["diags","dx"],["qc","qc"],["road","rt"],["back","cb"],["sheets","set"]].forEach(([k, kind]) => btGiveIds(p[k], kind, all)));
   /* line ids only have to be different within a ticket, so each ticket has its own list */
   sets.forEach(({r, p}) => { const m = lines[r.o.id] = Object.create(all), o = r.o, own = {};
-    BT_LINES.forEach(k => btGiveIds(o[k], "ln", own)); btGiveIds(o.payments, "pay", own); btGiveIds(o.voidedPayments, "pay", own); btGiveIds((o.checkin || {}).damage, "dmg", own); btGiveIds(o.options, "opt", own);
+    BT_LINES.forEach(k => btGiveIds(o[k], "ln", own)); btGiveIds(o.payments, "pay", own); btGiveIds(o.voidedPayments, "pay", own); btGiveIds((o.checkin || {}).damage, "dmg", own); btGiveIds(o.options, "opt", own); btGiveIds((o.auth || {}).entries, "au", own);
     (o.options || []).forEach(x => { btGiveIds(x.labor, "ln", own); btGiveIds(x.parts, "ln", own); }); (o.labor || []).forEach(l => btGiveIds(l.torque, "tq", own));
-    p.recs.forEach(x => { if (x.lines){ btGiveIds(x.lines.labor, "ln", own); btGiveIds(x.lines.parts, "ln", own); } }); p.diags.forEach(d => { btGiveIds(d.measurements, "ms", own); btGiveIds(d.dtcs, "dtc", own); });
+    p.recs.forEach(x => { if (x.lines){ btGiveIds(x.lines.labor, "ln", own); btGiveIds(x.lines.parts, "ln", own); } }); p.diags.forEach(d => { btGiveIds(d.measurements, "ms", own); btGiveIds(d.dtcs, "dtc", own); btGiveIds(d.guidesUsed, "gu", own); });
     BT_LINES.forEach(k => (o[k] || []).forEach(l => { if (l.pkgAddId) own[l.pkgAddId] = own[l.pkgAddId] || btUid("pka"); }));
     Object.assign(m, own); });
   const once1 = (k, x) => !seen[k + x.id] && (seen[k + x.id] = 1);
@@ -21963,7 +21973,7 @@ function btBuild(){
   const tag = id => ({id, at, shop:bt.shop});
   rows.forEach(({o}) => {
     const c = book.customers[o.customerId], v = book.vehicles[o.vehicleId];
-    if (c && bt.cust[o.customerId] === "new" && once1("c", c)) out.customers.push(Object.assign(btClone(c), {id:all[c.id]}));
+    if (c && bt.cust[o.customerId] === "new" && once1("c", c)) { const n = Object.assign(btClone(c), {id:all[c.id]}); delete n.statementAt; out.customers.push(n); }   /* that book's statement, not this one's */
     if (v && bt.car[o.vehicleId] === "new" && once1("v", v)){
       const n = Object.assign(btClone(v), {id:all[v.id], customerId:all[v.customerId] || all[o.customerId] || ""});
       ((n.carSheet || {}).mods || []).forEach(m => { if (!m.orderId) return; const lm = lines[m.orderId]; m.lineId = (lm && lm[m.lineId]) || ""; m.orderId = lm ? all[m.orderId] : ""; });
@@ -21975,6 +21985,8 @@ function btBuild(){
     const src = r.o, map = lines[src.id], o = Object.assign(btClone(src), btClone(btKeepRates(src))), left = [], carId = all[src.vehicleId] || "", custId = all[src.customerId] || "";
     if (!src.options) delete o.options;
     if (o.projectId){ const b = book.projects[o.projectId]; left.push("the build " + ((b && b.name) || "it was on")); }
+    /* the loaner is the other shop's car, and comes back there */
+    vals(book.loans).filter(l => l.orderId === src.id).forEach(l => left.push((l.inAt ? "the record of the loaner " : "the loaner that is still out, ") + (((book.loaners || {})[l.loanerId] || {}).name || l.carName || "")));
     ["projectId","stageId","appointmentId","printedCar"].forEach(k => { delete o[k]; });
     const groups = [o.labor, o.parts, o.extras].concat(...(o.options || []).map(x => [x.labor, x.parts])); groups.forEach(list => list.forEach(x => btLine(x, book, left)));
     if (o.bay && ((db.settings.bays || []).indexOf(o.bay) < 0 || bayOccupants(o.bay).length || out.orders.some(x => x.bay === o.bay))){ left.push("its place in " + o.bay); Object.assign(o, {bay:"", bayAt:null, bayTech:"", bayNote:"", bayShared:false}); }
@@ -21983,11 +21995,11 @@ function btBuild(){
     Object.assign(o, {id:all[src.id], customerId:custId, vehicleId:carId, invoiceNo:null, importedFrom:Object.assign(tag(src.id), {ticket:btNos(src), backupAt:bt.at || ""})});
     const c = book.customers[src.customerId], v = book.vehicles[src.vehicleId];
     const diff = (c && bt.cust[c.id] !== "new" ? btDiff(c, db.customers[custId] || {}, BT_CUST) : []).concat(v && bt.car[v.id] !== "new" ? btDiff(v, db.vehicles[carId] || {}, BT_CAR) : []);
-    const moved = (src.labor || []).some((l, i) => o.labor[i].rateSource !== l.rateSource);
+    const moved = (src.labor || []).map((l, i) => o.labor[i].rateSource !== l.rateSource ? money(o.labor[i].rate) : "").filter((x, i, a) => x && a.indexOf(x) === i);
     const st = canonStatus(o.status); o.history.push({at, from:st, to:st, note:"brought in from " + bt.shop + ", where it was " + btNos(src)});
     const add = (k, list, more) => list.forEach(x => { if (!once1(k, x)) return; const n = btRewrite(btClone(x), map); n.id = all[x.id] || btUid(btKin(x.id, "x")); if ("vehicleId" in n || carId) n.vehicleId = carId; if ("customerId" in n) n.customerId = custId; if (k === "inspections" || k === "recommendations") n.__from = x.id; if (more) more(n, x); out[k].push(n); });
     add("inspections", p.insps, n => { n.orderId = o.id; });
-    add("recommendations", p.recs, n => { if (n.lines) [n.lines.labor, n.lines.parts].forEach(l => (l || []).forEach(x => btLine(x, book, []))); });
+    add("recommendations", p.recs, n => { if (n.lines && n.lines.labor) n.lines.labor = n.lines.labor.map(btKeepRate); if (n.lines) [n.lines.labor, n.lines.parts].forEach(l => (l || []).forEach(x => btLine(x, book, []))); });
     add("diagnostics", p.diags); add("qcRecords", p.qc); add("roadTests", p.road);
     add("comebacks", p.back, (n, x) => { const lm = lines[x.priorOrderId]; n.priorLineId = (lm && lm[x.priorLineId]) || ""; n.priorPartLineId = (lm && lm[x.priorPartLineId]) || ""; if (x.priorTicket) n.priorTicket = x.priorTicket + " in " + bt.shop; });
     const fresh = list => list.filter(x => !here(list === p.sheets ? vals(db.carSetups) : list === p.care ? db.maintenance.records : oemData().history, x, carId)), mark = (n, x) => { n.importedFrom = tag(x.id); };
@@ -22007,7 +22019,7 @@ async function btGo(){ return once("bringin", async () => {
   const rows = btPicked(), again = rows.filter(r => r.seen || (r.seen = btSeen(r.o))), me = bt, sheet = $("#recSheet");
   if (!rows.length) return;
   if (again.length && !await askConfirm(rows.length === 1 ? "Bring it in a second time?" : "Bring these in a second time?", again.map(r => btNos(r.o) + " is already in this book as " + ticketNo(r.seen)).join(". ") + ". Going on makes a second copy, with its payments and hours counted twice.", "Make a second copy", true)) return;
-  const puts = [], lost = [];
+  const puts = [], lost = []; let wrote = false;
   const say = t => { const el = sheet.querySelector('[data-bt="busy"]'); if (el) el.textContent = t; };
   try {
     sheet.innerHTML = `<div class="bt-wide"><div class="sheet-head"><h2>Bringing in ${rows.length === 1 ? "the ticket" : rows.length + " tickets"}</h2></div><p data-bt="busy" role="status">Getting ready…</p></div>`;
@@ -22028,7 +22040,7 @@ async function btGo(){ return once("bringin", async () => {
     /* while the photos were copied another computer may have moved somebody: everything picked must still be here */
     for (const id of Object.keys(me.cust)) if (me.cust[id] && me.cust[id] !== "new" && rows.some(r => r.o.customerId === id) && !db.customers[me.cust[id]]) throw new Error("The customer you picked was just changed on another computer. Pick again.");
     for (const id of Object.keys(me.car)) if (me.car[id] && me.car[id] !== "new" && rows.some(r => r.o.vehicleId === id) && !db.vehicles[me.car[id]]) throw new Error("The car you picked was just changed on another computer. Pick again.");
-    bt = me; btApply(plan, nos, inspNos, ids, lost);
+    bt = me; wrote = true; btApply(plan, nos, inspNos, ids, lost);
     const made = {orders:plan.orders.map(o => o.id), plan, photos:puts.slice(), prints:Object.fromEntries(plan.orders.map(o => [o.id, woPrint(o)]))};
     await persistNowAsync();
     bt = null; if (sheet.querySelector('[data-bt="busy"]')) closeRec();
@@ -22037,6 +22049,8 @@ async function btGo(){ return once("bringin", async () => {
     toast((one ? "Brought in as " + ticketNo(one) : made.orders.length + " tickets brought in") + (puts.length ? " with " + puts.length + " photo" + (puts.length === 1 ? "" : "s") : "") + "." + (lost.length ? " " + lost.length + " photo" + (lost.length === 1 ? " was" : "s were") + " missing or damaged in the file and left out; the shop note says which." : ""),
       {ms:20000, kind:lost.length ? "warn" : "", action:"Undo", onAction:() => btUndo(made)});
   } catch(e){
+    /* the tickets are in the book: taking their photos away now would be the damage */
+    if (wrote){ bt = null; if (sheet.querySelector('[data-bt="busy"]')) closeRec(); toast("The tickets were brought in, but something went wrong after that: " + (e.message || e) + " Look in Work Orders before you try again.", {kind:"bad", ms:20000}); return; }
     for (const id of puts) await attDrop(id);
     if (sheet.querySelector('[data-bt="busy"]')){ bt = me; btDrawWho(); $("#recOverlay").classList.add("on"); }
     toast("Nothing was brought in. " + (e.message || e), {kind:"bad", ms:12000});
@@ -22059,9 +22073,11 @@ function btApply(plan, nos, inspNos, ids, lost){
   plan.orders.forEach((o, i) => {
     const x = o.__note, src = bt.book.orders[o.importedFrom.id], gone = lost.filter(a => a.orderId === src.id || btParts(bt.book, src).atts.indexOf(a) >= 0); delete o.__note;
     if (src.estimateNo) o.estimateNo = nos[i].est; if (src.roNo) o.roNo = nos[i].ro;
+    /* an approval signed on screen points at the picture of the signature */
+    ((o.auth || {}).entries || []).forEach(e => { if (!e.signId) return; if (photoMap[e.signId]) e.signId = photoMap[e.signId]; else delete e.signId; });
     roOf[o.id] = o.roNo || null;
     const note = [`Brought in ${repNice(todayStr())} from the book "${bt.shop}"${bt.at ? " (saved " + whenText(bt.at) + ")" : ""}. Number there: ${btNos(src)}.`,
-      x.moved ? `Hourly labor stays at ${money(bt.book.settings.laborRate)}, the rate there.` : "", x.diff.length ? "Different there: " + x.diff.join(", ") + "." : "", x.left.length ? "Not brought along: " + x.left.join("; ") + "." : "",
+      x.moved.length ? `Hourly labor stays at ${x.moved.join(" and ")}, ${x.moved.length === 1 ? "the rate" : "the rates"} there.` : "", x.diff.length ? "Different there: " + x.diff.join(", ") + "." : "", x.left.length ? "Not brought along: " + x.left.join("; ") + "." : "",
       gone.length ? "Photos missing from the file: " + gone.map(a => a.caption || a.name || "photo").join(", ") + "." : ""].filter(Boolean).join("\n");
     o.internalNotes = [String(o.internalNotes || "").trim(), note].filter(Boolean).join("\n\n");
     db.orders[o.id] = o;
