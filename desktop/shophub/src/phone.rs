@@ -62,7 +62,7 @@ pub struct Seat {
     listeners: Arc<Mutex<Vec<Sender<String>>>>,
 }
 
-const PHOTO_EXT: &[&str] = &["jpg", "jpeg", "png", "webp", "gif", "pdf"];
+const PHOTO_EXT: &[&str] = &["jpg", "jpeg", "png", "webp", "gif", "pdf", "txt"]; // txt: the repair guides
 const MAX_PHOTO_BYTES: usize = 25 * 1024 * 1024;
 
 impl Seat {

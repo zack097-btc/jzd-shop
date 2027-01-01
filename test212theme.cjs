@@ -90,7 +90,7 @@ const SMALL = `(() => { const seen = new Set(), bad = [];
   /* ---- the frame on a wide screen ---- */
   let p = await open();
   const groups = await p.evaluate(() => { const out = {}; let g = ''; [...$('#nav').children].forEach(e => { if (e.classList.contains('navh')) out[g = e.textContent] = []; else out[g].push(e.textContent.trim()); }); return out; });
-  check('the screens are grouped the way the shop works', JSON.stringify(groups) === JSON.stringify({ 'Front desk': ['Dashboard', 'Schedule', 'Work Orders', 'Follow-ups', 'Customers', 'Vehicles'], Shop: ['Shop Floor', 'Builds', 'Tools'], 'Parts and jobs': ['Parts', 'Services', 'Saved'], Office: ['Reports', 'Settings'] }), groups);
+  check('the screens are grouped the way the shop works', JSON.stringify(groups) === JSON.stringify({ 'Front desk': ['Dashboard', 'Schedule', 'Work Orders', 'Follow-ups', 'Customers', 'Vehicles'], Shop: ['Shop Floor', 'Builds', 'Tools', 'Guides'], 'Parts and jobs': ['Parts', 'Services', 'Saved'], Office: ['Reports', 'Settings'] }), groups);
   for (const [w, h] of [[1366, 768], [1366, 640], [1920, 1080], [1100, 700]]) {
     await p.setViewportSize({ width: w, height: h });
     const r = await p.evaluate(() => { const rail = $('#rail').getBoundingClientRect(), app = $('#app').getBoundingClientRect(), nw = $('#newWO').getBoundingClientRect(), logo = $('#brandLogo');

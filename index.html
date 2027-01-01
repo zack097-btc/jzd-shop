@@ -1014,6 +1014,27 @@
     .cnt-row>.right{text-align:left}
   }
   /* ===== end 2.12 packages ===== */
+  /* ===== 2.13 guides: the shop's repair guides ===== */
+  #recSheet:has(.gd-wide){max-width:1120px!important}
+  .gd-find{padding:12px}.gd-find input.search{width:100%;max-width:none;font-size:17px;padding:11px 14px}
+  .gd-empty p{max-width:none;margin:0 0 12px}.gd-list{padding:4px 0}.gd-row{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;width:100%;text-align:left;border:0;border-radius:0;border-top:1px solid var(--line);background:transparent;padding:11px 16px;font-weight:400;white-space:normal;color:var(--ink);font-size:14px;line-height:1.4}
+  .gd-row:first-child{border-top:0}.gd-row:hover{background:var(--raise)}.gd-main{display:flex;flex-direction:column;gap:2px;min-width:0}.gd-main>b{font-size:15px}.gd-main .muted{font-size:12.5px}
+  .gd-sys,.gd-label{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding-top:3px}.gd-ans{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .gd-why{font-size:13px;overflow-wrap:anywhere}.gd-check{font-size:13px;color:var(--warn-ink)}.gd-pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0}.gd-hint{font-size:12.5px}
+  .gd-title{margin:0;min-width:0;flex:0 1 auto;overflow-wrap:anywhere}.gd{overflow-wrap:anywhere}.gd .card{margin-bottom:14px}.gd ul,.gd ol{margin:6px 0;padding-left:20px}.gd li{margin:5px 0}.gd h3{font-size:13.5px;margin:16px 0 4px}
+  .gd-answer{border-left:4px solid var(--accent)}.gd-answer p{font-size:18px;line-height:1.45;margin:4px 0 8px;max-width:78ch}
+  .gd-cols{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:14px;align-items:start}.gd-warnings{border-left:4px solid var(--warn)}
+  .gd-tick{display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;align-items:start;margin:0;padding:7px 0;border-top:1px solid var(--line);font-family:var(--body);font-weight:400;font-size:14px;line-height:1.45;color:var(--ink);cursor:pointer;text-transform:none;letter-spacing:0}
+  .gd-tick input{width:18px;height:18px;margin:1px 0 0}.gd-tick input:checked+span{color:var(--muted);text-decoration:line-through;text-decoration-thickness:1px}.gd-src{font-size:12px;color:var(--muted)}
+  .gd-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:7px 0;border-top:1px solid var(--line);font-size:14px}.gd-item .muted{font-size:12.5px}.gd-num{text-align:right;font-variant-numeric:tabular-nums;max-width:170px}
+  .gd figure{margin:8px 0 12px 30px}.gd figure img{display:block;max-width:min(100%,520px);max-height:340px;border-radius:4px}.gd figcaption{font-size:12.5px;margin-top:4px}.gd-more figure{margin-left:0}
+  .gd-link{border:0;background:transparent;padding:0;text-align:left;text-decoration:underline;white-space:normal;color:var(--ink);font-weight:500}.gd-scroll{overflow-x:auto}.gd-note{border-top:1px solid var(--line);padding:6px 0}.gd-more summary{cursor:pointer}
+  .dxg{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:4px;padding:10px 14px;margin:12px 0}.dxg .toolbar{margin:0 0 4px}.dxg-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:start;border-top:1px solid var(--line);padding:9px 0}.dxg-row .muted{font-size:13px}.dxg-btns{display:flex;gap:6px}
+  @media (max-width:900px){.gd-cols,.gd-a,.gd-b{display:flex;flex-direction:column;align-items:stretch;gap:0}.gd-a,.gd-b{display:contents}.gd-prove{order:2}.gd-warnings{order:1}.gd-parts,.gd-torques{order:3}.gd-steps{order:4}.gd-codes,.gd-tools{order:5}}
+  @media (max-width:640px){.gd-row{grid-template-columns:minmax(0,1fr);gap:2px}.dxg-row{grid-template-columns:minmax(0,1fr)}.gd figure{margin-left:0}}
+  .gd-doc h3{font-size:17px;margin:12px 0 2px}.gd-doc h5{margin:10px 0 2px;font-size:11px;break-after:avoid}.gd-doc p,.gd-doc li,.gd-pl{font-size:11.5px;line-height:1.4}.gd-doc ul{margin:4px 0;padding-left:16px}.gd-pl{display:grid;grid-template-columns:12px 1fr;gap:8px;padding:3px 0;break-inside:avoid}.gd-sq{width:10px;height:10px;border:1px solid #000;margin-top:3px}
+  .gd-doc figure{margin:6px 0 8px 20px;break-inside:avoid}.gd-doc figure img{max-width:3.6in;max-height:2.6in}.gd-doc figcaption{font-size:10px}
+  /* ===== end 2.13 guides ===== */
 </style>
 <script>
 /* How this computer likes the program to look. Kept on this computer only, never
@@ -1047,6 +1068,7 @@ matchMedia("(prefers-color-scheme:dark)").addEventListener("change", lookApply);
       <button data-view="board"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 4h17v16h-17zM9.2 4v16M14.8 4v16M5.5 8h1.7M11.2 8h1.7M11.2 11h1.7M16.9 8h1.7"/></svg><span>Shop Floor</span></button>
       <button data-view="builds" title="Long projects: stages, budget, build log, billing by stage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></svg><span>Builds</span></button>
       <button data-view="tools" title="Tools and equipment: calibration, inspections, who has it"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6.5a4.5 4.5 0 0 1 5.7-2.7l-2.8 2.8 2 2 2.8-2.8a4.5 4.5 0 0 1-6 5.7L8 19.7a2.4 2.4 0 0 1-3.5-3.5l8.2-8.2a4.5 4.5 0 0 1 1.8-1.5z"/></svg><span>Tools</span></button>
+      <button data-view="guides" title="Repair guides: look up a car, a code or a symptom"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3.5 4.5v13.5c3.5 0 6.5.5 8.5 2 2-1.5 5-2 8.5-2V4.5C17 4.5 14 5 12 6.5zM12 6.5V20"/></svg><span>Guides</span></button>
       <div class="navh">Parts and jobs</div>
       <button data-view="parts"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3"/><path d="M12 5.5v1M12 17.5v1M5.5 12h1M17.5 12h1"/></svg><span>Parts</span></button>
       <button data-view="services" title="Ready-made jobs with hours or menu prices"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h2M4 12h2M4 19h2M9.5 5H20M9.5 12H20M9.5 19H20"/></svg><span>Services</span></button>
@@ -1511,7 +1533,7 @@ const DEFAULT={settings:{shopName:"Werksform",lastBackupAt:"",legalLine:"",tagli
     owed:"There is a balance of {amount} open on {work}. Let us know if you have any questions about it.",
     promise:"Your {car} is taking longer than the time we gave you, and we are sorry about that. We will let you know the new time.",
     bye:"Reply here or call {phone}."}},
-  requireOverrideReason:true,managerPin:"",providers:{vehicle:"nhtsa",labor:"seed",motor:{enabled:false,baseUrl:"",keyRef:""},mitchell:{enabled:false},alldata:{enabled:false,openUrl:""}}},customers:{},vehicles:{},orders:{},appointments:{},recommendations:{},parts:{},vendors:{},purchaseOrders:{},movements:[],catalog:{labor:{},parts:{},overrides:{},disabled:{}},vinCache:{},audit:[],inspections:{},attachments:{},timeSessions:[],qcRecords:{},roadTests:{},diagnostics:{},comebacks:{},projects:{},carSetups:{},packages:{},tools:{},followUps:{},maintenance:{records:[],overrides:{}},oemMaint:{schedules:{},history:[],profiles:{},manual:{}},providerHub:{}};
+  requireOverrideReason:true,managerPin:"",providers:{vehicle:"nhtsa",labor:"seed",motor:{enabled:false,baseUrl:"",keyRef:""},mitchell:{enabled:false},alldata:{enabled:false,openUrl:""}}},customers:{},vehicles:{},orders:{},appointments:{},recommendations:{},parts:{},vendors:{},purchaseOrders:{},movements:[],catalog:{labor:{},parts:{},overrides:{},disabled:{}},vinCache:{},audit:[],inspections:{},attachments:{},timeSessions:[],qcRecords:{},roadTests:{},diagnostics:{},comebacks:{},projects:{},carSetups:{},packages:{},tools:{},followUps:{},guideNotes:{},maintenance:{records:[],overrides:{}},oemMaint:{schedules:{},history:[],profiles:{},manual:{}},providerHub:{}};
 let db = JSON.parse(JSON.stringify(DEFAULT));  /* replaced by loadDb() in boot() */
 /* ---------- where the book actually lives ----------------------------------
 
@@ -1585,6 +1607,7 @@ function shapeDb(d){
     packages: d.packages || {},        /* the shop's own one-click jobs: labor and parts together */
     tools: d.tools || {},              /* tools and equipment, with what is due on them */
     followUps: d.followUps || {},      /* who was contacted about what, and when to try again */
+    guideNotes: d.guideNotes || {},    /* what the shop wrote on its repair guides */
     maintenance: Object.assign({}, m, {records: Array.isArray(m.records) ? m.records : [], overrides: m.overrides || {}}),
     oemMaint: shapeOemMaint(d.oemMaint),
     /* configuration only: which providers are enabled, environments, subscription
@@ -6450,7 +6473,7 @@ function saveRoadTest(orderId){
 function diagPanel(o){
   const d = diagFor(o, false);
   if (!d) return `<div class="card" style="margin-top:12px"><div class="toolbar" style="margin:0"><b>Diagnosis</b><span class="muted">not started</span><div class="grow"></div>
-    <button class="sm primary" onclick="startDiag('${o.id}')">Start diagnosis record</button></div></div>`;
+    <button class="sm primary" onclick="startDiag('${o.id}')">Start diagnosis record</button></div>${gdTicketBox(o)}</div>`;
   const ta = (k, label, ph) => `<div><label>${label}</label><textarea onchange="dxSet('${d.id}','${k}',this.value)" placeholder="${ph || ""}">${esc(d[k] || "")}</textarea></div>`;
   return `<details class="card dxbox" style="margin-top:12px" open><summary style="cursor:pointer;font-weight:700">Diagnosis
       ${diagnosed(d) ? `<span class="badge b-vehicle">ROOT CAUSE RECORDED</span>` : `<span class="badge b-override">NO ROOT CAUSE YET</span>`}
@@ -6470,8 +6493,9 @@ function diagPanel(o){
     <button class="sm" style="margin-top:6px" onclick="openDTC('${o.id}')">+ Trouble code</button>
     <button class="sm" style="margin-top:6px" onclick="pickScan('${o.id}')">Read a scan file…</button>
     <div class="muted" style="font-size:11.5px;margin-top:4px">A code is a clue, not a diagnosis. Descriptions are whatever the technician enters from the scan tool.</div>
+    ${gdTicketBox(o)}
     <div class="row" style="margin-top:6px">${ta("rootCause", "Root cause", "what is actually wrong, and how you know")}${ta("recommendedRepair", "Recommended repair")}</div>
-    <div class="toolbar" style="margin:6px 0 0">${String(d.recommendedRepair || "").trim() ? `<button class="sm primary" onclick="dxRecommend('${d.id}')">Add recommended repair to the estimate</button>` : ""}</div>
+    <div class="toolbar" style="margin:6px 0 0">${gdUnproven(d) ? gdRepairBar(d) : String(d.recommendedRepair || "").trim() ? `<button class="sm primary" onclick="dxRecommend('${d.id}')">Add recommended repair to the estimate</button>` : ""}</div>
     ${ta("postVerification", "Post-repair verification")}
     ${photoStrip("diag", d.id)}
   </details>`;
@@ -6490,7 +6514,7 @@ function dxSet(id, k, v){
   if (k === "recommendedRepair" || k === "rootCause"){ if (cur && $("#woOverlay").classList.contains("on")) setTimeout(() => { if (cur){ pullWO(); drawWO(); } }, 0); }   /* after the click or Tab that ended the typing has landed */
 }
 function dxRecommend(id){
-  const d = db.diagnostics[id]; if (!d) return;
+  const d = db.diagnostics[id]; if (!d || gdUnproven(d)) return;
   const {o, inSheet} = floorTarget(d.orderId);
   if (!o) return;
   const rec = addRecommendation({vehicleId:o.vehicleId, orderId:o.id, severity:"Needs Attention",
@@ -11793,6 +11817,7 @@ function quickSearch(q, opt){
     });
     buildSearch(put, has, named, words);
     toolSearch(put, named, has, k);
+    guideSearch(put, named, has, k);
     pkgQuick(put, named, has);
     quickCommands().forEach(c => put(named(c.label, 640) || (words.every(w => (c.label + " " + c.words).toLowerCase().split(" ").some(p => p.indexOf(w) === 0)) ? 310 : 0), c));
   }
@@ -13703,12 +13728,12 @@ function audit(action, ref, from, to, who, reason){
   if (db.audit.length > 2000) db.audit = db.audit.slice(-2000);
 }
 
-const NAV_PARENT={custProfile:"customers",appt:"schedule",po:"parts",vendor:"parts",vehDetail:"vehicles",techdata:"vehicles",build:"builds",tool:"tools",setup:"vehicles",providers:"settings",shopsync:"settings"};
+const NAV_PARENT={custProfile:"customers",appt:"schedule",po:"parts",vendor:"parts",vehDetail:"vehicles",techdata:"vehicles",build:"builds",tool:"tools",guide:"guides",setup:"vehicles",providers:"settings",shopsync:"settings"};
 /* A new screen starts at its top. Coming back from a record lands where the
    list, or the record before it, was left. `here` is the screen that is up,
    record or tab included; `trail` is the way back from it. */
 let here="dash|"; const trail=[];
-function placeOf(v){ return v+"|"+({custProfile:()=>detailCust,vehDetail:()=>detailVeh,po:()=>poId,vendor:()=>vendorId,appt:()=>apptId,build:()=>buildId,tool:()=>toolId,techdata:()=>techVehicleId,insp:()=>inspId,parts:()=>partsTab+(partsTab==="health"?healthList:"")}[v]||(()=>""))(); }
+function placeOf(v){ return v+"|"+({custProfile:()=>detailCust,vehDetail:()=>detailVeh,po:()=>poId,vendor:()=>vendorId,appt:()=>apptId,build:()=>buildId,tool:()=>toolId,guide:()=>guideId,techdata:()=>techVehicleId,insp:()=>inspId,parts:()=>partsTab+(partsTab==="health"?healthList:"")}[v]||(()=>""))(); }
 function go(v){if(!mayLeave(v))return;const from=here,y=scrollY;goNow(v);
   const at=placeOf(v), deep=NAV_PARENT[v]||v==="insp", i=trail.findIndex(t=>t.at===at); if(view!==v||at===from)return;
   let to=0; if(i>=0){to=trail[i].y;trail.length=i;} else if(deep)trail.push({at:from,y});
@@ -13720,7 +13745,7 @@ function goNow(v){view=v;if(typeof syncPresence==="function"&&v!=="insp")syncPre
 $("#newWO").onclick=()=>editOrder(null);
 $("#brandTop").onclick=()=>go("dash");
 
-function render(){ drawing(renderView); here=placeOf(view); }
+function render(){ drawing(renderView); here=placeOf(view); guideWarm(); }
 function renderView(){
   const wr=document.querySelector(".wrap"); if(wr) wr.classList.toggle("wide",view==="board");
   let dl=document.getElementById("techlistGlobal");
@@ -13731,6 +13756,7 @@ function renderView(){
   if(view==="builds"||view==="build")return renderBuilds();
   if(view==="followups")return renderFollowUps();
   if(view==="tools"||view==="tool")return renderTools();
+  if(view==="guides"||view==="guide")return renderGuides();
   if(view==="phone")return renderPhoneHome();
   if(view==="schedule")return renderSchedule();
   if(view==="appt")return renderAppointment();
@@ -15348,7 +15374,7 @@ function drawWO(){const o=cur; if(!o) return;
   <label>Customer concern / work requested</label><textarea id="o_complaint">${esc(o.complaint)}</textarea>
   ${woFloorPanels(o)}
   ${attsForOrder(o).length ? `<div class="secthead"><h3>Photos</h3><span class="muted" style="font-size:11.5px">${attsForOrder(o).length} on this ticket — click one to see it full size</span></div>${orderPhotosHtml(o)}` : ""}
-  ${woFold(o,"diag","Diagnosis",(d=>d?(diagnosed(d)?"root cause recorded":"started, no root cause yet"):"not started")(diagFor(o,false)),diagPanel(o))}
+  ${woFold(o,"diag","Diagnosis",(d=>d?(diagnosed(d)?"root cause recorded":"started, no root cause yet"):"not started")(diagFor(o,false))+gdFoldText(o),diagPanel(o))}
   ${priorDeclinedPanel(o)}
 
   ${final?`<div class="authbox wait"><b>THIS IS A FINAL INVOICE</b><div class="authline">Settings can no longer change it, but typing here can. Change a line only to correct what the customer was billed.</div></div>`:""}
@@ -20646,6 +20672,369 @@ async function creditDialog(kind, orderId, lineId){ return once("credit", async 
   save(); render(); toast(money(v.n) + " credit recorded.");
 }); }
 /* ===== end 2.12 packages ===== */
+
+/* ===== 2.13 guides: the shop's repair guides ===== */
+/* The guides are the shop's own library. None of them are in this program: it
+   reads a guides file made by make_guide_pack.py and keeps it the way it keeps a
+   photograph, as one file beside the book (a .txt attachment with ctx
+   "guidepack"). So it is not rewritten with every save, it is in the backups, and
+   Shop Sync carries it to the other computers, which keep their own copy.
+   What the shop writes about a guide is in db.guideNotes, by guide, so a newer
+   file leaves it alone.
+
+   A guide is a clue. It never fills in a root cause, and its words cannot go on
+   an estimate until somebody has changed them. How codes, symptoms and cars are
+   matched follows lookup.py in the library. */
+BOOK_LISTS.push("guideNotes"); QUICK_GO.push(["Repair guides","guides"]);
+const GD_FORMAT="werksform-guides/", GD_CTX="guidepack";
+let gdPack=null, gdBusy="", gdErr="", gdTried=0, gdQ="", guideId=null, gdSheet=null, gdMore=false;
+const gdTicksHere={};
+const GD_MODS={1:"airbag module",18:"engine computer",41:"brake and stability module",57:"damper module",96:"instrument cluster",114:"light module"};
+const GD_MOD_NAMES=[[1,/air ?bag|restraint|\b(mrs\w*|srs|acsm)\b/],[57,/\bedc\b|damper/],[41,/\b(dsc|abs|asc|esp)\b|stability/],[114,/\b(frm|lma?)\b|light|footwell/],[96,/kombi|cluster|instrument/],[18,/\b(engine|motor|dme|dde|ecm|pcm|mss\d*|msd\d*|mevd\w*)\b/]];
+const GD_GRADE={bmw:"Car maker",maker:"Car maker or agency",agreed:"Sources agree",vendor:"Parts seller or specialist",one:"One source",unsure:"Doubtful"}, GD_GRADES=Object.keys(GD_GRADE);
+
+/* ---------- reading the file ---------- */
+const gdStr=x=>x==null||typeof x==="object"?"":String(x).trim(), gdList=x=>Array.isArray(x)?x:[], gdRows=x=>gdList(x).filter(y=>y&&typeof y==="object"&&!Array.isArray(y));
+function gdShape(g){
+  const some=(list,keys,need)=>gdRows(list).map(x=>{ const o={src:gdList(x.src).map(gdStr)}; keys.forEach(k=>o[k]=gdStr(x[k])); return o; }).filter(o=>o[need]), strs=x=>gdList(x).map(gdStr).filter(Boolean);
+  return {id:gdStr(g.id),title:gdStr(g.title)||"Guide",rev:gdStr(g.rev),updated:gdStr(g.updated),kind:gdStr(g.kind),system:gdStr(g.system).toLowerCase()||"other",answer:gdStr(g.answer),summary:gdStr(g.summary),
+    fits:gdRows(g.fits).map(f=>({make:gdStr(f.make),model:gdStr(f.model),chassis:strs(f.chassis).map(x=>x.toUpperCase()),engine:strs(f.engine).map(x=>x.toUpperCase()),years:gdList(f.years).map(Number).filter(n=>n>1900),built:strs(f.built),note:gdStr(f.note)})),
+    codes:some(g.codes,["address","code","meaning","role","points_to"],"code").map(c=>Object.assign(c,{code:c.code.toUpperCase()})),
+    symptoms:strs(g.symptoms),causes:some(g.causes,["text"],"text"),confirm:some(g.confirm,["text"],"text"),warnings:some(g.warnings,["text"],"text"),
+    tools:some(g.tools,["name","number"],"name"),parts:some(g.parts,["name","number","qty","note"],"name"),torques:some(g.torques,["fastener","value","note"],"fastener"),
+    tables:gdRows(g.tables).map(t=>({title:gdStr(t.title),columns:gdList(t.columns).map(gdStr),rows:gdList(t.rows).filter(Array.isArray).map(r=>r.map(gdStr)),src:gdList(t.src).map(gdStr)})).filter(t=>t.rows.length),
+    steps:some(g.steps,["group","text","photo"],"text"),photos:some(g.photos,["file","key","caption","credit"],"file"),photos_wanted:strs(g.photos_wanted),
+    links:some(g.links,["title","url"],"url"),unverified:strs(g.unverified),sources:some(g.sources,["id","title","publisher","url","read","grade"],"title")};
+}
+function gdRead(text){
+  let p; try{ p=JSON.parse(text); }catch(e){ throw new Error("That file is not a guides file this program can read."); }
+  if(!p||typeof p!=="object"||gdStr(p.format).indexOf(GD_FORMAT)!==0) throw new Error("That file is not a Werksform guides file.");
+  if(gdStr(p.format)!==GD_FORMAT+"1") throw new Error("That guides file was made for a newer version of this program.");
+  const built=new Date(gdStr(p.built)), seen=new Set();
+  if(isNaN(built)) throw new Error("That guides file does not say when it was made.");
+  const guides=gdRows(p.guides).map(gdShape).filter(g=>/^[A-Za-z0-9_-]{1,80}$/.test(g.id)&&g.answer&&!seen.has(g.id)&&seen.add(g.id));
+  if(!guides.length) throw new Error("There are no guides in that file.");
+  const photos={}; Object.entries(p.photos&&typeof p.photos==="object"?p.photos:{}).forEach(([k,x])=>{ if(x&&/^image\/(jpeg|png|webp)$/.test(x.mime)&&/^[A-Za-z0-9+\/=]+$/.test(x.b64||"")) photos[k]=`data:${x.mime};base64,${x.b64}`; });
+  const count=new Map(); guides.forEach(g=>new Set(g.symptoms.flatMap(s=>[...gdWords(s)])).forEach(w=>count.set(w,(count.get(w)||0)+1)));
+  const vocab=new Set(), engines=new Set(), chassis=new Set(), codes=new Set();
+  guides.forEach(g=>{ g.codes.forEach(c=>codes.add(c.code)); g.fits.forEach(f=>{ f.engine.forEach(x=>engines.add(x)); f.chassis.forEach(x=>chassis.add(x)); gdModel(f).words.forEach(w=>vocab.add(w)); vocab.add(f.make.toLowerCase()); }); });
+  return {built:built.toISOString(),guides,photos,count,vocab,engines,chassis,codes};
+}
+/* The newest file the shop has. Two computers can each have added one. */
+function gdMeta(){ return vals(db.attachments).filter(a=>a.ctx===GD_CTX).sort((a,b)=>String(b.packBuilt).localeCompare(String(a.packBuilt))||String(b.at).localeCompare(String(a.at)))[0]||null; }
+function gdGet(id){ return gdPack?gdPack.guides.find(g=>g.id===id)||null:null; }
+/* Opens the file once and keeps it in memory. Called on every draw, so a file that
+   arrives from another computer is fetched, and is here, before anybody needs it. */
+function guideWarm(force){
+  const m=gdMeta();
+  if(!m){ if(gdPack){ gdPack=null; gdErr=""; gdShow(); } return; }
+  if((gdPack&&gdPack.metaId===m.id)||gdBusy===m.id||(!force&&gdErr&&Date.now()-gdTried<30000)) return;
+  gdBusy=m.id; gdTried=Date.now();
+  return attGet(m.id).then(b64=>{ const p=gdRead(new TextDecoder().decode(Uint8Array.from(atob(b64),c=>c.charCodeAt(0)))); p.metaId=m.id; gdPack=p; gdErr=""; })
+    .catch(e=>{ gdErr=String(e&&e.message||e)||"It could not be opened."; }).then(()=>{ gdBusy=""; gdShow(); });
+}
+function gdShow(){
+  if(view==="guides"||view==="guide") render();
+  const box=$("#dxGuides"), o=box&&cur&&box.dataset.order===cur.id?cur:null; if(o) box.innerHTML=gdTicketInner(o);
+}
+function gdAdd(){
+  const f=document.createElement("input"); f.type="file"; f.accept=".json,.txt,application/json,text/plain"; f.id="guideFile"; f.hidden=true;
+  const old=$("#guideFile"); if(old) old.remove(); document.body.appendChild(f);
+  f.onchange=()=>{ const file=f.files[0]; f.remove(); if(file) gdTake(file); }; f.click();
+}
+async function gdTake(file){ return once("guidefile",async()=>{
+  try{
+    if(file.size>ATT_MAX_BYTES) throw new Error("That file is too big to be a guides file.");
+    const text=await file.text(), p=gdRead(text), had=gdMeta();
+    if(had&&gdPack&&p.built<=gdPack.built){ toast(p.built===gdPack.built?"That guides file is already in use.":`That file is older, from ${whenLocal(p.built)}. The one in use, from ${whenLocal(gdPack.built)}, stays.`,{kind:"warn",ms:8000}); return; }
+    const before=gdPack, m=await attAdd(new File([text],"werksform-guides.txt",{type:"text/plain"}),GD_CTX,"shop",{caption:"Repair guides",packBuilt:p.built});
+    for(const a of vals(db.attachments).filter(a=>a.ctx===GD_CTX&&a.id!==m.id&&String(a.packBuilt)<=p.built)) await attRemove(a.id);
+    p.metaId=m.id; gdPack=p; gdErr="";
+    const fresh=before?p.guides.filter(g=>!before.guides.some(x=>x.id===g.id)).length:0;
+    gdShow(); toast(`${gdN(p.guides.length,"guide")} ready${before?fresh?`, ${fresh} new`:", up to date":""}. They work without the internet.`,{ms:6000});
+  }catch(e){ toast(e.message||"That file could not be read.",{kind:"bad",ms:8000}); }
+}); }
+const gdN=(n,w)=>n+" "+w+(n===1?"":"s");
+
+/* ---------- matching ---------- */
+const GD_STOP=new Set("the a an is are on in at of and or to it my when with car no not from after for its has".split(" "));
+const GD_SAME={gas:"fuel",refueling:"fuel",filling:"fuel",fueling:"fuel",fillup:"fuel",knocking:"knock",glass:"windshield",window:"windshield",hesitates:"stumble",stumbles:"stumble",dies:"stall",reduced:"limp",smells:"smell",squeals:"squeal"};
+function gdWords(s){ return new Set((String(s).toLowerCase().match(/[a-z0-9]+/g)||[]).filter(w=>!GD_STOP.has(w)).map(w=>(Object.hasOwn(GD_SAME,w)?GD_SAME[w]:w).slice(0,5))); }
+/* Rare words count more than "light" or "engine". */
+function gdWeight(w){ const n=gdPack.count.get(w); return n?Math.log((gdPack.guides.length+1)/(n+.5)):1; }
+function gdOverlap(said,phrase){ const a=gdWords(said), b=gdWords(phrase); let t=0, h=0, n=0; a.forEach(w=>{ const k=gdWeight(w); t+=k; if(b.has(w)){ h+=k; n++; } }); return {part:t?h/t:0,n}; }
+/* "1, 3 and 5 Series, X5" is three series and a model; "335i" is a model that is also a 3 Series. */
+function gdModel(f){
+  const s=f.model.toLowerCase(), m=s.match(/((?:\d\s*(?:,|and|&|-)?\s*)+)series/g)||[], rest=m.reduce((t,x)=>t.replace(x," "),s);
+  return {series:new Set(m.join(" ").match(/\d/g)||[]),words:new Set((rest.match(/[a-z0-9]+/g)||[]).filter(w=>!/^(series|and|others|convertible|coupe|sedan|wagon|competition)$/.test(w))),open:/others/.test(s)};
+}
+function gdModelOk(car,f){
+  if(!car.models.length&&!car.series) return true;
+  const g=gdModel(f); if(g.open||(!g.words.size&&!g.series.size)) return true;
+  if(!car.models.length) return g.series.has(car.series)||[...g.words].some(w=>w.length>2&&w[0]===car.series&&/^\d{3}/.test(w));
+  return car.models.some(w=>{ const n=/^m?(\d)\d\d[a-z]*$/.exec(w); return g.words.has(w)||!!(n&&g.series.has(n[1])); });
+}
+/* null when the guide is clearly for other cars; otherwise what is still to be checked on this one. */
+function gdFit(g,car){
+  if(!g.fits.length||!car) return {check:""};
+  let best=null;
+  for(const f of g.fits){
+    const over=(a,b)=>a.some(x=>b.indexOf(x)>=0), eng=car.engine.length&&f.engine.length?car.engine.some(a=>f.engine.some(b=>a.indexOf(b)===0||b.indexOf(a)===0)):null;
+    if(car.make&&f.make&&car.make!==f.make.toLowerCase()) continue;
+    if(car.chassis.length&&f.chassis.length&&!over(car.chassis,f.chassis)) continue;
+    if(eng===false||(car.year&&f.years.length===2&&(car.year<f.years[0]||car.year>f.years[1]))) continue;
+    const size=f.engine.map(e=>/^(\d\.\d)/.exec(e)).filter(Boolean)[0]; if(car.liters&&size&&Math.abs(car.liters-Number(size[1]))>.15) continue;
+    if(!eng&&!gdModelOk(car,f)) continue;
+    const ask=[]; if(f.chassis.length&&!(car.chassis.length&&car.chassis.every(c=>f.chassis.indexOf(c)>=0))) ask.push("the body is "+gdOr(f.chassis));
+    if(f.engine.length&&!eng) ask.push("the engine is "+gdOr(f.engine));
+    if(f.built.length===2) ask.push(`it was built ${repNice(f.built[0])} to ${repNice(f.built[1])}`);
+    const r={check:ask.length?"Check that "+ask.join(", and that ")+".":"",n:ask.length}; if(!best||r.n<best.n) best=r;
+  }
+  return best;
+}
+const gdOr=l=>l.length>1?l.slice(0,-1).join(", ")+" or "+l[l.length-1]:l[0];
+function gdFind(codes,symptoms,car,strict){
+  const out=[];
+  gdPack.guides.forEach(g=>{
+    const fit=gdFit(g,car); if(!fit) return;
+    let score=0, strong=false; const why=[];
+    codes.forEach(x=>{ const c=g.codes.find(c=>c.code===x.code&&(x.addr==null||c.address===""||Number(c.address)===x.addr)); if(!c) return;
+      const main=c.role==="main", mod=c.address===""?"":GD_MODS[c.address]||"module "+c.address; score+=main?10:3; strong=strong||main;
+      why.push({main,text:`${main?"Matches code":"Often stored with code"} ${c.code}${mod?" in the "+mod:""}`,more:c.meaning,points:main?c.points_to:"",ask:mod&&x.addr==null&&x.module?`The ticket says the code is from “${x.module}”.`:""}); });
+    symptoms.forEach(said=>{
+      let best="", top=0; g.symptoms.forEach(s=>{ const a=gdOverlap(said,s), b=strict?gdOverlap(s,said):null; let hit=a.part>=.45?a.part:0;
+        if(strict){ if(b.part>=.75) hit=Math.max(hit,b.part); if(a.n<2&&!(a.part===1&&b.part===1)) hit=0; } if(hit>top){ top=hit; best=s; } });
+      if(top){ score+=8*top; strong=true; if(!why.some(w=>w.sym===best)) why.push({main:true,sym:best,text:`Sounds like “${best}”`,more:""}); } });
+    if(score) out.push({g,score,strong,why,check:fit.check});
+  });
+  out.sort((a,b)=>(b.strong-a.strong)||(b.score-a.score)||a.g.title.localeCompare(b.g.title));
+  return out.filter(x=>x.strong||!out[0].strong);      /* weak matches only when there is nothing better */
+}
+/* One line of typing: codes, a car and what it does, in any order. */
+function gdAsk(q){
+  const r={codes:[],words:[],car:{make:"",models:[],series:"",chassis:[],engine:[],year:0,liters:0}}, c=r.car; let any=false;
+  q=q.replace(/\b(\d)[ -]series\b/gi,(m,d)=>{ c.series=d; any=true; return " "; });
+  (q.match(/[^\s,;]+/g)||[]).forEach(t=>{
+    const u=t.toUpperCase().replace(/^[^A-Z0-9]+|[^A-Z0-9]+$/g,""), w=u.toLowerCase(), m=/^(\d{1,3}):([0-9A-F]{4}|[0-9A-F]{6}|[PCBU][0-9A-F]{4})$/.exec(u); if(!u) return;
+    const code=m?m[2]:/^([PCBU][0-9A-F]{4}|[0-9A-F]{4}|[0-9A-F]{6})$/.test(u)&&/\d/.test(u)?u:"";
+    if(m||(code&&(gdPack.codes.has(code)||!(/^(19|20)\d\d$/.test(u)||/^\d{3}D$/.test(u))))){ r.codes.push({code,addr:m?Number(m[1]):null}); return; }
+    if(/^(19|20)\d\d$/.test(u)){ c.year=Number(u); any=true; }
+    else if(gdPack.chassis.has(u)||/^[EFG]\d\d$|^B\d$/.test(u)){ c.chassis.push(u); any=true; }
+    else if(gdPack.engines.has(u)||/^[SNMB]\d\d[A-Z0-9]*$/.test(u)){ c.engine.push(u); any=true; }
+    else if(gdPack.guides.some(g=>g.fits.some(f=>f.make.toLowerCase()===w))){ c.make=w; any=true; }
+    else if(gdPack.vocab.has(w)||/^m?\d{3}[a-z]{1,2}$/.test(w)){ c.models.push(w); any=true; }
+    else r.words.push(w);
+  });
+  if(!any) r.car=null; return r;
+}
+function gdSearch(q){
+  const a=gdAsk(q), said=a.words.join(" "), hits=a.codes.length||said?gdFind(a.codes,said?[said]:[],a.car):[];
+  if(said){                                   /* part of a word, or a word from the title */
+    gdPack.guides.forEach(g=>{ if(hits.some(h=>h.g===g)) return; const hay=(g.title+" "+g.system+" "+g.symptoms.join(" ")+" "+g.parts.map(p=>p.name+" "+p.number.replace(/\s/g,"")).join(" ")).toLowerCase(), fit=gdFit(g,a.car);
+      if(fit&&a.words.every(w=>hay.indexOf(w)>=0)) hits.push({g,score:0,why:[],check:fit.check}); });
+  } else if(!a.codes.length) gdPack.guides.forEach(g=>{ const fit=gdFit(g,a.car); if(fit) hits.push({g,score:0,why:[],check:fit.check}); });
+  const none=a.codes.filter(c=>!hits.some(h=>h.g.codes.some(x=>x.code===c.code))).map(c=>c.code);
+  return {hits,none,asked:!!(a.codes.length||said)};
+}
+/* The car on a ticket, from its VIN decode and what was typed. */
+function gdCar(v){
+  const p=vehicleProfile(v); if(!p||!(p.make||p.model)) return null;
+  const d=(v.vin&&db.vinCache[v.vin])||v.decoded||{}, text=[v.model,p.model,p.series,p.trim].filter(Boolean).join(" ").toUpperCase(), models=[], chassis=[], engine=[];
+  const s=/\b(\d)[ -]SERIES\b/.exec(text), make=p.make.toLowerCase();
+  (text.replace(/\b\d[ -]SERIES\b/g," ").match(/[A-Z0-9.]+/g)||[]).forEach(t=>{ if(/^[EFG]\d\d$/.test(t)||(make==="audi"&&/^(B\d|8[A-Z])$/.test(t))) chassis.push(t); else if(/^[SNMB]\d\d[A-Z0-9]*$/.test(t)||/^\d\.\dT$/.test(t)) engine.push(t); else if(/^(M\d|M?\d{3}[A-Z]{0,2}|[XZASQR]{1,2}\d|RS\d|TTS?|ALLROAD)$/.test(t)) models.push(t.toLowerCase()); });
+  const word=(String(v.model||p.model).toLowerCase().match(/[a-z0-9]+/g)||[])[0]; if(!models.length&&!s&&word) models.push(word);
+  (String(d.engineModel||"").toUpperCase().match(/[A-Z0-9]+/g)||[]).forEach(t=>{ if(/^[SNMB]\d\d[A-Z0-9]*$/.test(t)||(gdPack&&gdPack.engines.has(t))) engine.push(t); });
+  if(p.m3){ if(!engine.length) engine.push(...p.m3.engine.split("/")); if(!chassis.length){ const all=p.m3.key.split("/"), b=p.bodyClass, one=p.m3.engine!=="S65"?"":/convertible/i.test(b)?"E93":/coupe/i.test(b)?"E92":/sedan/i.test(b)?"E90":""; chassis.push(...(one?[one]:all)); } }
+  return {make,models,series:models.length?"":s?s[1]:"",chassis,engine,year:p.year,liters:p.displacementL};
+}
+function gdAddr(module){ const s=String(module||"").toLowerCase(), n=/^module (\d{1,3})$/.exec(s.trim()); if(n) return Number(n[1]); const m=GD_MOD_NAMES.find(x=>x[1].test(s)); return m?m[0]:null; }
+function gdForTicket(o){
+  if(!gdPack) return [];
+  const d=diagFor(o,false), seen=new Set(), codes=[], said=new Set();
+  ((d&&d.dtcs)||[]).forEach(c=>{ const m=/^(\d{1,3}):(.+)$/.exec(String(c.code||"").toUpperCase().replace(/\s/g,"")), x={code:m?m[2]:String(c.code||"").toUpperCase().replace(/\s/g,""),addr:m?Number(m[1]):gdAddr(c.module),module:c.module||""}, k=x.code+"|"+x.addr; if(x.code&&!seen.has(k)){ seen.add(k); codes.push(x); } });
+  [o.complaint,d&&d.concern].forEach(t=>String(t||"").split(/[.,;:\n\/]+|\band\b|\bbut\b|\bthen\b/i).forEach(s=>{ if(gdWords(s).size) said.add(s.trim().toLowerCase()); }));
+  return codes.length||said.size?gdFind(codes,[...said].slice(0,12),gdCar(db.vehicles[o.vehicleId]),true).slice(0,8):[];
+}
+
+/* ---------- the list ---------- */
+function gdCars(g){
+  return g.fits.map(f=>[f.make,f.model].filter(Boolean).join(" ")+(f.chassis.length?" "+(f.chassis.length>4?f.chassis.slice(0,4).join(", ")+" and "+(f.chassis.length-4)+" more":f.chassis.join(", ")):"")+(f.years.length===2?", "+f.years.join(" to "):"")).join("; ")||"Any car";
+}
+function gdNotes(id){ const n=db.guideNotes&&db.guideNotes[id]; return ((n&&n.notes)||[]).slice().sort((a,b)=>String(a.at).localeCompare(String(b.at))); }
+function openGuide(id){ guideId=id; go("guide"); }
+function renderGuides(){
+  if(view==="guide") return renderGuide();
+  const f0=$("#gdq"), was=f0&&document.activeElement===f0?[f0.selectionStart,f0.selectionEnd]:null, m=gdMeta(), orphans=gdPack?vals(db.guideNotes).filter(n=>gdNotes(n.id).length&&!gdGet(n.id)):[];
+  $("#app").innerHTML=`<div class="toolbar"><h2 style="margin:0">Guides</h2>${gdPack?`<span class="muted">${gdN(gdPack.guides.length,"guide")}, file from ${esc(repNice(localDay(gdPack.built)))}</span>`:""}<div class="grow"></div>${gdPack&&!PHONE?`<button class="sm" onclick="gdAdd()">Add newer guides file…</button>`:""}</div>
+    ${gdPack?`<div class="card gd-find"><input class="search" id="gdq" aria-label="Search guides" autocomplete="off" spellcheck="false" placeholder="Car, code or symptom. Try: E93 M3 93A9, or airbag light on" value="${esc(gdQ)}"></div><div id="gdRows"></div>
+      ${orphans.length?`<details class="card"><summary><b>Shop notes on guides that are not in this file</b> <span class="muted">${orphans.length}</span></summary>${orphans.map(n=>`<h3>${esc(n.title||n.id)}</h3>${gdNotes(n.id).map(x=>`<p class="gd-pre">${esc(x.text)}</p>`).join("")}`).join("")}</details>`:""}`
+    :`<div class="card"><div class="empty gd-empty">${!m?`<p><b>No guides yet.</b></p><p>Add the guides file once, and every shop computer can look up a car, a code or a symptom, with or without the internet.</p>${PHONE?"<p>Add it on a shop computer.</p>":`<button class="primary" onclick="gdAdd()">Add guides file</button>`}`
+      :gdErr?`<p><b>The guides file is not on this ${PHONE?"phone":"computer"} yet.</b></p><p>${syncOn()?"It comes over from the Shop Hub the first time both are on. After that it stays here.":"The file could not be opened. Adding it again puts it right."}</p><p class="muted">${esc(gdErr)}</p><button class="primary" onclick="guideWarm(true)">Try again</button> ${PHONE?"":`<button onclick="gdAdd()">Add guides file</button>`}`:"Opening the guides…"}</div></div>`}`;
+  const f=$("#gdq"); if(!f) return;
+  gdDraw(); f.oninput=()=>{ gdQ=f.value; gdDraw(); }; f.onkeydown=e=>{ if(e.key==="Enter"){ const b=$("#gdRows .gd-row"); if(b) b.click(); } };
+  if(was){ f.focus(); f.setSelectionRange(was[0],was[1]); } else if(!PHONE) f.focus({preventScroll:true});
+}
+function gdWhy(h){ return h.why.slice(0,3).map(w=>`<div class="gd-why"><b>${esc(w.text)}</b>${w.more?`<span>: ${esc(w.more)}</span>`:""}</div>`).join("")+(h.why.length>3?`<div class="gd-why muted">and ${h.why.length-3} more</div>`:""); }
+function gdDraw(){
+  const box=$("#gdRows"); if(!box) return;
+  const q=gdQ.trim(), r=gdSearch(q), row=h=>`<button type="button" class="gd-row" onclick="openGuide('${h.g.id}')"><span class="gd-sys">${esc(h.g.system)}</span><span class="gd-main"><b>${esc(h.g.title)}</b>${gdWhy(h)}<span class="gd-ans">${esc(h.g.answer)}</span><span class="muted">${esc(gdCars(h.g))}${gdNotes(h.g.id).length?" · shop notes":""}</span></span></button>`;
+  const list=r.asked?r.hits:r.hits.slice().sort((a,b)=>a.g.system.localeCompare(b.g.system)||a.g.title.localeCompare(b.g.title));
+  box.innerHTML=(r.none.length&&list.length?`<div class="rep-say">No guide covers ${esc(r.none.join(", "))}.</div>`:"")+(list.length?`<div class="card gd-list">${list.map(row).join("")}</div>`
+    :`<div class="card"><div class="empty">No guide matches that. ${r.none.length?`None of them covers ${esc(r.none.join(", "))} for that car. `:""}Try fewer words, or only the code. <button class="sm" onclick="gdQ='';renderGuides()">Show all guides</button></div></div>`);
+}
+/* Ctrl+K: a code opens its guide from anywhere. */
+function guideSearch(put,named,has,k){
+  if(!gdPack) return; const code=k.toUpperCase();
+  gdPack.guides.forEach(g=>{ const c=g.codes.find(c=>c.code===code); put(c?(c.role==="main"?930:600):named(g.title,380)||(has(g.symptoms.join(" "))?250:0),{kind:"Guide",label:g.title,sub:c?c.code+": "+c.meaning:gdCars(g),run:()=>openGuide(g.id)}); });
+}
+
+/* ---------- one guide ---------- */
+function gdGrade(g,src){ const s=g.sources.filter(x=>src.indexOf(x.id)>=0).map(x=>x.grade).sort((a,b)=>GD_GRADES.indexOf(a)-GD_GRADES.indexOf(b))[0]; return src.length?GD_GRADE[s]||"One source":"Shop practice"; }
+/* A tick belongs to the words of a step, so a changed guide never shows the wrong one done. */
+function gdKeys(list){ const n={}; return list.map(x=>{ let h=5381; const t=(x.group||"")+"|"+x.text; for(let i=0;i<t.length;i++) h=((h*33)^t.charCodeAt(i))>>>0; const k="s"+h.toString(36); n[k]=(n[k]||0)+1; return n[k]>1?k+"_"+n[k]:k; }); }
+function gdTicks(gid,oid){ if(!oid) return gdTicksHere[gid]||{}; const d=vals(db.diagnostics).find(x=>x.orderId===oid); return (d&&d.guideTicks&&d.guideTicks[gid])||{}; }
+/* The diagnosis of a ticket, made when it is needed and stored the way a trouble code is. */
+function gdDiag(oid,change){
+  const {o,inSheet}=floorTarget(oid); if(!o) return null;
+  if(inSheet&&!cur.customerId){ toast("Pick a customer for this ticket first.",{kind:"bad"}); return null; }
+  const d=diagFor(o,true); change(d); d.updatedAt=floorNow(); commitFloor(o,inSheet); return d;
+}
+function gdTick(el){
+  const box=el.closest("[data-guide]"), gid=box.dataset.guide, oid=box.dataset.order, k=el.dataset.k, on=el.checked;
+  const set=t=>{ if(on) t[k]=true; else delete t[k]; };
+  if(!oid) set(gdTicksHere[gid]=gdTicksHere[gid]||{});
+  else if(!gdDiag(oid,d=>{ d.guideTicks=d.guideTicks||{}; set(d.guideTicks[gid]=d.guideTicks[gid]||{}); })){ el.checked=!on; return; }
+  const n=box.querySelector("[data-done]"); if(n) n.textContent=gdDone(gdGet(gid),oid);
+}
+function gdDone(g,oid){ const t=gdTicks(g.id,oid), n=gdKeys(g.steps).filter(k=>t[k]).length; return n?`${n} of ${g.steps.length} done`:gdN(g.steps.length,"step"); }
+function gdPhoto(g,x){ const u=gdPack.photos[x.key]; return u?`<figure><img src="${u}" alt="${esc(x.caption)}"><figcaption>${esc(x.caption)}${x.credit?` <span class="muted">${esc(x.credit)}</span>`:""}</figcaption></figure>`:""; }
+function gdLink(l){ return /^https:\/\//i.test(l.url)?`<button type="button" class="gd-link" data-url="${esc(l.url)}" onclick="gdOpen(this.dataset.url)">${esc(l.title)}</button>`:`${esc(l.title)}${l.url?` <span class="muted">${esc(l.url)}</span>`:""}`; }
+async function gdOpen(url){ try{ if(window.__hubTestOpen) return window.__hubTestOpen(url); if(DESKTOP) await invoke("open_external",{url}); else window.open(url,"_blank","noopener"); }catch(e){ toast(await copyText(url)?"It could not be opened here. The address is copied.":"It could not be opened here.",{kind:"warn"}); } }
+function gdBody(g,oid,hit){
+  const ticks=gdTicks(g.id,oid), tick=(k,html)=>`<label class="gd-tick"><input type="checkbox" data-k="${k}" ${ticks[k]?"checked":""} onchange="gdTick(this)"><span>${html}</span></label>`, shown=new Set();
+  const ck=gdKeys(g.confirm), sk=gdKeys(g.steps), notes=gdNotes(g.id); let group=null;
+  const steps=g.steps.map((s,i)=>{ const ph=s.photo&&!shown.has(s.photo)?g.photos.find(x=>x.file===s.photo):null; if(ph) shown.add(s.photo);
+    const head=s.group!==group?`<h3>${esc(group=s.group)}</h3>`:""; return head+tick(sk[i],esc(s.text)+(s.src.length?"":` <i class="gd-src">shop practice</i>`))+(ph?gdPhoto(g,ph):""); }).join("");
+  const left=g.photos.filter(x=>!shown.has(x.file)).map(x=>gdPhoto(g,x)).join("");
+  const sec=(cls,title,html,extra)=>html?`<section class="card ${cls}"><div class="toolbar"><h2 style="margin:0">${title}</h2>${extra||""}</div>${html}</section>`:"";
+  const li=l=>l.length?`<ul>${l.map(x=>`<li>${x}</li>`).join("")}</ul>`:"";
+  return `<div class="gd" data-guide="${g.id}" data-order="${oid?esc(oid):""}">
+    <section class="card gd-answer"><div class="gd-label">Likely fix</div><p>${esc(g.answer)}</p>${hit?gdWhy(hit)+(hit.check?`<div class="gd-check">${esc(hit.check)}</div>`:""):""}
+      <div class="muted">${esc(gdCars(g))}${g.fits.some(f=>f.built.length===2)?`. Built ${esc(g.fits.filter(f=>f.built.length===2).map(f=>f.built.map(repNice).join(" to ")).join("; "))}`:""}</div></section>
+    <div class="gd-cols"><div class="gd-a">
+      ${sec("gd-prove","Prove it first",g.confirm.map((x,i)=>tick(ck[i],esc(x.text))).join(""))}
+      ${sec("gd-steps","Steps",steps,`<span class="muted" data-done>${esc(gdDone(g,oid))}</span><div class="grow"></div><span class="muted gd-hint">${oid?"Ticks are kept on this ticket.":"Open it from a ticket to keep the ticks."}</span>`)}
+    </div><div class="gd-b">
+      ${sec("gd-warnings","Warnings",li(g.warnings.map(x=>esc(x.text))))}
+      ${sec("gd-parts","Parts",g.parts.length?`<div class="muted gd-hint">Check every number by VIN before ordering.</div>${g.parts.map(x=>`<div class="gd-item"><div><b>${esc(x.name)}</b>${x.note?`<div class="muted">${esc(x.note)}</div>`:""}</div><div class="gd-num">${x.number?esc(x.number):`<span class="muted">no number</span>`}${x.qty?`<div class="muted">${/^\d+$/.test(x.qty)?"Qty ":""}${esc(x.qty)}</div>`:""}</div></div>`).join("")}`:"")}
+      ${sec("gd-torques","Torques",g.torques.map(x=>`<div class="gd-item"><div>${esc(x.fastener)}${x.note?`<div class="muted">${esc(x.note)}</div>`:""}</div><div class="gd-num"><b>${esc(x.value)}</b><div class="muted">${esc(gdGrade(g,x.src))}</div></div></div>`).join(""))}
+      ${sec("gd-codes","Codes",g.codes.map(c=>`<div class="gd-item"><div><b>${esc(c.code)}</b> ${esc(c.meaning)}${c.points_to?`<div class="muted">${esc(c.points_to)}</div>`:""}</div><div class="gd-num muted">${esc(c.address?GD_MODS[c.address]||"module "+c.address:"")}</div></div>`).join(""))}
+      ${sec("gd-tools","Tools",li(g.tools.map(x=>esc(x.name)+(x.number?` <b>${esc(x.number)}</b>`:""))))}
+    </div></div>
+    ${sec("gd-notes","Shop notes",notes.map(x=>`<div class="gd-note"><p class="gd-pre">${esc(x.text)}</p><div class="muted">${esc([x.by,whenLocal(x.at)].filter(Boolean).join(", "))} <button class="sm" onclick="gdNote('${g.id}','${esc(x.id)}')">Edit</button> <button class="sm" onclick="gdNoteDel('${g.id}','${esc(x.id)}')">Remove</button></div></div>`).join("")||`<div class="muted">What you learned on the car. Your notes stay when a newer guides file comes in.</div>`,`<div class="grow"></div><button class="sm" onclick="gdNote('${g.id}')">+ Add note</button>`)}
+    ${sec("gd-unver","Not verified yet",li(g.unverified.map(esc)))}
+    ${g.tables.map(t=>sec("gd-table",esc(t.title),`<div class="gd-scroll"><table>${t.columns.length?`<thead><tr>${t.columns.map(c=>`<th>${esc(c)}</th>`).join("")}</tr></thead>`:""}<tbody>${t.rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`)).join("")}
+    <details class="card gd-more"><summary><b>More about it</b> <span class="muted">causes, sources, links${g.photos.length?", photos":""}</span></summary>
+      ${g.summary?`<p>${esc(g.summary)}</p>`:""}${g.causes.length?`<h3>Causes, most likely first</h3><ol>${g.causes.map(x=>`<li>${esc(x.text)}</li>`).join("")}</ol>`:""}${g.symptoms.length?`<h3>What an owner says</h3>${li(g.symptoms.map(esc))}`:""}${left}
+      ${g.links.length?`<h3>Links</h3>${li(g.links.map(gdLink))}`:""}${g.photos_wanted.length?`<h3>Photos to take on the next one</h3>${li(g.photos_wanted.map(esc))}`:""}
+      ${g.sources.length?`<h3>Sources</h3>${li(g.sources.map(s=>`${gdLink(s)} <span class="muted">${esc([s.publisher,GD_GRADE[s.grade]||"",s.read?"read "+repNice(s.read):""].filter(Boolean).join(", "))}</span>`))}`:""}
+      <div class="muted">${esc([g.rev?"Revision "+g.rev:"",g.updated?"updated "+repNice(g.updated):""].filter(Boolean).join(", "))}</div></details></div>`;
+}
+function renderGuide(){
+  const g=gdGet(guideId);
+  if(!g){ if(gdPack||!gdMeta()) return goNow("guides"); $("#app").innerHTML=`<div class="toolbar"><button onclick="go('guides')">← Guides</button></div><div class="card"><div class="empty">${gdErr?esc(gdErr):"Opening the guides…"}</div></div>`; return; }
+  $("#app").innerHTML=`<div class="toolbar"><button onclick="go('guides')">← Guides</button><h2 class="gd-title">${esc(g.title)}</h2><div class="grow"></div><button onclick="gdPrint('${g.id}')">Print for the bench</button></div>${gdBody(g,"",null)}`;
+}
+/* On a ticket the guide opens over it, so nothing typed on the ticket is touched. */
+function gdOnTicket(gid,oid){
+  const g=gdGet(gid), {o}=floorTarget(oid); if(!g||!o) return;
+  const ov=$("#recOverlay"), y=gdSheet&&gdSheet.gid===gid&&ov.classList.contains("on")?ov.scrollTop:0; gdSheet={gid,oid};
+  $("#recSheet").innerHTML=`<div class="sheet-head gd-wide"><h2>${esc(g.title)}</h2><div class="grow"></div><button class="primary" onclick="gdUse('${gid}','${oid}')">Use this…</button>${g.parts.length&&!isFinal(o)&&!isDead(o)?`<button onclick="gdParts('${gid}','${oid}')">Add parts…</button>`:""}<button onclick="gdPrint('${gid}','${oid}')">Print</button><button onclick="closeRec()">Close</button></div>
+    ${gdBody(g,oid,gdForTicket(o).find(h=>h.g.id===gid))}`;
+  ov.classList.add("on"); ov.scrollTop=y;
+}
+function gdRedraw(gid){ if(view==="guide"||view==="guides") render(); if($("#recOverlay").classList.contains("on")&&gdSheet&&$("#recSheet .gd")) gdOnTicket(gid,gdSheet.oid); }
+
+/* ---------- the shop's own notes ---------- */
+async function gdNote(gid,nid){ return once("gnote"+gid,async()=>{
+  const g=gdGet(gid), was=nid?gdNotes(gid).find(n=>n.id===nid):null; if(!g||(nid&&!was)) return;
+  const v=await askForm({title:was?"Edit note":"Add a shop note",intro:g.title,width:560,fields:[{key:"text",label:"Note",type:"textarea",required:true,value:was?was.text:""}]}); if(!v) return;
+  const at=new Date().toISOString(), r=db.guideNotes[gid]=db.guideNotes[gid]||{id:gid,title:g.title,notes:[]}; r.notes=r.notes||[];
+  const n=nid?r.notes.find(x=>x.id===nid):null;
+  if(nid&&!n){ toast("That note was removed on another computer, so nothing was saved.",{kind:"warn",ms:8000}); gdRedraw(gid); return; }
+  if(n){ n.text=v.text; n.editedAt=at; } else r.notes.push({id:uid("gn"),text:v.text,by:db.settings.lastTech||"",at});
+  save(); gdRedraw(gid);
+}); }
+function gdNoteDel(gid,nid){
+  const r=db.guideNotes[gid], i=r?(r.notes||[]).findIndex(n=>n.id===nid):-1; if(i<0) return;
+  const n=r.notes[i]; r.notes.splice(i,1); save(); gdRedraw(gid);
+  toast("Note removed.",{action:"Undo",onAction:()=>{ const r=db.guideNotes[gid]=db.guideNotes[gid]||{id:gid,notes:[]}; r.notes=r.notes||[]; if(!r.notes.some(x=>x.id===nid)){ r.notes.splice(i,0,n); save(); gdRedraw(gid); } }});
+}
+
+/* ---------- on a ticket ---------- */
+function gdTicketBox(o){ return `<div id="dxGuides" data-order="${esc(o.id)}">${gdTicketInner(o)}</div>`; }
+function gdTicketInner(o){
+  const hits=gdForTicket(o); if(!hits.length) return "";
+  const d=diagFor(o,false), used=((d&&d.guidesUsed)||[]).map(x=>x.guideId), show=gdMore===o.id?hits:hits.slice(0,3);
+  return `<div class="dxg"><div class="toolbar"><h3 style="margin:0">Guides that match</h3><span class="muted">A clue to test, not a diagnosis.</span></div>
+    ${show.map((h,i)=>`<div class="dxg-row"><div><b>${esc(h.g.title)}</b>${used.indexOf(h.g.id)>=0?` <span class="badge b-manual">USED HERE</span>`:""}${gdWhy(h)}${h.why.filter(w=>w.points).slice(0,2).map(w=>`<div class="muted">Points to: ${esc(w.points)}</div>`).join("")}${[h.check].concat(h.why.map(w=>w.ask)).filter(Boolean).slice(0,2).map(x=>`<div class="gd-check">${esc(x)}</div>`).join("")}</div>
+      <div class="dxg-btns"><button class="sm${i?"":" primary"}" onclick="gdOnTicket('${h.g.id}','${esc(o.id)}')">Open guide</button><button class="sm" onclick="gdUse('${h.g.id}','${esc(o.id)}')">Use this…</button></div></div>`).join("")}
+    ${hits.length>show.length?`<button class="sm" onclick="gdMore='${esc(o.id)}';gdShow()">Show ${hits.length-show.length} more</button>`:""}</div>`;
+}
+function gdFoldText(o){ const n=gdForTicket(o).length; return n?` · ${gdN(n,"guide")} match${n===1?"es":""}`:""; }
+/* The guide's own words are not a repair anybody has proved on this car. */
+function gdUnproven(d){ const r=String(d.recommendedRepair||"").trim(); return !!(r&&d.guideRepair&&r===String(d.guideRepair).trim()); }
+function gdRepairBar(d){ return `<div class="muted gd-check">Still the guide's words. Change them to the repair you proved on this car, and it can go on the estimate.</div>`; }
+async function gdUse(gid,oid){ return once("guse"+oid,async()=>{
+  const g=gdGet(gid), {o}=floorTarget(oid); if(!g||!o) return;
+  const d0=diagFor(o,false)||{}, had=String(d0.recommendedRepair||"").trim(), head=`From the guide “${g.title}”${g.rev?" (revision "+g.rev+")":""}. TO DO, not done yet:`;
+  const again=String(d0.tests||"").indexOf(head)>=0;
+  const ask=askForm({title:"Put it in the diagnosis",width:680,ok:"Put it in",intro:"Change anything here. The root cause stays empty until you have proved it.",fields:[
+    {key:"tests",label:"Tests to do",type:"textarea",value:again?"":g.confirm.map((x,i)=>(i+1)+". "+x.text).join("\n"),hint:again?"This guide's tests are already in the diagnosis.":""},
+    {key:"repair",label:"Recommended repair, as a suggestion",type:"textarea",value:had||g.answer,hint:had?"This is what the ticket already says. It is kept unless you change it. The guide says: "+g.answer:"These are the guide's words. They stay off the estimate until you change them to what this car needs."}]});
+  const t=$("#af_tests"); t.style.height="210px"; t.setSelectionRange(0,0); t.scrollTop=0;       /* not all selected: one key would wipe it */
+  const v=await ask; if(!v) return;
+  const now=diagFor(floorTarget(oid).o||o,false)||{}, moved=String(now.recommendedRepair||"").trim()!==had;       /* changed on another computer meanwhile */
+  const d=gdDiag(oid,d=>{
+    if(v.tests) d.tests=[String(d.tests||"").trim(),head+"\n"+v.tests].filter(Boolean).join("\n");
+    if(!moved&&v.repair!==had){ d.recommendedRepair=v.repair; }
+    if(!moved&&!had&&v.repair===g.answer) d.guideRepair=g.answer;
+    d.guidesUsed=d.guidesUsed||[]; if(!d.guidesUsed.some(x=>x.guideId===gid)) d.guidesUsed.push({id:uid("gu"),guideId:gid,title:g.title,rev:g.rev,by:db.settings.lastTech||"",at:floorNow()});
+  });
+  if(!d) return;
+  closeRec(); toast(moved?"The tests are in. The recommended repair was changed on another computer, so it was left alone.":"In the diagnosis. Test it, then change the repair to what you found.",{ms:6000});
+}); }
+async function gdParts(gid,oid){ return once("gparts"+oid,async()=>{
+  const g=gdGet(gid), {o}=floorTarget(oid); if(!g||!o||isFinal(o)||isDead(o)) return;
+  const num=s=>flat(s), on=x=>(o.parts||[]).some(p=>x.number?num(p.partNo)===num(x.number):p.desc===x.name);
+  const v=await askForm({title:"Add parts to the ticket",width:600,ok:"Add the ticked parts",intro:"They go on with no price, and each one asks to be checked by VIN.",
+    fields:g.parts.map((x,i)=>({key:"p"+i,type:"checkbox",label:x.name+(x.number?", "+x.number:", no number")+(x.qty?" ("+(/^\d+$/.test(x.qty)?"qty "+x.qty:x.qty)+")":""),hint:[on(x)?"Already on this ticket.":"",x.note].filter(Boolean).join(" ")})),validate:v=>Object.values(v).some(Boolean)?"":"Tick at least one part."});
+  if(!v) return; const t=floorTarget(oid), o2=t.o; if(!o2||isFinal(o2)||isDead(o2)) return;
+  if(t.inSheet&&!cur.customerId){ toast("Pick a customer for this ticket first.",{kind:"bad"}); return; }
+  const add=g.parts.filter((x,i)=>v["p"+i]); (o2.parts=o2.parts||[]);
+  add.forEach(x=>{ const q=/^\d+/.exec(x.qty), plain=/^\d+$/.test(x.qty);
+    o2.parts.push({id:uid("ln"),type:"part",desc:x.name,partNo:x.number,qty:q&&Number(q[0])>0?q[0]:"1",cost:"",markup:db.settings.partsMarkup,price:"",source:"REPAIR GUIDE",
+      intNote:`From a repair guide. Verify by VIN before ordering.${x.qty&&!plain?" Guide quantity: "+x.qty+".":""}${x.note?" "+x.note:""}`}); });
+  commitFloor(o2,t.inSheet); if($("#recSheet .gd")) closeRec();
+  toast(`${gdN(add.length,"part")} added with no price. Check each one by VIN.`,{ms:6000});
+}); }
+
+/* ---------- paper for the bench ---------- */
+function gdPrint(gid,oid){
+  const g=gdGet(gid), o=oid?floorTarget(oid).o:null; if(!g) return;
+  const sq=`<span class="gd-sq"></span>`, h=(t,x)=>x?`<h4>${t}</h4>${x}`:"", ol=l=>l.map(x=>`<div class="gd-pl">${sq}<div>${x}</div></div>`).join(""), shown=new Set(); let group=null;
+  const tab=(heads,rows)=>rows.length?`<table><thead><tr>${heads.map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`:"", ul=l=>l.length?`<ul>${l.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:"";
+  const steps=g.steps.map(s=>{ const ph=s.photo&&!shown.has(s.photo)&&g.photos.find(x=>x.file===s.photo), head=s.group!==group?`<h5>${esc(group=s.group)}</h5>`:""; if(ph) shown.add(s.photo); return head+ol([esc(s.text)])+(ph?gdPhoto(g,ph):""); }).join("");
+  printPaper(`<div class="inv rep-doc gd-doc"><div class="wf-band">${DOC_LIVERY}<div><img src="${WF_LOGO.dark}" alt="Werksform by JZD Inc."></div>
+    <div><div class="doctype">Repair guide<i>.</i></div><div class="wf-docmeta">${o?`${esc(ticketNo(o))}<br>${esc(vehLabel(o.vehicleId))}<br>`:""}<span>Printed</span>${esc(repNice(todayStr()))}</div></div></div><div class="wf-stripe"></div>
+    <h3>${esc(g.title)}</h3><div class="rep-docnote">${esc(gdCars(g))}</div>
+    ${h("Likely fix",`<p>${esc(g.answer)}</p>`)}${h("Warnings",ul(g.warnings.map(x=>x.text)))}${h("Prove it first",ol(g.confirm.map(x=>esc(x.text))))}
+    ${h("Parts, check every number by VIN",tab(["Part","Number","Qty","Note"],g.parts.map(x=>[x.name,x.number,x.qty,x.note])))}${h("Torques",tab(["Fastener","Torque","Note","From"],g.torques.map(x=>[x.fastener,x.value,x.note,gdGrade(g,x.src)])))}
+    ${h("Tools",ul(g.tools.map(x=>x.name+(x.number?", "+x.number:""))))}${h("Steps",steps)}${g.tables.map(t=>h(esc(t.title),tab(t.columns.map(esc),t.rows))).join("")}
+    ${h("Shop notes",ul(gdNotes(g.id).map(x=>x.text)))}${h("Not verified yet",ul(g.unverified))}
+    <div class="foot">Shop copy. Not for customers.${g.rev?" Guide revision "+esc(g.rev)+".":""}</div></div>`,("Werksform guide "+g.title).replace(/[\\\/:*?"<>|]+/g," ").slice(0,120));
+}
+/* ===== end 2.13 guides ===== */
 </script>
 </body>
 </html>
