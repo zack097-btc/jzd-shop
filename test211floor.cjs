@@ -112,7 +112,7 @@ const book = () => ({
   await p.evaluate(b2 => { localStorage.setItem('jzd.shop.db', b2); dirty = false; }, JSON.stringify(book())); await p.reload(); await p.waitForTimeout(250);
   await p.evaluate(() => { partsTab = 'order'; go('parts'); });
   const T1 = await p.evaluate(() => ({ text: document.querySelector('#app').innerText, on: [...document.querySelectorAll('#app input[type=checkbox]')].map(x => x.getAttribute('aria-label') + ':' + x.checked) }));
-  check('3. To order gathers every part still to buy, by vendor, with low stock; work not approved starts unticked', /Parts House/.test(T1.text) && /No vendor picked/i.test(T1.text) && /NOT APPROVED YET/.test(T1.text) && T1.on.includes('Order Starter motor:false') && T1.on.includes('Order Brake pad set:true') && T1.on.includes('Order Belt:true') && /WBSWD93508PY12345/.test(T1.text), JSON.stringify(T1));
+  check('3. To order gathers every part still to buy, by vendor, with low stock; work not approved starts unticked', /Parts House/.test(T1.text) && /No vendor picked/i.test(T1.text) && /Not approved yet/.test(T1.text) && T1.on.includes('Order Starter motor:false') && T1.on.includes('Order Brake pad set:true') && T1.on.includes('Order Belt:true') && /WBSWD93508PY12345/.test(T1.text), JSON.stringify(T1));
   await p.click('button:has-text("Add 2 to a purchase order")');
   const warn = await p.$eval('.askform', e => e.innerText);
   await p.click('.askform .afcancel'); await gone();
@@ -137,7 +137,7 @@ const book = () => ({
   const C1 = await p.evaluate(() => { const po = Object.values(db.purchaseOrders)[0], x = db.orders.o1.parts[0]; const r = receivePOLine(po, po.lines[0], 1, {}); return { st: po.status, x: x.procurement, poId: x.poId, back: orderNeeds().some(n => n.key === 'xx1'), r, hand: partOnHand('p2'), btn: document.querySelectorAll('#app td button').length, total: poTotal(po) }; });
   check('7. cancelling a PO sends its missing parts back to To order, keeps what arrived, and nothing can be received on it', C1.st === 'Cancelled' && C1.x === 'Needed' && !C1.poId && C1.back && C1.r === null && C1.hand === 3 && C1.btn === 0 && C1.total === 60, JSON.stringify(C1));
   const L = await p.evaluate(() => { const po = newPO('ve1'); const d = new Date(); d.setDate(d.getDate() - 3); addPOLine(po, { desc: 'Late thing', qty: 1, expected: whenLocal(d.toISOString()).slice(0, 10), orderId: 'o1', roLineId: 'zz' }); const nd = addPOLine(po, { desc: 'Future thing', qty: 1, expected: '2999-01-01' }); const draft = expectedLines().length; markPOOrdered(po); partsTab = 'order'; go('parts'); return { draft, n: expectedLines().length, text: document.querySelector('#app').innerText }; });
-  check('8. expected today or overdue lists what was really ordered and says how late it is', L.draft === 0 && L.n === 1 && /3 DAYS LATE/.test(L.text) && !/Future thing/.test(L.text), JSON.stringify(L).slice(0, 500));
+  check('8. expected today or overdue lists what was really ordered and says how late it is', L.draft === 0 && L.n === 1 && /3 days late/.test(L.text) && !/Future thing/.test(L.text), JSON.stringify(L).slice(0, 500));
 
   /* ---- order, core and return from the ticket ---- */
   await p.evaluate(() => { editOrder('o1'); });
@@ -220,7 +220,7 @@ const book = () => ({
   const dw = await p.$eval('.askform', e => e.innerText); await p.click(OK); await gone();
   const D = await p.evaluate(() => ({ hand: partOnHand('p1'), st: db.orders.o1.parts[0].procurement, bay: db.orders.o1.bay, open: db.timeSessions.filter(s => !s.end).length }));
   check('23. delivering a car warns of unfinished jobs and takes its unfitted shelf parts off the count', /not finished/.test(dw) && /2 × Oil filter/.test(dw) && D.hand === 3 && D.st === 'Installed' && !D.bay && D.open === 0, JSON.stringify([dw, D]));
-  await p.evaluate(() => editPart('p1')); await p.fill('#p_cost', 'abc'); await p.click('#p_save'); const badCost = p.dialogs.slice(-1)[0]; await p.fill('#p_cost', '$1,250.00'); await p.click('#p_save');
+  await p.evaluate(() => editPart('p1')); await p.fill('#p_cost', 'abc'); await p.click('#p_save'); const badCost = await p.innerText('#toasts'); await p.fill('#p_cost', '$1,250.00'); await p.click('#p_save');
   const cost = await p.evaluate(() => db.parts.p1.cost);
   check('24. a part cost that is not a number is refused, and "$1,250.00" is read as 1250', /Cost is not a number/.test(badCost || '') && cost === 1250, JSON.stringify([badCost, cost]));
   check('25. nothing here asks for typed answers in a browser box any more', !p.dialogs.some(d => /^prompt/.test(d)), JSON.stringify(p.dialogs));
@@ -237,7 +237,7 @@ const book = () => ({
   await ph.click('.phonenow button:has-text("COMPLETE")'); await ph.fill(F('work'), 'Pads and rotors'); await ph.click(OK); await ph.waitForSelector('.askform', { state: 'detached' });
   await ph.click('[data-order="o1"] button:has-text("ADD NOTE")'); await ph.fill(F('text'), 'Wheel lock is in the glovebox'); await ph.click(OK); await ph.waitForSelector('.askform', { state: 'detached' });
   const P = await ph.evaluate(() => { const o = db.orders.o1; return { st: jobState(o.labor[0]), work: o.labor[0].workPerformed, open: db.timeSessions.filter(s => !s.end).length, note: o.internalNotes, pub: o.notes || '' }; });
-  check('27. from the phone: start, finish with what was done, and a shop-only note', /ON THE CLOCK/.test(n1) && P.st === 'QC Required' && P.work === 'Pads and rotors' && P.open === 0 && /Zack: Wheel lock/.test(P.note) && !P.pub, JSON.stringify([n1, P]));
+  check('27. from the phone: start, finish with what was done, and a shop-only note', /On the clock/.test(n1) && P.st === 'QC Required' && P.work === 'Pads and rotors' && P.open === 0 && /Zack: Wheel lock/.test(P.note) && !P.pub, JSON.stringify([n1, P]));
   await ph.evaluate(() => window.scrollTo(0, 1500)); await ph.waitForTimeout(120);
   const top = await ph.evaluate(async () => { const y0 = window.scrollY; openInspection('o1'); await new Promise(r => setTimeout(r, 100)); const y1 = window.scrollY; window.scrollTo(0, 3000); await new Promise(r => setTimeout(r, 100)); const bar = document.querySelector('.iprogress').getBoundingClientRect(), head = document.querySelector('header').getBoundingClientRect();
     const y2 = window.scrollY; const row = [...document.querySelectorAll('.irow')].find(r => r.getBoundingClientRect().top > 200); const key = row.dataset.rowkey, all = document.querySelectorAll('.irow').length; const other = [...document.querySelectorAll('.irow')].pop(); row.querySelector('.sbtn').click(); await new Promise(r => setTimeout(r, 50));

@@ -334,7 +334,7 @@ const near = (a, b) => Math.abs(Number(a) - Number(b)) < 0.005;
     saveOrder();
     return { stillThere, priorCount: prior.length, priorDesc: prior[0] && prior[0].desc,
              priorAmount: prior[0] && prior[0].amount, priorMileage: prior[0] && prior[0].mileage,
-             panelShows: /PREVIOUSLY DECLINED/.test(panel), panelNames: prior[0] ? panel.indexOf(prior[0].desc) >= 0 : false,
+             panelShows: /Previously declined/.test(panel), panelNames: prior[0] ? panel.indexOf(prior[0].desc) >= 0 : false,
              newOrderId };
   }, C.id);
   const D = results.declined;
@@ -352,7 +352,7 @@ const near = (a, b) => Math.abs(Number(a) - Number(b)) < 0.005;
     return { shown: /Service History/.test(html), visits: hist.length,
              sortedDesc: hist.every((o, i) => i === 0 || String(hist[i - 1].date) >= String(o.date)),
              hasCompletedWork: /Lower ball joint|ball joint/i.test(html) || hist.some(o => (o.labor || []).some(l => /ball joint/i.test(l.desc))),
-             declinedPanel: /PREVIOUSLY DECLINED OR DEFERRED/.test(html),
+             declinedPanel: /Previously declined or deferred/.test(html),
              inspBadge: /MPI/.test(document.getElementById('app').innerHTML) };
   });
   const H = results.history;

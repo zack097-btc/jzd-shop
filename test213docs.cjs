@@ -68,7 +68,7 @@ const BOOK = { settings: { shopName: 'Werksform', addr: '1 Main St', laborRate: 
   await ev(() => { returnDialog(cur.parts.findIndex(p => p.id === 'or')); }); await wait(); await fill({ qty: 1, why: 'One was enough' }); await ok();
   check('one of two returned comes off the customer\'s total, and stays on the ticket', eq(await tot('o'), [284, 25.56, 309.56, 309.56]) && /1 RETURNED, NOT CHARGED/.test(await sheet()), await tot('o'));
   t = await doc('est', 'o'); check('the estimate shows it as returned, and the old signature is gone from it', /1 returned, not charged/.test(t) && !/class="sgp"/.test(t) && /\$309\.56/.test(t));
-  t = await sheet(); check('the ticket says the signature is for another total', /CHANGED SINCE IT WAS SIGNED/.test(t) && /for \$410\.93/.test(t) && /It is now \$309\.56/.test(t)); await shot('stale');
+  t = await sheet(); check('the ticket says the signature is for another total', /Changed since it was signed/.test(t) && /for \$410\.93/.test(t) && /It is now \$309\.56/.test(t)); await shot('stale');
 
   /* ---- an approval by phone ---- */
   await ev(() => { addLine('labor', 'manual-labor'); const l = cur.labor[cur.labor.length - 1]; l.desc = 'Bleed brakes'; l.bill = 'F'; l.price = '150'; renderLines(); updateTotals(); saveWO(); });
@@ -86,10 +86,10 @@ const BOOK = { settings: { shopName: 'Werksform', addr: '1 Main St', laborRate: 
   await ev(() => { document.querySelector('#ci_condition').value = 'Clean'; docSign('checkin'); }); await wait(); await ok(); await page.waitForSelector('#sgOv'); t = await page.innerText('#sgOv').catch(() => ''); check('check-in shows the condition and no money', /85,000/.test(t) && /Clean/.test(t) && /Damage\s*None recorded/.test(t) && !/\$/.test(t), t);
   await sign('Dana Reyes'); t = await ev(() => docCheckin(db.orders.o)); check('it prints on the check-in sheet', /class="sgp"/.test(t));
   await ev(() => { cur.checkin.damage = [{ id: 'd1', area: 'Left door', type: 'Dent', severity: 'Minor' }]; woStore(); drawWO(); });
-  t = await ev(() => docCheckin(db.orders.o)); check('damage added later is not covered by it', !/class="sgp"/.test(t) && await ev(() => /CHANGED SINCE/.test(docSignHtml(db.orders.o, 'checkin')))); await ev(() => closeWO()); await clear();
+  t = await ev(() => docCheckin(db.orders.o)); check('damage added later is not covered by it', !/class="sgp"/.test(t) && await ev(() => /Changed since/.test(docSignHtml(db.orders.o, 'checkin')))); await ev(() => closeWO()); await clear();
 
   /* ---- the finished invoice ---- */
-  await ev(() => editOrder('a')); await wait(); t = await sheet(); check('a finished invoice says it is locked, with one way on', /FINISHED INVOICE, LOCKED/.test(t) && await page.locator('#docLock .primary').count() === 1);
+  await ev(() => editOrder('a')); await wait(); t = await sheet(); check('a finished invoice says it is locked, with one way on', /Finished invoice, locked/.test(t) && await page.locator('#docLock .primary').count() === 1);
   await shot('locked');
   check('its lines cannot be typed in, added or removed', await ev(() => [...document.querySelectorAll('#woSheet [data-f=price],#woSheet [data-f=qty],#woSheet [data-f=desc],#woSheet [data-f=hours]')].every(e => e.readOnly || e.disabled) && ![...document.querySelectorAll('#woSheet button')].some(b => b.offsetParent && /^(addLine|delLine)/.test(b.getAttribute('onclick') || ''))));
   await ev(() => { cur.parts[0].price = '1'; cur.parts[0].cost = '21'; cur.labor.push({ id: 'zz', desc: 'sneaked', bill: 'F', price: '5' }); cur.extras = []; cur.intNote = 'mine'; woStore(); });
@@ -106,7 +106,7 @@ const BOOK = { settings: { shopName: 'Werksform', addr: '1 Main St', laborRate: 
   check('the difference is exact: -30.00, tax -2.70, total -32.70, cost -20', eq([c1.t.subtotal, c1.t.tax, c1.t.total, c1.t.parts, c1.t.discounts, c1.t.fees, c1.t.partsCost], [-30, -2.7, -32.7, -33.33, 3.33, 0, -20]), c1.t);
   check('the invoice itself is as it was; the customer is owed 32.70', eq(await tot('a'), [429.49, 38.65, 468.14, -32.7]) && await ev(b => { const o = db.orders.a, p = JSON.parse(b); return JSON.stringify([o.labor[0].desc, o.parts[0].price, o.parts[0].qty, o.extras.length, o.invoiceNo]) === JSON.stringify([p.labor[0].desc, p.parts[0].price, p.parts[0].qty, p.extras.length, p.invoiceNo]); }, before));
   t = await sheet(); check('the ticket lists it and offers the refund', /CR-1010/.test(t) && /comes to \$435\.44/.test(t) && /Record refund/.test(t), t);
-  check('the pickup signature no longer covers the account', /CHANGED SINCE IT WAS SIGNED/.test(t) && !/class="sgp"/.test(await doc('inv', 'a')));
+  check('the pickup signature no longer covers the account', /Changed since it was signed/.test(t) && !/class="sgp"/.test(await doc('inv', 'a')));
   t = await ev(() => docCorrection(Object.values(db.corrections)[0])); check('its document refers to the original and shows no cost', /CR-1010/.test(t) && /INV-1001/.test(t) && /\$32\.70/.test(t) && /\$435\.44|Invoice total/.test(t) && !/20\.00/.test(t) && !/<img src=x/.test(t), t);
   if (SHOTS) for (const [f, h] of [['doc-correction', t], ['doc-estimate', await doc('est', 'o')], ['doc-invoice', await doc('inv', 'a')]]) { await ev(h => { const d = document.createElement('div'); d.id = 'peek'; d.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#fff;overflow:auto;padding:20px'; d.innerHTML = h; document.body.appendChild(d); }, h); await page.setViewportSize({ width: 860, height: 1100 }); await page.screenshot({ path: `${SHOTS}/${f}.png` }); await ev(() => document.querySelector('#peek').remove()); await page.setViewportSize({ width: 1366, height: 768 }); }
   await ev(() => { askRefund(); }); await wait(); check('the refund that exists is used, for the amount owed', /32\.70/.test(await page.innerText('.askform') + await page.inputValue('.askform input')));
@@ -141,7 +141,7 @@ const BOOK = { settings: { shopName: 'Werksform', addr: '1 Main St', laborRate: 
   await ev(() => { const o = db.orders.b; o.labor[0].warranty = { months: 12, miles: 12000 }; o.mileageOut = '84000'; save(); });
   r = await ev(() => docWarranties('v1').map(x => x.desc + ' ' + x.text)); check('a year from 2 December, or 12,000 miles from 84,000', eq(r, ['Reseal until Dec 2, 2027 or 96,000 miles']), r);
   check('over the miles, or past the day, it is gone', eq(await ev(() => { const a = docWarranties('v1', 96001).length, o = db.orders.b; o.labor[0].warranty = { months: 0, miles: 500 }; const b = docWarranties('v1').length; o.labor[0].warranty = { months: 12, miles: 12000 }; return [a, b]; }), [0, 0]));
-  await ev(() => editOrder('o')); await wait(); check('the next ticket for the car says so', /UNDER SHOP WARRANTY/.test(await sheet()) && /Reseal until Dec 2, 2027/.test(await sheet()));
+  await ev(() => editOrder('o')); await wait(); check('the next ticket for the car says so', /Under shop warranty/.test(await sheet()) && /Reseal until Dec 2, 2027/.test(await sheet()));
   await ev(() => { docWarr('labor', 0); }); await wait(); await fill({ months: '1.5' }); await ok(); check('whole numbers only', /whole numbers/.test(await err())); await fill({ months: '24' }); await ok(); await ev(() => { saveWO(); closeWO(); });
   check('it is kept on the line', eq(await ev(() => db.orders.o.labor[0].warranty), { months: 24, miles: null }));
   check('nobody wrote warranty wording, so none prints', await ev(() => !db.settings.warrantyText) && !/<h4>Warranty/.test(await doc('inv', 'b')) && /Warranty: 12 months or 12,000 miles, whichever comes first/.test(await doc('inv', 'b')));

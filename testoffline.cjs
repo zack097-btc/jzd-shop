@@ -201,7 +201,7 @@ function tlsGet(pathname, ca){
     const bytes = await until(async () => { try { return await ctl(HOST_CTL, 'att_read', { id: shot.id }); } catch (e){ return null; } }, 15000, 300);
     const sha = b => crypto.createHash('sha256').update(Buffer.from(b, 'base64')).digest('hex');
     check('5b. and the photo taken with no signal is at the shop, byte for byte', photoAtShop && !!bytes && sha(bytes) === shot.sha, bytes ? sha(bytes) + ' vs ' + shot.sha : 'none');
-    const synced = await until(async () => { const t = await phone.evaluate(() => document.getElementById('saveState').textContent); return t === 'SYNCED' ? t : null; }, 10000, 200);
+    const synced = await until(async () => { const t = await phone.evaluate(() => document.getElementById('saveState').textContent); return t === 'Synced' ? t : null; }, 10000, 200);
     check('5c. the phone says SYNCED again', !!synced, await phone.evaluate(() => document.getElementById('saveState').textContent));
     check('6. no script errors on the desktop or the phone', !desk.errs.length && !phone.errs.length, desk.errs.concat(phone.errs).join(' | '));
   } catch (e){

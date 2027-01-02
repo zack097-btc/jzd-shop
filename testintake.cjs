@@ -92,7 +92,7 @@ function check(name, cond, detail){
       check(P + '3c. starting without contact info still needs the reason, and only that', /why/.test(still) && !/phone/.test(still), still);
       await page.fill('#ik_reason', 'No heat'); await page.click('#ik_later');
       const later = await page.evaluate(() => ({ view, insp: !!inspectionFor(db.orders.o5), note: (document.querySelector('#app .contactnote') || {}).textContent || '' }));
-      check(P + '3d. then it starts, and the inspection says there is no phone or email', later.view === 'insp' && later.insp && /NO PHONE OR EMAIL/.test(later.note), JSON.stringify(later));
+      check(P + '3d. then it starts, and the inspection says there is no phone or email', later.view === 'insp' && later.insp && /No phone or email/.test(later.note), JSON.stringify(later));
       if (P === 'C'){
         await page.evaluate(() => editOrder('o5')); await page.fill('#o_internalNotes', 'half typed');
         await page.click('#woSheet .contactnote button'); await page.fill('#c_phone', '5095550123'); await page.click('#c_save');

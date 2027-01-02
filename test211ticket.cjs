@@ -119,14 +119,14 @@ function exact(o, cfg){
     await seed(); await ev(() => { editOrder('o1'); askAuthorization('Approved'); }); await fill({ method: 'Text' }); await ok(); await page.waitForTimeout(60);
     r = await ev(() => { const e = db.orders.o1.auth.entries[0]; cur.parts.push({ id: 'x', type: 'part', desc: 'Hose', qty: '1', price: '20' }); updateTotals(); const small = $('#authWrap').innerText; cur.parts[2].price = '60'; updateTotals(); return { e, small, big: $('#authWrap').innerText, m: authLimit(cur) }; });
     check('4a. one form records the approval, with the pre-tax figure beside the total', r.e.amount === 547.18 && r.e.snapshot.subtotal === 502 && r.e.method === 'Text' && r.e.who === 'Dana Reyes', r.e);
-    check('4b. any overage is flagged; past 110% before tax it names the law', /ADDITIONAL AUTHORIZATION/.test(r.small) && !/46\.71\.025/.test(r.small) && /RCW 46\.71\.025/.test(r.big) && /\$552\.20/.test(r.big) && r.m.max === 552.2, r);
+    check('4b. any overage is flagged; past 110% before tax it names the law', /Additional authorization/.test(r.small) && !/46\.71\.025/.test(r.small) && /RCW 46\.71\.025/.test(r.big) && /\$552\.20/.test(r.big) && r.m.max === 552.2, r);
     r = await ev(() => { delete cur.auth.entries[0].snapshot.subtotal; updateTotals(); return { t: $('#authWrap').innerText, g: authLimit(cur).guessed, tax: orderTotals(cur).subtotal }; });
     check('4c. an approval from before says its pre-tax figure is worked out', r.g && /worked out from its total/.test(r.t), r);
     await ev(() => { askAuthorization('Declined'); }); await fill({ what: 'extra' }); await ok(); await page.waitForTimeout(60);
     check('4d. saying no to the added work does not decline the whole ticket', await ev(() => canonStatus(db.orders.o1.status) !== 'Declined' && db.orders.o1.auth.state === 'Partially Approved'));
     await ev(() => { askEstChoice(); }); await fill({ choice: 'limit' }); await ok(); const e4 = await formErr(); await fill({ limit: '400', returnParts: true, by: 'Dana' }); await ok(); await page.waitForTimeout(60);
     r = await ev(() => ({ c: db.orders.o1.estChoice, t: $('#authWrap').innerText }));
-    check('4e. the estimate choice is stored under the agreed names', /limit/.test(e4) && r.c.choice === 'limit' && r.c.limit === 400 && r.c.returnParts === true && r.c.by === 'Dana' && !!r.c.at && /OVER THE CUSTOMER'S LIMIT/.test(r.t), r);
+    check('4e. the estimate choice is stored under the agreed names', /limit/.test(e4) && r.c.choice === 'limit' && r.c.limit === 400 && r.c.returnParts === true && r.c.by === 'Dana' && !!r.c.at && /Over the customer's limit/.test(r.t), r);
 
     /* ---------- 5. optional work ---------- */
     await seed(); await ev(() => { editOrder('o1'); moveToOption('labor', 0); });
@@ -136,7 +136,7 @@ function exact(o, cfg){
     r = await ev(() => { const o = db.orders.o1; return { l: o.labor.length, st: o.options[0].state, need: needsAdditionalAuth(o), hist: o.history.slice(-1)[0].note, open: openOptions(o).length }; });
     check('5b. accepting puts the lines on the ticket, in the history, and approval is asked for the extra', r.l === 1 && r.st === 'Accepted' && r.need && /optional work accepted/.test(r.hist) && r.open === 0, r);
     await ev(() => { addOption(); const p = cur.options[1]; p.title = 'Rear brakes'; p.note = 'Pads at 3 mm'; openJobs(p.id); addJob('GEN-BRK-001'); p.parts.forEach(x => x.price = '10'); declineOption(p.id); });
-    r = await ev(() => { closeWO(); const rec = priorDeclined('v1', null)[0]; const sub = rec.amount; editOrder(null, { customerId: 'c1', vehicleId: 'v1' }); const shown = $('#woSheet').innerText.includes('PREVIOUSLY DECLINED'); readdRec(rec.id); return { d: rec.desc, sub, shown, t: orderTotals(cur).subtotal, parts: cur.parts.length, onOld: db.orders.o1.labor.length }; });
+    r = await ev(() => { closeWO(); const rec = priorDeclined('v1', null)[0]; const sub = rec.amount; editOrder(null, { customerId: 'c1', vehicleId: 'v1' }); const shown = $('#woSheet').innerText.includes('Previously declined'); readdRec(rec.id); return { d: rec.desc, sub, shown, t: orderTotals(cur).subtotal, parts: cur.parts.length, onOld: db.orders.o1.labor.length }; });
     check('5c. declined work comes up at the next visit and goes on at the same price, parts and all', r.d === 'Rear brakes' && r.shown && r.sub > 0 && r.t === r.sub && r.parts > 0 && r.onOld === 1, r);
     r = await ev(() => { closeWO(); editOrder('o1'); addOption(); addOptLine(cur.options[2].id, 'labor'); cur.options[2].labor[0].desc = 'X'; setStatus(cur, 'Invoiced', 'test'); drawWO(); return { inputs: document.querySelectorAll('#optWrap input').length, add: /\+ Optional work/.test($('#optWrap').innerText) }; });
     check('5d. nothing about an option can be edited on a finalized ticket', r.inputs === 0 && !r.add, r);
@@ -169,10 +169,10 @@ function exact(o, cfg){
     r = await ev(() => ({ p: cur.parts[0].price, t: orderTotals(cur).subtotal, head: $('#woMoney').innerText }));
     check('7b. "$1,250" and ".5" count for what they say', r.p === '1250' && r.t === 1250 + 186 + 62.5 && /1,633\.37/.test(r.head), r);
     await page.fill('[data-k="parts"][data-i="1"][data-f="qty"]', 'two'); await page.fill('[data-k="labor"][data-f="hours"]', '-2'); dialogs = [];
-    r = await ev(() => { changeStatus('Invoiced'); return { st: cur.status, red: document.querySelectorAll('#woSheet .badnum').length, ban: $('#numWrap').innerText }; });
-    check('7c. an unreadable or negative figure is marked, named, and stops an invoice', r.st === 'Estimate' && r.red === 2 && /"two" is not a number/.test(r.ban) && /cannot be negative/.test(r.ban) && /need fixing/.test(dialogs[0]), [r, dialogs]);
-    r = await ev(() => { cur.labor[0].hours = '1'; cur.parts[1].qty = '1'; cur.parts[0].price = '1'; cur.extras.push({ id: 'd', type: 'discount', mode: 'amount', value: '900' }); drawWO(); changeStatus('Invoiced'); const t = orderTotals(cur); return { t: t.total, over: t.overDiscount, st: cur.status, b: $('#numWrap').innerText }; });
-    check('7d. a discount larger than the ticket stops at nothing, says so, and stops an invoice', r.t === 0 && r.over === 681 && r.st === 'Estimate' && /TOO LARGE/.test(r.b), r);
+    r = await ev(() => { changeStatus('Invoiced'); return { st: cur.status, red: document.querySelectorAll('#woSheet .badnum').length, ban: $('#numWrap').innerText }; }); const told = await page.innerText('.au-tell'); await page.click('.au-tell .afok');
+    check('7c. an unreadable or negative figure is marked, named, and stops an invoice', r.st === 'Estimate' && r.red === 2 && /"two" is not a number/.test(r.ban) && /cannot be negative/.test(r.ban) && /need fixing/.test(told), [r, told]);
+    r = await ev(() => { cur.labor[0].hours = '1'; cur.parts[1].qty = '1'; cur.parts[0].price = '1'; cur.extras.push({ id: 'd', type: 'discount', mode: 'amount', value: '900' }); drawWO(); changeStatus('Invoiced'); const t = orderTotals(cur); return { t: t.total, over: t.overDiscount, st: cur.status, b: $('#numWrap').innerText }; }); await page.evaluate(() => document.querySelectorAll('.au-tell .afok').forEach(b => b.click()));
+    check('7d. a discount larger than the ticket stops at nothing, says so, and stops an invoice', r.t === 0 && r.over === 681 && r.st === 'Estimate' && /too large/.test(r.b), r);
 
     /* ---------- 8. every cent ---------- */
     const N = 4000;
@@ -218,7 +218,7 @@ function exact(o, cfg){
     r = await ev(() => { const ov = $('#woOverlay'); ov.scrollTop = 500; const el = $('[data-k="parts"][data-i="1"][data-f="price"]'); el.focus({ preventScroll: true }); el.setSelectionRange(1, 1); const top = ov.scrollTop; drawWO(); const a = document.activeElement; return { top, now: ov.scrollTop, f: a.dataset.f, i: a.dataset.i, s: a.selectionStart }; });
     check('9e. a redraw keeps the page and the cursor where they were', r.top > 0 && r.now === r.top && r.f === 'price' && r.i === '1' && r.s === 1, r);
     r = await ev(() => { $('#woOverlay').scrollTop = 1200; const h = $('.wo-head').getBoundingClientRect(); return { y: h.top, folds: document.querySelectorAll('.wofold').length, open: document.querySelectorAll('.wofold[open]').length, more: document.querySelectorAll('#partsRows .wo-more[open]').length }; });
-    check('9f. the header stays at the top; the floor panels and rare fields are folded on an estimate', Math.abs(r.y) < 1 && r.folds === 5 && r.open === 0 && r.more === 0, r);
+    check('9f. the header stays at the top; the floor panels and rare fields are folded on an estimate', Math.abs(r.y) < 1 && r.folds === 6 && r.open === 0 && r.more === 0, r);
     r = await ev(() => { cur.parts[0].vendor = 'NAPA'; renderLines(); return $('#partsRows [data-k="parts"][data-i="0"][data-f="vendor"]').closest('details').open; });
     check('9g. More opens by itself when there is something in it', r === true);
     await ev(() => { closeWO(); editOrder('o1'); addJob('GEN-BRK-001'); }); const li = await ev(() => { overrideLine(cur.labor.length - 1); return cur.labor.length - 1; });

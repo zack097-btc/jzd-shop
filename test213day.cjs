@@ -41,8 +41,10 @@ const book = () => ({ settings: { shopName: 'Werksform', addr: '15117 Main St, M
     w.rest = (n = 90) => page.waitForTimeout(n);
     w.go = async v => { await page.click(`#nav [data-view="${v}"]`); await w.rest(); };
     w.b = (scope, text) => page.locator(`${scope} button:visible`, { hasText: new RegExp('^\\s*' + text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*$') }).first();
-    w.hit = async (scope, text) => { await w.b(scope, text).click(); await w.rest(); };
-    w.hit2 = async (scope, text) => { await w.b(scope, text).dblclick(); await w.rest(180); };
+    /* what is under a closed "More" or "Other papers" is opened first, as a person would */
+    w.reach = loc => loc.evaluateAll(els => { for (const e of els){ if (!e.closest('.au-menu,.wo-more')) return; } const e = els[0]; if (e) for (let d = e.closest('details'); d; d = d.parentElement.closest('details')) d.open = true; });
+    w.hit = async (scope, text) => { const all = page.locator(`${scope} button`, { hasText: new RegExp('^\\s*' + text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*$') }); if (!await w.b(scope, text).count()) await w.reach(all); await w.b(scope, text).click(); await w.rest(); };
+    w.hit2 = async (scope, text) => { if (!await w.b(scope, text).count()) await w.reach(page.locator(`${scope} button`, { hasText: text })); await w.b(scope, text).dblclick(); await w.rest(180); };
     /* the form on top: fill it as named, then press its button (twice = a double-click) */
     w.form = async (o, how) => {
       const f = page.locator('.askform').last(); await f.waitFor();
@@ -58,6 +60,7 @@ const book = () => ({ settings: { shopName: 'Werksform', addr: '15117 Main St, M
     w.toast = () => w.ev(() => (document.querySelector('#toasts') || {}).innerText || '');
     w.line = (k, i, f) => page.locator(`#woSheet [data-k="${k}"][data-i="${i}"][data-f="${f}"]`);
     w.partRow = desc => page.locator('#partsRows .lineblk').filter({ has: page.locator(`[data-f="desc"][value="${desc}"]`) });
+    w.order = async desc => { const b = w.partRow(desc).locator('button', { hasText: 'Order…' }); if (!await b.isVisible()) await w.reach(b); return b; };
     w.jobRow = desc => page.locator('#laborRows .lineblk').filter({ has: page.locator(`[data-f="desc"][value="${desc}"]`) });
     w.total = () => w.ev(() => document.querySelector('#tTotal').textContent);
     w.rows = () => w.ev(() => ({ labor: document.querySelector('#tLabor').textContent, parts: document.querySelector('#tParts').textContent, sub: document.querySelector('#tSub').textContent, tax: document.querySelector('#tTax').textContent, total: document.querySelector('#tTotal').textContent, bal: (document.querySelector('#tBal') || {}).textContent }));
@@ -117,9 +120,9 @@ const book = () => ({ settings: { shopName: 'Werksform', addr: '15117 Main St, M
     /* the car arrives */
     await page.locator('#app', { hasText: 'Erin Walsh' }).getByText('Erin Walsh').first().click(); await w.rest();
     await w.hit2('#app', 'Arrive / check in');
-    r = await ev(() => ({ n: Object.keys(db.orders).length, open: document.querySelector('#woOverlay').classList.contains('on'), jobs: cur && cur.labor.map(l => l.desc + '|' + l.tech), ps: [...document.querySelectorAll('#laborRows .psb')].map(x => x.textContent), fold: !!document.querySelector('#wos-checkin details.wofold[open]') }));
+    r = await ev(() => ({ n: Object.keys(db.orders).length, open: document.querySelector('#woOverlay').classList.contains('on'), jobs: cur && cur.labor.map(l => l.desc + '|' + l.tech), ps: cur && cur.labor.map(l => jobPartsState(cur, l)), fold: !!document.querySelector('#wos-checkin details.wofold[open]') }));
     check('1g. a double-click on Arrive opens one ticket, with the check-in it asks for in view', r.n === 1 && r.open && r.jobs.join() === 'Pads + rotors — one axle|Marco,Check rattle at idle|Marco' && r.fold, r);
-    check('1h. a job without parts is not held up by the parts of the job beside it', r.ps.join() === 'WAITING PARTS,NO PARTS REQUIRED', r.ps);
+    check('1h. a job without parts is not held up by the parts of the job beside it', r.ps.join() === 'WAITING PARTS,NO PARTS REQUIRED' , r.ps);
     await page.selectOption('#ci_fuel', { index: 3 }); await page.fill('#ci_keys', '1'); await w.hit('#wos-checkin', 'Check vehicle in'); await w.form({ by: 'Marco' }, 'twice');
     check('1i. checked in', await ev(() => !!cur && Object.values(db.orders)[0].checkin.by === 'Marco'));
 
@@ -141,9 +144,9 @@ const book = () => ({ settings: { shopName: 'Werksform', addr: '15117 Main St, M
     await w.hit('#woSheet', '+ Discount'); const nX = await ev(() => cur.extras.length - 1);
     await page.locator('#extraRows [data-f="mode"]').last().selectOption('percent'); await w.line('extras', nX, 'desc').fill('First visit'); await w.line('extras', nX, 'value').fill('10');
     /* order the rotor: cost 60, no price yet, so 40% markup = $84.00 each, two = $168.00 */
-    await w.partRow('Brake rotor').locator('button', { hasText: 'Order…' }).click(); await w.form({ cost: '60', partNo: 'ROT-9' }, 'twice');
-    await w.partRow('Brake wear sensor').locator('button', { hasText: 'Order…' }).click(); await w.form({}, 'twice');
-    await w.partRow('255/40R18 rear').locator('button', { hasText: 'Order…' }).click(); await w.form({}, 'twice');
+    await (await w.order('Brake rotor')).click(); await w.form({ cost: '60', partNo: 'ROT-9' }, 'twice');
+    await (await w.order('Brake wear sensor')).click(); await w.form({}, 'twice');
+    await (await w.order('255/40R18 rear')).click(); await w.form({}, 'twice');
     r = await ev(() => Object.values(db.purchaseOrders).map(p => p.status + ':' + p.lines.map(l => l.desc + '=' + l.qty + '@' + l.unitCost).join()));
     check('1l. three parts ordered from the ticket are on one purchase order, once each', r.length === 1 && r[0] === 'Draft:Brake rotor=2@60,Brake wear sensor=1@10,255/40R18 rear=1@150', r);
     /* labor: 187.50 + 62.50 + 120.00 (menu) + 125.00 = 495.00
@@ -329,7 +332,7 @@ const book = () => ({ settings: { shopName: 'Werksform', addr: '15117 Main St, M
       await w.hit('#woSheet', '+ Blank line'); await w.line('labor', 0, 'desc').fill(n + ' labor'); await w.line('labor', 0, 'hours').fill(h);
       if (h === '2'){ await w.hit('#woSheet', '+ One-off part'); await w.line('parts', 0, 'desc').fill('Main bearing set'); await w.line('parts', 0, 'cost').fill('100'); await w.line('parts', 0, 'price').fill('150'); }
       if (h !== '6'){ await w.hit('#authWrap', 'Record approval…'); await w.form({}, 'twice'); }
-      if (h === '2'){ await w.partRow('Main bearing set').locator('button', { hasText: 'Order…' }).click(); await w.form({ ven: 'ven1', expected: day(3) }, 'twice'); }
+      if (h === '2'){ await (await w.order('Main bearing set')).click(); await w.form({ ven: 'ven1', expected: day(3) }, 'twice'); }
       await w.hit2('#woSheet', 'Save and close');
       if (!/Customer decisions/.test(await app())){ check('3b. closing the ticket goes back to the build: ' + n, false, (await app()).slice(0, 200)); await toBuild(); }
     }
@@ -447,7 +450,7 @@ const book = () => ({ settings: { shopName: 'Werksform', addr: '15117 Main St, M
     /* a deposit, a part on order, and they change their mind: 1 h + a $50.00 part = 175.00, 190.75 */
     await ticket('robin', 'Coolant leak', '1'); await w.hit('#woSheet', '+ One-off part'); await w.line('parts', 0, 'desc').fill('Expansion tank'); await w.line('parts', 0, 'cost').fill('30'); await w.line('parts', 0, 'price').fill('50');
     await w.hit('#authWrap', 'Record approval…'); await w.form({}, 'twice'); await w.hit('#payWrap', 'Take a deposit or payment…'); await w.form({ kind: 'deposit', amount: '100', method: 'Card' }, 'twice');
-    await w.partRow('Expansion tank').locator('button', { hasText: 'Order…' }).dblclick(); await w.form({ ven: 'ven1' }, 'twice');
+    await (await w.order('Expansion tank')).dblclick(); await w.form({ ven: 'ven1' }, 'twice');
     await w.partRow('Expansion tank').locator('.clk', { hasText: 'PO-' }).click(); await w.rest(); await w.hit2('#app', 'Mark ordered'); if (await w.forms()) await w.form({}, 'twice');
     await w.openTicket('Robin Vale'); await w.hit2('#woSheet', 'Cancel ticket…'); r = await w.form({ reason: 'Selling the car', by: 'Marco' }, 'twice');
     const c = await O(() => { const o = Object.values(db.orders).find(o => o.customerId === 'c2'); return { st: o.status, n: o.history.filter(h => h.to === 'Cancelled').length, po: Object.values(db.purchaseOrders).map(p => p.status).join() }; });

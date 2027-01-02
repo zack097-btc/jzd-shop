@@ -138,7 +138,7 @@ function shim(port){
     const stored = await phone.evaluate(() => JSON.parse(localStorage.getItem('jzd.phone.link') || '{}'));
     check('1f. the phone keeps its device credential on the phone, and none of it is in the shop book', !!stored.device && !!stored.secret &&
       !(await desk.evaluate(s => JSON.stringify(db).includes(s), stored.secret)), JSON.stringify(Object.keys(stored)));
-    const phoneSaid = await until(async () => { const t = await phone.evaluate(() => document.getElementById('saveState').textContent); return t === 'SYNCED' ? t : null; }, 8000);
+    const phoneSaid = await until(async () => { const t = await phone.evaluate(() => document.getElementById('saveState').textContent); return t === 'Synced' ? t : null; }, 8000);
     check('1g. the phone says SYNCED', !!phoneSaid, await phone.evaluate(() => document.getElementById('saveState').textContent));
 
     /* ================= 2. live, both ways ================= */
@@ -200,6 +200,7 @@ function shim(port){
     await phone.evaluate(vin => { vinScanOpen({ purpose: 'vehicle', vehicleId: 'v1' }); vinShow({ candidates: vinRank(vinCandidatesFromText(vin, 'barcode')), notes: [] }); }, GOOD);
     await phone.waitForTimeout(400);
     await press(phone, '.vincand button');
+    await phone.waitForTimeout(300); if (await phone.locator('.askform .afok').count()) await phone.click('.askform .afok');
     const vinOnLaptop = await until(() => lap.evaluate(v => db.vehicles.v1.vin === v, GOOD), 5000);
     check('3e. USE THIS VIN on the phone: the laptop has the new VIN within seconds', !!vinOnLaptop);
 
@@ -223,7 +224,7 @@ function shim(port){
 
     /* ================= 5. the phone out of Wi-Fi range ================= */
     await phone.evaluate(() => JZD_PHONE_DEBUG.offline(true));
-    const off = await until(async () => { const t = await phone.evaluate(() => { syncRefresh(); return document.getElementById('saveState').textContent; }); return /OFFLINE|SHOP HUB OFFLINE/.test(t) ? t : null; }, 6000);
+    const off = await until(async () => { const t = await phone.evaluate(() => { syncRefresh(); return document.getElementById('saveState').textContent; }); return /Offline|Shop Hub offline/.test(t) ? t : null; }, 6000);
     check('5a. out of range the phone says so', !!off, off);
     await phone.selectOption(F('mp|tires.tire.LR|tread'), '5');
     await phone.evaluate(() => { db.inspections[inspId].items['tires.tire.LR'] = db.inspections[inspId].items['tires.tire.LR'] || {}; });
@@ -235,7 +236,7 @@ function shim(port){
     });
     await until(() => phone.evaluate(() => !dirty && !saving), 5000);
     const waitingText = await phone.evaluate(() => { syncIndicator(); return document.getElementById('saveState').textContent; });
-    check('5b. what is done offline is kept on the phone: OFFLINE — CHANGES WAITING TO SYNC', /OFFLINE — \d+ CHANGES? WAITING TO SYNC/.test(waitingText), waitingText);
+    check('5b. what is done offline is kept on the phone: OFFLINE — CHANGES WAITING TO SYNC', /Offline — \d+ changes? waiting to sync/.test(waitingText), waitingText);
     check('5c. the laptop has not been told anything yet', await lap.evaluate(() => (db.inspections[inspId].items['tires.tire.LR'] || { meas: {} }).meas.tread !== '5'));
     await lap.selectOption(F('mp|tires.tire.RR|tread'), '3');   /* the laptop keeps working meanwhile */
     await wait(800);
@@ -249,7 +250,7 @@ function shim(port){
     check('5e. and the phone did not drag the laptop\'s change back (RR stays 3/32 on the laptop)', await lap.evaluate(() => db.inspections[inspId].items['tires.tire.RR'].meas.tread === '3'));
     const offBytes = await until(async () => { try { return await ctl(LAPTOP_CTL, 'att_read', { id: offlinePhoto.id }); } catch (e){ return null; } }, 10000, 200);
     check('5f. the photo taken offline arrives, byte for byte', !!offBytes && sha(offBytes) === offlinePhoto.sha);
-    const back = await until(async () => { const t = await phone.evaluate(() => document.getElementById('saveState').textContent); return t === 'SYNCED' ? t : null; }, 8000);
+    const back = await until(async () => { const t = await phone.evaluate(() => document.getElementById('saveState').textContent); return t === 'Synced' ? t : null; }, 8000);
     check('5g. the phone says SYNCED again', !!back, await phone.evaluate(() => document.getElementById('saveState').textContent));
 
     /* ================= 5h. the desktop shows how to connect a phone ================= */

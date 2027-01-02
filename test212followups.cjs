@@ -159,7 +159,7 @@ const STUB = text => {
   const hist = await page.locator('.fu-hist').innerText();
   check('the customer page keeps every contact, with the note as text', /Try again later/.test(hist) && /Pays <b>Friday<\/b>/.test(hist) && /invoice INV-1002/.test(hist), hist);
   await page.click('.toolbar >> text=Edit'); await page.check('#c_dnc'); await page.click('#c_save'); await wait();
-  check('Do not contact is set on the customer and shown', await ev(() => db.customers.c2.doNotContact === true) && await page.locator('.badge', { hasText: 'DO NOT CONTACT' }).count() === 1);
+  check('Do not contact is set on the customer and shown', await ev(() => db.customers.c2.doNotContact === true) && await page.locator('.badge', { hasText: 'Do not contact' }).count() === 1);
   check('and it holds in every way out: the list, the message and the plan', await ev(async () => { fuUndo(vals(db.followUps).find(f => f.outcome === 'again').id, true); __opened.length = 0; const off = !fuModel().rows.some(r => r.cid === 'c2') && fuModel().quiet.some(r => r.cid === 'c2'); await fuPlanSend('v2'); return off && !document.querySelector('.askform') && !__opened.length; }));
   await page.click('.toolbar >> text=Edit'); await page.uncheck('#c_dnc'); await page.click('#c_save'); await wait();
   check('unticking removes the mark completely', await ev(() => !('doNotContact' in db.customers.c2)));

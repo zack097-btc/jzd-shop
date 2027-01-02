@@ -234,7 +234,7 @@ function check(name, cond, detail) {
     const shown = document.getElementById('viewerBody').textContent;
     closeViewer();
     return { threw, opened, stillRecorded: !!db.attachments[id], flagged: !!db.attachments[id].missing,
-             saysSo: /ATTACHMENT FILE MISSING/.test(shown), keepsName: shown.indexOf(meta.name) >= 0 };
+             saysSo: /Attachment file missing/.test(shown), keepsName: shown.indexOf(meta.name) >= 0 };
   });
   const Mi = results.missing;
   check('17. a missing file says so, keeps its record, and does not take the program down',

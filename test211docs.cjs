@@ -100,7 +100,7 @@ const text = h => h.replace(/<style[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, 
     const s = db.orders.e1, r = { paper: /TYPED NOT SAVED/.test(printed[printed.length - 1].html), stored: s.complaint, other: s.internalNotes, screen: document.getElementById('o_complaint').value, status: s.status };
     closeWO(); const n = Object.keys(db.orders).length, est = db.settings.nextEstimate; editOrder(null); document.getElementById('o_complaint').value = 'nobody'; await printDoc('Estimate'); r.half = Object.keys(db.orders).length - n; r.spent = db.settings.nextEstimate - est; r.kept = document.getElementById('o_complaint').value; closeWO(); return r; });
   check('7a. what was typed is on the paper, on the screen and in the book', un.paper && un.stored === 'TYPED NOT SAVED' && un.other === 'typed too' && un.screen === 'TYPED NOT SAVED' && un.status === 'Estimate', un);
-  check('7b. a ticket with no customer is refused, spends no number, stores nothing and loses nothing', un.half === 0 && un.spent === 0 && un.kept === 'nobody' && /Choose a customer/.test(dialogs.join()), un);
+  check('7b. a ticket with no customer is refused, spends no number, stores nothing and loses nothing', un.half === 0 && un.spent === 0 && un.kept === 'nobody' && /Choose a customer/.test(await p.innerText('#toasts')) && !dialogs.length, un);
 
   /* 8 hostile text */
   await p.evaluate(h => { document.getElementById('printArea').innerHTML = h; }, odd.html); await p.waitForTimeout(80);

@@ -37,7 +37,7 @@ const BOOK = JSON.stringify({
   await ev(() => { editOrder(null, { customerId: 'c2', vehicleId: 'v2' }); openInspection(cur.id); }); await wait(1200); await up();
   check('a new ticket sent to inspection is still there, and its number is used', await ev(() => Object.keys(db.orders).length === 4 && Number(db.settings.nextEstimate) === 31));
   await ev(() => { editOrder(null); cur.parts.push({ id: 'px', type: 'part', desc: 'Belt', qty: '1', cost: '', price: '9' }); drawWO(); });
-  for (const act of ['openInspection(cur.id)', 'orderPartDialog(cur.id,"px")', 'installPart(0)', 'returnDialog(0)']) await ev(a => { eval(a); }, act);
+  for (const act of ['openInspection(cur.id)', 'orderPartDialog(cur.id,"px")', 'installPart(0)', 'returnDialog(0)']) { await ev(a => { document.querySelectorAll('.toast').forEach(t => t.remove()); eval(a); }, act); boxes.push(...await ev(() => [...document.querySelectorAll('.toast')].map(t => t.textContent))); }
   check('nothing on a ticket with no customer is written to the book', await ev(() => Object.keys(db.orders).length === 4 && !!cur && !db.orders[cur.id]) && boxes.length === 4, boxes);
 
   /* ---- unsaved work kept ---- */
@@ -67,7 +67,7 @@ const BOOK = JSON.stringify({
   await undo('last'); check('and then the other', await ev(() => cur.labor.map(l => l.desc).sort().join() === 'Front brakes,Rear brakes'));
   await ev(() => { document.querySelectorAll('.toast').forEach(t => t.remove()); delLine('labor', 0); changeStatus('Invoiced'); }); const t1 = await ev(() => orderTotals(cur).total); await undo();
   check('a finished invoice does not change because of an old Undo', await ev(t => orderTotals(cur).total === t, t1));
-  yes = false; boxes.length = 0; await ev(() => closePaid());
+  yes = false; boxes.length = 0; await ev(() => { closePaid(); }); boxes.push(await ask()); await page.click('.askform .afcancel'); await wait();
   check('Mark Paid asks when money is still owed', await ev(() => cur.status === 'Invoiced') && /still owed/.test(boxes[0] || ''), boxes); yes = true;
   await ev(() => recordAuthorization(cur, 'Declined', 'Dale', 'Phone', 1, ''));
   check('a decline noted on an invoice leaves it owed', await ev(() => cur.status === 'Invoiced'));

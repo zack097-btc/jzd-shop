@@ -269,7 +269,7 @@ async function stubFetch(page, mode, payload) {
     return { flaggedCount: flagged.length, lineVerify: line.verify,
              bannerShown: /Verify before you quote/i.test(banner),
              bannerNamesJob: banner.indexOf(row.svc) >= 0,
-             badgeShown: /VERIFY/.test(meta) };
+             badgeShown: /Verify/.test(meta) };
   });
   check('12. a job flagged for verification warns before it can be quoted',
     results.verify.flaggedCount === 56 && results.verify.lineVerify === true &&
