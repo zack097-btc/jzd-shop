@@ -52,6 +52,12 @@ struct St {
     /// What the hub said it runs; None until it answered. A hub from before
     /// 2.11 never says, which is known once it has answered something else.
     hub_version: Option<String>,
+    /// The hub could not store what was sent: its disk, in the system's words.
+    hub_disk: String,
+    /// The hub says by itself when its disk works again (2.13.1 and later).
+    hub_tells: bool,
+    /// The hub's last daily backup could not be made.
+    hub_backup: String,
 }
 
 pub struct ClientInner {
@@ -65,6 +71,9 @@ pub struct ClientInner {
     paused: AtomicBool,
     att_dir: PathBuf,
     version: Mutex<String>,
+    /// Ask for more ticket numbers when fewer than the first are left, this
+    /// many at a time.
+    blocks: Mutex<(usize, u64)>,
 }
 
 #[derive(Clone)]
@@ -175,12 +184,18 @@ fn read_text(ws: &mut Ws, wait: Duration) -> Result<Value, String> {
 
 impl Client {
     pub fn new(engine: Arc<Engine>, secrets: Arc<dyn SecretStore>, att_dir: PathBuf, emit: Emit) -> Client {
-        Client { inner: Arc::new(ClientInner { engine, secrets, link: Mutex::new(None), st: Mutex::new(St::default()), emit, stop: AtomicBool::new(false), paused: AtomicBool::new(false), att_dir, version: Mutex::new(String::new()) }) }
+        Client { inner: Arc::new(ClientInner { engine, secrets, link: Mutex::new(None), st: Mutex::new(St::default()), emit, stop: AtomicBool::new(false), paused: AtomicBool::new(false), att_dir, version: Mutex::new(String::new()), blocks: Mutex::new((25, 25)) }) }
     }
 
     /// The version of the program on this computer, told to the hub on connect.
     pub fn set_version(&self, v: &str) {
         *self.inner.version.lock().unwrap() = util::clean_version(v);
+    }
+
+    /// A computer that can be away from the hub keeps more numbers in hand. The
+    /// hub's own computer keeps few, and the numbers it uses follow on either way.
+    pub fn set_number_blocks(&self, low: usize, count: u64) {
+        *self.inner.blocks.lock().unwrap() = (low, count);
     }
 
     pub fn set_link(&self, link: Option<Link>) {
@@ -233,7 +248,8 @@ impl Client {
             "photosWaiting": uploading, "uploading": st.uploading, "uploadError": st.upload_error,
             "lastSeq": e.last_seq(), "latencyMs": st.latency_ms,
             // null: not known yet; "": a hub too old to say
-            "hubVersion": st.hub_version, "refused": e.refused()
+            "hubVersion": st.hub_version, "refused": e.refused(),
+            "diskError": e.trouble(), "hubDisk": st.hub_disk, "hubBackup": st.hub_backup
         })
     }
 
@@ -288,6 +304,7 @@ impl Client {
                     backoff = (backoff * 2).min(4000);
                 }
             }
+            self.inner.engine.check_disk();
             let until = Instant::now() + Duration::from_millis(backoff);
             while Instant::now() < until && !self.inner.stop.load(Ordering::Relaxed) {
                 std::thread::sleep(Duration::from_millis(50));
@@ -326,7 +343,7 @@ impl Client {
         }
         let send = |ws: &mut Ws, sess: &mut Session, v: Value| -> Result<(), String> { ws.send(Message::Binary(sess.seal(v.to_string().as_bytes()))).map_err(|e| format!("lost the Shop Hub: {e}")) };
         let version = self.inner.version.lock().unwrap().clone();
-        send(&mut ws, &mut sess, json!({"t": "about", "ver": version}))?;
+        send(&mut ws, &mut sess, json!({"t": "about", "ver": version, "resends": true}))?;
         send(&mut ws, &mut sess, json!({"t": "sync", "since": since}))?;
         send(&mut ws, &mut sess, json!({"t": "devices"}))?;
         {
@@ -338,11 +355,15 @@ impl Client {
             st.last_heard_ms = util::now_ms();
             st.presence_dirty = true;
             st.hub_version = None;
+            st.hub_disk.clear();
+            st.hub_tells = false;
+            st.hub_backup.clear();
         }
         (self.inner.emit)("status", self.status());
         let _ = ws.get_ref().set_read_timeout(Some(Duration::from_millis(15)));
         let mut full_parts: Vec<Change> = Vec::new();
         let mut inflight_ops: Option<Instant> = None;
+        let mut hold_ops: Option<Instant> = None; // the hub could not store them: not before then
         let mut inflight_reserve: HashMap<String, Instant> = HashMap::new();
         let mut last_ping = Instant::now();
         let mut ping_sent_at: Option<Instant> = None;
@@ -417,6 +438,10 @@ impl Client {
                                 {
                                     let mut st = self.inner.st.lock().unwrap();
                                     st.last_ack_ms = util::now_ms();
+                                    st.last_error.clear();
+                                    if !st.hub_tells {
+                                        st.hub_disk.clear();
+                                    }
                                 }
                                 if !conflicts.is_empty() {
                                     (self.inner.emit)("conflicts", json!(engine.conflicts()?));
@@ -434,7 +459,15 @@ impl Client {
                             }
                             "presence" => {
                                 let devices = msg["devices"].as_array().cloned().unwrap_or_default();
-                                self.inner.st.lock().unwrap().devices = devices;
+                                {
+                                    let mut st = self.inner.st.lock().unwrap();
+                                    st.devices = devices;
+                                    if let Some(d) = msg["disk"].as_str() {
+                                        st.hub_disk = d.to_string();
+                                        st.hub_tells = true;
+                                    }
+                                    st.hub_backup = msg["backup"].as_str().unwrap_or("").to_string();
+                                }
                                 (self.inner.emit)("presence", self.status()["devices"].clone());
                             }
                             "pong" => {
@@ -508,8 +541,22 @@ impl Client {
                                 }
                             }
                             "error" => {
-                                self.inner.st.lock().unwrap().last_error = msg["why"].as_str().unwrap_or("").to_string();
-                                inflight_ops = None;
+                                let why = msg["why"].as_str().unwrap_or("").to_string();
+                                {
+                                    let mut st = self.inner.st.lock().unwrap();
+                                    st.last_error = why.clone();
+                                    st.hub_disk = why.clone();
+                                }
+                                if !snapshot_done {
+                                    return Err(format!("the Shop Hub could not read the shop: {why}"));
+                                }
+                                if msg.get("key").is_none() {
+                                    // not stored, so still waiting here; they go again shortly
+                                    engine.requeue_sent()?;
+                                    inflight_ops = None;
+                                    hold_ops = Some(Instant::now() + Duration::from_secs(4));
+                                }
+                                (self.inner.emit)("status", self.status());
                             }
                             _ => {}
                         }
@@ -521,7 +568,10 @@ impl Client {
                 }
             }
             // ---- send what is waiting
-            if snapshot_done && inflight_ops.map(|t| t.elapsed() > Duration::from_secs(30)).unwrap_or(true) {
+            if hold_ops.map(|t| Instant::now() > t).unwrap_or(false) {
+                hold_ops = None;
+            }
+            if snapshot_done && hold_ops.is_none() && inflight_ops.map(|t| t.elapsed() > Duration::from_secs(30)).unwrap_or(true) {
                 if inflight_ops.is_some() {
                     return Err("the Shop Hub stopped answering".into());
                 }
@@ -546,10 +596,11 @@ impl Client {
             }
             if snapshot_done {
                 let nums = engine.numbers();
+                let (low, count) = *self.inner.blocks.lock().unwrap();
                 for key in ["nextEstimate", "nextRO", "nextInvoice", "nextInspection", "nextPO"] {
                     let left = nums.get(key).map(|v| v.len()).unwrap_or(0);
-                    if left < 5 && inflight_reserve.get(key).map(|t| t.elapsed() > Duration::from_secs(10)).unwrap_or(true) {
-                        send(&mut ws, &mut sess, json!({"t": "reserve", "key": key, "count": 25}))?;
+                    if left < low && inflight_reserve.get(key).map(|t| t.elapsed() > Duration::from_secs(10)).unwrap_or(true) {
+                        send(&mut ws, &mut sess, json!({"t": "reserve", "key": key, "count": count}))?;
                         inflight_reserve.insert(key.to_string(), Instant::now());
                     }
                 }
@@ -583,6 +634,7 @@ impl Client {
                 send(&mut ws, &mut sess, json!({"t": "ping"}))?;
                 ping_sent_at = Some(Instant::now());
                 last_ping = Instant::now();
+                engine.check_disk();
             }
             let heard = self.inner.st.lock().unwrap().last_heard_ms;
             if util::now_ms().saturating_sub(heard) > 12_000 {

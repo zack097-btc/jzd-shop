@@ -166,8 +166,27 @@
     });
   }
 
+  /* The ticket numbers the hub gave this phone, kept here so one written with no
+     signal still gets a number nobody else has. What was used while away is told
+     to the hub first thing. */
+  async function keptNumbers(){ return (await store.get("numbers").catch(() => null)) || {}; }
+  async function keepNumbers(r){ if (r && r.numbers) await store.put("numbers", r.numbers).catch(() => {}); return r; }
+  let useLast = Promise.resolve();       /* one at a time: two tickets made at once are two numbers */
+  function useAway(key, n){ return useLast = useLast.catch(() => {}).then(() => noteUsed(key, n)); }
+  async function noteUsed(key, n){
+    const list = await keptNumbers(), used = (await store.get("usedNumbers").catch(() => null)) || {};
+    list[key] = (list[key] || []).filter(x => x > n);
+    used[key] = Math.max(used[key] || 0, n);
+    await store.put("usedNumbers", used); await store.put("numbers", list);
+  }
+
   /* what was done while away goes up first, before anything else is asked */
   async function flushQueue(){
+    const used = await store.get("usedNumbers").catch(() => null);
+    if (used){
+      try { for (const key of Object.keys(used)) await call("sync_use_number", {key, n:used[key]}); await store.del("usedNumbers"); }
+      catch (e){ lastErr = String(e); }
+    }
     const book = await store.get("pendingBook");
     if (book){
       try { await call("db_save", {text:book}); await store.del("pendingBook"); queuedSaves = 0; }
@@ -227,8 +246,8 @@
       return r;
     }
     if (cmd === "sync_status"){
-      if (!online) return {mode:"client", phone:true, client:statusOffline(), numbers:{}};
-      return call("sync_status");
+      if (!online) return {mode:"client", phone:true, client:statusOffline(), numbers:await keptNumbers()};
+      return keepNumbers(await call("sync_status"));
     }
     if (cmd === "att_save"){
       const small = await shrink(String(args.ext || "jpg").toLowerCase(), args.dataB64);
@@ -251,6 +270,7 @@
       return call(cmd, args);
     }
     if (cmd === "att_delete") return null;
+    if (cmd === "sync_use_number" && !online){ await useAway(args.key, args.n); return true; }
     if (/^sync_/.test(cmd)){
       if (!online) throw "SHOP HUB OFFLINE";
       if (flushing) await flushing;

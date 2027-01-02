@@ -542,6 +542,7 @@ node test213day.cjs       # 2.12.1: whole working days through the screens
 node test213scan.cjs      # 2.12.2: scan files and readings on the diagnosis
 node test213guides.cjs    # 2.13: repair guides, matching, use on a ticket
 node test213records.cjs   # 2.13: tickets from a backup, merging cars, mixed versions
+node test2131data.cjs     # 2.13.1: computers apart, a failing disk, incomplete backups (two real programs: set SHOPHUB_SIM)
 node test213docs.cjs      # 2.13: signatures, corrections, returns, warranty
 node test213money.cjs     # 2.13: accounts, statements, expenses, closing, QuickBooks
 node test213join.cjs      # 2.13: corrections in every money screen

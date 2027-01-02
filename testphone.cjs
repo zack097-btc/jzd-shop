@@ -234,6 +234,10 @@ function shim(port){
       const meta = await attAdd(new File([blob], 'lr.jpg', { type: 'image/jpeg' }), 'insp', inspId + '|tires.tire.LR', { orderId: 'o1', vehicleId: 'v1' });
       return { id: meta.id, sha: meta.sha256 };
     });
+    /* a ticket written with no signal: a number of the phone's own, still so after the page is asked again */
+    const phoneNos = await phone.evaluate(async () => { const had = (syncNumbers.nextRO || []).slice(), make = id => { const o = shapeOrder({ id, customerId: db.orders.o1.customerId, vehicleId: 'v1', date: todayStr(), status: 'Estimate', estimateNo: 9000, labor: [], parts: [] }); setStatus(o, 'In Progress', ''); db.orders[id] = o; return o.roNo; };
+      const a = make('offa'); save(); await syncRefresh(); await syncRefresh(); const b = make('offb'); save(); return { had: had.length, a, b, mine: had.indexOf(a) >= 0 && had.indexOf(b) >= 0 }; });
+    check('5b1. tickets written out of range get numbers the hub kept for this phone, each its own', phoneNos.had >= 5 && phoneNos.mine && phoneNos.a !== phoneNos.b, JSON.stringify(phoneNos));
     await until(() => phone.evaluate(() => !dirty && !saving), 5000);
     const waitingText = await phone.evaluate(() => { syncIndicator(); return document.getElementById('saveState').textContent; });
     check('5b. what is done offline is kept on the phone: OFFLINE — CHANGES WAITING TO SYNC', /Offline — \d+ changes? waiting to sync/.test(waitingText), waitingText);
@@ -248,6 +252,9 @@ function shim(port){
     }, 10000, 100);
     check('5d. back in range: the phone\'s offline change reaches the laptop, and the laptop\'s reaches the phone', !!caughtUp);
     check('5e. and the phone did not drag the laptop\'s change back (RR stays 3/32 on the laptop)', await lap.evaluate(() => db.inspections[inspId].items['tires.tire.RR'].meas.tread === '3'));
+    const hubNos = await until(() => lap.evaluate(() => db.orders.offa && db.orders.offb ? [db.orders.offa.roNo, db.orders.offb.roNo] : null), 10000);
+    const left = await until(() => phone.evaluate(b => (syncNumbers.nextRO || []).length && syncNumbers.nextRO[0] > b ? 1 : 0, phoneNos.b), 10000);
+    check('5e1. those tickets arrive with their numbers, and the phone goes on after them', !!hubNos && hubNos.join() === [phoneNos.a, phoneNos.b].join() && !!left, JSON.stringify([hubNos, left]));
     const offBytes = await until(async () => { try { return await ctl(LAPTOP_CTL, 'att_read', { id: offlinePhoto.id }); } catch (e){ return null; } }, 10000, 200);
     check('5f. the photo taken offline arrives, byte for byte', !!offBytes && sha(offBytes) === offlinePhoto.sha);
     const back = await until(async () => { const t = await phone.evaluate(() => document.getElementById('saveState').textContent); return t === 'Synced' ? t : null; }, 8000);

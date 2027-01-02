@@ -1504,7 +1504,7 @@ function problemFrom(err){
 function problems(){ try { var l = JSON.parse(localStorage.getItem(PROBLEM_KEY) || "[]"); return Array.isArray(l) ? l : []; } catch(e){ return []; } }
 var problemToastAt = 0;
 function problemNote(err, kind){
-  if (window.__retired) return;
+  if (window.__retired || (err && err.said)) return;      /* refused in plain words already, not a fault */
   var p = problemFrom(err), list = problems(), last = list[list.length - 1];
   p.kind = kind; p.when = new Date().toISOString(); p.times = 1;
   try { p.version = JZD_VERSION; p.screen = view; } catch(e){}
@@ -2719,6 +2719,8 @@ function nextNumber(kind){
      two computers can never issue the same one */
   const fromHub = typeof syncTakeNumber === "function" ? syncTakeNumber(key) : null;
   if (fromHub != null) return fromHub;
+  /* the shop's shared counter is not this computer's to use: another one is given the same number */
+  if (typeof syncOn === "function" && syncOn()) throw syncNoNumber();
   const n = parseInt(db.settings[key], 10) || 1;
   db.settings[key] = n + 1;
   return n;
@@ -2736,25 +2738,33 @@ function ticketNo(o){
 function setStatus(o, next, note){
   const from = canonStatus(o.status), to = canonStatus(next);
   if (from === to) return;
+  /* the number first: when there is none to give, nothing on the ticket has changed */
+  const final = isFinal({status:to});
+  ensureNumberFor(o, to);
   o.status = to;
   o.history.push({at:new Date().toISOString(), from, to, note:note || ""});
   /* Numbers are handed out when a ticket reaches the stage that needs one, not
      on a timer, so an estimate that never became work never burns an RO number. */
-  if (to === "Estimate" || to === "Awaiting Approval") ensureNumber(o, "estimate");
-  if (to === "Approved" || to === "In Progress" || to === "Waiting on Parts" || to === "Completed") ensureNumber(o, "ro");
-  if (to === "Invoiced" || to === "Paid / Closed") finalizeOrder(o);
+  if (final){ if (o.finalized && !isFinal({status:from})) o.finalized.lines = ""; finalizeOrder(o); }
   if (isDead(o) || isFinal(o)) stopClocks(o, "ticket " + to.toLowerCase());
+}
+function ensureNumberFor(o, st){
+  if (st === "Estimate" || st === "Awaiting Approval") ensureNumber(o, "estimate");
+  else if (isFinal({status:st})) ensureNumber(o, "invoice");
+  else if (!isDead({status:st})) ensureNumber(o, "ro");
 }
 /* The moment the commercial snapshot is taken. After this the ticket prices
    itself from its own copy of the rules and stops listening to Settings. */
 function finalizeOrder(o){
   ensureNumber(o, "invoice");
+  const fresh = !o.finalized || o.finalized.lines === "";
   if (!o.finalized){
     const s = db.settings;
     o.finalized = {at:new Date().toISOString(), taxRate:Number(s.taxRate) || 0, taxLabor:!!s.taxLabor,
                    taxParts:s.taxParts !== false, taxFees:!!s.taxFees, laborRate:shopRate(), calc:2, ...acctFreeze(o)};
   }
   (o.labor || []).forEach(l => { if (l.rateSource === "shop"){ l.rate = shopRate(); l.rateSource = "locked"; } else if (l.rateSource === "named") lockNamedRate(l); });
+  if (fresh) o.finalized.lines = docSnap(o);
 }
 function freezeIfFinal(o){ if (isFinal(o)) finalizeOrder(o); }
 
@@ -2798,6 +2808,7 @@ function authLimit(o, t){
 /* extraOnly: a "no" to the added work alone. The work already approved goes on,
    so the ticket is not declined. */
 function recordAuthorization(o, decision, who, method, amount, note, extraOnly, more){
+  if (decision === "Approved" && ["Estimate","Awaiting Approval"].indexOf(canonStatus(o.status)) >= 0) ensureNumberFor(o, "Approved");
   const now = orderTotals(o), added = decision === "Approved" ? docAddedSince(o) : [];
   const entry = {at:new Date().toISOString(), decision, who:who || "", method:method || "Other",
                  amount:r2(amount), note:note || "",
@@ -8780,7 +8791,7 @@ async function syncInit(loadResult){
     const ev = window.__TAURI__ && window.__TAURI__.event;
     if (ev && ev.listen) ev.listen("shopsync", e => syncEvent(e.payload || {}));
   } catch(e){}
-  await syncRefresh();
+  await syncRefresh(); syncTwinsLook();
   setInterval(syncRefresh, 3000);
 }
 
@@ -8789,7 +8800,7 @@ async function syncRefresh(){
   try {
     syncStatus = await syncInvoke("sync_status");
     syncMode = syncStatus.mode || "local";
-    if (syncStatus.numbers) syncNumbers = syncStatus.numbers;
+    if (syncStatus.numbers && (!PHONE || syncStatus.client.online || Object.keys(syncStatus.numbers).length)) syncNumbers = syncStatus.numbers;
     if (syncOn()){
       syncAttState = await syncInvoke("sync_att_status");
       const c = (syncStatus.client && syncStatus.client.conflicts) || [];
@@ -8819,6 +8830,7 @@ function syncIndicator(){
   let txt, col;
   if (storageLocked){ txt = "Not saving — read the notice"; col = "#ff8a80"; }
   else if (saveFailed){ txt = "Save failed"; col = "#ff8a80"; }
+  else if (c.diskError || c.hubDisk || ((syncStatus || {}).hub || {}).diskError){ txt = "Disk problem — read the notice"; col = "#ff8a80"; }
   else if ((c.conflicts || []).length){ txt = "Sync conflict — choose a value"; col = "#e67e22"; }
   else if (!c.online && c.pending > 0){ txt = "Offline — " + c.pending + " change" + (c.pending === 1 ? "" : "s") + " waiting to sync"; col = "#e67e22"; }
   else if (!c.online){ txt = "Shop Hub offline"; col = "#e67e22"; }
@@ -8850,6 +8862,19 @@ function syncApplyPatch(p){
   /* removed and null are different things in a book */
   if (p.del || p.value === undefined) delete t[last];
   else t[last] = p.value;
+}
+/* A record leaves field by field. When its last field is gone the record is gone:
+   an empty one left behind comes back as a ticket, customer or part with nothing
+   in it. One that is really empty arrives as an empty value of its own. */
+function syncDropEmpty(patches){
+  const meant = new Set(patches.filter(p => p.value && typeof p.value === "object").map(p => JSON.stringify(p.path)));
+  patches.filter(p => p.del || p.value === undefined).forEach(p => {
+    for (let n = p.path.length - 1; n >= 2; n--){
+      const path = p.path.slice(0, n), up = path.slice(0, -1).reduce((o, k) => o && o[k], db), k = path[n - 1];
+      if (!up || !up[k] || typeof up[k] !== "object" || Array.isArray(up[k]) || Object.keys(up[k]).length || meant.has(JSON.stringify(path))) return;
+      delete up[k];
+    }
+  });
 }
 /* An editor that is open - the ticket, a Note popup, any form in a popup -
    holds its own copy of what it shows and writes it back when saved. Changing
@@ -8898,10 +8923,11 @@ async function syncPull(){
     if (dirty || saving){ syncNeedPull = true; return; }   /* typed while we asked: save first */
     const applied = [], deferred = [];
     for (const p of patches){ if (syncDefer(p)) deferred.push(p); else applied.push(p); }
-    const gone = syncHalfGone(applied);
-    applied.forEach(syncApplyPatch);
+    const gone = syncHalfGone(applied), bills = docBefore(applied);
+    applied.forEach(syncApplyPatch); syncDropEmpty(applied);
     if (applied.length) await syncInvoke("sync_confirm_patches", {ids:applied.map(p => p.id)});
-    if (applied.length && (syncPutBack(gone) + followMerges() + followVehicleMerges())) save();
+    if (applied.length && (syncPutBack(gone) + followMerges() + followVehicleMerges() + docHoldBills(bills))) save();
+    if (applied.some(p => p.path[0] === "orders")) syncTwinsLook();
     if (deferred.length){ syncHeld = true; syncHeldBanner(deferred); }
     if (applied.length) syncRedraw(applied);
   } catch(e){
@@ -8925,7 +8951,7 @@ function syncPutBack(gone){
   let n = 0;
   gone.forEach(g => {
     const left = db[g.store][g.id];
-    if (!left || left.id || (/^(customers|vehicles)$/.test(g.store) && db.mergedInto && db.mergedInto[g.id])) return;
+    if (!left || left.id || !Object.keys(left).length || (/^(customers|vehicles)$/.test(g.store) && db.mergedInto && db.mergedInto[g.id])) return;
     const rec = db[g.store][g.id] = JSON.parse(g.rec); n++;
     toast((g.store === "orders" ? ticketNo(rec) : g.store === "customers" ? customerLabel(rec) : g.store === "vehicles" ? vehLabel(g.id) : "A record") + " was deleted on another computer while it was being changed here. It has been kept.", {kind:"warn", ms:12000});
   });
@@ -9051,6 +9077,7 @@ function syncShowConflict(c){
     syncInvoke("sync_resolve", {opId:c.op_id, keepMine:Number(c.mine) > Number(c.theirs)}).then(syncRefresh);
     return;
   }
+  if (path[0] === "orders" && docSettle(c, path)) return;
   /* the time a record was last touched is bookkeeping, not something to ask
      about: the later time is the true one. The field that was actually
      changed asks on its own. */
@@ -9122,13 +9149,56 @@ function syncWOBanner(){
 }
 
 /* ---------- numbers ---------- */
+const syncUsed = new Set();        /* numbers used here, whatever an older list from the hub still says */
 function syncTakeNumber(key){
   if (!syncOn()) return null;
-  const list = syncNumbers[key];
-  if (!list || !list.length) return null;
-  const n = list.shift();
+  const list = syncNumbers[key] || [];
+  while (list.length && (syncUsed.has(key + list[0]) || syncNumberTaken(key, list[0]))) list.shift();
+  if (!list.length) return null;
+  const n = list.shift(); syncUsed.add(key + n);
   syncInvoke("sync_use_number", {key, n}).catch(() => {});
   return n;
+}
+
+/* in the book already: this computer stopped before it could say it had used it */
+function syncNumberTaken(key, n){
+  const has = (list, f) => vals(list || {}).some(x => x && Number(x[f]) === n);
+  return key === "nextInspection" ? has(db.inspections, "no") : key === "nextPO" ? has(db.purchaseOrders, "no")
+    : key === "nextInvoice" ? has(db.orders, "invoiceNo") || has(db.corrections, "no") : has(db.orders, key === "nextRO" ? "roNo" : "estimateNo");
+}
+/* No number left. Said in words, and nothing is written: a number that is also
+   on another computer's ticket is worse than waiting. */
+function syncNoNumber(){
+  const c = (syncStatus && syncStatus.client) || {};
+  const e = new Error(c.online ? "The Shop Hub is still sending this " + (PHONE ? "phone" : "computer") + " its ticket numbers. Nothing was changed. Try again in a few seconds."
+    : "This " + (PHONE ? "phone" : "computer") + " has used up the ticket numbers the Shop Hub gave it, and it cannot reach the hub for more. Nothing was changed. Connect to the shop's network and try again.");
+  e.said = true;
+  toast(e.message, {kind:"bad", ms:12000});
+  return e;
+}
+/* Numbers that are on two records, and a ticket that was brought in twice: both
+   come from computers that worked apart. Shown to the owner, never changed here. */
+function syncTwins(){
+  const seen = {}, out = [];
+  const put = (k, label, o) => { (seen[k] = seen[k] || {label, list:[]}).list.push(o); };
+  vals(db.orders).forEach(o => {
+    if (!o || !o.id) return;
+    [["invoiceNo","INV-"],["roNo","RO-"],["estimateNo","EST-"]].forEach(([f, p]) => { if (o[f]) put(f + o[f], p + o[f], o); });
+    const from = o.importedFrom; if (from && from.id) put("from" + from.id + "|" + o.date, "", o);
+  });
+  Object.keys(seen).forEach(k => { const g = seen[k]; if (g.list.length > 1) out.push({key:k, label:g.label, list:g.list}); });
+  return out;
+}
+let syncTwinsFound = [];
+function syncTwinsLook(){ syncTwinsFound = syncOn() ? syncTwins() : []; }
+function syncTwinsNotice(){
+  const hid = (localStorage.getItem("jzd.twins.seen") || "").split("\n"), key = g => g.key + "#" + g.list.length;
+  const list = syncTwinsFound.filter(g => hid.indexOf(key(g)) < 0); if (!list.length) return "";
+  const who = o => `<button class="sm" onclick="editOrder(${jsq(o.id)})">${esc([ticketNo(o), custName(o.customerId), repNice(o.date)].filter(Boolean).join(", "))}</button>`;
+  return `<div class="sync-note"><div class="grow"><b>${list.every(g => g.label) ? "The same number is on two tickets." : list.some(g => g.label) ? "Some tickets share a number or were brought in twice." : "A ticket was brought in twice."}</b>
+    <div class="why">This happens when two computers work apart. Nothing has been changed or removed. ${list.some(g => g.label) ? "Open them, and tell your bookkeeper which is which. " : ""}${list.some(g => !g.label) ? "If the two are the same job, delete the one you do not need." : ""}</div>
+    ${list.slice(0, 3).map(g => `<div class="toolbar" style="margin:6px 0 0"><b>${esc(g.label || "Brought in twice")}</b>${g.list.slice(0, 4).map(who).join("")}</div>`).join("")}${list.length > 3 ? `<div class="why">and ${list.length - 3} more</div>` : ""}</div>
+    <button class="sm" onclick="localStorage.setItem('jzd.twins.seen',${jsq(hid.filter(Boolean).concat(list.map(key)).join("\n"))});drawNotices()">Hide</button></div>`;
 }
 
 /* ---------- photographs ---------- */
@@ -9323,7 +9393,7 @@ async function shopSyncBackup(){
   shopSyncMsg = "Backing up…"; drawShopSyncLive();
   try {
     const r = await syncInvoke("sync_backup_now");
-    shopSyncMsg = `<b>Backed up and verified.</b> ${Number(r.verify.leaves).toLocaleString()} fields and ${r.verify.photos} photo(s) rebuilt from the backup and checked. ${esc(r.backup.path)}`;
+    shopSyncMsg = `<b>Backed up and verified.</b>${photoGap((r.backup || {}).missing)} ${Number(r.verify.leaves).toLocaleString()} fields and ${r.verify.photos} photo(s) rebuilt from the backup and checked. ${esc(r.backup.path)}`;
   } catch(e){ shopSyncMsg = "<b>Backup failed:</b> " + esc(String(e)); }
   syncRefresh();
 }
@@ -15042,11 +15112,16 @@ let secondCopy = null, secondBusy = false;
 async function secondCopyRefresh(){
   if (!DESKTOP || PHONE) return;
   try { secondCopy = await invoke("second_copy_status"); }
-  catch(e){ secondCopy = null; }   /* a shell without it: the buttons are not shown */
+  catch(e){
+    const why = String((e && e.message) || e);
+    /* a shell without it: the buttons are not shown. Anything else has to be seen:
+       it looks exactly like a second copy that was never set up. */
+    secondCopy = /not found|not available|unknown command/i.test(why) && !/second copy/i.test(why) ? null : Object.assign({}, secondCopy, {unread:true, error:why});
+  }
 }
 async function secondCopyTick(){
   await secondCopyRefresh();
-  if (secondCopy && secondCopy.folder && !storageLocked && localDay(secondCopy.lastOkAt || 0) !== todayStr()) await secondCopyRun(true);
+  if (secondCopy && secondCopy.folder && !secondCopy.unread && !storageLocked && localDay(secondCopy.lastOkAt || 0) !== todayStr()) await secondCopyRun(true);
   drawNotices();
 }
 async function secondCopyRun(quiet){
@@ -15057,12 +15132,15 @@ async function secondCopyRun(quiet){
     if (!quiet) toast("Making the second copy…");
     secondCopy = await invoke("second_copy_run", {name:backupName("daily")});
     if (!secondCopy.error) backupDone();
-    if (!quiet) toast(secondCopy.error ? "The second copy was not made: " + secondCopy.error : "Second copy made and checked.", {kind:secondCopy.error ? "bad" : "", ms:secondCopy.error ? 9000 : 3500});
+    if (!quiet) toast(secondCopy.error ? "The second copy was not made: " + secondCopy.error : "Second copy made and checked." + secondGap(), {kind:secondCopy.error ? "bad" : secondGap() ? "warn" : "", ms:secondCopy.error || secondGap() ? 9000 : 3500});
   } catch(e){ secondCopy = Object.assign({}, secondCopy, {error:String((e && e.message) || e)}); if (!quiet) syncSay(e); }
   finally { secondBusy = false; }
   drawNotices();
   if (view === "settings") render();
 }
+/* photos the last copy could not take along, in words */
+function photoGap(n, what){ return n ? ` ${n} photo${n === 1 ? "" : "s"} could not be read and ${n === 1 ? "is" : "are"} not in ${what || "it"}.` : ""; }
+function secondGap(){ return photoGap(((secondCopy && secondCopy.last && secondCopy.last.missing) || []).length); }
 async function secondCopySetup(){
   const c = secondCopy || {};
   const v = await askFolder("Keep a second copy", "Once a day, while this program is open, the whole shop with every photo is copied here as one dated file. Choose another drive, so one broken disk cannot take both.", "Save and copy now", c.folder,
@@ -15083,13 +15161,37 @@ function backupCard(){
   return `<div class="card" id="backupCard"><h3>Backup</h3>
   <p class="muted" style="margin-top:0">One file with the whole book <b>and every photo</b>. Keep one somewhere other than this computer, and use it to move to a new one.</p>
   <dl class="sync-facts"><dt>Last backup</dt><dd><b>${esc(whenText(db.settings.lastBackupAt))}</b></dd>
-  ${c ? `<dt>Second copy</dt><dd>${on ? `Every day to <b>${esc(c.folder)}</b>, keeping ${Number(c.keep) || 14} · last good copy <b>${esc(whenText(c.lastOkAt))}</b>${c.error ? ` · <b style="color:var(--bad)">not working: ${esc(c.error)}</b>` : ""}` : "Off. Turn it on and the shop is copied to another drive once a day by itself."}</dd>` : ""}</dl>
+  ${c ? `<dt>Second copy</dt><dd>${on ? `Every day to <b>${esc(c.folder)}</b>, keeping ${Number(c.keep) || 14} · last good copy <b>${esc(whenText(c.lastOkAt))}</b>${c.error ? ` · <b style="color:var(--bad)">not working: ${esc(c.error)}</b>` : secondGap() ? ` · <b>${esc(secondGap().trim())}</b>` : ""}` : c.unread ? `<b style="color:var(--bad)">Its settings on this computer cannot be read, so no copy is being made.</b> Set it up again below.` : "Off. Turn it on and the shop is copied to another drive once a day by itself."}</dd>` : ""}</dl>
   <div class="toolbar"><button class="primary" onclick="exportData()">Export backup</button>${c ? `<button onclick="backupTo()">Back up now to…</button>
     ${on ? `<button onclick="secondCopyRun(false)">Make second copy now</button><button onclick="secondCopySetup()">Change second copy…</button><button onclick="secondCopyOff()">Turn it off</button>` : `<button onclick="secondCopySetup()">Set up second copy…</button>`}` : ""}</div>
   <div class="toolbar"><button onclick="document.getElementById('impFile').click()">Import backup</button><input type="file" id="impFile" accept=".json" style="display:none"><button onclick="openRestore()">Restore an earlier copy…</button><button onclick="bringTickets()">Bring in tickets…</button><button onclick="showWhere()">Where is my data?</button></div>
   <p class="muted" style="margin:10px 0 0;font-size:12px">Werksform OS <span id="verLbl"></span>. Every change is saved by itself and read back to check it, and earlier copies of the book are kept.</p></div>
   ${problems().length ? `<div class="card"><h3>Problem list</h3><p class="muted" style="margin-top:0">${problems().length} problem(s) noted on this computer. The list says where in the program it happened, with no customer details, and is not sent anywhere.</p>
   <div class="toolbar"><button onclick="problemCopy()">Copy details</button><button onclick="localStorage.removeItem(PROBLEM_KEY);render();toast('Problem list cleared.')">Clear the list</button></div></div>` : ""}`;
+}
+
+/* This computer's disk, the main computer's disk, and its daily backup. */
+const pageSince = Date.now();
+function syncTroubleNotices(){
+  if (!syncOn() || !syncStatus) return [];
+  const c = syncStatus.client || {}, h = syncStatus.hub || {}, host = syncMode === "host", out = [], me = PHONE ? "phone" : "computer";
+  const note = (bad, head, why, more, btn) => out.push(`<div class="sync-note ${bad ? "bad" : ""}"><div class="grow"><b>${head}</b> ${why}${more ? `<div class="why">${esc(more)}</div>` : ""}</div>${btn || ""}</div>`);
+  const away = DESKTOP && !PHONE ? `<button class="sm primary" onclick="backupTo()">Back up to another drive…</button>` : "";
+  if (host && (h.diskError || c.diskError)) note(true, "This computer cannot write to its disk, so the shop's changes are not being stored.", "Free some space on it, or have the drive looked at. Other computers keep their changes until it works again, and it carries on by itself.", h.diskError || c.diskError, away);
+  else if (!host && c.diskError && !PHONE) note(true, "This computer cannot write to its disk, so your changes are not being stored.", "Free some space on it, or have the drive looked at. It carries on by itself when the disk works again.", c.diskError, away);
+  else if (!host && (c.hubDisk || c.diskError)) note(true, "The main computer cannot write to its disk, so nothing new is being shared.", PHONE ? "Do not count on changes made on this phone until this notice is gone." : "Your changes are kept on this " + me + " and are sent by themselves when it works again. Look at the main computer: free some space on it, or have the drive looked at.", c.hubDisk || c.diskError, away);
+  const last = host ? h.lastBackup : null, failed = host ? h.backupError : c.hubBackup;
+  const old = last && Date.now() - pageSince > 15 * 60000 && Date.now() - new Date(last.createdAt).getTime() > 36 * 3600000;
+  if (failed || old) note(true, "The shop's daily backup is not being made" + (host ? "." : " on the main computer."), host ? "Last good one: " + esc(last ? whenText(last.createdAt) : "none yet") + "." : "", failed || "", host ? `<button class="sm primary" onclick="syncBackupAgain(this)">Try again</button>` + away.replace(" primary", "") : "");
+  else if (last && last.missing && localStorage.getItem("jzd.backupgap.seen") !== String(last.missing)) note(false, "The last daily backup is missing some photos.", esc(photoGap(last.missing).trim()), "The book itself and every other photo were backed up and checked. If this number grows, have the drive in this computer looked at.",
+    `<button class="sm" onclick="localStorage.setItem('jzd.backupgap.seen','${Number(last.missing)}');drawNotices()">Hide</button>`);
+  const twins = syncTwinsNotice(); if (twins) out.push(twins);
+  return out;
+}
+async function syncBackupAgain(b){
+  b.disabled = true; toast("Backing up…");
+  try { const r = await syncInvoke("sync_backup_now"); toast("Backed up and checked." + photoGap((r.backup || {}).missing)); } catch(e){ toast("The backup could not be made: " + e, {kind:"bad", ms:9000}); }
+  b.disabled = false; syncRefresh();
 }
 
 /* ---------- notices under the header ----------
@@ -15102,6 +15204,11 @@ function drawNotices(){
     <button class="sm" onclick="location.reload()">Try again</button>${DESKTOP ? `<button class="sm" onclick="openRestore()">Restore an earlier copy…</button>` : ""}<button class="sm" onclick="pickBackup()">Import backup</button></div>`);
   if (secondCopy && secondCopy.folder && secondCopy.error) out.push(`<div class="sync-note bad"><div class="grow"><b>The second copy of the shop is not being made.</b> Last good copy: ${esc(whenText(secondCopy.lastOkAt))}.<div class="why">${esc(secondCopy.error)}</div></div>
     <button class="sm primary" onclick="secondCopyRun(false)">Try again</button><button class="sm" onclick="secondCopySetup()">Change folder…</button></div>`);
+  else if (secondCopy && secondCopy.unread) out.push(`<div class="sync-note bad"><div class="grow"><b>The second copy of the shop is not being made.</b> Its settings on this computer cannot be read.<div class="why">${esc(secondCopy.error)}</div></div>
+    <button class="sm primary" onclick="secondCopyTick()">Try again</button><button class="sm" onclick="secondCopySetup()">Set it up again…</button></div>`);
+  else if (secondCopy && secondCopy.folder && secondGap() && localStorage.getItem("jzd.copygap.seen") !== secondCopy.last.missing.join()) out.push(`<div class="sync-note"><div class="grow"><b>The second copy is missing some photos.</b>${esc(secondGap())}<div class="why">Everything else was copied and checked. If this number grows, have the drive in this computer looked at.</div></div>
+    <button class="sm" onclick="localStorage.setItem('jzd.copygap.seen',secondCopy.last.missing.join());drawNotices()">Hide</button></div>`);
+  out.push(...syncTroubleNotices());
   const v = syncVersionNotice();
   if (v && localStorage.getItem("jzd.version.seen") !== v.key) out.push(`<div class="sync-note"><div class="grow"><b>${esc(v.text)}</b><div class="why">${esc(v.why)}</div></div>
     <button class="sm" onclick="localStorage.setItem('jzd.version.seen',${jsq(v.key)});drawNotices()">Hide</button></div>`);
@@ -15615,7 +15722,7 @@ async function changeStatus(next){
     const owed=orderTotals(cur).balance;
     const o=cur; if(owed>0.004&&!await closeOwing(owed)){ if(cur===o) drawWO(); return; } if(cur!==o) return;
   }
-  setStatus(cur,next);
+  try{ setStatus(cur,next); }catch(e){ drawWO(); throw e; }
   if(!woStore()) save();
   drawWO();
 }
@@ -20891,6 +20998,102 @@ function docKeepInvoice(o){
   });
   ["invoiceNo","finalized","customerId","vehicleId","date"].forEach(k => { if (s[k]) o[k] = s[k]; });
 }
+/* What a finished invoice charges, kept with it as one piece of text. Two
+   computers can work apart: a ticket changed on one after the other made it an
+   invoice arrives field by field, and the lines are put back to this. */
+function docSnap(o){
+  const s = {date:o.date || ""};
+  ["customerId","vehicleId"].forEach(k => { if (o[k]) s[k] = o[k]; });
+  Object.keys(DOC_LOCK).forEach(k => { s[k] = (o[k] || []).map(l => { const x = {}; if (l.id) x.id = l.id; DOC_LOCK[k].forEach(f => { if (l[f] !== undefined) x[f] = l[f]; }); return x; }); });
+  return JSON.stringify(s);
+}
+function docSnapOf(o){ try { const s = JSON.parse(o.finalized.lines); return s && s.labor && s.parts && s.extras ? s : null; } catch(e){ return null; } }
+const DOC_WORDS = {desc:"description", bill:"billing", billedHours:"billed hours", partNo:"part number", qty:"quantity", offQty:"returned quantity", taxable:"tax", included:"included", value:"amount", base:"what it is a part of", mode:"kind of amount", priceEdited:""};
+function docSameValue(a, b){
+  const t = v => v == null ? "" : typeof v === "object" ? JSON.stringify(v) : String(v), x = t(a), y = t(b);
+  return x === y || (x !== "" && y !== "" && Number(x) === Number(y));
+}
+/* the tickets these changes are about, as they are here before they are applied */
+function docBefore(patches){
+  const out = {};
+  patches.forEach(p => { const id = p.path[1]; if (p.path[0] !== "orders" || !id || out[id] || (p.path.length > 2 && !DOC_LOCK[p.path[2]] && ["status","finalized","date","customerId","vehicleId"].indexOf(p.path[2]) < 0)) return;
+    const o = (db.orders || {})[id]; out[id] = o && o.id ? JSON.stringify(o) : "{}"; });
+  return out;
+}
+/* Put a finished invoice's lines back to what was invoiced. Returns what was
+   not kept, in words. Costs, notes, job states and payments are not touched. */
+function docPutBack(o, snap, was){
+  const no = [], money2 = v => typeof v === "boolean" ? (v ? "yes" : "no") : v == null || v === "" ? "blank" : String(v);
+  const name = l => "“" + (l.desc || l.partNo || "a line") + "”";
+  Object.keys(DOC_LOCK).forEach(k => {
+    const now = o[k] || [], used = new Set(), had = (was && was[k]) || [];
+    const list = snap[k].map((w, i) => {
+      const at = w.id ? now.findIndex(l => l.id === w.id) : used.has(i) ? -1 : i, l = now[at];
+      if (!l){ no.push(name(w) + " taken off"); return Object.assign(JSON.parse(JSON.stringify((w.id && had.find(x => x.id === w.id)) || {})), JSON.parse(JSON.stringify(w))); }
+      used.add(at);
+      DOC_LOCK[k].forEach(f => { if (docSameValue(l[f], w[f])) return;
+        const word = DOC_WORDS[f] === undefined ? f : DOC_WORDS[f]; if (word) no.push(name(w) + " " + word + " " + money2(w[f]) + " to " + money2(l[f]));
+        if (w[f] === undefined) delete l[f]; else l[f] = JSON.parse(JSON.stringify(w[f])); });
+      return l; });
+    const extra = now.filter((l, i) => !used.has(i));
+    extra.forEach(l => no.push(name(l) + " added" + (l.hours ? ", " + l.hours + " hours" : l.qty ? ", " + l.qty + (l.price ? " at " + money(l.price) : "") : l.value ? ", " + l.value : "")));
+    if (extra.length || list.length !== now.length || list.some((l, i) => l !== now[i])) o[k] = list;
+  });
+  if (snap.date && o.date !== snap.date){ no.push("date " + repNice(snap.date) + " to " + repNice(o.date)); o.date = snap.date; }
+  [["customerId","customers",custName],["vehicleId","vehicles",vehLabel]].forEach(([k, store, label]) => {
+    /* a merged customer or car goes by the record it went into */
+    const m = db.mergedInto || {}, ids = []; for (let i = snap[k]; i && ids.indexOf(i) < 0; i = m[i]) ids.push(i);
+    const id = ids.find(i => (db[store][i] || {}).id); if (!id || ids.indexOf(o[k]) >= 0) return;
+    no.push((k === "customerId" ? "customer " : "car ") + label(id) + " to " + (o[k] && (db[store][o[k]] || {}).id ? label(o[k]) : "blank")); o[k] = id; });
+  return no;
+}
+/* After other computers' changes came in. An invoice made before there was a copy
+   of its lines is held to how it was here, when it was already finished here. */
+function docHoldBills(before){
+  let n = 0;
+  Object.keys(before).forEach(id => {
+    const o = db.orders[id], was = JSON.parse(before[id]); if (!o || !o.id || !isFinal(o)) return;
+    let snap = docSnapOf(o); const own = !!snap;
+    if (!snap && isFinal(was) && !(o.history || []).slice((was.history || []).length).some(h => h.to && !isFinal({status:h.to}))) snap = docSnapOf(was) || Object.assign(JSON.parse(docSnap(was)), {customerId:"", vehicleId:""});   /* whose it is may have moved since, by a merge or its undo */
+    if (!snap) return;
+    const at = JSON.stringify(o), no = docPutBack(o, snap, was); if (JSON.stringify(o) === at) return;
+    /* it gets its copy of the lines now: otherwise each computer holds on to its own idea of them */
+    if (!own && o.finalized) o.finalized.lines = JSON.stringify(snap);
+    n++; if (!no.length) return;
+    const note = "Changed on another computer after it was invoiced, so not kept: " + no.join("; ");
+    if (!(o.history = o.history || []).some(h => h.note === note)) o.history.push({id:"kept" + docNoteId(note), at:new Date().toISOString(), from:canonStatus(o.status), to:canonStatus(o.status), note});
+    toast(ticketNo(o) + " is a finished invoice, and it was also changed on a computer that did not know that yet. What it charges stays as it was. Not kept: " + no.join("; ") + ". To change it, open it and press Correct this invoice.", {kind:"warn", ms:20000, action:"Open it", onAction:() => editOrder(id)});
+  });
+  return n;
+}
+/* the same words get the same id, so two computers noting it write it once */
+function docNoteId(t){ let h = 5381; for (let i = 0; i < t.length; i++) h = (h * 33 ^ t.charCodeAt(i)) >>> 0; return h.toString(36); }
+/* Two computers changed the same thing on a ticket one of them made an invoice.
+   An invoice is not a matter of choice, so these are settled without asking. */
+function docSettle(c, path){
+  const o = db.orders[path[1]], f = path[2], has = v => v !== undefined && v !== null && v !== "";
+  let mine = null, note = "";
+  if (f === "finalized" && path.length > 3) mine = false;                       /* invoiced on both: the first to reach the hub stands */
+  else if (f === "invoiceNo" && has(c.mine) && has(c.theirs)){ mine = false; note = "Also made an invoice on another computer. INV-" + c.theirs + " stands. INV-" + c.mine + " is not used for anything else."; }
+  else if (f === "status" && path.length === 3 && has(c.mine) && has(c.theirs)){
+    const a = isFinal({status:c.mine}), b = isFinal({status:c.theirs});
+    if (a !== b && !isDead({status:a ? c.theirs : c.mine})) mine = a;
+    else if (a && b) mine = canonStatus(c.mine) === "Paid / Closed";
+  } else if (o && isFinal(o) && DOC_LOCK[f] && path.length === 5 && /^@i:/.test(path[3]) && DOC_LOCK[f].indexOf(path[4]) >= 0){
+    const snap = docSnapOf(o), l = snap && snap[f].find(x => "@i:" + x.id === path[3]); if (!l) return false;
+    if (docSameValue(c.theirs, l[path[4]])) mine = false; else if (docSameValue(c.mine, l[path[4]])) mine = true;
+  }
+  if (mine === null) return false;
+  syncConflictOpen = true;
+  syncInvoke("sync_resolve", {opId:c.op_id, keepMine:mine}).then(() => {
+    if (note && o && !(o.history = o.history || []).some(h => h.note === note)){
+      o.history.push({at:new Date().toISOString(), from:canonStatus(o.status), to:canonStatus(o.status), note}); save();
+      toast(note + " If the customer already has INV-" + c.mine + ", give them INV-" + c.theirs + " instead.", {kind:"warn", ms:20000, action:"Open it", onAction:() => editOrder(path[1])});
+    }
+    if (!mine) setTimeout(syncPull, 50);
+  }).catch(() => {}).then(() => { syncConflictOpen = false; syncRefresh(); });
+  return true;
+}
 function docLockLines(o){
   $("#woSheet").classList.toggle("wo-locked", isFinal(o)); if (!isFinal(o)) return;
   $("#woSheet").querySelectorAll("[data-k]").forEach(el => { if (DOC_LOCK[el.dataset.k].indexOf(el.dataset.f) < 0) return; if (el.tagName === "SELECT" || el.type === "checkbox") el.disabled = true; else el.readOnly = true; });
@@ -22202,7 +22405,7 @@ function mergeVehicles(keepId, dropId, picks){
   const set = (path, now) => { let o = db; path.slice(0, -1).forEach(k => { o = o[k] = o[k] || {}; }); const k = path[path.length - 1];
     log.push({path, had:k in o, was:clone(o[k]), now:clone(now)}); if (now === undefined) delete o[k]; else o[k] = clone(now); };
   /* a finished invoice keeps printing the car as it was printed */
-  const print = v => Object.fromEntries(VM_PRINT.map(k => [k, v[k] || ""])), old = {[keepId]:print(p.keep), [dropId]:print(p.drop)}, finals = vals(db.orders).filter(o => old[o.vehicleId] && isFinal(o) && !o.printedCar).map(o => ({id:o.id, was:old[o.vehicleId]}));
+  const print = v => Object.fromEntries(VM_PRINT.map(k => [k, v[k] || ""])), old = {[keepId]:print(p.keep), [dropId]:print(p.drop)}, finals = vals(db.orders).filter(o => old[o.vehicleId] && isFinal(o) && !Object.keys(o.printedCar || {}).length).map(o => ({id:o.id, was:old[o.vehicleId]}));
   const V = ["vehicles", keepId], ids = p.moves.map(x => x.name + "|" + x.rec.id);
   p.fill.forEach(f => set(V.concat(f.path), f.now));
   const text = (r, v) => r.key === "customerId" ? custName(v) : v && typeof v === "object" ? (v.v != null ? String(v.v) : JSON.stringify(v)) : String(v);

@@ -255,7 +255,7 @@ fn write_now(app: &tauri::AppHandle, folder: &str, name: &str) -> Result<Written
         let _saving = keep.save.lock().unwrap_or_else(|p| p.into_inner());
         fs::read_to_string(crate::book_path(app)?).map_err(|e| format!("cannot read the book: {e}"))?
     } else {
-        state.shell()?.sync.load_book()?.filter(|t| !t.is_empty()).ok_or("this computer does not have the shop's book yet")?
+        state.shell()?.sync.copy_book()?.filter(|t| !t.is_empty()).ok_or("this computer does not have the shop's book yet")?
     };
     let shell = state.shell.clone();
     write_package(Path::new(folder.trim()), name, &text, env!("CARGO_PKG_VERSION"), &mut |id| crate::att_bytes(app, shell.clone(), id).ok())
@@ -318,14 +318,20 @@ fn second_path(app: &tauri::AppHandle) -> Result<PathBuf, String> {
 fn second_read(app: &tauri::AppHandle) -> Result<SecondCopy, String> {
     match fs::read_to_string(second_path(app)?) {
         Ok(t) => serde_json::from_str(&t).map_err(|e| format!("the second copy's settings cannot be read: {e}")),
-        Err(_) => Ok(SecondCopy::default()),
+        // never set up. Anything else is a fault to show, not "switched off"
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(SecondCopy::default()),
+        Err(e) => Err(format!("the second copy's settings cannot be read: {e}")),
     }
 }
 
 fn second_write(app: &tauri::AppHandle, c: &SecondCopy) -> Result<(), String> {
     let p = second_path(app)?;
     let tmp = p.with_extension("json.writing");
-    fs::write(&tmp, serde_json::to_vec_pretty(c).unwrap_or_default()).map_err(|e| e.to_string())?;
+    // on the disk before it replaces the old one: a power cut otherwise leaves an empty file
+    let mut f = fs::File::create(&tmp).map_err(|e| e.to_string())?;
+    f.write_all(&serde_json::to_vec_pretty(c).map_err(|e| e.to_string())?).map_err(|e| e.to_string())?;
+    f.sync_all().map_err(|e| e.to_string())?;
+    drop(f);
     fs::rename(&tmp, &p).map_err(|e| e.to_string())
 }
 

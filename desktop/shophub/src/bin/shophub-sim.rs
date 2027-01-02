@@ -145,6 +145,10 @@ fn invoke(shell: &Shell, cmd: &str, a: &Value) -> Result<Value, String> {
         shell.sync.debug_pause(a["on"].as_bool().unwrap_or(false));
         return Ok(json!(true));
     }
+    if cmd == "sync_debug_disk_full" {
+        shell.sync.debug_disk_full(a["hub"].as_bool().unwrap_or(false), a["own"].as_bool().unwrap_or(false));
+        return Ok(json!(true));
+    }
     if cmd == "sync_host_enable" {
         let mut a = a.clone();
         if a["port"].as_u64().unwrap_or(0) == 0 {

@@ -16,7 +16,8 @@
 use crate::flat::{self, Leaves};
 use crate::store::{Change, Op, OpResult};
 use crate::util;
-use redb::{Database, ReadableTable, TableDefinition};
+use crate::disk::Disk;
+use redb::{ReadableTable, TableDefinition};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
@@ -104,7 +105,7 @@ pub struct Patch {
 }
 
 pub struct Engine {
-    db: Database,
+    pub(crate) db: Disk,
     dir: PathBuf,
     /// The book as last saved here, always equal to what PAGE holds. Reading
     /// PAGE back for every save took a second on a book of 5,000 tickets.
@@ -125,15 +126,15 @@ fn load<T: for<'de> Deserialize<'de> + Default>(s: Option<redb::AccessGuard<&str
 impl Engine {
     pub fn open(dir: &Path) -> Result<Engine, String> {
         std::fs::create_dir_all(dir).map_err(e)?;
-        let db = Database::create(dir.join("replica.redb")).map_err(e)?;
+        let db = Disk::open(dir.join("replica.redb"))?;
         {
-            let w = db.begin_write().map_err(e)?;
+            let w = db.begin_write()?;
             w.open_table(PAGE).map_err(e)?;
             w.open_table(PENDING).map_err(e)?;
             w.open_table(META).map_err(e)?;
             w.open_table(NUMS).map_err(e)?;
             w.open_table(ATTUP).map_err(e)?;
-            w.commit().map_err(e)?;
+            db.commit(w)?;
         }
         Ok(Engine { db, dir: dir.to_path_buf(), last: Mutex::new(None), incoming: AtomicBool::new(true), taken: Mutex::new(BTreeMap::new()) })
     }
@@ -150,12 +151,27 @@ impl Engine {
     }
 
     pub fn set_meta(&self, key: &str, v: &Value) -> Result<(), String> {
-        let w = self.db.begin_write().map_err(e)?;
+        let w = self.db.begin_write()?;
         {
             let mut t = w.open_table(META).map_err(e)?;
             t.insert(key, v.to_string().as_str()).map_err(e)?;
         }
-        w.commit().map_err(e)
+        self.db.commit(w)
+    }
+
+    /// Why this computer's disk could not be written or read, while that lasts.
+    pub fn trouble(&self) -> Option<String> {
+        self.db.trouble()
+    }
+
+    pub fn check_disk(&self) {
+        if self.db.due_a_check() {
+            let _ = self.set_meta("diskCheck", &json!(util::now_ms()));
+        }
+    }
+
+    pub fn debug_full(&self, on: bool) {
+        self.db.debug_full(on);
     }
 
     pub fn last_seq(&self) -> u64 {
@@ -171,7 +187,7 @@ impl Engine {
     pub fn adopt_snapshot(&self, changes: &[Change], seq: u64, epoch: &str) -> Result<(), String> {
         let mut last = self.last.lock().unwrap();
         *last = None;
-        let w = self.db.begin_write().map_err(e)?;
+        let w = self.db.begin_write()?;
         {
             if w.open_table(PENDING).map_err(e)?.iter().map_err(e)?.next().is_some() {
                 return Err("this computer has changes waiting; it will not replace them with the hub's copy".into());
@@ -190,11 +206,11 @@ impl Engine {
             mt.insert("epoch", json!(epoch).to_string().as_str()).map_err(e)?;
             mt.insert("initialized", "true").map_err(e)?;
         }
-        w.commit().map_err(e)
+        self.db.commit(w)
     }
 
     fn page_leaves(&self) -> Result<Leaves, String> {
-        let r = self.db.begin_read().map_err(e)?;
+        let r = self.db.begin_read()?;
         let t = r.open_table(PAGE).map_err(e)?;
         let mut out = Leaves::new();
         for item in t.iter().map_err(e)? {
@@ -213,6 +229,27 @@ impl Engine {
         Ok(flat::unflatten(l.iter()))
     }
 
+    /// The book as the shop has it: also what other computers changed that this
+    /// screen has not shown yet because something is open on it. For copies.
+    pub fn book_with_waiting(&self) -> Result<Value, String> {
+        let pend_paths: BTreeSet<String> = self.pending()?.into_iter().map(|(_, p)| p.op.p).collect();
+        let r = self.db.begin_read()?;
+        let t = r.open_table(PAGE).map_err(e)?;
+        let mut out = Leaves::new();
+        for item in t.iter().map_err(e)? {
+            let (k, v) = item.map_err(e)?;
+            let rec: PageRec = serde_json::from_str(v.value()).map_err(e)?;
+            let val = match rec.srv {
+                Some(s) if !pend_paths.contains(k.value()) => s.v,
+                _ => rec.v,
+            };
+            if let Some(val) = val {
+                out.insert(k.value().to_string(), val);
+            }
+        }
+        Ok(flat::unflatten(out.iter()))
+    }
+
     /// The screen saved. Queue a change for every field that differs from what
     /// the screen last had, based on the revision the screen saw.
     pub fn save_book(&self, book: &Value) -> Result<usize, String> {
@@ -227,7 +264,7 @@ impl Engine {
             return Ok(0);
         }
         let now = util::now_ms();
-        let w = self.db.begin_write().map_err(e)?;
+        let w = self.db.begin_write()?;
         let mut added = 0;
         {
             let mut pt = w.open_table(PAGE).map_err(e)?;
@@ -268,13 +305,13 @@ impl Engine {
                 pt.insert(path.as_str(), serde_json::to_string(&rec).map_err(e)?.as_str()).map_err(e)?;
             }
         }
-        w.commit().map_err(e)?;
+        self.db.commit(w)?;
         *last = Some(book.clone());
         Ok(added)
     }
 
     fn pending(&self) -> Result<Vec<(u64, Pend)>, String> {
-        let r = self.db.begin_read().map_err(e)?;
+        let r = self.db.begin_read()?;
         let t = r.open_table(PENDING).map_err(e)?;
         let mut out = Vec::new();
         for item in t.iter().map_err(e)? {
@@ -305,7 +342,7 @@ impl Engine {
             return Ok(());
         }
         let want: BTreeSet<&String> = ids.iter().collect();
-        let w = self.db.begin_write().map_err(e)?;
+        let w = self.db.begin_write()?;
         {
             let mut qt = w.open_table(PENDING).map_err(e)?;
             let rows: Vec<(u64, Pend)> = qt.iter().map_err(e)?.filter_map(|x| x.ok()).filter_map(|(k, v)| serde_json::from_str::<Pend>(v.value()).ok().map(|p| (k.value(), p))).collect();
@@ -316,14 +353,14 @@ impl Engine {
                 }
             }
         }
-        w.commit().map_err(e)
+        self.db.commit(w)
     }
 
     /// The hub's answers to changes sent from here.
     pub fn on_results(&self, results: &[OpResult]) -> Result<Vec<ConflictInfo>, String> {
         let mut conflicts = Vec::new();
         let mut refused: Vec<Value> = Vec::new();
-        let w = self.db.begin_write().map_err(e)?;
+        let w = self.db.begin_write()?;
         {
             let mut pt = w.open_table(PAGE).map_err(e)?;
             let mut qt = w.open_table(PENDING).map_err(e)?;
@@ -394,7 +431,7 @@ impl Engine {
                 pt.insert(path.as_str(), serde_json::to_string(&rec).map_err(e)?.as_str()).map_err(e)?;
             }
         }
-        w.commit().map_err(e)?;
+        self.db.commit(w)?;
         self.incoming.store(true, Ordering::SeqCst);
         if !refused.is_empty() {
             let mut all = self.meta("refused").and_then(|v| v.as_array().cloned()).unwrap_or_default();
@@ -412,7 +449,7 @@ impl Engine {
 
     /// Changes from other computers. Returns how many are waiting for the screen.
     pub fn on_changes(&self, full: bool, to: u64, changes: &[Change]) -> Result<usize, String> {
-        let w = self.db.begin_write().map_err(e)?;
+        let w = self.db.begin_write()?;
         let mut waiting = 0;
         {
             let mut pt = w.open_table(PAGE).map_err(e)?;
@@ -451,7 +488,7 @@ impl Engine {
                 }
             }
         }
-        w.commit().map_err(e)?;
+        self.db.commit(w)?;
         self.incoming.store(true, Ordering::SeqCst);
         Ok(waiting)
     }
@@ -476,7 +513,7 @@ impl Engine {
         let mut any = false;
         let mut taken: BTreeMap<String, u64> = BTreeMap::new();
         let pend_paths: BTreeSet<String> = self.pending()?.into_iter().map(|(_, p)| p.op.p).collect();
-        let r = self.db.begin_read().map_err(e)?;
+        let r = self.db.begin_read()?;
         let pt = r.open_table(PAGE).map_err(e)?;
         let mut next = Leaves::new();
         let mut prefixes: BTreeMap<Vec<String>, String> = BTreeMap::new();
@@ -527,7 +564,7 @@ impl Engine {
         let mut last = self.last.lock().unwrap();
         *last = None;
         let taken = self.taken.lock().unwrap().clone();
-        let w = self.db.begin_write().map_err(e)?;
+        let w = self.db.begin_write()?;
         {
             let mut pt = w.open_table(PAGE).map_err(e)?;
             let rows: Vec<(String, PageRec)> = pt.iter().map_err(e)?.filter_map(|x| x.ok()).filter_map(|(k, v)| serde_json::from_str::<PageRec>(v.value()).ok().map(|r| (k.value().to_string(), r))).collect();
@@ -549,7 +586,7 @@ impl Engine {
                 }
             }
         }
-        w.commit().map_err(e)
+        self.db.commit(w)
     }
 
     pub fn conflicts(&self) -> Result<Vec<ConflictInfo>, String> {
@@ -571,7 +608,7 @@ impl Engine {
         let mut last = self.last.lock().unwrap();
         *last = None;
         self.incoming.store(true, Ordering::SeqCst);
-        let w = self.db.begin_write().map_err(e)?;
+        let w = self.db.begin_write()?;
         {
             let mut qt = w.open_table(PENDING).map_err(e)?;
             let mut pt = w.open_table(PAGE).map_err(e)?;
@@ -597,7 +634,7 @@ impl Engine {
             }
             pt.insert(p.op.p.as_str(), serde_json::to_string(&rec).map_err(e)?.as_str()).map_err(e)?;
         }
-        w.commit().map_err(e)
+        self.db.commit(w)
     }
 
     /// Changes waiting, as a person counts them: one save of the screen is one
@@ -617,14 +654,14 @@ impl Engine {
     // ---------------- numbers handed out by the hub
 
     pub fn add_number_block(&self, key: &str, start: u64, count: u64) -> Result<(), String> {
-        let w = self.db.begin_write().map_err(e)?;
+        let w = self.db.begin_write()?;
         {
             let mut t = w.open_table(NUMS).map_err(e)?;
             let mut list: Vec<u64> = t.get(key).map_err(e)?.and_then(|g| serde_json::from_str(g.value()).ok()).unwrap_or_default();
             list.extend(start..start + count);
             t.insert(key, serde_json::to_string(&list).map_err(e)?.as_str()).map_err(e)?;
         }
-        w.commit().map_err(e)
+        self.db.commit(w)
     }
 
     pub fn numbers(&self) -> BTreeMap<String, Vec<u64>> {
@@ -643,25 +680,25 @@ impl Engine {
 
     /// A number was used by the screen; it is never offered again.
     pub fn use_number(&self, key: &str, n: u64) -> Result<(), String> {
-        let w = self.db.begin_write().map_err(e)?;
+        let w = self.db.begin_write()?;
         {
             let mut t = w.open_table(NUMS).map_err(e)?;
             let mut list: Vec<u64> = t.get(key).map_err(e)?.and_then(|g| serde_json::from_str(g.value()).ok()).unwrap_or_default();
             list.retain(|x| *x > n);
             t.insert(key, serde_json::to_string(&list).map_err(e)?.as_str()).map_err(e)?;
         }
-        w.commit().map_err(e)
+        self.db.commit(w)
     }
 
     // ---------------- photographs waiting to reach the hub
 
     pub fn att_queue(&self, id: &str, meta: &Value) -> Result<(), String> {
-        let w = self.db.begin_write().map_err(e)?;
+        let w = self.db.begin_write()?;
         {
             let mut t = w.open_table(ATTUP).map_err(e)?;
             t.insert(id, meta.to_string().as_str()).map_err(e)?;
         }
-        w.commit().map_err(e)
+        self.db.commit(w)
     }
 
     pub fn att_all(&self) -> Vec<Value> {
@@ -721,6 +758,52 @@ mod tests {
             who.on_changes(full, to, &ch).unwrap();
             who.take_patches().unwrap()
         }
+    }
+
+    #[test]
+    fn a_full_disk_loses_nothing_and_work_goes_on_when_it_is_over() {
+        let r = Rig::new(json!({"customers": {"c1": {"name": "Dale"}}, "settings": {"nextRO": 5}}));
+        let mut book = r.a.book().unwrap();
+        // the hub's disk fails: nothing is half stored, and the change is not answered
+        set(&mut book, &["customers", "c1", "name"], json!("Dana"));
+        r.a.save_book(&book).unwrap();
+        let ops = r.a.outgoing(10).unwrap();
+        r.a.mark_sent(&ops.iter().map(|o| o.id.clone()).collect::<Vec<_>>()).unwrap();
+        r.hub.debug_full(true);
+        for _ in 0..3 {
+            assert!(r.hub.apply("a", &ops).is_err());
+        }
+        assert!(r.hub.trouble().is_some());
+        assert_eq!(r.hub.book().unwrap()["customers"]["c1"]["name"], "Dale", "what was there can still be read");
+        r.hub.debug_full(false);
+        r.a.requeue_sent().unwrap();
+        r.push(&r.a, "a");
+        assert_eq!(r.hub.book().unwrap()["customers"]["c1"]["name"], "Dana");
+        // this computer's own disk fails: the save is refused, then works
+        r.a.debug_full(true);
+        set(&mut book, &["customers", "c1", "name"], json!("Dora"));
+        assert!(r.a.save_book(&book).is_err());
+        assert!(r.a.save_book(&book).is_err());
+        r.a.debug_full(false);
+        assert_eq!(r.a.save_book(&book).unwrap(), 1);
+        r.push(&r.a, "a");
+        assert_eq!(r.hub.book().unwrap()["customers"]["c1"]["name"], "Dora");
+    }
+
+    #[test]
+    fn a_copy_includes_what_the_screen_has_not_shown_yet() {
+        let r = Rig::new(json!({"customers": {"c1": {"name": "Dale", "phone": "1"}}}));
+        let mut theirs = r.b.book().unwrap();
+        set(&mut theirs, &["customers", "c1", "phone"], json!("2"));
+        set(&mut theirs, &["customers", "c1", "name"], json!("Dana"));
+        r.b.save_book(&theirs).unwrap();
+        r.push(&r.b, "b");
+        let mut mine = r.a.book().unwrap();
+        set(&mut mine, &["customers", "c1", "name"], json!("Dora"));
+        r.a.save_book(&mine).unwrap();
+        r.pull(&r.a);
+        assert_eq!(r.a.book().unwrap()["customers"]["c1"], json!({"name": "Dora", "phone": "1"}), "the screen has not taken it");
+        assert_eq!(r.a.book_with_waiting().unwrap()["customers"]["c1"], json!({"name": "Dora", "phone": "2"}), "a copy has it, and what was typed here");
     }
 
     fn set(book: &mut Value, path: &[&str], v: Value) {

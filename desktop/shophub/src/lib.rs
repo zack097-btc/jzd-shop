@@ -5,6 +5,7 @@
 //! shop's own network. No cloud, no shared files.
 
 pub mod flat;
+pub mod disk;
 pub mod store;
 pub mod util;
 pub mod crypto;

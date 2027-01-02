@@ -294,3 +294,37 @@ fn a_shop_on_three_computers() {
     assert!(desk.status()["hub"]["devices"].as_array().unwrap().iter().any(|d| d["id"] == tab_id.as_str() && d["revoked"] == true), "a revoked device stays revoked");
     println!("LIVE: whole scenario in {:?}", t0.elapsed());
 }
+
+#[test]
+fn the_hubs_disk_fails_and_works_again() {
+    let (desk, _, _) = node("full-desk");
+    let port = free_port();
+    desk.host_enable(&book_v282().to_string(), "JZD Inc.", "Office Desktop", port).unwrap();
+    wait("host online", 10, || desk.status()["client"]["online"] == true);
+    let (lap, _, _) = node("full-lap");
+    let code = desk.pairing_open().unwrap()["raw"].as_str().unwrap().to_string();
+    lap.join_begin(&format!("127.0.0.1:{port}"), &code, "Laptop").unwrap();
+    wait("request", 10, || !desk.status()["hub"]["pairRequests"].as_array().unwrap().is_empty());
+    let rid = desk.status()["hub"]["pairRequests"][0]["id"].as_str().unwrap().to_string();
+    desk.pairing_decide(&rid, true).unwrap();
+    wait("laptop has the shop", 15, || lap.status()["client"]["online"] == true && lap.load_book().ok().flatten().map(|t| t.contains("Hansen")).unwrap_or(false));
+    // a computer that can be away keeps plenty of numbers; the hub's own follow on
+    wait("numbers in hand", 10, || ["nextEstimate", "nextRO", "nextInvoice", "nextInspection", "nextPO"].iter().all(|k| lap.numbers()[*k].as_array().map(|a| a.len() >= 50).unwrap_or(false)));
+    wait("desk numbers in hand", 10, || desk.numbers()["nextInvoice"].as_array().map(|a| a.len() >= 25).unwrap_or(false));
+    assert_eq!(desk.numbers()["nextInvoice"][0], 1009);
+    wait("all quiet", 10, || lap.status()["client"]["pending"] == 0 && desk.status()["client"]["pending"] == 0);
+
+    desk.debug_disk_full(true, false);
+    edit(&lap, |b| b["customers"]["c1"]["phone"] = json!("509-555-7777"));
+    wait("the laptop is told why", 15, || lap.status()["client"]["hubDisk"].as_str().map(|s| !s.is_empty()).unwrap_or(false));
+    wait("so is the hub's own computer", 15, || desk.status()["hub"]["diskError"].as_str().map(|s| !s.is_empty()).unwrap_or(false));
+    assert!(lap.status()["client"]["pending"].as_u64().unwrap() > 0, "the change still waits on the laptop");
+    desk.debug_disk_full(false, false);
+    wait("the change arrives without a restart", 30, || apply_patches(&desk).0["customers"]["c1"]["phone"] == "509-555-7777" && lap.status()["client"]["pending"] == 0);
+    wait("the notice goes away by itself", 60, || lap.status()["client"]["hubDisk"] == "" && desk.status()["hub"]["diskError"] == "");
+    // and the other way, everything still flows
+    edit(&desk, |b| b["customers"]["c1"]["first"] = json!("Dora"));
+    wait("the laptop follows", 15, || apply_patches(&lap).0["customers"]["c1"]["first"] == "Dora");
+    lap.shutdown();
+    desk.shutdown();
+}

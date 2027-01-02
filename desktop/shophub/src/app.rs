@@ -165,6 +165,9 @@ impl ShopSync {
         let c = Client::new(engine, self.o.secrets.clone(), self.o.att_dir.clone(), self.o.emit.clone());
         c.set_link(link);
         c.set_version(&self.o.version);
+        if self.mode() == "client" {
+            c.set_number_blocks(50, 100);
+        }
         c.start();
         *self.client.lock().unwrap() = Some(c);
         Ok(())
@@ -176,12 +179,13 @@ impl ShopSync {
                 let latest = backup::list(hub.store()).into_iter().find(|b| b["reason"] == "daily");
                 let stale = latest.and_then(|b| b["createdAt"].as_str().map(|s| s.to_string())).map(|t| t.get(..10) != Some(&now_iso()[..10])).unwrap_or(true);
                 if stale && hub.store().initialized() {
-                    let _ = backup::create(hub.store(), "daily");
+                    hub.set_backup_error(&backup::create(hub.store(), "daily").err().unwrap_or_default());
                 }
                 for _ in 0..600 {
                     if hub.stopped() {
                         return;
                     }
+                    hub.tell_troubles();
                     std::thread::sleep(Duration::from_secs(1));
                 }
             }
@@ -208,6 +212,19 @@ impl ShopSync {
             return Ok(Some(String::new()));
         }
         Ok(Some(engine.book()?.to_string()))
+    }
+
+    /// The book for a copy of the shop: what the screen has, and what other
+    /// computers sent that it has not shown yet. None in local mode.
+    pub fn copy_book(&self) -> Result<Option<String>, String> {
+        if self.mode() == "local" {
+            return Ok(None);
+        }
+        let engine = self.engine()?;
+        if !engine.initialized() {
+            return Ok(Some(String::new()));
+        }
+        Ok(Some(engine.book_with_waiting()?.to_string()))
     }
 
     pub fn save_book(&self, text: &str) -> Result<Value, String> {
@@ -267,6 +284,7 @@ impl ShopSync {
                 "shopId": store.shop_id(), "shopName": hub.shop_name(), "schema": crate::store::SCHEMA_VERSION, "seq": store.seq().unwrap_or(0),
                 "fields": store.field_count(), "devices": hub.devices(), "connected": hub.connected_count(),
                 "photosStored": atts.iter().filter(|a| a["state"] == "stored").count(), "lastBackup": backups.first().cloned(),
+                "diskError": hub.troubles().0, "backupError": hub.troubles().1,
                 "pairing": hub.pairing_code().map(|(c, exp)| json!({"code": format!("{} {}", &c[..3], &c[3..]), "expiresMs": exp})),
                 "pairRequests": hub.pair_requests(), "backupsDir": backup::backups_dir(store).display().to_string(),
                 "https": self.https.lock().unwrap().clone()
@@ -451,8 +469,8 @@ impl ShopSync {
     pub fn backup_now(&self) -> Result<Value, String> {
         let hub = self.hub()?;
         let b = backup::create(hub.store(), "manual")?;
-        let v = backup::verify(&PathBuf::from(b["path"].as_str().unwrap_or("")))?;
-        Ok(json!({"backup": b, "verify": v}))
+        hub.set_backup_error("");
+        Ok(json!({"backup": b, "verify": b["verify"]}))
     }
 
     pub fn backups(&self) -> Result<Value, String> {
@@ -532,6 +550,17 @@ impl ShopSync {
     pub fn debug_pause(&self, on: bool) {
         if let Some(c) = self.client() {
             c.set_paused(on);
+        }
+    }
+
+    /// Development harness only: the disk under the hub's store, and under this
+    /// computer's own copy, refuses every write while on.
+    pub fn debug_disk_full(&self, hub: bool, own: bool) {
+        if let Some(h) = self.hub.lock().unwrap().as_ref() {
+            h.store().debug_full(hub);
+        }
+        if let Some(c) = self.client() {
+            c.inner.engine.debug_full(own);
         }
     }
 
