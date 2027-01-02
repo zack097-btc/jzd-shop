@@ -52,7 +52,7 @@ function check(name, cond, detail){
     check('2a. adding the job brings its parts onto the ticket, tied to that job, with no price and no part number', added.parts.length === 6 &&
       added.parts.every(p => p.price === '' && p.partNo === '' && p.seed && p.job) && added.parts.some(p => p.desc === 'Brake rotor' && p.qty === '2'), JSON.stringify(added.parts));
     check('2b. the ticket says the parts are not priced yet, and the total does not pretend they are free', added.unpriced === 6 && added.partsTotal === 0 &&
-      /6 parts not priced yet/.test(added.banner) && /Price needed/.test(added.rows) && /Shop seed — verify fitment/.test(added.rows), added.banner);
+      /6 parts not priced yet/.test(added.banner) && /Price needed, verify fitment/.test(added.rows), added.banner);
 
     /* the customer's estimate */
     const est = await page.evaluate(() => { saveOrder(); const o = Object.values(db.orders)[0]; editOrder(o.id); return docEstimate(cur); });
