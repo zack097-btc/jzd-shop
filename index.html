@@ -8878,7 +8878,7 @@ async function syncRefresh(){
     if (syncOn()){
       syncAttState = await syncInvoke("sync_att_status");
       const c = (syncStatus.client && syncStatus.client.conflicts) || [];
-      if (c.length && !syncConflictOpen) syncShowConflict(c[0]);
+      if (!syncConflictOpen) syncShowConflict(syncUnsettled(c));
       if (syncStatus.client && syncStatus.client.pending === 0 && !dirty && !saving) syncPull();
     }
   } catch(e){ /* the shell answers or it does not; the indicator says which */ }
@@ -8891,7 +8891,7 @@ function syncEvent(p){
   if (kind === "reload"){ location.reload(); return; }
   if (kind === "status"){ if (syncStatus) syncStatus.client = data; syncIndicator(); if (view === "shopsync") drawShopSyncLive(); return; }
   if (kind === "patches"){ syncPull(); return; }
-  if (kind === "conflicts"){ if (data && data.length && !syncConflictOpen) syncShowConflict(data[0]); return; }
+  if (kind === "conflicts"){ if (!syncConflictOpen) syncShowConflict(syncUnsettled(data)); return; }
   if (kind === "numbers"){ syncNumbers = data || {}; return; }
   if (kind === "presence"){ if (syncStatus && syncStatus.client) syncStatus.client.devices = data || []; syncPresenceDraw(); if (view === "shopsync") drawShopSyncLive(); return; }
   if (kind === "photo"){ if (data && data.id){ syncAttState[data.id] = data.state; syncPhotoBadges(); } return; }
@@ -9144,11 +9144,21 @@ function syncDeviceName(id){
   const d = ((syncStatus && syncStatus.client && syncStatus.client.devices) || []).find(x => x.id === id);
   return d ? d.name : (id || "another computer");
 }
+/* A conflict is settled once. A status read just before it was settled still
+   lists it, and would ask the same question again. If settling fails, it may
+   be asked again. */
+const syncSettled = new Set();
+const syncUnsettled = list => (list || []).find(c => !syncSettled.has(c.op_id));
+function syncResolve(c, keepMine){
+  syncSettled.add(c.op_id);
+  return syncInvoke("sync_resolve", {opId:c.op_id, keepMine}).catch(e => { syncSettled.delete(c.op_id); throw e; });
+}
 function syncShowConflict(c){
+  if (!c) return;
   const path = c.path || [];
   /* a number counter both computers moved is settled without asking: the higher one wins */
   if (path[0] === "settings" && /^next/.test(path[1] || "")){
-    syncInvoke("sync_resolve", {opId:c.op_id, keepMine:Number(c.mine) > Number(c.theirs)}).then(syncRefresh);
+    syncResolve(c, Number(c.mine) > Number(c.theirs)).then(syncRefresh, () => {});   /* not settled: asked for again in a moment */
     return;
   }
   if (path[0] === "orders" && docSettle(c, path)) return;
@@ -9156,7 +9166,7 @@ function syncShowConflict(c){
      about: the later time is the true one. The field that was actually
      changed asks on its own. */
   if (/^(at|updatedAt|lastEdit|lastBackupAt)$/.test(path[path.length - 1] || "") && typeof c.mine === "string" && typeof c.theirs === "string" && /^\d{4}-\d\d-\d\dT/.test(c.mine) && /^\d{4}-\d\d-\d\dT/.test(c.theirs)){
-    syncInvoke("sync_resolve", {opId:c.op_id, keepMine:c.mine > c.theirs}).then(() => { if (!(c.mine > c.theirs)) setTimeout(syncPull, 50); syncRefresh(); });
+    syncResolve(c, c.mine > c.theirs).then(() => { if (!(c.mine > c.theirs)) setTimeout(syncPull, 50); syncRefresh(); }, () => {});
     return;
   }
   syncConflictOpen = true;
@@ -9178,7 +9188,7 @@ function syncShowConflict(c){
       <button class="primary" id="syncKeepTheirs">USE ${esc(syncButtonText(theirs, them))}</button></div></div>`;
   const choose = async keepMine => {
     try {
-      await syncInvoke("sync_resolve", {opId:c.op_id, keepMine});
+      await syncResolve(c, keepMine);
       db.audit.push({at:new Date().toISOString(), action:"sync-conflict", ref:syncFieldLabel(path),
         from:keepMine ? theirs : mine, to:keepMine ? mine : theirs, who:db.settings.lastTech || me,
         reason:"Same field changed on " + me + " and " + them + "; kept " + (keepMine ? me : them) + "'s value"});
@@ -21269,7 +21279,7 @@ function docSettle(c, path){
   }
   if (mine === null) return false;
   syncConflictOpen = true;
-  syncInvoke("sync_resolve", {opId:c.op_id, keepMine:mine}).then(() => {
+  syncResolve(c, mine).then(() => {
     if (note && o && !(o.history = o.history || []).some(h => h.note === note)){
       o.history.push({at:new Date().toISOString(), from:canonStatus(o.status), to:canonStatus(o.status), note}); save();
       toast(note + " If the customer already has INV-" + c.mine + ", give them INV-" + c.theirs + " instead.", {kind:"warn", ms:20000, action:"Open it", onAction:() => editOrder(path[1])});

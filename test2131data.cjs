@@ -122,9 +122,17 @@ const STUB = book => {
       a = [await look(H, 'o5'), await look(L, 'o5')]; check('one ticket invoiced on both computers ends as one invoice, without a question', ok && a[0].no === a[1].no && a[0].st === 'Invoiced' && a[0].total === total && !S.asked.length, [S.asked, a]);
       check('and it says which number is not used', await H.evaluate(() => db.orders.o5.history.some(h => /Also made an invoice on another computer/.test(h.note))));
       /* online, with the ticket open on the other computer */
-      await L.evaluate(() => { editOrder('o4'); cur.labor[0].hours = '7'; cur.notes = 'typed while open'; }); await bill(H, 'o4'); await L.waitForFunction(() => syncHeld, null, { timeout: 15000 });
+      await L.evaluate(() => { editOrder('o4'); cur.labor[0].hours = '7'; const n = document.getElementById('o_notes'); n.value = 'typed while open'; n.dispatchEvent(new Event('change')); woDraftKeep(); }); await bill(H, 'o4'); await L.waitForFunction(() => syncHeld, null, { timeout: 15000 });
       await L.evaluate(() => { woStore(); closeWO(); }); ok = await S.settle(); a = [await look(H, 'o4'), await look(L, 'o4')];
       check('the same with both online and the ticket open', ok && a.every(x => x.st === 'Invoiced' && x.total === total && x.kept.length === 1 && x.notes === 'typed while open'), [ok, a]);
+      /* a status read just before a conflict was settled still lists it */
+      r = await L.evaluate(async () => { const real = syncInvoke, sent = [], one = (id, path, mine, theirs) => ({ op_id: id, path, mine, theirs, their_device: 'x', their_time: '' }), on = () => !!(document.getElementById('syncConflict') || { classList: { contains: () => false } }).classList.contains('on'), tick = () => new Promise(r => setTimeout(r, 30));
+        syncInvoke = async (c, a) => { if (c !== 'sync_resolve') return c === 'sync_status' ? syncStatus : c === 'sync_take_patches' ? [] : {}; sent.push(a.opId); if (a.opId === 'bad' && sent.filter(x => x === 'bad').length === 1) throw 'disk'; };
+        const say = async c => { syncEvent({ kind: 'conflicts', data: c }); await tick(); };
+        const n = one('n', ['settings', 'nextRO'], 5, 9), t = one('t', ['orders', 'o4', 'updatedAt'], '2027-01-01T00:00:00Z', '2027-01-02T00:00:00Z'), ask = one('q', ['customers', 'c1', 'phone'], '1', '2'), bad = one('bad', ['settings', 'nextPO'], 5, 9);
+        try { await say([n]); await say([n]); await say([t]); await say([t]); await say([ask]); const first = on(); document.getElementById('syncKeepMine').click(); await tick(); const shut = !on(); await say([ask]); const again = on(); await say([ask, bad]); await say([bad]); await say([bad]); return { sent: sent.join(), first, shut, again }; } finally { syncInvoke = real; } });
+      check('a settled conflict is not asked or settled a second time, and one that could not be settled is', r.sent === 'n,t,q,bad,bad' && r.first && r.shut && !r.again, r); await S.settle();
+
       /* what may still change on a finished invoice */
       await L.evaluate(() => { editOrder('o4'); recordPayment(cur, 50, 'Card', ''); cur.parts[0].cost = 61; woStore(); closeWO(); });
       await H.evaluate(() => { const o = db.orders.o4; db.corrections = db.corrections || {}; db.corrections.k1 = { id: 'k1', no: nextNumber('credit'), orderId: 'o4', invoiceNo: o.invoiceNo, at: new Date().toISOString(), by: 'Sam', reason: 'x', rate: 9, lines: [], t: { total: -10, subtotal: -10 } }; save(); });
