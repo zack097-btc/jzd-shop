@@ -14398,7 +14398,7 @@ function repTax(rows,R){
   ${repTable("taxinv","Invoices behind these figures",[["Invoice date","date"],["Invoice","code"],["Customer","text"],["Gross sales","money"],["Taxable","money"],["Not taxable","money"],["Rate","code"],["Tax","money"],["Total","money"]],
     inv.map(r=>({order:r.o.id,c:[r.day,ticketNo(r.o),custName(r.o.customerId),r.t.subtotal,r.t.taxable,r2(r.t.subtotal-r.t.taxable),(Number(taxCfg(r.o).taxRate)||0)+"%",r.t.tax,r.t.total]})).concat(docCorrTaxRows(fixes)).sort((a,b)=>a.c[0].localeCompare(b.c[0])),
     {foot:["Total","","",sum("gross"),sum("taxable"),r2(sum("gross")-sum("taxable")),"",sum("tax"),r2(inv.reduce((s,r)=>s+r.t.total,0)+fixes.reduce((s,c)=>s+c.t.total,0))],empty:"No invoices in this period."})}
-  ${exemptTable(inv)}
+  ${exemptTable(inv,fixes)}
   ${off.length?repTable("taxoff","Invoice numbers not counted",[["Invoice date","date"],["Invoice","code"],["Customer","text"],["Now","text"],["Total","money"],["Paid","money"]],
     off.map(r=>({order:r.o.id,c:[r.day,ticketNo(r.o),custName(r.o.customerId),canonStatus(r.o.status),r.t.total,r.t.paid]})),
     {note:"Cancelled, declined or moved back to open work after getting an invoice number. If one was already in a return you filed, it may need correcting there."}):""}`;
@@ -18774,6 +18774,7 @@ function csTicket(q, c){
   if (String(q.stemPrice || "").trim() && stems) o.parts.push(part({type:"part", desc:"Valve stems or TPMS service kits", qty:String(stems), price:plainNum(String(q.stemPrice).trim())}));
   if (q.fee !== false && tireFeeFor(o).n) tireFeeOnto(o);
   if (q.shopFees) shopFeesOnto(o);
+  acctStamp(o);                                       /* the customer's exemption and standing discount, as the ticket will have them */
   return o;
 }
 /* What stops this being shown to a customer: [what to say, the box to go to]. */
@@ -18798,7 +18799,7 @@ function csRows(o){
   o.parts.filter(p => p.type === "tire").forEach((p, i, l) => out.push(["tire" + i, "Tires" + (l.length > 1 ? i ? ", rear" : ", front" : ""), `${p.qty} x ${money(p.price)}`, partSelling(p)]));
   o.labor.forEach(l => out.push([l.serviceId, l.desc, "", lineAmount(l, o)]));
   o.parts.filter(p => p.type !== "tire" && !p.included).forEach(p => out.push([p.desc, p.desc, `${p.qty} x ${money(p.price)}`, partSelling(p)]));
-  o.extras.forEach(x => out.push([x.tireFee ? "tirefee" : x.feeId || x.id, x.desc, x.mode === "percent" ? x.value + "%" : "", extraAmount(x, base)]));
+  o.extras.forEach(x => out.push([x.tireFee ? "tirefee" : x.acct ? "acct" : x.feeId || x.id, x.desc, x.mode === "percent" ? x.value + "%" : "", extraAmount(x, base)]));
   return {rows:out, t};
 }
 function csUsedOn(q){ return vals(db.orders).filter(o => !isDead(o) && (o.parts || []).some(p => p.quoteId === q.id)); }
@@ -18858,7 +18859,7 @@ function csQuote(opt){
   const sums = () => {
     q.choices.forEach(c => { const el = $(`#recSheet [data-sum="${c.id}"]`); if (!el) return;
       const ready = csPriced(c) && !badNumbers(csTicket(q, c)).length && !unpricedParts(csTicket(q, c)).length && csAxles(q).length, r = ready ? csRows(csTicket(q, c)) : null;
-      el.innerHTML = r ? `<table><tbody>${r.rows.map(x => `<tr><td>${esc(x[1])}${x[2] ? ` <span class="muted">${esc(x[2])}</span>` : ""}</td><td class="right cs-num">${money(x[3])}</td></tr>`).join("")}<tr class="t"><td>Subtotal</td><td class="right cs-num">${money(r.t.subtotal)}</td></tr><tr><td>Sales tax (${esc(taxCfg(null).taxRate)}%)</td><td class="right cs-num">${money(r.t.tax)}</td></tr></tbody></table><div class="otd"><span>Out the door</span><b>${money(r.t.total)}</b></div>`
+      el.innerHTML = r ? `<table><tbody>${r.rows.map(x => `<tr><td>${esc(x[1])}${x[2] ? ` <span class="muted">${esc(x[2])}</span>` : ""}</td><td class="right cs-num">${money(x[3])}</td></tr>`).join("")}<tr class="t"><td>Subtotal</td><td class="right cs-num">${money(r.t.subtotal)}</td></tr><tr><td>${taxWords(csTicket(q, c))}</td><td class="right cs-num">${money(r.t.tax)}</td></tr></tbody></table><div class="otd"><span>Out the door</span><b>${money(r.t.total)}</b></div>`
         : `<div class="cs-none">${csPriced(c) ? "Fill in the size and prices to see the total." : "Type a tire and its price."}</div>`; });
     ["F","R"].forEach(a => { const x = $(`#recSheet [data-p="mount${a}"]`); if (x) x.options[0].textContent = mountAuto(a); });
     csTouch(JSON.stringify(q) !== st.base);
@@ -18867,7 +18868,7 @@ function csQuote(opt){
     const v = db.vehicles[q.vehicleId], had = $("#recSheet").parentElement.scrollTop, gone = drift(), moved = old && q.choices.filter(c => q.totals && q.totals[c.id] != null && !csQuoteProblems(q).length && JSON.stringify(q) === st.base && orderTotals(csTicket(q, c)).total !== q.totals[c.id]);
     const root = csSheet(`${csHead("Tire quote", `<button type="button" class="green" data-do="save">Save</button>`)}
       <div class="toolbar" style="margin:0 0 6px"><b>${esc(v ? vehLabel(q.vehicleId) : "No car picked")}</b>${q.customerId ? `<span class="muted">${esc(custName(q.customerId))}</span>` : ""}<button type="button" class="sm" data-do="car">${v || q.customerId ? "Change…" : "Pick a customer or car…"}</button></div>${csErr}
-      ${gone.length ? `<div class="verifynote">Menu prices have changed since this quote was made. It still uses the old ones. <button type="button" class="sm" data-do="menu">Use today's prices</button></div>` : ""}${moved && moved.length ? `<div class="verifynote">Sales tax or shop fees have changed since this quote was saved, so the totals are different now. It was ${esc(moved.map(c => (csChoiceName(c) || "Tire") + " " + money(q.totals[c.id])).join(", "))}.</div>` : ""}
+      ${gone.length ? `<div class="verifynote">Menu prices have changed since this quote was made. It still uses the old ones. <button type="button" class="sm" data-do="menu">Use today's prices</button></div>` : ""}${moved && moved.length ? `<div class="verifynote">Sales tax, shop fees or the customer's account have changed since this quote was saved, so the totals are different now. It was ${esc(moved.map(c => (csChoiceName(c) || "Tire") + " " + money(q.totals[c.id])).join(", "))}.</div>` : ""}
       <div class="row"><div><label>Date${inp("date", 'type="date"')}</label></div><div><label>Good until${inp("until", 'type="date"')}</label></div><div><label>Quoted by${inp("by", 'list="techlist"')}</label></div></div>
       <div class="row"><div style="flex:2"><label>${q.split ? "Front size" : "Tire size"}${inp("sizeF", 'placeholder="255/35R19"')}</label></div><div><label>${q.split ? "Front quantity" : "Quantity"}${inp("qtyF", 'inputmode="numeric"')}</label></div>
         ${q.split ? `<div style="flex:2"><label>Rear size${inp("sizeR", 'placeholder="275/35R19"')}</label></div><div><label>Rear quantity${inp("qtyR", 'inputmode="numeric"')}</label></div>` : ""}</div>
@@ -18939,7 +18940,7 @@ async function csPutOn(q, c){
   return true;
 }
 function csQuoteDoc(q){
-  const list = q.choices.filter(csPriced), all = list.map(c => csRows(csTicket(q, c))), keys = [];
+  const list = q.choices.filter(csPriced), all = list.map(c => csRows(csTicket(q, c))), keys = [], tk = csTicket(q, list[0] || {});
   all.forEach(r => r.rows.forEach(x => { if (!keys.some(k => k[0] === x[0])) keys.push([x[0], x[1]]); }));
   const row = (label, f, cls) => `<tr${cls ? ` class="${cls}"` : ""}><td>${label}</td>${all.map((r, i) => f(r, i)).join("")}</tr>`;
   const sizes = csAxles(q).map(a => [a[3] ? a[3] === "front" ? "Front" : "Rear" : "Tires", a[2] + " x " + a[1]]);
@@ -18947,16 +18948,16 @@ function csQuoteDoc(q){
     <h4>The tires</h4>${specGrid([sizes.concat([["Quoted by", q.by]])])}
     <table class="cs-quote" style="margin-top:.1in"><colgroup><col style="width:${list.length === 3 ? 31 : 40}%">${list.map(() => "<col>").join("")}</colgroup><thead><tr><th></th>${list.map((c, i) => `<th><span class="box"></span>Choice ${i + 1}<b>${esc(csChoiceName(c))}</b></th>`).join("")}</tr></thead><tbody>
       ${keys.map(k => row(esc(k[1]), r => { const x = r.rows.find(y => y[0] === k[0]); return `<td>${x ? (x[2] && /^tire\d/.test(x[0]) ? `<span class="fine">${esc(x[2])}</span><br>` : "") + money(x[3]) : ""}</td>`; })).join("")}
-      ${row("Subtotal", r => `<td>${money(r.t.subtotal)}</td>`)}${row("Sales tax (" + esc(taxCfg(null).taxRate) + "%)", r => `<td>${money(r.t.tax)}</td>`)}${row("Out the door", r => `<td>${money(r.t.total)}</td>`, "cs-otd")}
+      ${row("Subtotal", r => `<td>${money(r.t.subtotal)}</td>`)}${row(taxWords(tk), r => `<td>${money(r.t.tax)}</td>`)}${row("Out the door", r => `<td>${money(r.t.total)}</td>`, "cs-otd")}
       ${list.some(c => c.notes) ? row("Notes", (r, i) => `<td class="cs-txt">${esc(list[i].notes || "")}</td>`) : ""}</tbody></table>
     ${q.notes ? `<h4>Notes</h4><div class="note">${esc(q.notes)}</div>` : ""}
-    <div class="foot">Out the door is everything listed above it, with sales tax. This is a quote, not an invoice.${q.until ? "" : " Ask us to confirm the price and that the tires are in stock before you order."}</div></div>`;
+    <div class="foot">Out the door is everything listed above it${taxCfg(tk).exempt ? "" : ", with sales tax"}. This is a quote, not an invoice.${q.until ? "" : " Ask us to confirm the price and that the tires are in stock before you order."}</div></div>`;
 }
 function csQuotePrint(q){ return printPaper(csQuoteDoc(q), docTitle("Tire Quote", q.date || "", q)); }
 function csQuoteText(q){
   const c = db.customers[q.customerId], s = db.settings, name = c ? c.first || (!c.company && String(customerName(c) || "").trim().split(/\s+/)[0]) || "" : "", car = db.vehicles[q.vehicleId] ? " for your " + vehLabel(q.vehicleId) : "", list = q.choices.filter(csPriced);
   const price = x => csChoiceName(x) + ", " + money(orderTotals(csTicket(q, x)).total), sizes = csAxles(q).map(a => a[2] + " x " + a[1] + (a[3] ? " " + a[3] : "")).join(" and "), jobs = csJobs(q).map(j => j[0]), mount = CS_JOB.mount.some(m => jobs.indexOf(m[0]) >= 0);
-  return `Hi${name ? " " + name : ""}, this is ${s.shopName || "Werksform"}. Here is your tire quote${car} (${sizes}).\n${list.map((x, i) => (list.length > 1 ? i + 1 + ". " : "") + price(x)).join("\n")}\n${list.length > 1 ? "Each price is" : "That is"} out the door: tires${mount ? ", mounting and balancing" : ""}${jobs.indexOf(CS_JOB.align) >= 0 ? ", alignment" : ""} and sales tax.${q.until ? " Good until " + repNice(q.until) + "." : ""}\nReply here${s.phone ? " or call " + s.phone : ""} ${list.length > 1 ? "with the one you want" : "to go ahead"}.`;
+  return `Hi${name ? " " + name : ""}, this is ${s.shopName || "Werksform"}. Here is your tire quote${car} (${sizes}).\n${list.map((x, i) => (list.length > 1 ? i + 1 + ". " : "") + price(x)).join("\n")}\n${list.length > 1 ? "Each price is" : "That is"} out the door: tires${mount ? ", mounting and balancing" : ""}${jobs.indexOf(CS_JOB.align) >= 0 ? ", alignment" : ""}${list[0] && taxCfg(csTicket(q, list[0])).exempt ? ". No sales tax is charged." : " and sales tax."}${q.until ? " Good until " + repNice(q.until) + "." : ""}\nReply here${s.phone ? " or call " + s.phone : ""} ${list.length > 1 ? "with the one you want" : "to go ahead"}.`;
 }
 async function csQuoteSend(q){
   const c = db.customers[q.customerId], phone = c && (c.phone || c.phone2) || "", ways = [];
@@ -21037,7 +21038,7 @@ function docCorrection(c){
   return `<div class="inv">${docHead(o, "Invoice Correction", docCorrNo(c), {date:c.at, dates:[["Corrects", "INV-" + o.invoiceNo], ["Invoiced", docDate(invoiceDay(o))]]})}
     <h4>What changed</h4><div class="note">${esc(c.reason)}</div>
     <table class="lines"><thead><tr><th>Description</th><th class="a">Charged</th><th class="a">Corrected to</th><th class="a">Difference</th></tr></thead><tbody>${c.lines.map(l => `<tr><td>${esc(l.desc)}${l.back ? `<div class="did">${esc(l.back)} returned</div>` : ""}</td><td class="a">${money(l.was)}</td><td class="a">${money(l.now)}</td><td class="a">${money(l.diff)}</td></tr>`).join("")}</tbody></table>
-    <div class="sums"><table><tbody>${rest ? row("Rounding", rest) : ""}${row("Subtotal", c.t.subtotal, true)}${row("Sales tax (" + esc(c.rate) + "%)", c.t.tax)}</tbody></table><div>${totalBlock(up ? "Extra charge" : "Credit", Math.abs(c.t.total))}</div></div>
+    <div class="sums"><table><tbody>${rest ? row("Rounding", rest) : ""}${row("Subtotal", c.t.subtotal, true)}${row(taxWords(o), c.t.tax)}</tbody></table><div>${totalBlock(up ? "Extra charge" : "Credit", Math.abs(c.t.total))}</div></div>
     <h4>The account for INV-${esc(o.invoiceNo)}</h4><div class="sums"><table><tbody>${row("Invoice total", t.total)}${docCorrsOf(o).map(x => row("Correction " + esc(docCorrNo(x)), x.t.total)).join("")}${row("Paid", t.paid)}${row(t.balance < -0.004 ? "Credit to customer" : "Balance due", Math.abs(t.balance), true)}</tbody></table></div>
     <div class="foot">This corrects invoice INV-${esc(o.invoiceNo)}. Please keep the two together.</div></div>`;
 }
@@ -21301,6 +21302,7 @@ function acctExempt(o){
 }
 function acctFreeze(o){ const e = acctExempt(o); return e ? {taxRate:0, exempt:e} : {}; }
 function docExempt(e){ return e.no && !(e.until && e.forced) ? esc("Tax exempt: " + e.type + " " + e.no) : "Sales tax not charged"; }
+function taxWords(o){ const c = taxCfg(o); return c.exempt ? docExempt(c.exempt) : "Sales tax (" + esc(Number(c.taxRate) || 0) + "%)"; }
 function acctDue(o){ const d = invoiceDay(o), n = Number(o.account && o.account.terms) || 0; return d && n ? shiftDate(d, n) : d; }
 function acctDocDates(o){ const t = o.account && termsText(o.account.terms); return t ? [["Terms", t]].concat(Number(o.account.terms) ? [["Due", docDate(acctDue(o))]] : []) : []; }
 /* The shop's own footer. "Due on receipt" in it would contradict a customer who has 30 days, so that sentence is left off for them. */
@@ -21359,7 +21361,7 @@ function acctCard(c, m){
 function acctStrip(o, t){
   const c = db.customers[o.customerId]; if (!c) return "";
   const a = o.account || {}, cfg = taxCfg(o), out = [], warn = [];
-  if (isFinal(o)) return cfg.exempt ? `<div class="mn-strip"><b>Not taxed.</b> ${esc(cfg.exempt.type + " " + (cfg.exempt.no || ""))}${cfg.exempt.forced ? esc(". Decided by " + cfg.exempt.by + ": " + cfg.exempt.why) : ""}</div>` : "";
+  if (isFinal(o) || (o.finalized && !isDead(o) && cfg.exempt)) return cfg.exempt ? `<div class="mn-strip"><b>Not taxed.</b> ${esc(cfg.exempt.type + " " + (cfg.exempt.no || ""))}${cfg.exempt.forced ? esc(". Decided by " + cfg.exempt.by + ": " + cfg.exempt.why) : ""}${isFinal(o) ? "" : ". The tax was settled when it was invoiced."}</div>` : "";
   if (isDead(o)) return "";
   if (a.tax && !o.finalized){
     const bad = certProblem(a.tax), b = (v, l) => `<button class="sm" onclick="acctHow('${v}')">${l}</button>`;
@@ -21386,22 +21388,25 @@ async function acctHow(v){
   } else { ["how","howBy","howWhy","howAt"].forEach(k => delete o.account[k]); if (v) o.account.how = v; }
   drawWO(); woTouched();
 }
-function exemptTable(inv){
-  const l = inv.filter(r => taxCfg(r.o).exempt); if (!l.length) return "";
+/* Sales under a certificate, less what was later corrected, each on its own day. */
+function exemptTable(inv, fixes){
+  const l = inv.map(r => ({o:r.o, t:r.t, day:r.day, no:ticketNo(r.o)})).concat((fixes || []).map(c => ({o:db.orders[c.orderId], t:c.t, day:docCorrDay(c), no:docCorrNo(c) + " for INV-" + c.invoiceNo}))).filter(r => taxCfg(r.o).exempt).sort((a, b) => a.day.localeCompare(b.day)); if (!l.length) return "";
   return repTable("taxexempt", "Not taxed because of a certificate", [["Invoice date","date"],["Invoice","code"],["Customer","text"],["Certificate","text"],["Number","text"],["Expires","date"],["Decision","text"],["Sales","money"]],
-    l.map(r => { const e = taxCfg(r.o).exempt; return {order:r.o.id, c:[r.day, ticketNo(r.o), custName(r.o.customerId), e.type, e.no || "", e.until || null, e.forced ? "Tax left off by " + e.by + ": " + e.why : "", r.t.subtotal]}; }),
+    l.map(r => { const e = taxCfg(r.o).exempt; return {order:r.o.id, c:[r.day, r.no, custName(r.o.customerId), e.type, e.no || "", e.until || null, e.forced ? "Tax left off by " + e.by + ": " + e.why : "", r.t.subtotal]}; }),
     {foot:["Total","","","","","","",r2(l.reduce((s, r) => s + r.t.subtotal, 0))], note:"These sales are in the totals above with no tax. Keep a copy of each certificate."});
 }
 
 /* ---------- statements ----------
    What one customer owes today, on paper. The same rule as Reports, Money owed:
-   owesMoney() decides, orderTotals() counts. */
+   owesMoney() decides, orderTotals() counts. An invoice keeps the total it was
+   printed with; each correction to it is a line of its own right under it, so
+   every column adds down to its total. */
 function statementOf(cid, all){
   const mine = (all || vals(db.orders).filter(o => o.customerId === cid)).filter(o => !isDead(o)), today = todayStr(), age = [0, 0, 0, 0], credits = [];
   const open = mine.filter(o => isFinal(o)).map(o => ({o, t:orderTotals(o), day:invoiceDay(o)})).filter(x => owesMoney(x.o, x.t))
     .map(x => Object.assign(x, {age:ageDays(x.day), due:acctDue(x.o)})).sort((a, b) => String(a.day).localeCompare(String(b.day)) || String(a.o.invoiceNo).localeCompare(String(b.o.invoiceNo), undefined, {numeric:true}));
   open.forEach(x => { age[ageBucket(x.age)] += x.t.balance; x.late = !!x.due && x.due < today && !!(x.o.account && x.o.account.terms); });
-  mine.forEach(o => { const t = orderTotals(o); if (isFinal(o) ? t.balance < -0.004 : t.paid > 0.004) credits.push({o, amount:r2(isFinal(o) ? -t.balance : t.paid), what:isFinal(o) ? "Overpaid on " : "Deposit on "}); });
+  mine.forEach(o => { const t = orderTotals(o); if (isFinal(o) ? t.balance < -0.004 : t.paid > 0.004) credits.push({o, amount:r2(isFinal(o) ? -t.balance : t.paid), what:!isFinal(o) ? "Deposit on " : t.corr ? "Credit after " + docCorrsOf(o).map(docCorrNo).join(", ") + " on " : "Overpaid on "}); });
   return {open, age:age.map(r2), credits, total:r2(open.reduce((s, x) => s + x.t.balance, 0)), late:r2(open.filter(x => x.late).reduce((s, x) => s + x.t.balance, 0)), oldest:open.reduce((m, x) => Math.max(m, x.age), 0)};
 }
 function docStatement(cid){
@@ -21409,7 +21414,9 @@ function docStatement(cid){
   s.open.forEach(x => (x.o.payments || []).forEach(p => pays.push({p, o:x.o}))); pays.sort((a, b) => String(a.p.at).localeCompare(String(b.p.at)));
   return `<div class="inv">${docHead({customerId:cid, date:todayStr()}, "Statement", "")}
     <h4>Open invoices</h4><table><thead><tr><th>Date</th><th>Invoice</th><th>Vehicle</th><th>Due</th><th class="a">Total</th><th class="a">Paid</th><th class="a">Owed</th><th class="a">Days</th></tr></thead><tbody>
-    ${s.open.map(x => `<tr><td>${esc(docDate(x.day))}</td><td>${esc(ticketNo(x.o))}</td><td>${esc(vehLabel(x.o.vehicleId) === "—" ? "" : vehLabel(x.o.vehicleId))}</td><td>${esc(docDate(x.due))}${x.late ? ` <span class="tagx">PAST DUE</span>` : ""}</td><td class="a">${money(x.t.total)}</td><td class="a">${money(x.t.paid)}</td><td class="a">${money(x.t.balance)}</td><td class="a">${x.age}</td></tr>`).join("")}</tbody></table>
+    ${s.open.map(x => `<tr><td>${esc(docDate(x.day))}</td><td>${esc(ticketNo(x.o))}</td><td>${esc(vehLabel(x.o.vehicleId) === "—" ? "" : vehLabel(x.o.vehicleId))}</td><td>${esc(docDate(x.due))}${x.late ? ` <span class="tagx">PAST DUE</span>` : ""}</td><td class="a">${money(x.t.total)}</td><td class="a">${money(x.t.paid)}</td><td class="a">${money(r2(x.t.total - x.t.paid))}</td><td class="a">${x.age}</td></tr>`
+      + docCorrsOf(x.o).map(c => `<tr><td>${esc(docDate(c.at))}</td><td>${esc(docCorrNo(c))}</td><td colspan="2">Correction to ${esc(ticketNo(x.o))}</td><td class="a">${money(c.t.total)}</td><td class="a"></td><td class="a">${money(c.t.total)}</td><td class="a"></td></tr>`).join("")).join("")}
+      ${s.open.length > 1 || s.open.some(x => x.t.corr) ? `<tr><td colspan="4"><b>Total</b></td>${[x => x.t.total + x.t.corr, x => x.t.paid, x => x.t.balance].map(f => `<td class="a"><b>${money(r2(s.open.reduce((n, x) => n + f(x), 0)))}</b></td>`).join("")}<td></td></tr>` : ""}</tbody></table>
     ${pays.length ? `<h4>Payments on these invoices</h4><table><thead><tr><th>Date</th><th>Invoice</th><th>Method</th><th class="a">Amount</th></tr></thead><tbody>${pays.map(x => `<tr><td>${esc(docDate(x.p.at))}</td><td>${esc(ticketNo(x.o))}</td><td>${esc(x.p.method)}${Number(x.p.amount) < 0 ? " (handed back)" : ""}</td><td class="a">${money(x.p.amount)}</td></tr>`).join("")}</tbody></table>` : ""}
     <div class="sums"><table><tbody>${s.age.map((v, i) => `<tr><td>${AGE_LABELS[i]}</td><td class="a">${money(v)}</td></tr>`).join("")}</tbody></table>${totalBlock("Please pay", s.total)}</div>
     ${s.credits.length ? `<div class="note" style="margin-top:.1in">${s.credits.map(x => esc(x.what + ticketNo(x.o) + ": " + money(x.amount))).join("<br>")}<br>Held for you, and not taken off the amount above.</div>` : ""}
@@ -21614,6 +21621,10 @@ function printClose(id){ const c = dayCloses()[id]; if (c) return printPaper(doc
    - "Manually upload transactions": Date, Description, Amount; money out is
      negative; 1,000 lines, 350 KB; no digits or symbols in the description.
      There is no other expense import on those pages.
+   - "Common questions about importing data" lists what a file can bring in, and
+     credit memos are not on it; "Create and apply credit memos" only says how to
+     type one. So a correction that adds money goes in as an invoice of its own,
+     under its CR number, and one that gives money back is listed to be typed in.
    db.qbExports keeps what each file held, so no invoice is ever touched:
    {id, at, kind, from, to, map:{recordId:{t:total, n:name}}}. */
 const qbExports = () => db.qbExports = db.qbExports || {};
@@ -21645,11 +21656,15 @@ function qbPlan(rows, R){
   inv.forEach(r => { if (sentI[r.o.id]) P.before.push(r); else if (Math.abs(r.t.total) < 0.005 && Math.abs(r.t.subtotal) < 0.005) P.zero.push(r); else { r.q = r.o.invoiceNo ? qbLines(r.t) : null; (r.q ? P.fresh : P.cannot).push(r); } });
   const byId = {}; rows.forEach(r => byId[r.o.id] = r);
   Object.keys(sentI).forEach(k => { const r = byId[k], now = r && r.fin ? r.t.total : 0; if (Math.abs(now - Number(sentI[k].t)) > 0.004) P.changed.push({id:r ? k : "", no:sentI[k].n, was:Number(sentI[k].t), now}); });
-  P.cust = Array.from(new Set(inv.map(r => r.o.customerId))).filter(id => db.customers[id] && !sentC[id]);
+  const sentX = qbSent("extras"), sentM = qbSent("credits"); Object.assign(P, {corr:docCorrIn(R.from, R.to).sort((a, b) => a.no - b.no), extras:[], credits:[], corrDone:[], corrZero:[]});
+  P.corr.forEach(c => (sentX[c.id] || sentM[c.id] ? P.corrDone : Math.abs(c.t.total) < 0.005 && Math.abs(c.t.subtotal) < 0.005 ? P.corrZero : qbLines(c.t) ? P.extras : P.credits).push(c));
+  P.cust = Array.from(new Set(inv.map(r => r.o.customerId).concat(P.corr.map(c => db.orders[c.orderId].customerId)))).filter(id => db.customers[id] && !sentC[id]);
   P.items = qbSent("items").items ? 0 : 1;
   const ex = vals(expenses()).filter(e => inR(expDay(e), R.from, R.to) && Number(e.amount)).sort((a, b) => expDay(a).localeCompare(expDay(b))); P.exp = ex.filter(e => !sentE[e.id]); P.expBefore = ex.filter(e => sentE[e.id]);
   return P;
 }
+/* A correction that gives money back, turned round so its lines read as plain amounts. */
+function qbCredit(t){ const n = {}; DOC_SUMS.forEach(k => n[k] = r2(-(Number(t[k]) || 0))); return qbLines(n) || [["Before tax", n.subtotal, ""], ["Sales tax charged", n.tax, ""]].filter(x => x[1]); }
 const qbSum = (l, k) => r2(l.reduce((s, r) => s + r.t[k], 0)), expSum = l => r2(l.reduce((s, e) => s + Number(e.amount), 0));
 function qbCsv(rows){ return rows.map(r => r.map(v => typeof v === "number" ? v.toFixed(2) : csvCell(v)).join(",")).join("\r\n") + "\r\n"; }
 function qbChunks(groups, maxGroups){ const out = []; let n = 0; groups.forEach(g => { const c = out[out.length - 1]; if (!c || c.length >= maxGroups || n + g.length > QB_ROWS){ out.push([g]); n = g.length; } else { c.push(g); n += g.length; } }); return out.map(c => [].concat(...c)); }
@@ -21659,7 +21674,10 @@ function qbFiles(kind, ids, span){
   if (kind === "customers") return make("customers", ["Full Name","Company","Email","Phone","Street","City","State","Zip Code","Resale Number"], ids.map(id => db.customers[id]).filter(Boolean).map(c => [[names[c.id], qbClean(c.company, 50),
     /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.email || "") && c.email.length <= 100 ? c.email : "", qbClean(c.phone, 21), qbClean(c.address, 2000), qbClean(c.city, 255), qbClean(c.state, 255), qbClean(c.zip, 30), c.taxExempt && String(c.taxCertNo || "").length <= 16 ? qbClean(c.taxCertNo, 16) : ""]]));
   if (kind === "items") return make("products-and-services", ["Product/Service Name","Item Type","Description"], QB_ITEMS.map(x => [[x[0], "Service", x[1]]]));
-  if (kind === "invoices") return make("invoices", ["Invoice Number","Customer","Invoice Date","Due Date","Product/Service","Description","Quantity","Rate","Item Amount"], ids.map(id => db.orders[id]).filter(o => o && isFinal(o)).map(o => { const t = orderTotals(o), day = invoiceDay(o);
+  const INV = ["Invoice Number","Customer","Invoice Date","Due Date","Product/Service","Description","Quantity","Rate","Item Amount"];
+  if (kind === "extras") return make("corrections", INV, ids.map(id => (db.corrections || {})[id]).filter(c => c && db.orders[c.orderId]).map(c => { const o = db.orders[c.orderId], d = qbDate(docCorrDay(c));
+    return (qbLines(c.t) || []).map(x => [docCorrNo(c), names[o.customerId] || "Unknown customer", d, d, x[0], qbClean(x[0] + " correction to " + ticketNo(o), 200), "1", x[1], x[1]]); }).filter(g => g.length), QB_INV);
+  if (kind === "invoices") return make("invoices", INV, ids.map(id => db.orders[id]).filter(o => o && isFinal(o)).map(o => { const t = orderTotals(o), day = invoiceDay(o);
     return (qbLines(t) || []).map(x => [ticketNo(o), names[o.customerId] || "Unknown customer", qbDate(day), qbDate(acctDue(o)), x[0], qbClean(x[0] + " on " + ticketNo(o) + x[2], 200), "1", x[1], x[1]]); }).filter(g => g.length), QB_INV);
   const by = {}; ids.map(id => expenses()[id]).filter(Boolean).forEach(e => { const k = e.paidWith || "Other"; (by[k] = by[k] || []).push(e); });
   return [].concat(...Object.keys(by).sort().map(k => make("expenses-paid-by-" + k.toLowerCase().replace(/[^a-z]+/g, "-"), ["Date","Description","Amount"], by[k].map(e => [[qbDate(expDay(e)), ((e.vendor || "") + " " + (e.category || "")).replace(/[^\p{L}\s]+/gu, " ").replace(/\s+/g, " ").trim().slice(0, 200) || "Expense", -Number(e.amount)]]))));
@@ -21670,31 +21688,37 @@ function qbExport(kind){ return once("qb" + kind, async () => {
   if (kind === "customers") P.cust.forEach(id => map[id] = {t:0, n:names[id]});
   if (kind === "items") map.items = {t:0, n:"Products and services"};
   if (kind === "invoices") P.fresh.forEach(r => map[r.o.id] = {t:r.t.total, n:ticketNo(r.o)});
+  if (kind === "extras" || kind === "credits") P[kind].forEach(c => map[c.id] = {t:c.t.total, n:docCorrNo(c)});
   if (kind === "expenses") P.exp.forEach(e => map[e.id] = {t:Number(e.amount), n:qbClean(e.vendor, 60)});
   const ids = Object.keys(map); if (!ids.length) return;
-  const files = qbFiles(kind, ids, R.from + "_to_" + R.to), b = {id:uid("qb"), at:new Date().toISOString(), kind, from:R.from, to:R.to, map};
+  const files = kind === "credits" ? [] : qbFiles(kind, ids, R.from + "_to_" + R.to), b = {id:uid("qb"), at:new Date().toISOString(), kind, from:R.from, to:R.to, map};
   qbDown(files); qbExports()[b.id] = b; save(); render();
-  toast(files.length + " file" + S_(files.length) + " saved. " + (kind === "items" ? "" : ids.length + " " + kind.replace(/s$/, "") + S_(ids.length) + " marked as exported."), {ms:7000});
+  toast(kind === "credits" ? ids.length + " credit" + S_(ids.length) + " marked as typed in." : files.length + " file" + S_(files.length) + " saved. " + (kind === "extras" ? ids.length + " correction" + S_(ids.length) + " marked as exported." : kind === "items" ? "" : ids.length + " " + kind.replace(/s$/, "") + S_(ids.length) + " marked as exported."), {ms:7000});
 }); }
 function qbAgain(id){ const b = qbExports()[id]; if (b) qbDown(qbFiles(b.kind, Object.keys(b.map), b.from + "_to_" + b.to)); }
 function qbUndo(id){ const b = qbExports()[id]; if (!b) return; delete qbExports()[id]; save(); render(); toast("They will be offered again. This does not remove anything from QuickBooks.", {ms:7000, action:"Undo", onAction:() => { qbExports()[id] = b; save(); render(); }}); }
 function repQb(rows, R){
-  const P = qbPlan(rows, R), s = P.s, invN = qbChunks(P.fresh.map(r => r.q), QB_INV).length, ways = new Set(P.exp.map(e => e.paidWith || "Other")).size;
+  const P = qbPlan(rows, R), qbNames_ = P.credits.length ? qbNames() : {}, s = P.s, invN = qbChunks(P.fresh.map(r => r.q), QB_INV).length, ways = new Set(P.exp.map(e => e.paidWith || "Other")).size;
   const step = (n, kind, title, text, count, label) => `<div class="mn-step"><span class="n">${n}</span><div><b>${title}</b><div class="muted">${text}</div></div><button class="${kind === "invoices" && count ? "primary" : ""}" ${count ? "" : "disabled"} onclick="qbExport('${kind}')">${count ? label : "Nothing new"}</button></div>`;
-  const line = (l, k, t) => { const a = k === "n" ? s.n : s[k === "subtotal" ? "sub" : k], g = x => k === "n" ? x.length : qbSum(x, k), f = [P.fresh, P.before, P.cannot.concat(P.zero)].map(g), sum = r2(f.reduce((x, y) => x + y, 0)), ok = Math.abs(sum - a) < 0.005; P.ok = P.ok !== false && ok;
+  const line = (l, k, t) => { const a = k === "n" ? s.n : s[k === "subtotal" ? "sub" : k], g = x => k === "n" ? x.length : qbSum(x, k), f = [P.fresh.concat(k === "n" ? [] : P.extras), P.before.concat(k === "n" ? [] : P.corrDone), P.cannot.concat(P.zero, k === "n" ? [] : P.credits.concat(P.corrZero))].map(g), sum = r2(f.reduce((x, y) => x + y, 0)), ok = Math.abs(sum - a) < 0.005; P.ok = P.ok !== false && ok;
     return {c:[l, {v:a, t}, {v:f[0], t}, {v:f[1], t}, {v:f[2], t}, ok ? "Equal" : "Off by " + (t === "num" ? sum - a : money(r2(sum - a)))]}; };
-  const table = [line("Invoices", "n", "num"), line("Sales before tax", "subtotal", "money"), line("Sales tax", "tax", "money"), line("Total", "total", "money"), {c:["Expenses", {v:r2(expSum(P.exp) + expSum(P.expBefore)), t:"money"}, {v:expSum(P.exp), t:"money"}, {v:expSum(P.expBefore), t:"money"}, {v:0, t:"money"}, "Equal"]}];
-  const past = vals(qbExports()).sort((a, b) => String(b.at).localeCompare(String(a.at))), KIND = {customers:"Customers", items:"Products and services", invoices:"Invoices", expenses:"Expenses"};
+  const fixN = P.corr.length ? [{c:["Corrections", {v:P.corr.length, t:"num"}, {v:P.extras.length, t:"num"}, {v:P.corrDone.length, t:"num"}, {v:P.credits.length + P.corrZero.length, t:"num"}, "Equal"]}] : [];
+  const table = [line("Invoices", "n", "num"), ...fixN, line("Sales before tax", "subtotal", "money"), line("Sales tax", "tax", "money"), line("Total", "total", "money"), {c:["Expenses", {v:r2(expSum(P.exp) + expSum(P.expBefore)), t:"money"}, {v:expSum(P.exp), t:"money"}, {v:expSum(P.expBefore), t:"money"}, {v:0, t:"money"}, "Equal"]}];
+  const past = vals(qbExports()).sort((a, b) => String(b.at).localeCompare(String(a.at))), KIND = {customers:"Customers", items:"Products and services", invoices:"Invoices", expenses:"Expenses", extras:"Corrections that added money", credits:"Credits typed in"};
+  const credRows = [].concat(...P.credits.map(c => qbCredit(c.t).map(x => ({order:c.orderId, c:[docCorrDay(c), docCorrNo(c), "INV-" + c.invoiceNo, qbNames_[db.orders[c.orderId].customerId] || "", x[0], x[1]]}))));
   return `<div class="rep-warn"><b>Check this first: sales tax.</b> QuickBooks says it cannot import invoices from a file once sales tax is set up in the account, and that it takes no minus lines. So each invoice carries its tax as a line called <b>Sales tax charged</b>, and discounts are already taken off the other lines. Ask your accountant which account that line belongs to.</div>
   <div class="card"><h2 style="margin-top:0">Files for QuickBooks Online</h2><p class="muted rep-note">In QuickBooks, import them in this order. Each file holds only what has not been exported yet.</p>
     ${step(1, "customers", "Customers", "Name, company, phone, email and address. Never your notes.", P.cust.length, "Save " + P.cust.length + " customer" + S_(P.cust.length))}
     ${step(2, "items", "Products and services", "Five names the invoices use: " + QB_ITEMS.map(x => x[0]).join(", ") + ". Needed once.", P.items, "Save the list")}
     ${step(3, "invoices", "Invoices", P.fresh.length ? money(qbSum(P.fresh, "total")) + " in " + invN + " file" + S_(invN) + ", up to 100 invoices each. They arrive unpaid: payments are not in the file." : "Every invoice in this period that can be exported has been.", P.fresh.length, "Save " + P.fresh.length + " invoice" + S_(P.fresh.length))}
-    ${step(4, "expenses", "Expenses", "As bank transactions, one file for each way of paying. Skip this if QuickBooks already reads your bank or card, or they will be in there twice.", P.exp.length, "Save " + P.exp.length + " expense" + S_(P.exp.length) + (ways > 1 ? " in " + ways + " files" : ""))}</div>
+    ${step(4, "expenses", "Expenses", "As bank transactions, one file for each way of paying. Skip this if QuickBooks already reads your bank or card, or they will be in there twice.", P.exp.length, "Save " + P.exp.length + " expense" + S_(P.exp.length) + (ways > 1 ? " in " + ways + " files" : ""))}
+    ${P.extras.length ? step(5, "extras", "Corrections that added money", money(qbSum(P.extras, "total")) + ". Each goes in as an invoice of its own, under its CR number. Import it like the invoices.", P.extras.length, "Save " + P.extras.length + " correction" + S_(P.extras.length)) : ""}
+    ${P.credits.length ? step(P.extras.length ? 6 : 5, "credits", "Credits, typed in by hand", money(qbSum(P.credits, "total")) + ". Intuit's US help pages show no way to bring credit memos in from a file. Type in the list below as credit memos there, then mark them here.", P.credits.length, "Mark " + P.credits.length + " as typed in") : ""}</div>
+  ${credRows.length ? repTable("qbcredits", "Credit memos to type in", [["Date","date"],["Credit memo","code"],["For invoice","code"],["Customer","text"],["Product or service","text"],["Amount","money"]], credRows, {foot:["Total","","","","",r2(-qbSum(P.credits, "total"))], note:"In QuickBooks: Create, then Credit memo. Use the CR number, then apply it to the invoice."}) : ""}
   ${P.changed.length ? `<div class="rep-warn"><b>Changed after export.</b> Put ${P.changed.length === 1 ? "this" : "these"} right in QuickBooks by hand: ${P.changed.slice(0, 12).map(x => `${x.id ? `<button type="button" class="mn-link" onclick="editOrder('${x.id}')">${esc(x.no)}</button>` : esc(x.no)} was ${money(x.was)}, now ${money(x.now)}`).join("; ")}${P.changed.length > 12 ? "…" : ""}</div>` : ""}
   ${P.cannot.length ? `<div class="rep-warn"><b>Not in the file.</b> QuickBooks cannot take ${P.cannot.length === 1 ? "this one" : "these"} from a file, so type ${P.cannot.length === 1 ? "it" : "them"} in by hand: ${P.cannot.slice(0, 12).map(r => `<button type="button" class="mn-link" onclick="editOrder('${r.o.id}')">${esc(ticketNo(r.o))}</button> ${money(r.t.total)}`).join("; ")}${P.cannot.length > 12 ? "…" : ""}</div>` : ""}
-  ${repTable("qbsum", "Does it match Reports?", [["","text"],["Reports","money"],["Ready now","money"],["Exported before","money"],["Cannot be exported","money"],["Check","text"]], table, {note:"Reports is the same figure as Overview and Sales tax for this period." + (P.zero.length ? " Invoices for $0.00 are counted as not exported: " + P.zero.length + "." : "")})}
-  ${past.length ? `<div class="card"><h2 style="margin-top:0">Exported before</h2>${past.slice(0, rep.show.qb || 12).map(b => { const ids = Object.keys(b.map || {}), sum = r2(ids.reduce((x, k) => x + (Number(b.map[k].t) || 0), 0)); return `<div class="mn-row"><div><b>${KIND[b.kind] || esc(b.kind)}</b> <span class="muted">${esc(rangeText(b.from, b.to))}</span></div><span class="muted">${esc(whenLocal(b.at))}</span><span class="mn-amt">${b.kind === "items" ? "" : ids.length + (sum ? ", " + money(sum) : "")}</span><div class="mn-acts"><button class="sm" onclick="qbAgain('${b.id}')">Save the file again</button><button class="sm" onclick="qbUndo('${b.id}')">It did not import</button></div></div>`; }).join("")}${past.length > (rep.show.qb || 12) ? `<div class="ordmorebar"><button class="ordmore" onclick="rep.show.qb=500;renderReports()">Show all ${past.length}</button></div>` : ""}</div>` : ""}
+  ${repTable("qbsum", "Does it match Reports?", [["","text"],["Reports","money"],["Ready now","money"],["Done before","money"],["By hand","money"],["Check","text"]], table, {note:"Reports is the same figure as Overview and Sales tax for this period." + (P.corr.length ? " A correction counts on the day it was made." : "") + (P.zero.length ? " Invoices for $0.00 need nothing, and are counted under By hand: " + P.zero.length + "." : "")})}
+  ${past.length ? `<div class="card"><h2 style="margin-top:0">Exported before</h2>${past.slice(0, rep.show.qb || 12).map(b => { const ids = Object.keys(b.map || {}), sum = r2(ids.reduce((x, k) => x + (Number(b.map[k].t) || 0), 0)); return `<div class="mn-row"><div><b>${KIND[b.kind] || esc(b.kind)}</b> <span class="muted">${esc(rangeText(b.from, b.to))}</span></div><span class="muted">${esc(whenLocal(b.at))}</span><span class="mn-amt">${b.kind === "items" ? "" : ids.length + (sum ? ", " + money(sum) : "")}</span><div class="mn-acts">${b.kind === "credits" ? "" : `<button class="sm" onclick="qbAgain('${b.id}')">Save the file again</button>`}<button class="sm" onclick="qbUndo('${b.id}')">${b.kind === "credits" ? "Not typed in yet" : "It did not import"}</button></div></div>`; }).join("")}${past.length > (rep.show.qb || 12) ? `<div class="ordmorebar"><button class="ordmore" onclick="rep.show.qb=500;renderReports()">Show all ${past.length}</button></div>` : ""}</div>` : ""}
   <p class="muted mn-small">Made from Intuit's help pages for QuickBooks Online as they read in January 2027. It has not been tried in a real QuickBooks account. Import one customer and one invoice first. QuickBooks will ask you to match the columns: dates are month/day/year. To keep your invoice numbers, turn on Custom transaction numbers there first.</p>`;
 }
 /* ===== end 2.13 money ===== */
