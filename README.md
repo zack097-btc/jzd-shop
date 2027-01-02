@@ -548,6 +548,7 @@ node test213money.cjs     # 2.13: accounts, statements, expenses, closing, Quick
 node test213join.cjs      # 2.13: corrections in every money screen
 node test213floor.cjs     # 2.13: time clock, loaners, labels, scan drop
 node test213audit.cjs     # 2.13: what the walk through every screen found
+node test2131day.cjs      # 2.13.1: a working day without the snags
 node walk213.cjs <folder> # pictures of every screen on a made-up book
 node desktop/testwindow.cjs <exe>  # build machine only: the X closes the real program
 node test213smooth.cjs    # 2.12.1: places, folds and focus kept; no jumps

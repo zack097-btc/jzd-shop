@@ -298,6 +298,7 @@ async function stubFetch(page, mode, payload) {
     db.customers.c8 = { id: 'c8', name: 'Rate Test' };
     db.vehicles.v8 = { id: 'v8', customerId: 'c8', year: '2015', make: 'Ford', model: 'F-150', vin: '' };
 
+    cur = null;                 /* the last ticket was left open with a job on it, and it would ask about that first */
     editOrder(null, { customerId: 'c8', vehicleId: 'v8' });
     addJob(hourly.id);
     const draft = JSON.parse(JSON.stringify(cur));
