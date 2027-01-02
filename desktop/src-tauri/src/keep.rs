@@ -241,9 +241,20 @@ pub fn thin_daily(folder: &Path, just_written: &str, keep: usize) {
     let Ok(rd) = fs::read_dir(folder) else { return };
     let mut mine: Vec<String> = rd.filter_map(|e| e.ok()).map(|e| e.file_name().to_string_lossy().to_string()).filter(|n| is_backup_name(n) && n.starts_with(prefix) && n.len() == just_written.len() && prefix.ends_with("-daily-")).collect();
     mine.sort();
-    let extra = mine.len().saturating_sub(keep.max(1));
-    for n in &mine[..extra] {
-        let _ = fs::remove_file(folder.join(n));
+    // the name ends in 2026-12-22-0900.json: everything before the last 10 letters is the day
+    let day = |n: &str| n[..n.len() - 10].to_string();
+    let today = day(just_written);
+    let mut days: Vec<String> = mine.iter().map(|n| day(n)).collect();
+    days.dedup();
+    let kept = &days[days.len().saturating_sub(keep.max(1))..];
+    for (i, n) in mine.iter().enumerate() {
+        let d = day(n);
+        let same_day_after = mine[i + 1..].iter().filter(|x| day(x) == d).count();
+        // a past day keeps its last copy, today its last three
+        let enough = if d == today { 3 } else { 1 };
+        if !kept.contains(&d) || same_day_after >= enough {
+            let _ = fs::remove_file(folder.join(n));
+        }
     }
 }
 
@@ -544,6 +555,19 @@ mod tests {
         let mut left: Vec<String> = fs::read_dir(&d).unwrap().map(|e| e.unwrap().file_name().to_string_lossy().to_string()).collect();
         left.sort();
         assert_eq!(left, ["other-daily-2026-01-01-0900.json", "shop-backup-2026-12-01-0900.json", "shop-daily-2026-12-21-0900.json", "shop-daily-2026-12-22-0900.json", "taxes.json"]);
+        fs::remove_dir_all(&d).ok();
+    }
+
+    #[test]
+    fn several_copies_a_day_do_not_push_out_last_week() {
+        let d = tmp("thinday");
+        for n in ["20-0900", "21-0900", "21-1500", "22-0900", "22-1000", "22-1100", "22-1200"] {
+            fs::write(d.join(format!("shop-daily-2026-12-{n}.json")), "x").unwrap();
+        }
+        thin_daily(&d, "shop-daily-2026-12-22-1200.json", 3);
+        let mut left: Vec<String> = fs::read_dir(&d).unwrap().map(|e| e.unwrap().file_name().to_string_lossy()[19..26].to_string()).collect();
+        left.sort();
+        assert_eq!(left, ["20-0900", "21-1500", "22-1000", "22-1100", "22-1200"]);
         fs::remove_dir_all(&d).ok();
     }
 }

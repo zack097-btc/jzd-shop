@@ -217,6 +217,27 @@ subscription. Settings ▸ **Where is my data?** shows the folder.
   backup…**: the app keeps the last 60 copies of your book automatically, one
   taken before every single change.
 
+## New in 2.13.1
+
+- **A finished invoice cannot be changed from another computer.** A late save from
+  an old copy of the ticket is refused, and what it wanted to change is written in
+  the ticket history.
+- **Deleting sticks** with two computers connected, and a computer that works
+  offline no longer repeats invoice, RO or correction numbers.
+- **Disk and backup trouble is said on every screen.** A failed write recovers by
+  itself once the disk answers. Incomplete backups never push out good ones.
+- **The second copy follows the day** — again about an hour after something
+  changes, keeping the last copy of each past day.
+- **Money** — deliveries in parts, vendor credits, bills paid before the parts
+  come, percent discounts beside an untaxed fee, messages after a correction, and
+  giving back part of a deposit.
+- **Daily use** — typed work is never dropped without a question, the red button
+  names a missing price, codes can be changed or removed, a paid car stays in view
+  until it is delivered, and small spelling slips still find the customer.
+- **Guides** understand Mercedes and Porsche models, and name a recall before a
+  quote. Scan files from WERKSFORM TS 0.13 are read.
+- Data Providers shows one button per source, with the rest behind More.
+
 ## New in 2.13
 
 - **Guides** — the shop's repair guides inside the program. Type a car, a code or
@@ -548,6 +569,7 @@ node test213money.cjs     # 2.13: accounts, statements, expenses, closing, Quick
 node test213join.cjs      # 2.13: corrections in every money screen
 node test213floor.cjs     # 2.13: time clock, loaners, labels, scan drop
 node test213audit.cjs     # 2.13: what the walk through every screen found
+node test2131extra.cjs    # 2.13.1: copies through the day, Mercedes and Porsche guides, scan files in six digits
 node test2131day.cjs      # 2.13.1: a working day without the snags
 node walk213.cjs <folder> # pictures of every screen on a made-up book
 node desktop/testwindow.cjs <exe>  # build machine only: the X closes the real program

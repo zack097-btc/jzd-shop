@@ -340,8 +340,8 @@
   .provcard.blocked{background:var(--raise)}
   .capchips{display:flex;flex-wrap:wrap;gap:4px}
   .capchips span{font-size:10.5px;background:var(--raise2);color:var(--mut-ink);border-radius:4px;padding:1px 6px}
-  .provstate{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-  .provstate .ready{font-size:11.5px;font-weight:700;color:var(--ink)}
+  .provcard .ready{font-size:12px;font-weight:700;color:var(--ink)}.provcard .ready:empty{display:none}
+  .provmore{flex:1;font-size:12px}.provmore>summary{cursor:pointer;padding:5px 6px;width:max-content;font-weight:600}.provmore[open]{flex-basis:100%}.provmorebtns{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
   .provcard .price{font-size:12.5px}
   .provcard .plans{display:flex;flex-direction:column;gap:1px;font-size:11.5px;margin-top:3px}
   .provnote{font-size:12px;background:var(--raise);border-left:3px solid var(--line2);padding:5px 8px;border-radius:4px}
@@ -496,7 +496,7 @@
   .dash-group{display:grid;grid-template-columns:190px minmax(0,1fr);gap:10px;border-top:1px solid var(--line);padding:5px 0}
   .dash-kind{font-size:12.5px;font-weight:700;padding:5px 0 0 10px;border-left:4px solid var(--line2)}.dash-kind.k-warn{border-left-color:var(--warn)}.dash-kind.k-bad{border-left-color:var(--accent)}.dash-kind b{color:var(--muted);font-weight:600}
   .dash-item{display:grid;grid-template-columns:92px minmax(0,1fr) minmax(0,1fr);gap:10px;width:100%;text-align:left;background:transparent;border:0;padding:5px 8px;font-size:13.5px}
-  .dash-item:hover{background:var(--raise)}.dash-no{font-weight:700;white-space:nowrap}.dash-who,.dash-why{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dash-why{color:var(--muted)}
+  .dash-item:hover{background:var(--raise)}.dash-no{font-weight:700;white-space:nowrap}.dash-who,.dash-why{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;line-height:1.35}.dash-why{color:var(--muted)}
   .dash-more{border:0;background:transparent;color:var(--muted);text-decoration:underline;font-size:12.5px;padding:3px 8px}
   .dash-start{max-width:680px;margin:24px auto}.dash-step{display:flex;gap:14px;align-items:center;border-top:1px solid var(--line);padding:14px 0}.dash-step>div{flex:1}
   .dash-step .n{width:30px;height:30px;border-radius:50%;background:var(--solid);color:var(--on-solid);display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}.dash-step.done .n{background:var(--accent2)}
@@ -1072,6 +1072,7 @@
   .gd-empty p{max-width:none;margin:0 0 12px}.gd-list{padding:4px 0}.gd-row{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;width:100%;text-align:left;border:0;border-radius:0;border-top:1px solid var(--line);background:transparent;padding:11px 16px;font-weight:400;white-space:normal;color:var(--ink);font-size:14px;line-height:1.4}
   .gd-row:first-child{border-top:0}.gd-row:hover{background:var(--raise)}.gd-main{display:flex;flex-direction:column;gap:2px;min-width:0}.gd-main>b{font-size:15px}.gd-main .muted{font-size:12.5px}
   .gd-sys,.gd-label{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding-top:3px}.gd-ans{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .gd-recall{border-left:4px solid var(--warn);padding:3px 8px;margin-top:4px;font-size:12.5px}
   .gd-why{font-size:13px;overflow-wrap:anywhere}.gd-check{font-size:13px;color:var(--warn-ink)}.gd-pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0}.gd-hint{font-size:12.5px}
   .gd-title{margin:0;min-width:0;flex:0 1 auto;overflow-wrap:anywhere}.gd{overflow-wrap:anywhere}.gd .card{margin-bottom:14px}.gd ul,.gd ol{margin:6px 0;padding-left:20px}.gd li{margin:5px 0}.gd h3{font-size:13.5px;margin:16px 0 4px}
   .gd-answer{border-left:4px solid var(--accent)}.gd-answer p{font-size:18px;line-height:1.45;margin:4px 0 8px;max-width:78ch}
@@ -1674,7 +1675,7 @@ let db = JSON.parse(JSON.stringify(DEFAULT));  /* replaced by loadDb() in boot()
      * every write is read back, and a write that did not land says so loudly
        instead of pretending.
 */
-const JZD_VERSION = "2.13.0";
+const JZD_VERSION = "2.13.1";
 const DESKTOP = !!(window.__TAURI__ && window.__TAURI__.core);
 const LS_KEY = "jzd.shop.db";
 const invoke = (cmd, args) => window.__TAURI__.core.invoke(cmd, args);
@@ -6804,10 +6805,14 @@ function readScan(text){
   if (!s || typeof s !== "object" || String(s.format || "").indexOf(SCAN_FORMAT) !== 0) throw new Error("That file is not a WERKSFORM TS scan.");
   const str = x => x == null || typeof x === "object" ? "" : String(x).trim(), list = x => Array.isArray(x) ? x.filter(y => y && typeof y === "object") : [];
   const code = (c, module) => ({module, code:str(c.code).toUpperCase(), description:/meaning is not in the app/i.test(str(c.text)) ? "" : str(c.text), pending:/pending/i.test(str(c.kind)), permanent:/permanent/i.test(str(c.kind))});
-  const modules = list(s.modules).map(m => ({name:str(m.name) || "Module " + str(m.address), error:str(m.error), codes:list(m.codes).map(c => code(c, str(m.name) || "Module " + str(m.address))).filter(c => c.code)}));
-  const codes = list(s.codes).map(c => code(c, "Engine")).filter(c => c.code).concat(...modules.map(m => m.codes));
+  /* A CAN module answers in the six digits it stores. TS writes the standard code beside it, and that is the one guides and people know. */
+  const plain = (c, module) => { const x = code(c, module), m = /^[0-9A-F]{6}$/.test(x.code) && /\b([PCBU][0-9A-F]{4})-[0-9A-F]{2}\b/i.exec(str(c.text)); return m ? Object.assign(x, {code:m[1].toUpperCase(), description:x.description + (x.description.toUpperCase().indexOf(x.code) < 0 ? " (module's own code " + x.code + ")" : "")}) : x; };
+  const modules = list(s.modules).map(m => ({name:str(m.name) || "Module " + str(m.address), error:str(m.error), codes:list(m.codes).map(c => plain(c, str(m.name) || "Module " + str(m.address))).filter(c => c.code)}));
+  const told = new Set([].concat(...list(s.modules).map((m, i) => Number(m.address) === 2016 ? modules[i].codes.map(c => c.code) : [])));      /* the engine computer gives its codes both ways: once is enough */
+  const codes = list(s.codes).map(c => code(c, "Engine")).filter(c => c.code && !told.has(c.code)).concat(...modules.map(m => m.codes));
   /* Through an OBD adapter only the engine computer is read. The rest of the car was not asked, and the ticket must say so. */
   if (!modules.length && /only the engine computer/i.test(str(s.errors && s.errors.modules))) modules.push({name:"Every module but the engine", error:"this adapter reads only the engine computer", codes:[]});
+  if (/asked the eight standard module addresses/i.test(str(s.errors && s.errors.modules))) modules.push({name:"Modules outside the eight standard addresses", error:"this adapter asks only the standard addresses", codes:[]});
   return {car:str(s.car), when:str(s.when), vin:str(s.vin).toUpperCase(), modules, codes};
 }
 /* Codes on the ticket for this phase already, one mark per code and module. */
@@ -10325,31 +10330,32 @@ function providerTile(p){
   const isPortal = p.kind === "portal" || p.kind === "oem" || p.kind === "parts";
   const isDataset = p.id === "nhtsa_mfrcomms" || p.id === "nhtsa_investigations";
   const pr = p.pricing;
+  const free = costKind(p) === "FREE" || p.kind === "local", sandbox = p.id === "motor_daas" && (c.environment || "sandbox") === "sandbox", can = !p.blocked && (isApi || p.kind === "free");
+  const main = p.blocked ? "" : isPortal ? `<button class="sm primary" onclick="openPortalButton('${p.id}')">Open ${esc(p.name)}</button>`
+    : isDataset ? `<button class="sm ${datasetMetaCache[p.id] ? "" : "primary"}" onclick="refreshDatasetClick('${p.id}')">Update NHTSA data</button>`
+    : isApi ? `<button class="sm ${c.enabled ? "" : "primary"}" onclick="configureProvider('${p.id}')">${c.enabled ? "Configure" : "Set up"}</button>` : "";
+  const more = [can ? `<button class="sm" onclick="providerTestClick('${p.id}')">${sandbox ? "Test sandbox" : "Test connection"}</button>` : "",
+    isDataset ? `<button class="sm" onclick="checkDatasetClick('${p.id}')">Check for updates</button>` : "",
+    !p.blocked && !isApi ? `<button class="sm" onclick="configureProvider('${p.id}')">Configure</button>` : "",
+    p.website ? `<button class="sm" onclick="openOfficialUrl(${jsq(p.website)})">Provider website</button>` : "",
+    can ? `<button class="sm" onclick="toggleProvider('${p.id}')">${c.enabled ? "Disable" : "Enable"}</button>` : ""].join("");
   return `<div class="provcard ${p.blocked ? "blocked" : ""} ${p.priority ? "priority" : ""}" id="prov_${p.id}" data-provider="${p.id}">
-    <div class="toolbar" style="margin:0 0 4px"><b style="font-size:15px">${esc(p.name)}</b>${p.priority ? ` <span class="badge b-vehicle">Priority</span>` : ""}
-      <div class="grow"></div><span class="costk ck-${costKind(p)}">${calm(costKind(p))}</span></div>
-    <div class="muted" style="font-size:12px">${esc(PMODE_LABEL[p.mode])}${p.owner ? " · " + esc(p.owner) : ""}${p.manufacturer ? " · " + esc(p.manufacturer) + " · " + esc(p.region || "") : ""}</div>
+    <div class="toolbar" style="margin:0"><b style="font-size:15px;flex:1;min-width:0">${esc(p.name)}</b><span class="stat" id="provstat_${p.id}">${statusBadge(providerStatus(p, null).status)}</span></div>
+    ${p.note ? `<div class="muted" style="font-size:12.5px">${esc(p.note)}</div>` : ""}
     <div class="capchips">${(p.caps || []).map(k => `<span>${esc(CAP_LABEL[k] || k)}</span>`).join("")}</div>
-    <div class="provstate"><span class="stat" id="provstat_${p.id}">${statusBadge(providerStatus(p, null).status)}</span>
-      <span class="ready" id="provready_${p.id}">checking…</span></div>
+    <div class="ready" id="provready_${p.id}">checking…</div>
     ${isApi && (p.environments || []).length ? `<div style="font-size:12px">Environment: <b>${esc(calm(String(c.environment || p.environments[0]).toUpperCase()))}</b>
       ${p.id === "motor_daas" ? ` · Production: <b>${c.environment === "production" && c.productionLicenseConfirmed ? "licence confirmed" : "not licensed"}</b>` : ""}</div>` : ""}
-    <div class="price"><b>${esc(calm(pr.publicPriceText))}</b>${pr.contractTerm ? " · " + esc(pr.contractTerm) : ""}
-      <div class="muted" style="font-size:11.5px">${[pr.pricingLastVerifiedAt ? "Price recorded " + esc(pr.pricingLastVerifiedAt) + " (from the Phase 2.8 brief)" : "",
-        c.priceText ? "Shop-verified: " + esc(c.priceText) + (c.priceVerifiedAt ? " on " + esc(c.priceVerifiedAt) : "") : "", pr.notes ? esc(pr.notes) : ""].filter(Boolean).join(" · ")}</div>
-      ${p.plans ? `<div class="plans">${p.plans.map(pl => `<span>${esc(pl.label)}: <b>${esc(pl.price)}</b>${pl.term ? " (" + esc(pl.term) + ")" : ""}</span>`).join("")}</div>` : ""}</div>
-    ${p.note ? `<div class="provnote">${esc(p.note)}</div>` : ""}
-    ${isDataset ? datasetStatusHtml(p.id) : ""}
-    ${c.lastTest ? `<div class="muted" style="font-size:11.5px">Last test ${esc(whenLocal(c.lastTest.at))}: ${c.lastTest.ok ? "OK" : "failed"} — ${esc(c.lastTest.message)}</div>` : ""}
-    <div class="provbtns">
-      ${p.blocked ? `<button class="sm" disabled title="Not available under Mitchell's published policy">Enable (not eligible)</button>` : ""}
-      ${!p.blocked && (isApi || p.kind === "free") ? `<button class="sm" onclick="providerTestClick('${p.id}')">${p.id === "motor_daas" && (c.environment || "sandbox") === "sandbox" ? "Test sandbox" : "Test connection"}</button>` : ""}
-      ${!p.blocked && (isApi || p.kind === "free") ? `<button class="sm" onclick="toggleProvider('${p.id}')">${c.enabled ? "Disable" : "Enable"}</button>` : ""}
-      ${isDataset ? `<button class="sm" onclick="checkDatasetClick('${p.id}')">Check for updates</button><button class="sm primary" onclick="refreshDatasetClick('${p.id}')">Update NHTSA data</button>` : ""}
-      ${isPortal ? `<button class="sm primary" onclick="openPortalButton('${p.id}')">Open ${esc(p.name)}</button>` : ""}
-      ${!p.blocked ? `<button class="sm" onclick="configureProvider('${p.id}')">${p.id === "motor_daas" ? "Configure" : "Configure"}</button>` : ""}
-      ${p.website ? `<button class="sm ghost" onclick="openOfficialUrl(${jsq(p.website)})">Provider website</button>` : ""}
-    </div>
+    ${free ? "" : `<div class="price"><b>${esc(calm(pr.publicPriceText))}</b>${pr.contractTerm ? " · " + esc(pr.contractTerm) : ""}
+      ${p.plans ? `<div class="plans">${p.plans.map(pl => `<span>${esc(pl.label)}: <b>${esc(pl.price)}</b>${pl.term ? " (" + esc(pl.term) + ")" : ""}</span>`).join("")}</div>` : ""}</div>`}
+    ${c.lastTest && !c.lastTest.ok ? `<div style="font-size:12px;color:var(--bad)">Last test ${esc(whenLocal(c.lastTest.at))} failed: ${esc(c.lastTest.message)}</div>` : ""}
+    <div class="provbtns">${main}<details class="provmore"><summary>More</summary><div class="muted">
+      <div>${esc(PMODE_LABEL[p.mode])}${p.owner ? " · " + esc(p.owner) : ""}${p.manufacturer ? " · " + esc(p.manufacturer) + " · " + esc(p.region || "") : ""}</div>
+      <div>${[!free && pr.pricingLastVerifiedAt ? "Price recorded " + esc(pr.pricingLastVerifiedAt) : "", c.priceText ? "Shop-verified: " + esc(c.priceText) + (c.priceVerifiedAt ? " on " + esc(c.priceVerifiedAt) : "") : "", pr.notes ? esc(pr.notes) : ""].filter(Boolean).join(" · ")}</div>
+      ${isDataset ? datasetStatusHtml(p.id) : ""}
+      ${c.lastTest && c.lastTest.ok ? `<div>Last test ${esc(whenLocal(c.lastTest.at))}: OK. ${esc(c.lastTest.message)}</div>` : ""}
+      ${p.blocked ? "<div>Not available under Mitchell's published policy.</div>" : ""}</div>
+      <div class="provmorebtns">${more}</div></details></div>
   </div>`;
 }
 async function fillProviderStates(){
@@ -10357,7 +10363,7 @@ async function fillProviderStates(){
     const st = await providerUsable(p.id);
     const s = document.getElementById("provstat_" + p.id), r = document.getElementById("provready_" + p.id);
     if (s) s.innerHTML = statusBadge(st.status);
-    if (r) r.textContent = calm(st.readiness || "");
+    if (r) r.textContent = /^(free|live|ready)$/i.test(st.readiness || "") ? "" : calm(st.readiness || "");
   }
 }
 async function providerTestClick(id){
@@ -15219,7 +15225,7 @@ async function backupTo(){
 }
 
 /* ---------- the second copy ----------
-   One full backup a day into a folder the owner chose, best on another drive.
+   Full backups through the day into a folder the owner chose, best on another drive.
    The folder is this computer's own setting (kept by the shell, not in the
    book). A copy that fails says so on every screen until it works again. */
 let secondCopy = null, secondBusy = false;
@@ -15233,9 +15239,23 @@ async function secondCopyRefresh(){
     secondCopy = /not found|not available|unknown command/i.test(why) && !/second copy/i.test(why) ? null : Object.assign({}, secondCopy, {unread:true, error:why});
   }
 }
+/* The first copy of the day, then another once something has changed and the last
+   one is 45 minutes old, so a fresh inspection does not wait for tomorrow. The
+   date of the last backup is left out: two computers would set each other off. */
+const COPY_GAP = 45 * 60000, COPY_MARK = "jzd.copy.mark";
+function copyMark(){
+  const t = JSON.stringify(db, (k, v) => k === "lastBackupAt" ? undefined : v); let h = 5381;
+  for (let i = 0; i < t.length; i++) h = (h * 33 ^ t.charCodeAt(i)) | 0;
+  return t.length + "." + h;
+}
+function secondCopyDue(){
+  const last = secondCopy.lastOkAt || 0, age = Date.now() - new Date(last).getTime();
+  if (localDay(last) !== todayStr() || !(age >= 0)) return true;
+  return age >= COPY_GAP && localStorage.getItem(COPY_MARK) !== copyMark();
+}
 async function secondCopyTick(){
   await secondCopyRefresh();
-  if (secondCopy && secondCopy.folder && !secondCopy.unread && !storageLocked && localDay(secondCopy.lastOkAt || 0) !== todayStr()) await secondCopyRun(true);
+  if (secondCopy && secondCopy.folder && !secondCopy.unread && !storageLocked && secondCopyDue()) await secondCopyRun(true);
   drawNotices();
 }
 async function secondCopyRun(quiet){
@@ -15244,8 +15264,9 @@ async function secondCopyRun(quiet){
   try {
     if (!await persistNowAsync()) throw "the latest changes are not saved on this computer yet";
     if (!quiet) toast("Making the second copy…");
+    const mark = copyMark();
     secondCopy = await invoke("second_copy_run", {name:backupName("daily")});
-    if (!secondCopy.error) backupDone();
+    if (!secondCopy.error){ localStorage.setItem(COPY_MARK, mark); backupDone(); }
     if (!quiet) toast(secondCopy.error ? "The second copy was not made: " + secondCopy.error : "Second copy made and checked." + secondGap(), {kind:secondCopy.error ? "bad" : secondGap() ? "warn" : "", ms:secondCopy.error || secondGap() ? 9000 : 3500});
   } catch(e){ secondCopy = Object.assign({}, secondCopy, {error:String((e && e.message) || e)}); if (!quiet) syncSay(e); }
   finally { secondBusy = false; }
@@ -15257,8 +15278,8 @@ function photoGap(n, what){ return n ? ` ${n} photo${n === 1 ? "" : "s"} could n
 function secondGap(){ return photoGap(((secondCopy && secondCopy.last && secondCopy.last.missing) || []).length); }
 async function secondCopySetup(){
   const c = secondCopy || {};
-  const v = await askFolder("Keep a second copy", "Once a day, while this program is open, the whole shop with every photo is copied here as one dated file. Choose another drive, so one broken disk cannot take both.", "Save and copy now", c.folder,
-    [{key:"keep", label:"How many days to keep", type:"number", value:c.keep || 14, required:true, hint:"Older daily copies in that folder are removed. Nothing else in it is touched."}]);
+  const v = await askFolder("Keep a second copy", "While this program is open, the whole shop with every photo is copied here as one dated file, about an hour after something changes. Choose another drive, so one broken disk cannot take both.", "Save and copy now", c.folder,
+    [{key:"keep", label:"How many days to keep", type:"number", value:c.keep || 14, required:true, hint:"Each past day keeps its last copy. Older ones in that folder are removed. Nothing else in it is touched."}]);
   if (!v) return;
   try { secondCopy = await invoke("second_copy_set", {folder:v.folder, keep:Math.round(Math.min(60, Math.max(1, v.keep)))}); }
   catch(e){ syncSay(e); return; }
@@ -15275,7 +15296,7 @@ function backupCard(){
   return `<div class="card" id="backupCard"><h3>Backup</h3>
   <p class="muted" style="margin-top:0">One file with the whole book <b>and every photo</b>. Keep one somewhere other than this computer, and use it to move to a new one.</p>
   <dl class="sync-facts"><dt>Last backup</dt><dd><b>${esc(whenText(db.settings.lastBackupAt))}</b></dd>
-  ${c ? `<dt>Second copy</dt><dd>${on ? `Every day to <b>${esc(c.folder)}</b>, keeping ${Number(c.keep) || 14} · last good copy <b>${esc(whenText(c.lastOkAt))}</b>${c.error ? ` · <b style="color:var(--bad)">not working: ${esc(c.error)}</b>` : secondGap() ? ` · <b>${esc(secondGap().trim())}</b>` : ""}` : c.unread ? `<b style="color:var(--bad)">Its settings on this computer cannot be read, so no copy is being made.</b> Set it up again below.` : "Off. Turn it on and the shop is copied to another drive once a day by itself."}</dd>` : ""}</dl>
+  ${c ? `<dt>Second copy</dt><dd>${on ? `Through the day to <b>${esc(c.folder)}</b>, keeping ${Number(c.keep) || 14} days · last good copy <b>${esc(whenText(c.lastOkAt))}</b>${c.error ? ` · <b style="color:var(--bad)">not working: ${esc(c.error)}</b>` : secondGap() ? ` · <b>${esc(secondGap().trim())}</b>` : ""}` : c.unread ? `<b style="color:var(--bad)">Its settings on this computer cannot be read, so no copy is being made.</b> Set it up again below.` : "Off. Turn it on and the shop is copied to another drive once a day by itself."}</dd>` : ""}</dl>
   <div class="toolbar"><button class="primary" onclick="exportData()">Export backup</button>${c ? `<button onclick="backupTo()">Back up now to…</button>
     ${on ? `<button onclick="secondCopyRun(false)">Make second copy now</button><button onclick="secondCopySetup()">Change second copy…</button><button onclick="secondCopyOff()">Turn it off</button>` : `<button onclick="secondCopySetup()">Set up second copy…</button>`}` : ""}</div>
   <div class="toolbar"><button onclick="document.getElementById('impFile').click()">Import backup</button><input type="file" id="impFile" accept=".json" style="display:none"><button onclick="openRestore()">Restore an earlier copy…</button><button onclick="bringTickets()">Bring in tickets…</button><button onclick="showWhere()">Where is my data?</button></div>
@@ -17841,7 +17862,7 @@ async function boot(){
   else { markSaveState("saved"); woDraftOffer(); }
   drawNotices();
   /* once the first screen is up; then every half hour, for a program left open overnight */
-  if(DESKTOP && !PHONE){ setTimeout(secondCopyTick, 15000); setInterval(secondCopyTick, 30 * 60000); }
+  if(DESKTOP && !PHONE){ setTimeout(secondCopyTick, 15000); setInterval(secondCopyTick, 10 * 60000); }
 }
 function showWaitingForShop(){
   $("#app").innerHTML = `<div class="card" style="max-width:620px;margin:40px auto;text-align:center">
@@ -22815,7 +22836,7 @@ const gdN=(n,w)=>n+" "+w+(n===1?"":"s");
 /* ---------- matching ---------- */
 const GD_STOP=new Set("the a an is are on in at of and or to it my when with car no not from after for its has".split(" "));
 const GD_SAME={gas:"fuel",refueling:"fuel",filling:"fuel",fueling:"fuel",fillup:"fuel",knocking:"knock",glass:"windshield",window:"windshield",hesitates:"stumble",stumbles:"stumble",dies:"stall",reduced:"limp",smells:"smell",squeals:"squeal"};
-function gdWords(s){ return new Set((String(s).toLowerCase().match(/[a-z0-9]+/g)||[]).filter(w=>!GD_STOP.has(w)).map(w=>(Object.hasOwn(GD_SAME,w)?GD_SAME[w]:w).slice(0,5))); }
+function gdWords(s){ return new Set((String(s).toLowerCase().match(/[a-z0-9]+/g)||[]).filter(w=>!GD_STOP.has(w)).map(w=>(Object.hasOwn(GD_SAME,w)?GD_SAME[w]:w.length>3?w.replace(/([^s])s$/,"$1"):w).slice(0,5))); }
 /* Rare words count more than "light" or "engine". */
 function gdWeight(w){ const n=gdPack.count.get(w); return n?Math.log((gdPack.guides.length+1)/(n+.5)):1; }
 function gdOverlap(said,phrase){ const a=gdWords(said), b=gdWords(phrase); let t=0, h=0, n=0; a.forEach(w=>{ const k=gdWeight(w); t+=k; if(b.has(w)){ h+=k; n++; } }); return {part:t?h/t:0,n}; }
@@ -22824,9 +22845,13 @@ function gdModel(f){
   const s=f.model.toLowerCase(), m=s.match(/((?:\d\s*(?:,|and|&|-)?\s*)+)series/g)||[], rest=m.reduce((t,x)=>t.replace(x," "),s);
   return {series:new Set(m.join(" ").match(/\d/g)||[]),words:new Set((rest.match(/[a-z0-9]+/g)||[]).filter(w=>!/^(series|and|others|convertible|coupe|sedan|wagon|competition)$/.test(w))),open:/others/.test(s)};
 }
+/* A Mercedes is named for its class: a C300 is also a "C-Class", and a guide for "C, E and CLK" is for it. */
+const GD_CLASS=/^(a|b|c|e|g|m|r|s|v|cl|cla|clk|cls|gl|gla|glb|glc|gle|glk|gls|ml|sl|slc|slk|slr)(\d{2,3})?$/;
 function gdModelOk(car,f){
   if(!car.models.length&&!car.series) return true;
-  const g=gdModel(f); if(g.open||(!g.words.size&&!g.series.size)) return true;
+  const g=gdModel(f);
+  if(car.make==="mercedes-benz"&&g.words.size) return car.models.some(w=>{ if(g.words.has(w)) return true; const m=GD_CLASS.exec(w), c=m&&(m[1]==="m"?"ml":m[1]); if(!m) return false;
+    const named=[...g.words].filter(x=>x!==w&&GD_CLASS.test(x)&&RegExp("^"+c+"\\d").test(x)).length; return m[2]?!named&&(g.words.has(c)||g.words.has(m[1])):g.words.has(c)||named>0; }); if(g.open||(!g.words.size&&!g.series.size)) return true;
   if(!car.models.length) return g.series.has(car.series)||[...g.words].some(w=>w.length>2&&w[0]===car.series&&/^\d{3}/.test(w));
   return car.models.some(w=>{ const n=/^m?(\d)\d\d[a-z]*$/.exec(w); return g.words.has(w)||!!(n&&g.series.has(n[1])); });
 }
@@ -22862,6 +22887,7 @@ function gdFind(codes,symptoms,car,strict){
     symptoms.forEach(said=>{
       let best="", top=0; g.symptoms.forEach(s=>{ const a=gdOverlap(said,s), b=strict?gdOverlap(s,said):null; let hit=a.part>=.45?a.part:0;
         if(strict){ if(b.part>=.75) hit=Math.max(hit,b.part); if(a.n<2&&!(a.part===1&&(b.part===1||(car&&g.fits.length&&gdRare(said))))) hit=0; } if(hit>top){ top=hit; best=s; } });
+      if(strict&&!top&&car&&g.fits.length){ const t=gdOverlap(said,g.title); if(t.part===1&&t.n>1){ top=.6; best=g.title; } }
       if(!strict){ const all=gdOverlap(said,g.title+" "+g.symptoms.join(" ")).part; if(!top&&all>=.6){ best=g.title; top=.45; } if(top) top+=all*.6; }   /* typed words spread over the title and several complaints */
       if(top){ score+=8*top; strong=true; if(!why.some(w=>w.sym===best)) why.push({main:true,sym:best,text:`Sounds like “${best}”`,more:""}); } });
     if(score&&car&&car.models.length&&g.fits.some(f=>{ const m=gdModel(f); return car.models.some(w=>m.words.has(w)); })) score+=5;      /* a guide that names this model before one for "and others" */
@@ -22874,11 +22900,14 @@ function gdFind(codes,symptoms,car,strict){
 function gdAsk(q){
   const r={codes:[],words:[],car:{make:"",models:[],series:"",chassis:[],engine:[],year:0,liters:0}}, c=r.car; let any=false;
   q=q.replace(/\b(\d)[ -]series\b/gi,(m,d)=>{ c.series=d; any=true; return " "; });
+  const benzName=w=>GD_CLASS.test(w)&&/\d/.test(w)&&!gdPack.codes.has(w.toUpperCase())&&!gdPack.chassis.has(w.toUpperCase()), benz=/\b(mercedes|benz|amg)\b/i.test(q)||(q.toLowerCase().match(/[a-z0-9]+/g)||[]).some(w=>benzName(w)&&gdPack.vocab.has(w)&&!/^[eg]\d\d$/.test(w)); if(benz){ c.make="mercedes-benz"; any=true; q=q.replace(/\b(mercedes([ -]benz)?|benz)\b/gi," ").replace(/\b([a-z]{1,3})[ -]class\b/gi,"$1"); }
   (q.match(/[^\s,;]+/g)||[]).forEach(t=>{
     const u=t.toUpperCase().replace(/^[^A-Z0-9]+|[^A-Z0-9]+$/g,""), w=u.toLowerCase(), m=/^(\d{1,3}):([0-9A-F]{4}|[0-9A-F]{6}|[PCBU][0-9A-F]{4})$/.exec(u); if(!u) return;
     const code=m?m[2]:/^([PCBU][0-9A-F]{4}|[0-9A-F]{4}|[0-9A-F]{6})$/.test(u)&&/\d/.test(u)||(/^\d{5}$/.test(u)&&gdPack.codes.has(u))?u:"";
-    if(m||(code&&(gdPack.codes.has(code)||!(/^(19|20)\d\d$/.test(u)||/^\d{3}D$/.test(u))))){ r.codes.push({code,addr:m?Number(m[1]):null}); return; }
+    if(m||(code&&!(benz&&benzName(w))&&(gdPack.codes.has(code)||!(/^(19|20)\d\d$/.test(u)||/^\d{3}D$/.test(u))))){ r.codes.push({code,addr:m?Number(m[1]):null}); return; }
     if(/^(19|20)\d\d$/.test(u)){ c.year=Number(u); any=true; }
+    else if(benz&&GD_CLASS.test(w)&&!gdPack.chassis.has(u)||benz&&/^[EG]\d\d$/.test(u)){ c.models.push(w); any=true; }      /* an E63 is a BMW body, and a Mercedes */
+    else if(benz&&w==="amg") any=true;
     else if(gdPack.chassis.has(u)||/^[EFG]\d\d$|^B\d$/.test(u)){ c.chassis.push(u); any=true; }
     else if(gdPack.engines.has(u)||/^[SNMB]\d\d[A-Z0-9]*$/.test(u)){ c.engine.push(u); any=true; }
     else if(gdPack.guides.some(g=>g.fits.some(f=>f.make.toLowerCase()===w))){ c.make=w; any=true; }
@@ -22900,8 +22929,10 @@ function gdSearch(q){
 function gdCar(v){
   const p=vehicleProfile(v); if(!p||!(p.make||p.model)) return null;
   const d=(v.vin&&db.vinCache[v.vin])||v.decoded||{}, text=[v.model,p.model,p.series,p.trim].filter(Boolean).join(" ").toUpperCase(), models=[], chassis=[], engine=[];
-  const s=/\b(\d)[ -]SERIES\b/.exec(text), make=p.make.toLowerCase();
-  (text.replace(/\b\d[ -]SERIES\b/g," ").match(/[A-Z0-9.]+/g)||[]).forEach(t=>{ if(/^[EFG]\d\d$/.test(t)||(make==="audi"&&/^(B\d|8[A-Z])$/.test(t))) chassis.push(t); else if(/^[SNMB]\d\d[A-Z0-9]*$/.test(t)||/^\d\.\dT$/.test(t)) engine.push(t); else if(/^(M\d|M?\d{3}[A-Z]{0,2}|[XZASQR]{1,2}\d|RS\d|TTS?|ALLROAD)$/.test(t)) models.push(t.toLowerCase()); });
+  const s=/\b(\d)[ -]SERIES\b/.exec(text), make=/^mercedes/i.test(p.make)?"mercedes-benz":p.make.toLowerCase(), known=t=>gdPack&&gdPack.chassis.has(t)&&/^(mercedes-benz|porsche)$/.test(make);
+  if(make==="mercedes-benz") (text.replace(/\b([A-Z]{1,3})[ -]CLASS\b/g,"$1").replace(/\b([A-Z]{1,3}) (\d{2,3})\b/g,"$1$2").match(/[A-Z0-9]+/g)||[]).forEach(t=>{ if(known(t)) chassis.push(t); else if(/^(M1|M2|OM6)\d\d$/.test(t)) engine.push(t); else if(GD_CLASS.test(t.toLowerCase())) models.push(t.toLowerCase()); });
+  else (text.replace(/\b\d[ -]SERIES\b/g," ").match(/[A-Z0-9.]+/g)||[]).forEach(t=>{ if(known(t)||/^[EFG]\d\d$/.test(t)||(make==="audi"&&/^(B\d|8[A-Z])$/.test(t))) chassis.push(t); else if(/^[SNMB]\d\d[A-Z0-9]*$/.test(t)||/^\d\.\dT$/.test(t)) engine.push(t); else if(/^(M\d|M?\d{3}[A-Z]{0,2}|[XZASQR]{1,2}\d|RS\d|TTS?|ALLROAD)$/.test(t)) models.push(t.toLowerCase()); });
+  if(make==="mercedes-benz"&&models.some(m=>/\d/.test(m))) models.splice(0,models.length,...models.filter(m=>/\d/.test(m)));      /* "C-Class C300" is a C300 */
   const word=(String(v.model||p.model).toLowerCase().match(/[a-z0-9]+/g)||[])[0]; if(!models.length&&!s&&word) models.push(word);
   (String(d.engineModel||"").toUpperCase().match(/[A-Z0-9]+/g)||[]).forEach(t=>{ if(/^[SNMB]\d\d[A-Z0-9]*$/.test(t)||(gdPack&&gdPack.engines.has(t))) engine.push(t); });
   if(p.m3){ if(!engine.length) engine.push(...p.m3.engine.split("/")); if(!chassis.length){ const all=p.m3.key.split("/"), b=p.bodyClass, one=p.m3.engine!=="S65"?"":/convertible/i.test(b)?"E93":/coupe/i.test(b)?"E92":/sedan/i.test(b)?"E90":""; chassis.push(...(one?[one]:all)); } }
@@ -23033,11 +23064,13 @@ function gdNoteDel(gid,nid){
 
 /* ---------- on a ticket ---------- */
 function gdTicketBox(o){ return `<div id="dxGuides" data-order="${esc(o.id)}">${gdTicketInner(o)}</div>`; }
+/* A named safety recall is said before anybody writes a quote: the dealer may owe the repair for free. */
+function gdRecall(g){ const w=g.warnings.map(w=>w.text).find(t=>/\b\d\dV-?\d{3}\b/.test(t)); return w?`<div class="gd-recall"><b>Check for a recall before quoting.</b> ${esc(w)}</div>`:""; }
 function gdTicketInner(o){
   const hits=gdForTicket(o); if(!hits.length) return "";
   const d=diagFor(o,false), used=((d&&d.guidesUsed)||[]).map(x=>x.guideId), show=gdMore===o.id?hits:hits.slice(0,3);
   return `<div class="dxg"><div class="toolbar"><h3 style="margin:0">Guides that match</h3><span class="muted">A clue to test, not a diagnosis.</span></div>
-    ${show.map((h,i)=>`<div class="dxg-row"><div><b>${esc(h.g.title)}</b>${used.indexOf(h.g.id)>=0?` <span class="badge b-manual">Used here</span>`:""}${gdWhy(h)}${h.why.filter(w=>w.points).slice(0,2).map(w=>`<div class="muted">Points to: ${esc(w.points)}</div>`).join("")}${[h.check].concat(h.why.map(w=>w.ask)).filter(Boolean).slice(0,2).map(x=>`<div class="gd-check">${esc(x)}</div>`).join("")}</div>
+    ${show.map((h,i)=>`<div class="dxg-row"><div><b>${esc(h.g.title)}</b>${used.indexOf(h.g.id)>=0?` <span class="badge b-manual">Used here</span>`:""}${gdWhy(h)}${h.why.filter(w=>w.points).slice(0,2).map(w=>`<div class="muted">Points to: ${esc(w.points)}</div>`).join("")}${[h.check].concat(h.why.map(w=>w.ask)).filter(Boolean).slice(0,2).map(x=>`<div class="gd-check">${esc(x)}</div>`).join("")}${gdRecall(h.g)}</div>
       <div class="dxg-btns"><button class="sm${i?"":" primary"}" onclick="gdOnTicket('${h.g.id}','${esc(o.id)}')">Open guide</button><button class="sm" onclick="gdUse('${h.g.id}','${esc(o.id)}')">Use this…</button></div></div>`).join("")}
     ${hits.length>show.length?`<button class="sm" onclick="gdMore='${esc(o.id)}';gdShow()">Show ${hits.length-show.length} more</button>`:""}</div>`;
 }
