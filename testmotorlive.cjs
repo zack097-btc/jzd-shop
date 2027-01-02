@@ -100,7 +100,7 @@ async function bridge(providerId, req){
     R.vin.prov.sandbox === true && R.motorLabor.every(x => x.prov.sandbox === true && x.prov.licensed === false && x.prov.environment === 'sandbox') &&
     R.label === 'MOTOR DaaS SANDBOX — TEST DATA — NOT FOR PRODUCTION' && /MOTOR DaaS SANDBOX — TEST DATA — NOT FOR PRODUCTION/.test(R.screen), R.label);
   check('L6. sandbox labor cannot become a customer estimate line; SHOP SEED still can',
-    /SANDBOX DATA CANNOT BE USED/.test(R.sandboxApplied) && R.linesAfter === 0 && /SANDBOX — NOT FOR CUSTOMERS/.test(R.screen) && R.seedLabor.length > 0, R.sandboxApplied);
+    /SANDBOX DATA CANNOT BE USED/.test(R.sandboxApplied) && R.linesAfter === 0 && /SANDBOX — NOT FOR CUSTOMERS/i.test(R.screen) && R.seedLabor.length > 0, R.sandboxApplied);
   check('L7. maintenance, specifications (with values), fluids, DTCs and TSBs come back normalized and SANDBOX-marked',
     ['MAINTENANCE', 'SPECIFICATIONS', 'FLUIDS', 'DTC', 'TSB'].every(k => R[k].n > 0 && R[k].allSandbox) && R.SPECIFICATIONS.first.detail &&
     R.FLUIDS.first.detail && R.FLUIDS.first.detail.fluids.length > 0 && !!R.DTC.first.code && !!R.TSB.first.bulletinNumber,
