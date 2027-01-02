@@ -79,7 +79,7 @@ const STUB = book => {
     await p.evaluate(async () => { __S.fail = 'There is not enough space on the disk.'; for (let i = 0; i < 12; i++){ db.customers.c1.name = 'typed ' + i; save(); await new Promise(r => setTimeout(r, 140)); } });
     await wait(300);
     const f1 = { bar: await text(p, '#saveBar'), bars: await p.locator('#saveBar').count(), state: await text(p, '#saveState'), dirty: await p.evaluate(() => dirty) };
-    check('1c. a disk that refuses shows one bar with the reason, Retry and Export, and no box for every keystroke', f1.bars === 1 && /NOT SAVED/.test(f1.bar) && /enough space/.test(f1.bar) && /Retry now/.test(f1.bar) && /Export backup/.test(f1.bar) && /FAILED/i.test(f1.state) && f1.dirty && p.dialogs.length === 0, JSON.stringify(f1) + p.dialogs);
+    check('1c. a disk that refuses shows one bar with the reason, Retry and Export, and no box for every keystroke', f1.bars === 1 && /not saved/.test(f1.bar) && /enough space/.test(f1.bar) && /Retry now/.test(f1.bar) && /Export backup/.test(f1.bar) && /FAILED/i.test(f1.state) && f1.dirty && p.dialogs.length === 0, JSON.stringify(f1) + p.dialogs);
     await p.evaluate(() => { __S.fail = ''; });
     await p.waitForFunction(() => !saveFailed, null, { timeout: 35000 });
     const f2 = await p.evaluate(() => ({ bar: !!document.getElementById('saveBar'), name: JSON.parse(__S.disk).customers.c1.name, dirty }));
@@ -147,7 +147,7 @@ const STUB = book => {
     /* ---------------- 5. starting with a book that cannot be read */
     p = await open('{"settings":{"shopName":"X"},"cust', true);
     const l1 = await p.evaluate(async () => { db.customers.q = { id: 'q' }; save(); await wait2(500); function wait2(ms){ return new Promise(r => setTimeout(r, ms)); } return { saves: __S.saves.length, alarm: document.getElementById('storageAlarm').innerText, state: document.getElementById('saveState').textContent }; });
-    check('5a. an unreadable book is never written over, and the screen says what to do', l1.saves === 0 && /could not be read/.test(l1.alarm) && /Try again/.test(l1.alarm) && /NOT SAVING/.test(l1.state), JSON.stringify(l1));
+    check('5a. an unreadable book is never written over, and the screen says what to do', l1.saves === 0 && /could not be read/.test(l1.alarm) && /Try again/.test(l1.alarm) && /Not saving/.test(l1.state), JSON.stringify(l1));
     await p.evaluate(() => exportData()); check('5b. exporting then is refused rather than giving an empty backup', /nothing to back up/i.test(await toasts(p)) && await p.evaluate(() => !__S.wrote.length));
     const [chooser] = await Promise.all([p.waitForEvent('filechooser'), p.click('#storageAlarm >> text=Import a backup file')]);
     await chooser.setFiles(file('good4.json', pkg)); await p.waitForSelector('#backupPreview'); await p.click('.askform .afok'); await p.waitForFunction(() => /Backup imported/.test(document.body.innerText));

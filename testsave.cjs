@@ -90,10 +90,10 @@ const pass =
   s.customers===1 && s.vehicles===1 && s.labor===1 && s.parts===1 &&
   s.laborDesc==="Diagnostic hour" && s.partName==="Oil filter" &&
   out.lockedOnCorrupt && out.alarmShown && out.corruptStoreLeftAlone &&
-  /NOT SAVING/.test(out.indicatorWhenLocked) &&
+  /Not saving/.test(out.indicatorWhenLocked) &&
   !out.recovered.locked && out.recovered.labor===1 && out.recovered.parts===1 &&
-  out.failedWriteRaised && /NOT SAVED/.test(out.failedWriteMsg) && out.noDialogs &&
-  /FAILED/.test(out.indicatorAfterFail) && out.stillMarkedUnsaved &&
+  out.failedWriteRaised && /not saved/.test(out.failedWriteMsg) && out.noDialogs &&
+  /failed/.test(out.indicatorAfterFail) && out.stillMarkedUnsaved &&
   !out.afterRetry.bar && !out.afterRetry.dirty && out.afterRetry.stored && /saved/.test(out.afterRetry.says) &&
   errs.length===0;
 console.log(pass ? "ALL PERSISTENCE CHECKS PASSED" : "FAIL");

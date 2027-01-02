@@ -84,15 +84,15 @@ const MOTOR_VIN = { Header: { StatusCode: 200, Messages: [] }, Body: { Vehicles:
     await new Promise(res => setTimeout(res, 300));
     const text = document.getElementById('oemMaint').innerText;
     return { schedule: r.schedule, tried: r.tried.map(t => t.id + ': ' + t.readiness), text, rows: document.querySelectorAll('#oemMaint [data-oemop]').length,
-      shopPanel: /Maintenance — SHOP RECOMMENDATION/.test(document.getElementById('app').innerText),
+      shopPanel: /Maintenance — Shop recommendation/.test(document.getElementById('app').innerText),
       seedBlank: db.settings.maintItems.every(m => m.miles == null && m.months == null), noneFor: oemScheduleFor('v1') };
   });
   check('1a. with no licensed source: OEM MAINTENANCE SCHEDULE UNAVAILABLE and NO VERIFIED INTERVAL — DO NOT GUESS',
-    none.schedule === null && none.noneFor === null && /OEM MAINTENANCE SCHEDULE UNAVAILABLE/.test(none.text) && /NO VERIFIED INTERVAL — DO NOT GUESS/.test(none.text) && none.rows === 0, none.text);
+    none.schedule === null && none.noneFor === null && /OEM maintenance schedule unavailable/.test(none.text) && /No verified interval — do not guess/.test(none.text) && none.rows === 0, none.text);
   check('1b. each source says exactly why it was not used (MOTOR production not licensed, DataOne, TecRMI, Autodata ready for licence)',
     /motor_daas: PRODUCTION NOT LICENSED/.test(none.tried.join('\n')) && /dataone: READY FOR CREDENTIALS \/ LICENSE/.test(none.tried.join('\n')) &&
     /tecrmi: READY FOR LICENSE \/ CREDENTIALS/.test(none.tried.join('\n')) && /autodata: READY FOR LICENSE \/ API KEY/.test(none.tried.join('\n')) &&
-    /NO VERIFIED OEM SCHEDULE/.test(none.text), none.tried.join(' | '));
+    /No verified OEM schedule/.test(none.text), none.tried.join(' | '));
   check('1c. the shop\'s own intervals are labelled SHOP RECOMMENDATION and the seed has no intervals at all', none.shopPanel && none.seedBlank);
 
   /* ================= 2. MOTOR sandbox: DTO test only ================= */
@@ -107,7 +107,7 @@ const MOTOR_VIN = { Header: { StatusCode: 200, Messages: [] }, Body: { Vehicles:
       session: oemSessionSchedules.size, forV1: oemScheduleFor('v1'), addErr, text: document.getElementById('oemMaint').innerText };
   });
   check('2a. MOTOR sandbox keys are never used for this vehicle\'s schedule (SANDBOX — DTO TEST ONLY, NEVER A RECOMMENDATION)',
-    sb.schedule === null && sb.forV1 === null && /SANDBOX CONNECTED — DTO TEST ONLY, NEVER A RECOMMENDATION/.test(sb.tried) && /OEM MAINTENANCE SCHEDULE UNAVAILABLE/.test(sb.text), sb.tried);
+    sb.schedule === null && sb.forV1 === null && /SANDBOX CONNECTED — DTO TEST ONLY, NEVER A RECOMMENDATION/.test(sb.tried) && /OEM maintenance schedule unavailable/.test(sb.text), sb.tried);
   check('2b. the sandbox DTO test normalizes the real field layout and stores nothing', sb.dto.operations === 9 && sb.dto.severe === 2 &&
     sb.dto.byRule.unspecified === 2 && sb.dto.byRule.indicator === 2 && sb.dto.byRule['whichever-first'] === 1 && sb.dto.byRule.unknown === 1 &&
     sb.kept === 0 && sb.session === 0, JSON.stringify(sb.dto));
@@ -257,22 +257,22 @@ const MOTOR_VIN = { Header: { StatusCode: 200, Messages: [] }, Body: { Vehicles:
       statuses: Array.from(box.querySelectorAll('[data-oemstatus]')).map(e => e.textContent), profile: document.getElementById('oemProfile').value,
       profRec: db.oemMaint.profiles.v1 };
   });
-  check('8a. the vehicle shows MAINTENANCE — OEM schedule with its label, provenance and statuses', scr.label === 'OEM SCHEDULE — MOTOR' &&
+  check('8a. the vehicle shows MAINTENANCE — OEM schedule with its label, provenance and statuses', scr.label === 'OEM schedule — MOTOR' &&
     /PRODUCTION/.test(scr.text) && /VIN 19XFC2F59KE000001/.test(scr.text) && /provider vehicle 22124/.test(scr.text) && scr.rows >= 7 &&
-    scr.statuses.includes('NO VERIFIED SCHEDULE') && /LAST SERVICE UNKNOWN/.test(scr.text), scr.text.slice(0, 900));
+    scr.statuses.includes('No verified schedule') && /Last service unknown/.test(scr.text), scr.text.slice(0, 900));
   check('8b. the usage profile is chosen on screen, kept with who and when, and the screen says it changes the schedule',
     scr.profile === 'NORMAL' && scr.profRec.profile === 'NORMAL' && scr.profRec.previous === 'UNKNOWN' && /Changing the profile changes 2 operation/.test(scr.text), JSON.stringify(scr.profRec));
 
   /* mark previously completed through the form */
   const tireKey = 'motor_daas:107:2451';
-  await page.click(`[data-oemop="${tireKey}"] >> text=MARK PREVIOUSLY COMPLETED…`);
+  await page.click(`[data-oemop="${tireKey}"] >> text=Mark previously completed…`);
   await page.fill('#oh_mi', '63000'); await page.fill('#oh_date', '2026-08-20'); await page.selectOption('#oh_src', 'Service sticker'); await page.fill('#oh_detail', 'windshield sticker');
   await page.click('#oh_save');
   await wait(200);
   const formRec = await page.evaluate(k => ({ rec: db.oemMaint.history.find(h => h.detail === 'windshield sticker'), status: document.querySelector(`[data-oemop="${k}"] [data-oemstatus]`).textContent,
     row: document.querySelector(`[data-oemop="${k}"]`).innerText }), tireKey);
   check('8c. MARK PREVIOUSLY COMPLETED on screen records mileage, date and source, and the row recalculates', !!formRec.rec && formRec.rec.source === 'Service sticker' &&
-    formRec.rec.mileage === '63000' && /63,000 mi/.test(formRec.row) && /Service sticker/.test(formRec.row) && formRec.status === 'NOT YET DUE', JSON.stringify(formRec));
+    formRec.rec.mileage === '63000' && /63,000 mi/.test(formRec.row) && /Service sticker/.test(formRec.row) && formRec.status === 'Not yet due', JSON.stringify(formRec));
 
   /* ================= 9. ADD TO ESTIMATE ================= */
   const est = await page.evaluate(() => {
@@ -308,7 +308,7 @@ const MOTOR_VIN = { Header: { StatusCode: 200, Messages: [] }, Body: { Vehicles:
     closeRec();
     return { text, overlay, same: JSON.stringify(db.inspections[insp.id]) === before, states: inspSummary(db.inspections[insp.id]) };
   });
-  check('10a. the inspection shows a quiet OEM MAINTENANCE DUE indicator with what is due', /^OEM MAINTENANCE DUE: \d+$/.test(mpi.text || '') && /OEM MAINTENANCE DUE/.test(mpi.overlay) &&
+  check('10a. the inspection shows a quiet OEM MAINTENANCE DUE indicator with what is due', /^OEM maintenance due: \d+$/.test(mpi.text || '') && /OEM maintenance due/.test(mpi.overlay) &&
     /does not change any inspection result/.test(mpi.overlay), JSON.stringify(mpi).slice(0, 500));
   check('10b. nothing on the inspection changes because of it - no item added, no result marked', mpi.same && mpi.states.Urgent === 0 && mpi.states['Needs Attention'] === 0, JSON.stringify(mpi.states));
 

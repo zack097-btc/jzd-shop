@@ -175,7 +175,7 @@ const BOOK = JSON.stringify({
   check('and to what the same ticket comes to built by hand', byHand[0] === 1424.49 && byHand[1] === byHand[2], byHand);
   await ev(() => saveOrder()); await wait(); const made = await ev(id => csUsedOn(db.carSetups[id]).map(o => o.id), qid);
   check('the quote then says which ticket it is on', made.length === 1 && /EST-30/.test(await txt('#csQuotes')), await txt('#csQuotes'));
-  await ev(id => editOrder(id), made[0]); await page.click('#woSheet >> text=Tire quote…'); await wait(); await page.locator('.askform .aprow').first().click(); await wait();
+  await ev(id => editOrder(id), made[0]); await page.click('#wos-parts ~ div .au-menu > summary'); await page.click('#woSheet >> text=Tire quote…'); await wait(); await page.locator('.askform .aprow').first().click(); await wait();
   await page.locator('#recSheet [data-use]').nth(1).click(); await wait(); await page.click('.askform >> text=/The ticket that is open/'); await wait(); await page.click('.askform .afok'); await wait(150);
   check('changing their mind swaps the tires instead of adding more, with the studded fee', await ev(() => cur.parts.filter(p => p.type === 'tire').length === 1 && cur.extras.filter(x => x.tireFee).length === 1 && cur.extras[0].value === '40' && orderTotals(cur).total === 1221.52), await ev(() => [cur.parts, orderTotals(cur).total]));
   check('a hostile tire name is text on the ticket', await ev(() => !document.querySelector('#woSheet img[src=x]') && !window.__pwned));

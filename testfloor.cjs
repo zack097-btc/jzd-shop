@@ -503,9 +503,9 @@ const near = (a, b, tol) => Math.abs(Number(a) - Number(b)) < (tol || 0.005);
     go('settings');
     const settings = document.getElementById('app').innerText;
     go('dash');
-    return { seen, board: ['CHECKED IN', 'IN PROGRESS', 'READY FOR PICKUP'].every(c => boardText.indexOf(c) >= 0),
-             veh: /Maintenance/.test(vehText) && /Technical timeline/.test(vehText) && /Installed parts/.test(vehText) && /REPEATED CONCERN/.test(vehText),
-             sheet: /On the floor/.test(sheet) && /PAUSE|RESUME|START/.test(sheet), settings: /maintenance intervals/i.test(settings) };
+    return { seen, board: ['Checked in', 'In progress', 'Ready for pickup'].every(c => boardText.indexOf(c) >= 0),
+             veh: /Maintenance/.test(vehText) && /Technical timeline/.test(vehText) && /Installed parts/.test(vehText) && /Repeated concern/.test(vehText),
+             sheet: /On the floor/.test(sheet) && /Pause|Resume|Start/.test(sheet), settings: /maintenance intervals/i.test(settings) };
   });
   const Sc = results.screens;
 

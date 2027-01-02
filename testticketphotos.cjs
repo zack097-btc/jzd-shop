@@ -65,15 +65,15 @@ function check(name, cond, detail){
 
     /* ---------- 4. the phone: the count and the screen agree, and a new photo shows at once ---------- */
     await page.evaluate(() => { document.body.classList.add('phone'); go('phone'); });
-    const count = await page.evaluate(() => { const b = Array.from(document.querySelectorAll('[data-order="o1"] button')).find(x => /PHOTOS/.test(x.textContent)); return b && b.textContent; });
+    const count = await page.evaluate(() => { const b = Array.from(document.querySelectorAll('[data-order="o1"] button')).find(x => /Photos/.test(x.textContent)); return b && b.textContent; });
     await page.evaluate(() => phonePhotos('o1'));
     const sheet = await page.evaluate(() => ({ thumbs: document.querySelectorAll('#recSheet .thumb').length, text: document.getElementById('recSheet').innerText }));
-    check('4a. PHOTOS says 3, and the PHOTOS screen shows those 3 (the inspection ones labelled)', /PHOTOS\s*3/.test(count) && sheet.thumbs === 3 && /Inspection: /.test(sheet.text), JSON.stringify([count, sheet.thumbs]));
+    check('4a. PHOTOS says 3, and the PHOTOS screen shows those 3 (the inspection ones labelled)', /Photos\s*3/.test(count) && sheet.thumbs === 3 && /Inspection: /.test(sheet.text), JSON.stringify([count, sheet.thumbs]));
     await page.evaluate(() => pickPhotos('vehicle', 'v1', { orderId: 'o1' }));
     await take('#3c3', 'image.jpg');
     const after = await page.evaluate(() => ({ open: document.getElementById('recOverlay').classList.contains('on'), thumbs: document.querySelectorAll('#recSheet .thumb').length,
-      count: (Array.from(document.querySelectorAll('[data-order="o1"] button')).find(x => /PHOTOS/.test(x.textContent)) || {}).textContent }));
-    check('4b. a photo taken from the PHOTOS screen appears on it straight away, and the count goes to 4', after.open && after.thumbs === 4 && /PHOTOS\s*4/.test(after.count), JSON.stringify(after));
+      count: (Array.from(document.querySelectorAll('[data-order="o1"] button')).find(x => /Photos/.test(x.textContent)) || {}).textContent }));
+    check('4b. a photo taken from the PHOTOS screen appears on it straight away, and the count goes to 4', after.open && after.thumbs === 4 && /Photos\s*4/.test(after.count), JSON.stringify(after));
     check('5. no script errors', !errs.length, errs.join(' | '));
   } catch (e){
     failures.push('the run stopped: ' + (e && e.stack || e));

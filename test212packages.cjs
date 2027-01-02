@@ -66,7 +66,7 @@ const BOOK = {
   check('with no packages yet the screen says what to do', /No packages yet. Press \+ Package/.test(await page.innerText('#app')));
 
   /* ==== made from a ticket ==== */
-  await db(() => editOrder('o1')); await page.click('text=Save as package…');
+  await db(() => editOrder('o1')); await page.click('#wos-labor ~ div .au-menu > summary'); await page.click('text=Save as package…');
   check('the ticket offers its own lines, ticked', await page.locator('#recSheet [data-pk]:checked').count() === 4);
   await page.uncheck('#recSheet [data-pk="labor"][data-i="1"]'); await page.click('#pkgNext'); await wait();
   await page.fill('#pk_name', EVIL + ' brakes');
@@ -82,10 +82,10 @@ const BOOK = {
   /* ==== a set price, and the maths ==== */
   await db(() => { const p = vals(db.packages)[0]; window.PK = p.id; pkgEdit(p.id); });
   await page.click('text=One package price'); await page.fill('#pk_price', '$1,3x'); await page.click('text=Save package'); await wait();
-  check('a price that is not a number is refused, and the sheet stays', /Enter the package price/.test(native.pop() || '') && await page.locator('#pk_price').count() === 1);
+  check('a price that is not a number is refused, and the sheet stays', /Enter the package price/.test(await page.innerText('#toasts')) && await page.locator('#pk_price').count() === 1);
   await page.fill('#pk_price', '350'); await page.click('text=Save package'); await wait();
   await db(() => { editOrder('o2'); openJobs(); });
-  check('a package for an E46 M3 is not offered on a Toyota', !/PACKAGE/.test(await page.innerText('#jobSheet')));
+  check('a package for an E46 M3 is not offered on a Toyota', !/package/i.test(await page.$$eval('#jobSheet .jobrow', r => r.map(x => x.innerText).join())));
   await db(() => { closeJobs(); closeWO(); editOrder('o1'); openJobs(); });
   check('on the E46 it is first, above the catalog', await db(() => document.querySelector('#jobSheet .jobrow').classList.contains('pkg')) && /This generation/.test(await page.locator('#jobSheet .jobrow.pkg').innerText()));
   await page.click('#jobSheet .jobrow.pkg');
@@ -159,14 +159,14 @@ const BOOK = {
   check('Ctrl+K finds it', /Package/i.test(await page.locator('#qkList .fr-hit').first().innerText()));
   await page.keyboard.press('Enter'); await wait();
   check('and opens it over the ticket that is open, without closing it', await db(() => !!cur && cur.id === 'o1' && !!pkgShow)); await page.click('#pkgAdd'); await wait();
-  check('its labor still says VERIFY and its parts VERIFY FITMENT, exactly as the service does', await db(id => { const l = cur.labor.find(x => x.serviceId === id); return l && l.verify === true && l.verified === false && l.source === SRC_SEED && l.rateSource === 'shop' && cur.parts.filter(x => x.jobLine === l.id).every(x => x.seedPart && partUnpriced(x) !== x.included); }, svc.id) && /VERIFY FITMENT/.test(await page.innerText('#partsRows')));
+  check('its labor still says VERIFY and its parts VERIFY FITMENT, exactly as the service does', await db(id => { const l = cur.labor.find(x => x.serviceId === id); return l && l.verify === true && l.verified === false && l.source === SRC_SEED && l.rateSource === 'shop' && cur.parts.filter(x => x.jobLine === l.id).every(x => x.seedPart && partUnpriced(x) !== x.included); }, svc.id) && /Verify fitment/i.test(await page.innerText('#partsRows')));
   await db(id => { pkgTakeOff(cur.labor.find(x => x.serviceId === id).pkgAddId, true); newOption('While in there', [], []); openJobs(cur.options[0].id); pkgOpen(PK); }, svc.id); await page.click('#pkgAdd'); await wait();
   check('optional work cannot hold a package price, and says so', /cannot carry a package price/.test(await page.innerText('.askform'))); await ok();
   check('then the lines go on the option, not the ticket', await db(() => cur.options[0].labor.length === 1 && cur.options[0].parts.length === 3 && cur.parts.length === 4));
   await db(() => { woDraftClear(cur.id); cur = null; $('#woOverlay').classList.remove('on'); editOrder('o3'); openJobs(); pkgOpen(PK); }); native.length = 0;
   check('the job list does not open on a finished invoice', await db(() => !$('#jobOverlay').classList.contains('on') && /is finished/.test(document.body.innerText)));   /* 2.13: locked */
   await db(() => $('#pkgAdd').click()); await wait();
-  check('nothing is added to a finished invoice', /already invoiced/.test(native.join()) && await db(() => cur.labor.length === 0)); await db(() => { closeJobs(); closeWO(); });
+  check('nothing is added to a finished invoice', /already invoiced/.test(await page.evaluate(() => [...document.querySelectorAll('.toast,.au-tell')].map(x => x.innerText).join())) && await db(() => cur.labor.length === 0)); await db(() => { closeJobs(); closeWO(); });
   await clear(); await db(() => { go('services'); pkgDelete(PK); }); await page.click('.toast >> text=Undo'); await wait();
   check('a deleted package comes back with Undo', await db(() => !!db.packages[PK]));
   await db(() => { vals(db.packages).forEach(p => pkgEdit(p.id)); closeRec(); renderServices(); });

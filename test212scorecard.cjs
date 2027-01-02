@@ -136,7 +136,7 @@ const BOOK = {
   r = await ev(() => dashAttention().find(g => g.label === 'No change lately').items.map(i => i.o.id + ':' + i.why));
   check('the dashboard lists them, longest first', r.join('|') === 'q:In Progress, no change for 10 days|e:Approved, no change for 9 days', r);
   await ev(() => openOrdersList('open')); await page.click('.ordchip:has-text("No change lately")');
-  check('Work Orders has the filter and the mark', await page.locator('#ordResults tbody tr').count() === 2 && /NO CHANGE 10 DAYS/.test(await page.innerText('#ordResults')));
+  check('Work Orders has the filter and the mark', await page.locator('#ordResults tbody tr').count() === 2 && /No change 10 DAYS/.test(await page.innerText('#ordResults')));
   await ev(() => { go('settings'); }); await page.fill('#s_tagline', 'Half typed'); await page.click('.sc-set:has-text("Quiet tickets") button'); await wait();
   await ev(() => { db.settings.staleDays.Completed = 9; }); await form({ d3: 0, d2: 10 });
   check('each status has its own days, 0 is off, and only what changed is written', await ev(() => JSON.stringify(db.settings.staleDays) === '{"Completed":9,"Approved":10,"In Progress":0}' && staleDays(db.orders.q) === 0 && staleDays(db.orders.e) === 0), await ev(() => db.settings.staleDays));

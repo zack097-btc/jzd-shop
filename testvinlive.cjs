@@ -101,7 +101,7 @@ const FAKE_CAMERA = `(() => {
 
     /* ---------- 1. a barcode, live ---------- */
     await page.evaluate(v => { __cam.scene = 'barcode'; __cam.vin = v; vinScanOpen({ purpose: 'vehicle', vehicleId: 'v1' }); }, GOOD);
-    const btn = await page.evaluate(() => { const b = Array.from(document.querySelectorAll('#vinSheet button')).find(x => /POINT THE CAMERA/.test(x.textContent)); return b ? { first: b === document.querySelector('#vinSheet .phonebig') } : null; });
+    const btn = await page.evaluate(() => { const b = Array.from(document.querySelectorAll('#vinSheet button')).find(x => /Point the camera/.test(x.textContent)); return b ? { first: b === document.querySelector('#vinSheet .phonebig') } : null; });
     check('1a. on a secure page the scanner offers the live camera first', !!btn && btn.first, JSON.stringify(btn));
     const t0 = Date.now();
     await page.evaluate(() => vinLive());
