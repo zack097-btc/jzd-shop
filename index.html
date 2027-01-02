@@ -2697,7 +2697,13 @@ function ticketTotals(o){
      was taxable in the first place. Taxing a customer on money they did not
      pay is the kind of error that is noticed. */
   const preTaxBase = R(labor + parts + sublet + fees);
-  if (discounts && preTaxBase > 0) taxable += discounts * (taxable / preTaxBase);
+  /* A percentage is taken on the work, never on a fee, so it comes off the taxed
+     share of the work alone and leaves an untaxed tire fee out of it. An invoice
+     finalized before this (calc under 3) keeps the tax it was printed with. */
+  const pct = overDiscount || (o.finalized ? !(o.finalized.calc >= 3) : isFinal(o)) ? 0 : R(discLines.reduce((s, x) => x.mode === "percent" ? s + extraAmount(x, base) : s, 0));
+  const feeTax = feeLines.reduce((s, x) => lineTaxable(x, cfg.taxFees) ? s + extraAmount(x, base) : s, 0);
+  const pctTax = pct && base.pre > 0 ? pct * ((taxable - feeTax) / base.pre) : 0;
+  if (discounts && preTaxBase > 0) taxable += (discounts - pct) * (taxable / preTaxBase) + pctTax;
   taxable = cfg.exempt ? 0 : R(Math.max(0, taxable));
 
   const tax = R(taxable * (Number(cfg.taxRate) || 0) / 100);
@@ -2745,7 +2751,7 @@ function setStatus(o, next, note){
   o.history.push({at:new Date().toISOString(), from, to, note:note || ""});
   /* Numbers are handed out when a ticket reaches the stage that needs one, not
      on a timer, so an estimate that never became work never burns an RO number. */
-  if (final){ if (o.finalized && !isFinal({status:from})) o.finalized.lines = ""; finalizeOrder(o); }
+  if (final){ if (o.finalized && !isFinal({status:from})) o.finalized.lines = ""; finalizeOrder(o, isFinal({status:from})); }
   if (isDead(o) || isFinal(o)) stopClocks(o, "ticket " + to.toLowerCase());
 }
 function ensureNumberFor(o, st){
@@ -2755,18 +2761,19 @@ function ensureNumberFor(o, st){
 }
 /* The moment the commercial snapshot is taken. After this the ticket prices
    itself from its own copy of the rules and stops listening to Settings. */
-function finalizeOrder(o){
+/* before: it was an invoice already, from a book that kept no snapshot, so it keeps the older sums. */
+function finalizeOrder(o, before){
   ensureNumber(o, "invoice");
   const fresh = !o.finalized || o.finalized.lines === "";
   if (!o.finalized){
     const s = db.settings;
     o.finalized = {at:new Date().toISOString(), taxRate:Number(s.taxRate) || 0, taxLabor:!!s.taxLabor,
-                   taxParts:s.taxParts !== false, taxFees:!!s.taxFees, laborRate:shopRate(), calc:2, ...acctFreeze(o)};
+                   taxParts:s.taxParts !== false, taxFees:!!s.taxFees, laborRate:shopRate(), calc:before ? 2 : 3, ...acctFreeze(o)};
   }
   (o.labor || []).forEach(l => { if (l.rateSource === "shop"){ l.rate = shopRate(); l.rateSource = "locked"; } else if (l.rateSource === "named") lockNamedRate(l); });
   if (fresh) o.finalized.lines = docSnap(o);
 }
-function freezeIfFinal(o){ if (isFinal(o)) finalizeOrder(o); }
+function freezeIfFinal(o){ if (isFinal(o)) finalizeOrder(o, true); }
 
 /* ---------- customer authorization ----------
    The shop's protection. What the customer said yes to is written down with a
@@ -12981,11 +12988,17 @@ function receivePOLine(po, line, qty, opts){
   if (take <= 0) return null;
   if (po.status === "Draft") markPOOrdered(po);       /* it arrived, so it was ordered */
 
+  /* Each delivery keeps its own day and, once the price moves, its own price.
+     What came before deliveries were kept is written down as the first one. */
+  const got = line.receipts = line.receipts || [], loose = r2((Number(line.qtyReceived) || 0) - got.reduce((s, g) => s + g.qty, 0)), priceWas = Number(line.unitCost) || 0;
+  if (loose > 0) got.push({at:line.receivedAt || po.receivedAt || po.orderedAt || po.createdAt || "", qty:loose});
   if (opts.unitCost != null && opts.unitCost !== "" && isFinite(Number(opts.unitCost))){
     line.unitCost = r2(Number(opts.unitCost));
   }
   line.qtyReceived = r2((Number(line.qtyReceived) || 0) + take);
   line.receivedAt = new Date().toISOString();
+  if (line.unitCost !== priceWas) got.forEach(g => { if (g.cost == null) g.cost = priceWas; });
+  got.push({at:line.receivedAt, qty:take});
   if (opts.ref) po.ref = opts.ref;
 
   if (line.partId && db.parts[line.partId]){
@@ -13082,11 +13095,13 @@ function returnPartToVendor(x, qty, vendorId, note, expectedCredit, who, opts){
   const n = Number(qty) || Number(x.qty) || 0, fitted = partState(x) === "Installed" && lineTookStock(x);
   if (x.partId && db.parts[x.partId]) moveStock(x.partId, opts && opts.shelf === false ? 0 : -n, "Vendor Return",
     {who:who, orderId:(opts && opts.orderId) || "", lineId:fitted ? x.id : "", claim:-n, out:-n, note:(note || "") + (vendorId ? " · " + vendorName(vendorId) : "")});
-  x.vendorReturn = {at:new Date().toISOString(), qty:n, vendorId:vendorId || "", note:note || "",
+  if (x.vendorReturn) (x.vendorReturns = x.vendorReturns || []).push(x.vendorReturn);   /* the newest stays where older versions look for it */
+  x.vendorReturn = {id:uid("vret"), at:new Date().toISOString(), qty:n, vendorId:vendorId || "", note:note || "",
                     expectedCredit:expectedCredit != null ? r2(expectedCredit) : null, actualCredit:null};
   markPartReturned(x, n);
   return x.vendorReturn;
 }
+function vendorReturnsOf(x){ return (x.vendorReturns || []).concat(x.vendorReturn || []); }
 function shapeCore(x){
   if (!x.core) x.core = {required:false, charge:0, status:"Core Not Required", expectedCredit:null, actualCredit:null, at:null};
   return x.core;
@@ -13656,7 +13671,8 @@ async function editPOLine(lineId){ return once("poline", async () => {
   if(v.drop){
     cancelPOLine(po,l);
     if(po.status==="Draft"&&!(Number(l.qtyReceived)||0)) po.lines=po.lines.filter(x=>x.id!==l.id); else recalcPOStatus(po);
-  } else { l.qty=v.qty; l.unitCost=v.cost||0; l.vendorSku=v.sku; l.expected=v.expected;
+  } else { if((v.cost||0)!==(Number(l.unitCost)||0)) (l.receipts||[]).forEach(g=>{ delete g.cost; });   /* the price was wrong, so it was wrong every time */
+    l.qty=v.qty; l.unitCost=v.cost||0; l.vendorSku=v.sku; l.expected=v.expected;
     if((Number(l.qtyReceived)||0)>=l.qty) l.status="Received";
     recalcPOStatus(po); }
   save(); render();
@@ -13858,9 +13874,10 @@ async function coreDialog(i){ return once("core", async () => {
   const {o, inSheet, x} = partTarget(oid, x0.id);
   if (!v || !x) return;
   const c = shapeCore(x), was = c.status;
-  c.status = v.status;
+  if (v.actual > 0 && !(c.actualCredit > 0)) c.creditedAt = floorNow();          /* the day the money came, not the day the core went */
+  c.status = v.actual > 0 && v.status === was ? "Core Credit Received" : v.status;
   c.expectedCredit = v.expected; c.actualCredit = v.actual;
-  if (v.status !== was){
+  if (c.status !== was){
     c.at = floorNow();
     if (x.partId && v.status === "Core Returned to Vendor") moveStock(x.partId, 0, "Core Returned", {orderId:o.id, note:"core returned to vendor"});
     if (x.partId && v.status === "Core Removed") moveStock(x.partId, 0, "Core Out", {orderId:o.id, note:"core off the vehicle"});
@@ -14385,7 +14402,7 @@ function repSum(rows,a,b){
 }
 /* Lines the shop buys in, so lines that ought to have a cost. */
 function repCostLines(o){
-  return (o.parts||[]).filter(p=>(p.desc||partSelling(p))&&!(Number(p.offQty)>0&&!(partBilled(p)>0))).concat((o.extras||[]).filter(x=>x.type==="sublet"&&(x.desc||Number(x.price))));
+  return (o.parts||[]).filter(p=>(p.desc||partSelling(p))&&!(Number(p.offQty)>0&&!(partBilled(p)>0))&&!(isFinal(o)&&docCorrBack(o,p)>0&&docCorrBack(o,p)>=partBilled(p))).concat((o.extras||[]).filter(x=>x.type==="sublet"&&(x.desc||Number(x.price))));
 }
 
 function repOverview(rows,R){
@@ -15808,13 +15825,13 @@ function paymentPanel(o,t){
   const list=o.payments||[], dead=isDead(o);
   const rows=list.slice().reverse().map(p=>
     `<div class="authline">${p.amount<0?"Refund "+money(-p.amount):money(p.amount)+(p.type==="deposit"?" deposit":"")} — ${esc(p.method)} on ${esc(whenNice(p.at))}${p.note?" — "+esc(p.note):""} ${p.id?`<button class="sm" onclick="askRemovePayment('${esc(p.id)}')">Remove…</button>`:""}</div>`).join("");
-  const clear=!dead&&t.balance<=0.004&&t.total>0, credit=dead?t.paid:-t.balance;
+  const clear=!dead&&t.balance<=0.004&&(t.total>0||t.corr>0), credit=dead?t.paid:-t.balance;
   return `<div class="authbox ${clear?"ok":""}">
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
       <b>Payments:</b> <span>${list.length||isFinal(o)?money(t.paid)+" of "+money(r2(t.total+(t.corr||0))):"none yet"}</span>
       ${dead?"":credit>0.004?`<span class="badge b-override">Credit ${money(credit)}</span>`:clear?`<span class="badge b-vehicle">Paid in full</span>`:list.length||isFinal(o)?`<span class="muted">balance ${money(t.balance)}</span>`:""}
       <div class="grow"></div>
-      ${credit>0.004&&t.paid>0.004?`<button class="sm" onclick="askRefund()">Record refund…</button>`:""}
+      ${t.paid>0.004&&(credit>0.004||!isFinal(o))?`<button class="sm" onclick="askRefund()">Record refund…</button>`:""}
       ${dead?"":`<button class="sm" onclick="askPayment()">${isFinal(o)?"Record payment…":"Take a deposit or payment…"}</button>`}
       ${clear&&(isFinal(o)||canonStatus(o.status)==="Completed")&&canonStatus(o.status)!=="Paid / Closed"?`<button class="sm primary" onclick="closePaid()">Mark Paid / Closed</button>`:""}
     </div>${rows}</div>`;
@@ -15870,8 +15887,8 @@ async function askRemovePayment(id){
 }
 async function askRefund(){
   pullWO();
-  const o=cur, t=orderTotals(o), most=isDead(o)?t.paid:r2(Math.min(t.paid,-t.balance)); if(!(most>0)) return;
-  const v=await askForm({title:"Record a refund",ok:"Record it",fields:[{key:"amount",label:"Amount given back",type:"money",required:true,value:most.toFixed(2)},
+  const o=cur, t=orderTotals(o), over=r2(Math.min(t.paid,-t.balance)), open=!isFinal(o)&&!isDead(o), most=isFinal(o)?over:t.paid; if(!(most>0)) return;
+  const v=await askForm({title:"Record a refund",ok:"Record it",fields:[{key:"amount",label:"Amount given back",type:"money",required:true,value:open?(over>0?over.toFixed(2):""):most.toFixed(2),hint:open?`${money(t.paid)} has been paid on this ticket so far. Give back part of it or all of it.`:""},
     {key:"method",label:"How?",type:"pick",options:PAY_METHODS,value:"Card"},{key:"note",label:"Reason",required:true}],
     validate:x=>!(x.amount>0)?"The amount has to be more than zero.":x.amount>most+0.004?`The most there is to give back is ${money(most)}.`:""});
   if(!v||cur!==o) return;
@@ -15902,6 +15919,8 @@ function renderLines(){const o=cur;
     const handler=()=>{
       const k=inp.dataset.k,i=+inp.dataset.i,f=inp.dataset.f;
       const line=cur[k][i]; if(!line)return;
+      /* "10%" typed where dollars go means ten percent, not ten dollars */
+      if(k==="extras"&&f==="value"&&line.mode!=="percent"&&/\d\s*%\s*$/.test(inp.value)){ line.mode="percent"; line.value=plainNum(inp.value); renderLines(); updateTotals(); return; }
       line[f]=(inp.type==="checkbox")?inp.checked:NUM_FIELDS[k].indexOf(f)>=0?plainNum(inp.value):inp.value;
       if(k==="labor"&&f==="rate"){line.rateSource="manual";rateTyped(line,inp);}
       /* Cost or markup moves the suggested price, but only while the writer has
@@ -16955,7 +16974,7 @@ function docCharges(o,opt){
     </tbody></table>
     <div>${totalBlock(opt.label||"Total",t.total)}
       ${t.corr?docCorrsOf(o).map(c=>`<div class="paidrow"><span>Correction ${esc(docCorrNo(c))}</span><span>${money(c.t.total)}</span></div>`).join(""):""}
-      ${t.paid?`<div class="paidrow"><span>Paid</span><span>${money(t.paid)}</span></div>`:""}${t.paid||t.corr?`<div class="paidrow due"><span>${settled?"Paid in full":bal<0?"Credit to customer":opt.due||"Remaining"}</span><span>${settled?money(0):money(Math.abs(bal))}</span></div>`:""}
+      ${t.paid?`<div class="paidrow"><span>Paid</span><span>${money(t.paid)}</span></div>`:""}${t.paid||t.corr?`<div class="paidrow due"><span>${settled?(r2(t.total+(t.corr||0))>0.004?"Paid in full":"Nothing owed"):bal<0?"Credit to customer":opt.due||"Remaining"}</span><span>${settled?money(0):money(Math.abs(bal))}</span></div>`:""}
     </div></div>`;
 }
 function totalBlock(label,v){
@@ -17070,7 +17089,7 @@ function docInvoice(o){
     ${authStamp(o)}
     ${String(db.settings.warrantyText||"").trim()?`<h4>Warranty</h4><div class="note">${esc(db.settings.warrantyText)}</div>`:""}
     ${docSignPaper(o,"pickup","Received by customer — INV-"+o.invoiceNo+", "+money(r2(t.total+(t.corr||0))))}
-    <div class="foot">${esc(acctTerms(o))}${!t.total?"":t.balance>0.004?`<br><b>Balance due: ${money(t.balance)}</b>`:t.balance<-0.004?`<br><b>Credit to customer: ${money(-t.balance)}</b>`:`<br>Paid in full — thank you.`}</div>
+    <div class="foot">${esc(acctTerms(o))}${!t.total&&!t.corr?"":t.balance>0.004?`<br><b>Balance due: ${money(t.balance)}</b>`:t.balance<-0.004?`<br><b>Credit to customer: ${money(-t.balance)}</b>`:r2(t.total+(t.corr||0))>0.004?`<br>Paid in full — thank you.`:`<br>Nothing is owed on this invoice.`}</div>
   </div>`;
 }
 /* One payment, or everything paid on the ticket so far. */
@@ -17119,9 +17138,10 @@ function sendMessage(kind,o,insp,how){
     if(more) P.push(`It also lists ${more} optional job${more===1?"":"s"}, not in that total.`);
     P.push(yes?`You have already approved this. Reply or ${call} with any questions.`.replace("Reply or reply","Reply"):`To approve it, or to ask anything, reply here${s.phone?" or "+call:""}.`);
   } else if(kind==="Invoice"){
+    const net=r2(t.total+(t.corr||0));
     subject=`Invoice INV-${o.invoiceNo} for your ${car}`;
-    P.push(`Here is your invoice for the ${car} (INV-${o.invoiceNo}). The total is ${money(t.total)}${tax}.`);
-    P.push(t.balance>0.004?`${t.paid?`You have paid ${money(t.paid)}. `:""}The balance due is ${money(t.balance)}.`:t.balance<-0.004?`You have a credit of ${money(-t.balance)}.`:t.total?"It is paid in full. Thank you.":"There is no charge.");
+    P.push(`Here is your invoice for the ${car} (INV-${o.invoiceNo}). ${t.corr?`It has been corrected, and the total is now ${money(net)}${net>0?tax:""}`:`The total is ${money(t.total)}${tax}`}.`);
+    P.push(t.balance>0.004?`${t.paid?`You have paid ${money(t.paid)}. `:""}The balance due is ${money(t.balance)}.`:t.balance<-0.004?`You have a credit of ${money(-t.balance)}.`:net>0.004?"It is paid in full. Thank you.":t.corr?"Nothing is owed.":"There is no charge.");
     P.push(`Questions, or to arrange payment or pickup? Reply here${s.phone?" or "+call:""}.`);
     if(Math.abs(t.balance)<=0.004) P[P.length-1]=`Any questions, reply here${s.phone?" or "+call:""}.`;
   } else {
@@ -20907,8 +20927,8 @@ function healthCores(){
   return out.sort((a, b) => String(a.at).localeCompare(String(b.at)));
 }
 function healthReturns(){
-  const out = []; vals(db.orders).forEach(o => (o.parts || []).forEach(x => { const r = x.vendorReturn; if (!r || r.actualCredit != null) return;
-    out.push(Object.assign(creditRow(o, x), {vendor:vendorName(r.vendorId) || x.vendor || "", due:r.expectedCredit != null ? Number(r.expectedCredit) : null, guess:r2((Number(r.qty) || 0) * (Number(x.cost) || 0)), at:r.at || ""})); }));
+  const out = []; vals(db.orders).forEach(o => (o.parts || []).forEach(x => vendorReturnsOf(x).forEach(r => { if (r.actualCredit != null) return;
+    out.push(Object.assign(creditRow(o, x), {r, vendor:vendorName(r.vendorId) || x.vendor || "", due:r.expectedCredit != null ? Number(r.expectedCredit) : null, guess:r2((Number(r.qty) || 0) * (Number(x.cost) || 0)), at:r.at || ""})); })));
   return out.sort((a, b) => String(a.at).localeCompare(String(b.at)));
 }
 function healthWaiting(){ const out = []; vals(db.orders).filter(o => !isDead(o) && !isFinal(o)).forEach(o => (o.parts || []).forEach(x => { if (x.desc && partState(x) === "Received") out.push({o, x}); })); return out; }
@@ -20933,7 +20953,7 @@ function partsHealth(){
     reorder:() => ["Suggested reorder", `From parts fitted on tickets in the last ${USE_DAYS} days. It suggests enough for the delivery time plus ${KEEP_DAYS} days. A part used on only one ticket is left out.`, tbl(["Part","Why","Free and on order","Suggest",""], healthReorder().map(x => row(x.p, `<td>${part(x.p)}</td><td>Used ${esc(x.used)} on ${x.jobs} tickets in ${x.days} days, about ${esc(x.month)} a month.<div class="muted" style="font-size:11.5px">Takes ${x.lead.days} day${x.lead.days === 1 ? "" : "s"} to arrive (${esc(x.lead.from)}).</div></td><td>${esc(x.have)}</td><td><b>${x.qty}</b></td>
       <td class="right fr-acts"><button class="sm" onclick="event.stopPropagation();orderStockDialog('${x.p.id}',${x.qty})">Order…</button>${Number(x.p.reorderLevel) === x.point ? "" : `<button class="sm" onclick="event.stopPropagation();useReorder('${x.p.id}',${x.point})">Set reorder level to ${x.point}</button>`}</td>`)), "Nothing to suggest. It needs parts from the catalog fitted on at least two tickets.")],
     cores:() => ["Cores owed to us", "Core charges on parts we have paid for, until the vendor's credit arrives.", tbl(["Part","Ticket","Vendor","Where it is",">Credit due",""], healthCores().map(({o, x, vendor, due}) => `<tr><td><b>${esc(x.desc)}</b></td><td>${tkt(o)}</td><td>${esc(vendor || "—")}</td><td>${esc(({"Core Due":"still to come off or go back","Core Removed":"off the car, send it back","Core Returned to Vendor":"back at the vendor"})[x.core.status])}</td>${R(money(due))}<td class="right"><button class="sm" onclick="creditDialog('core','${o.id}','${x.id}')">Credit received…</button></td></tr>`), "No cores are waiting for a credit.")],
-    returns:() => ["Returns waiting for credit", "Parts sent back to a vendor with no credit written down yet.", tbl(["Part","Ticket","Vendor","Sent back",">Credit due",""], healthReturns().map(({o, x, vendor, due, guess, at}) => `<tr><td><b>${esc(x.vendorReturn.qty)} × ${esc(x.desc)}</b><div class="muted" style="font-size:11.5px">${esc(x.vendorReturn.note || "")}</div></td><td>${tkt(o)}</td><td>${esc(vendor || "—")}</td><td>${esc(localDay(at))}<div class="muted" style="font-size:11.5px">${ageDays(localDay(at))} days</div></td>${R(due == null ? money(guess) + `<div class="muted" style="font-size:11.5px">what it cost</div>` : money(due))}<td class="right"><button class="sm" onclick="creditDialog('return','${o.id}','${x.id}')">Credit received…</button></td></tr>`), "No returns are waiting for a credit.")]
+    returns:() => ["Returns waiting for credit", "Parts sent back to a vendor with no credit written down yet.", tbl(["Part","Ticket","Vendor","Sent back",">Credit due",""], healthReturns().map(({o, x, r, vendor, due, guess, at}) => `<tr><td><b>${esc(r.qty)} × ${esc(x.desc)}</b><div class="muted" style="font-size:11.5px">${esc(r.note || "")}</div></td><td>${tkt(o)}</td><td>${esc(vendor || "—")}</td><td>${esc(localDay(at))}<div class="muted" style="font-size:11.5px">${ageDays(localDay(at))} days</div></td>${R(due == null ? money(guess) + `<div class="muted" style="font-size:11.5px">what it cost</div>` : money(due))}<td class="right"><button class="sm" onclick="creditDialog('return','${o.id}','${x.id}','${esc(r.id || r.at || "")}')">Credit received…</button></td></tr>`), "No returns are waiting for a credit.")]
   };
   const [title, why, body] = (L[healthList] || L.worth)();
   return `<div class="card"><div class="toolbar"><button onclick="partsTab='dash';renderParts()">← Overview</button><h2 style="margin:0">${title}</h2></div><p class="muted" style="margin:0 0 10px;max-width:84ch">${why}</p>${body}</div>`;
@@ -20941,12 +20961,13 @@ function partsHealth(){
 function useReorder(id, n){ const p = db.parts[id]; if (!p) return; const was = p.reorderLevel; p.reorderLevel = n; p.updatedAt = new Date().toISOString(); save(); render(); toast(partLabel(p) + " will show as low at " + n + ".", {action:"Undo", onAction:() => { const q = db.parts[id]; if (q){ q.reorderLevel = was; save(); render(); } }}); }
 /* Only the credit is written. What the customer was billed is not touched, so
    this is safe on a ticket that was invoiced long ago. */
-async function creditDialog(kind, orderId, lineId){ return once("credit", async () => {
+async function creditDialog(kind, orderId, lineId, retId){ return once("credit", async () => {
   const find = () => { const o = db.orders[orderId]; return o && (o.parts || []).find(y => y.id === lineId); }, x0 = find(); if (!x0) return;
-  const core = kind === "core", r0 = core ? x0.core : x0.vendorReturn, guess = r0.expectedCredit != null ? r0.expectedCredit : r2(core ? (Number(r0.charge) || 0) * (Number(x0.qty) || 1) : (Number(r0.qty) || 0) * (Number(x0.cost) || 0));
+  const core = kind === "core", ret = x => { const l = vendorReturnsOf(x); return l.find(r => retId && (r.id || r.at) === retId) || (retId ? null : x.vendorReturn); }, r0 = core ? x0.core : ret(x0); if (!r0) return;
+  const guess = r0.expectedCredit != null ? r0.expectedCredit : r2(core ? (Number(r0.charge) || 0) * (Number(x0.qty) || 1) : (Number(r0.qty) || 0) * (Number(x0.cost) || 0));
   const v = await askForm({title:"Credit received", intro:(core ? "Core, " : "Return, ") + (x0.desc || "part"), ok:"Record it", fields:[{key:"n", label:"Credit received", type:"money", value:guess, required:true, hint:"Type 0 if the vendor will not credit it."}], validate:v => v.n < 0 ? "A credit cannot be negative." : ""});
   const x = find(); if (!v || !x) return;
-  if (core && x.core){ x.core.status = "Core Credit Received"; x.core.actualCredit = r2(v.n); x.core.at = floorNow(); } else if (!core && x.vendorReturn) x.vendorReturn.actualCredit = r2(v.n);
+  if (core && x.core){ x.core.status = "Core Credit Received"; x.core.actualCredit = r2(v.n); x.core.at = x.core.creditedAt = floorNow(); } else if (!core && ret(x)) Object.assign(ret(x), {actualCredit:r2(v.n), creditedAt:floorNow()});
   save(); render(); toast(money(v.n) + " credit recorded.");
 }); }
 /* ===== end 2.12 packages ===== */
@@ -21127,8 +21148,16 @@ function docCorrMap(){ const m = {}; vals(db.corrections).forEach(c => { if (c &
 function docCorrsOf(o){ if (!o || !o.id) return []; for (const k in db.corrections || {}) return drawOnceOf("corrections", docCorrMap)[o.id] || []; return []; }
 function docCorrSum(o){ return isFinal(o) ? r2(docCorrsOf(o).reduce((s, c) => s + (Number(c.t.total) || 0), 0)) : 0; }
 function docCorrIn(a, b){ return vals(db.corrections).filter(c => { const o = c && c.t && db.orders[c.orderId], d = o && isFinal(o) ? docCorrDay(c) : ""; return d && d >= a && d <= b; }); }
+/* how many of a line went back through corrections */
+function docCorrBack(o, x){ return r2(docCorrsOf(o).reduce((s, c) => s + c.lines.reduce((n, l) => n + (l.lineId === x.id ? Number(l.back) || 0 : 0), 0), 0)); }
+/* The cost that went back with the parts, at what the line says they cost now: a
+   cost is often typed in after the invoice, and has to come off as it went on. */
+function docCorrCost(c){
+  const o = db.orders[c.orderId], back = c.lines.filter(l => l.back > 0), at = back.map(l => (o.parts || []).find(x => x.id === l.lineId));
+  return !back.length || at.some(x => !x) ? c.t.partsCost : r2(-back.reduce((s, l, i) => s + r2(l.back * (Number(at[i].cost) || 0)), 0));
+}
 function docCorrSums(s, a, b){
-  docCorrIn(a, b).forEach(({t}) => { [["sub","subtotal"],["corr","subtotal"],["labor","labor"],["parts","parts"],["sublet","sublet"],["fees","fees"],["disc","discounts"],["tax","tax"],["total","total"],["cost","partsCost"],["subCost","subletCost"]].forEach(([k, f]) => { s[k] += Number(t[f]) || 0; }); });
+  docCorrIn(a, b).forEach(c => { const t = Object.assign({}, c.t, {partsCost:docCorrCost(c)}); [["sub","subtotal"],["corr","subtotal"],["labor","labor"],["parts","parts"],["sublet","sublet"],["fees","fees"],["disc","discounts"],["tax","tax"],["total","total"],["cost","partsCost"],["subCost","subletCost"]].forEach(([k, f]) => { s[k] += Number(t[f]) || 0; }); });
 }
 /* The labor rate figures: hours sold do not change, the money for them does. */
 function docCorrLabor(L, a, b){
@@ -21163,6 +21192,8 @@ function docFix(w, fixes){
   }));
   return w;
 }
+/* counted back in, and neither taken off before the invoice nor credited since */
+function docBackLoose(o, id){ const x = (o.parts || []).find(y => y.id === id); return x ? Math.max(0, r2((Number(x.returnedQty) || 0) - (Number(x.offQty) || 0) - docCorrBack(o, x))) : 0; }
 function docLeft(l){ return l.left != null ? l.left : partBilled(l); }
 /* The invoice as it stands: what was printed, then each correction in turn. */
 function docEffective(o){
@@ -21196,7 +21227,7 @@ function docCorrect(opt){
     <div class="sheet-head"><h2>Correct INV-${esc(o.invoiceNo)}</h2><div class="grow"></div><button type="button" class="sm" id="dcAll">Credit all of it</button></div>
     <p class="muted" style="margin:0 0 8px">Type what each line should have been. The invoice stays as it was printed; the difference becomes a correction with its own number.</p>
     <div class="dc-tbl"><div class="dc-row head"><span>Line, before tax</span><span>Charged</span><span>Should be</span></div>
-      ${was.rows.map(x => `<div class="dc-row" data-dc="${esc(x.l.id)}"><span>${esc(x.desc)}${x.k === "parts" && docLeft(x.l) !== 1 ? ` <span class="muted">× ${esc(docLeft(x.l))}</span>` : ""}${x.auto ? `<small>${esc(x.auto)}, follows the lines</small>` : ""}</span><span>${money(x.a)}</span>${x.auto ? `<span class="auto"></span>` : `<input inputmode="decimal" autocomplete="off" aria-label="${esc(x.desc)} should be" value="${start[x.l.id].toFixed(2)}">`}</div>`).join("")}</div>
+      ${was.rows.map(x => `<div class="dc-row" data-dc="${esc(x.l.id)}"><span>${esc(x.desc)}${x.k === "parts" && docLeft(x.l) !== 1 ? ` <span class="muted">× ${esc(docLeft(x.l))}</span>` : ""}${x.k === "parts" && !(back && x.l.id === opt.lineId) && docBackLoose(o, x.l.id) > 0 ? `<small>${esc(docBackLoose(o, x.l.id))} came back, still charged</small>` : ""}${x.auto ? `<small>${esc(x.auto)}, follows the lines</small>` : ""}</span><span>${money(x.a)}</span>${x.auto ? `<span class="auto"></span>` : `<input inputmode="decimal" autocomplete="off" aria-label="${esc(x.desc)} should be" value="${start[x.l.id].toFixed(2)}">`}</div>`).join("")}</div>
     ${was.rows.some(x => x.k === "parts" && docLeft(x.l) > 0) && !back ? `<div class="afhint">If a part came back, use <b>Return…</b> on its line instead. It counts the part back in and then comes here.</div>` : ""}
     <div class="dc-sum" id="dcSum" aria-live="polite"></div>
     <div class="row"><div style="flex:2"><label for="af_reason">Reason, printed on the correction *</label><input id="af_reason" autocomplete="off" value="${esc(opt.why || "")}"></div><div><label for="af_by">Who is making it? *</label><input id="af_by" list="techlist" autocomplete="off" value="${esc(docMe())}"></div></div>
@@ -21210,7 +21241,8 @@ function docCorrect(opt){
       if (r.blank || r.bad){ bad = bad || [x.desc + ": " + (r.blank ? "type an amount, or 0." : "that is not a number."), el]; return; }
       if (r.n < 0 && !disc && x.a >= 0){ bad = bad || [x.desc + ": an amount cannot be below zero.", el]; return; }
       const now = cents(disc ? -Math.abs(r.n) : r.n); if (now === x.a) return;
-      const gone = back && x.l.id === opt.lineId ? n : 0, whole = partCost(x.l), c = x.k !== "parts" || costMissing(x.l.cost) ? "" : left > 0 && gone ? r2(whole * (left - gone) / left) : whole;
+      /* parts already counted back in, whose credit is only being made now, take their cost with them */
+      const left = docLeft(x.l), gone = back && x.l.id === opt.lineId ? n : x.k === "parts" ? Math.min(left, docBackLoose(o, x.l.id)) : 0, whole = partCost(x.l), c = x.k !== "parts" || costMissing(x.l.cost) ? "" : left > 0 && gone ? r2(whole * (left - gone) / left) : whole;
       fixes[x.l.id] = {now, back:gone, cost:c}; });
     const w = docFix(JSON.parse(JSON.stringify(base)), fixes), to = docAmounts(w), t = {};
     DOC_SUMS.forEach(k => { t[k] = r2((to.t[k] || 0) - (was.t[k] || 0)); });
@@ -21225,18 +21257,33 @@ function docCorrect(opt){
   };
   ov.querySelector(".dc-tbl").oninput = draw;
   $("#dcAll").onclick = () => { ov.querySelectorAll(".dc-row input").forEach(i => { i.value = "0.00"; }); draw(); $("#af_reason").focus(); };
-  ov.querySelector("form").onsubmit = e => {
-    e.preventDefault();
+  let asking = false;
+  ov.querySelector("form").onsubmit = async e => {
+    e.preventDefault(); if (asking) return;
     const r = read(), why = $("#af_reason").value.trim(), by = $("#af_by").value.trim();
     if (r.bad) return err(r.bad[0], r.bad[1]);
     if (!why) return err("A reason is needed.", $("#af_reason")); if (!by) return err("Who is making the correction?", $("#af_by"));
+    /* closed with no payment written down counts as paid, so an extra charge would never be asked for */
+    let before = null;
+    if (r.t.total > 0.004 && closedNoPayment(o) && was.t.total > 0.004){
+      asking = true;
+      try { before = await askForm({title:"Was the first " + money(was.t.total) + " paid?", ok:"Make the correction", intro:"INV-" + o.invoiceNo + " was closed with no payment written down. This correction adds " + money(r.t.total) + ", so the program has to know what is still owed.", fields:[
+        {key:"paid", label:"What happened", type:"pick", value:"", options:[{value:"yes", label:"It was paid. Only the extra is owed"}, {value:"no", label:"Nothing was paid. All of it is owed"}]},
+        {key:"how", label:"If it was paid, how?", type:"pick", options:PAY_METHODS, value:"Other", hint:"It is written down as a payment on the day the invoice was closed."}],
+        validate:v => v.paid ? "" : "Choose what happened."}); } finally { asking = false; }
+      if (!before) return;
+    }
     if (cur !== o){ close(); return; }
-    const now = {}, closed = canonStatus(o.status) === "Paid / Closed" && !closedNoPayment(o), lines = []; r.to.rows.forEach(x => { now[x.l.id] = x.a; });
+    const now = {}, closed = canonStatus(o.status) === "Paid / Closed" && (!closedNoPayment(o) || r.t.total > 0.004), lines = []; r.to.rows.forEach(x => { now[x.l.id] = x.a; });
     was.rows.forEach(x => { const a = now[x.l.id] || 0, f = r.fixes[x.l.id]; if (!f && a === x.a) return;
       lines.push({id:uid("cl"), lineId:x.l.id, k:x.k, desc:x.desc, was:x.a, now:a, diff:r2(a - x.a), ...(f ? {back:f.back, cost:f.cost} : {auto:true})}); });
     const c = {id:uid("cor"), no:nextNumber("credit"), orderId:o.id, invoiceNo:o.invoiceNo, at:new Date().toISOString(), by, reason:why, rate:Number(taxCfg(o).taxRate) || 0, lines, t:r.t};
     (db.corrections = db.corrections || {})[c.id] = c;
     db.settings.lastTech = by; audit("invoice-corrected", "INV-" + o.invoiceNo, money(was.t.total), money(r.to.t.total), by, why);
+    if (before && before.paid === "yes"){
+      const h = (o.history || []).filter(x => canonStatus(x.to) === "Paid / Closed").pop(), pay = recordPayment(o, was.t.total, before.how, "Paid earlier, written down with " + docCorrNo(c));
+      if (pay) pay.at = (h && h.at) || dtFromInput(invoiceDay(o) + "T12:00") || pay.at;
+    }
     const bal = orderTotals(o).balance; if (closed && bal > 0.004) setStatus(o, "Invoiced", "corrected by " + docCorrNo(c));
     close(); woStore(); drawWO();
     toast(`${docCorrNo(c)} recorded: ${money(r.t.total)}. ` + (bal < -0.004 ? money(-bal) + " is owed back to the customer. Use Record refund once it is paid." : bal > 0.004 && !closedNoPayment(o) ? money(bal) + " is left to pay." : ""), {ms:12000, action:"Print it", onAction:() => docCorrPrint(c.id)});
@@ -21662,21 +21709,36 @@ const expPO = e => e.poId && db.purchaseOrders[e.poId] || null;
 const inR = (d, a, b) => !!d && d >= a && d <= b;
 /* What came in on a purchase order: [{day, amount}]. Charges go with the first delivery. */
 function poSpent(po){
-  const got = (po.lines || []).filter(l => (Number(l.qtyReceived) || 0) > 0).map(l => ({day:localDay(l.receivedAt || po.receivedAt || po.orderedAt || po.createdAt), amount:r2(Number(l.qtyReceived) * ((Number(l.unitCost) || 0) + (Number(l.core) || 0)))}));
+  const got = [];
+  (po.lines || []).forEach(l => {
+    let left = Number(l.qtyReceived) || 0; if (!(left > 0)) return;
+    const put = (at, qty, cost) => { if (qty > 0) got.push({day:localDay(at || po.receivedAt || po.orderedAt || po.createdAt), amount:r2(qty * ((Number(cost == null ? l.unitCost : cost) || 0) + (Number(l.core) || 0)))}); };
+    (l.receipts || []).forEach(g => { const n = Math.min(left, Number(g.qty) || 0); put(g.at, n, g.cost); left = r2(left - n); });
+    put(l.receivedAt, left);                    /* from before deliveries were kept, or taken in on an older version */
+  });
   const more = r2(poMoney(po.freight) + poMoney(po.tax) + poMoney(po.other));
   if (got.length && more) got.push({day:got.map(x => x.day).sort()[0], amount:more});
   return got;
 }
+/* A bill paid before anything on its order arrived is money out on the day it was
+   paid, and the parts then count only for what it did not cover. A bill from the
+   day of the first delivery on adds nothing: the order already counts it. */
+function expCounts(e){ const po = expPO(e), day = po && poSpent(po).map(x => x.day).sort()[0]; return !po || !day || expDay(e) < day; }
+function poLeftToCount(po, paid){
+  let early = Math.max(0, paid || 0);
+  return poSpent(po).sort((a, b) => a.day.localeCompare(b.day)).map(x => { const n = Math.min(early, Math.max(0, x.amount)); early = r2(early - n); return {day:x.day, amount:r2(x.amount - n)}; }).filter(x => x.amount);
+}
 function vendorCredits(){
   const out = [];
-  vals(db.orders).forEach(o => (o.parts || []).forEach(x => [x.vendorReturn, x.core].forEach(r => { if (r && Number(r.actualCredit) > 0) out.push({day:localDay(r.at), amount:r2(r.actualCredit)}); })));
+  vals(db.orders).forEach(o => (o.parts || []).forEach(x => vendorReturnsOf(x).concat(x.core || []).forEach(r => { if (Number(r.actualCredit) > 0) out.push({day:localDay(r.creditedAt || r.at || x.installedAt || x.receivedAt || o.date), amount:r2(r.actualCredit)}); })));
   return out;
 }
 function cashData(){
   const inn = [], out = [], twice = [];
   vals(db.orders).forEach(o => (o.payments || []).forEach(p => inn.push({day:payDay(p, o), amount:Number(p.amount) || 0, back:Number(p.amount) < 0})));
-  vals(expenses()).forEach(e => (expPO(e) ? twice : out).push({day:expDay(e), amount:Number(e.amount) || 0, kind:e.category || "Other"}));
-  vals(db.purchaseOrders).forEach(po => poSpent(po).forEach(x => out.push(Object.assign(x, {kind:"po"}))));
+  const early = {}; vals(expenses()).forEach(e => { if (expPO(e) && expCounts(e)) early[e.poId] = (early[e.poId] || 0) + (Number(e.amount) || 0); });
+  vals(expenses()).forEach(e => (expCounts(e) ? out : twice).push({day:expDay(e), amount:Number(e.amount) || 0, kind:e.category || "Other"}));
+  vals(db.purchaseOrders).forEach(po => poLeftToCount(po, early[po.id]).forEach(x => out.push(Object.assign(x, {kind:"po"}))));
   vendorCredits().forEach(x => out.push({day:x.day, amount:-x.amount, kind:"credit"}));
   return {inn, out, twice};
 }
@@ -21689,14 +21751,14 @@ function repCash(rows, R){
   const months = {}, mk = d => months[d.slice(0, 7)] = months[d.slice(0, 7)] || {i:0, e:0, p:0};
   D.inn.forEach(x => { if (inR(x.day, R.from, R.to)) mk(x.day).i += x.amount; });
   D.out.forEach(x => { if (inR(x.day, R.from, R.to)) mk(x.day)[x.kind === "po" || x.kind === "credit" ? "p" : "e"] += x.amount; });
-  const typed = r2(list.filter(e => !expPO(e)).reduce((s, e) => s + (Number(e.amount) || 0), 0)), lim = rep.show.expenses || 50;
+  const typed = r2(list.filter(expCounts).reduce((s, e) => s + (Number(e.amount) || 0), 0)), lim = rep.show.expenses || 50;
   repTables.expenses = {title:"Expenses", cols:[["Date","date"],["Vendor","text"],["Category","text"],["Paid with","text"],["Purchase order","code"],["Note","text"],["Amount","money"],["Counted","money"]],
-    rows:list.map(e => ({c:[expDay(e), e.vendor || "", e.category || "", e.paidWith || "", expPO(e) ? poLabel(expPO(e)) : "", e.note || "", Number(e.amount) || 0, expPO(e) ? 0 : Number(e.amount) || 0]})), foot:["Total","","","","","",r2(list.reduce((s, e) => s + (Number(e.amount) || 0), 0)),typed], note:"A bill for a purchase order counts as zero here, because the order already counts it."};
+    rows:list.map(e => ({c:[expDay(e), e.vendor || "", e.category || "", e.paidWith || "", expPO(e) ? poLabel(expPO(e)) : "", e.note || "", Number(e.amount) || 0, expCounts(e) ? Number(e.amount) || 0 : 0]})), foot:["Total","","","","","",r2(list.reduce((s, e) => s + (Number(e.amount) || 0), 0)),typed], note:"A bill for a purchase order counts as zero here once its parts have arrived, because the order counts them. Paid before anything arrived, the bill is what counts."};
   return `<div class="dash-tiles">${tile("Money in", inn, "payments, less refunds")}${tile("Money out", out, "expenses and parts received")}${tile("Left over", r2(inn - out), "not the same as profit")}</div>
   <div class="card"><div class="toolbar"><h2 style="margin:0">Expenses</h2><span class="muted">${money(typed)} in this period</span><div class="grow"></div>${list.length ? `<button class="sm" onclick="repCsv('expenses')">Export CSV</button><button class="sm" onclick="repPrint(['expenses'])">Print</button>` : ""}<button class="primary" onclick="editExpense()">+ Add expense</button></div>
     <p class="muted rep-note">Parts on a purchase order are counted from the order when they arrive, so they are not typed again here. Enter everything else you paid for.</p>
     ${list.length ? `<table class="ordtable mn-exp"><thead><tr><th>Date</th><th>Vendor</th><th>Category</th><th>Paid with</th><th>Receipt</th><th class="right">Amount</th></tr></thead><tbody>${list.slice(0, lim).map(e => `<tr class="clk" ${ROW_KEYS} onclick="if(!event.target.closest('.photos'))editExpense('${e.id}')"><td class="nw">${esc(repNice(expDay(e)))}</td><td><b>${esc(e.vendor || "")}</b>${e.note ? `<div class="muted">${esc(e.note)}</div>` : ""}</td><td>${esc(e.category || "")}</td><td>${esc((EXP_WITH.find(x => x.value === e.paidWith) || {label:e.paidWith || ""}).label)}</td>
-      <td onkeydown="event.stopPropagation()">${photoStrip("expense", e.id)}</td><td class="right nw">${money(e.amount)}${expPO(e) ? `<div class="muted">counted in ${esc(poLabel(expPO(e)))}</div>` : ""}</td></tr>`).join("")}</tbody></table>${list.length > lim ? `<div class="ordmorebar"><span class="muted">Showing ${lim} of ${list.length}.</span><button class="ordmore" onclick="rep.show.expenses=${lim + 200};renderReports()">Show more</button></div>` : ""}`
+      <td onkeydown="event.stopPropagation()">${photoStrip("expense", e.id)}</td><td class="right nw">${money(e.amount)}${expPO(e) ? `<div class="muted">${expCounts(e) ? "paid before " + esc(poLabel(expPO(e))) + " arrived" : "counted in " + esc(poLabel(expPO(e)))}</div>` : ""}</td></tr>`).join("")}</tbody></table>${list.length > lim ? `<div class="ordmorebar"><span class="muted">Showing ${lim} of ${list.length}.</span><button class="ordmore" onclick="rep.show.expenses=${lim + 200};renderReports()">Show more</button></div>` : ""}`
       : `<div class="empty">No expenses in this period. Click <b>+ Add expense</b> for rent, supplies, insurance or anything bought without a purchase order.</div>`}</div>
   ${repTable("cashlines", "Money in and money out", [["","text"],["Amount","money"]], lines.map(x => ({c:x})), {note:"This is not a tax return and not profit. Money in includes sales tax you have collected and still owe to the state. Parts count on the day they arrived, at the price on the order, even if the vendor's bill is paid later."})}
   ${repTable("cashmonths", "By month", [["Month","text"],["Money in","money"],["Expenses","money"],["Parts received, less credits","money"],["Money out","money"],["Left over","money"]], Object.keys(months).sort().map(k => { const m = months[k]; return {c:[REP_MONTHS[+k.slice(5) - 1] + " " + k.slice(0, 4), r2(m.i), r2(m.e), r2(m.p), r2(m.e + m.p), r2(m.i - m.e - m.p)]}; }),
@@ -21723,7 +21785,7 @@ async function editExpense(id){ return once("expense" + (id || ""), async () => 
   if (!v.poId){
     const like = pos.find(po => String(vendorName(po.vendorId) || "").trim().toLowerCase() === v.vendor.toLowerCase() && [poTotal(po), poCheck(po).sum, poCheck(po).inv].some(n => n > 0 && Math.abs(n - v.amount) < 0.005) && !vals(expenses()).some(x => x.id !== id && x.poId === po.id));
     if (like && (!e0 || String(was.amount) !== String(v.amount))){
-      const a = await askWhich("Is this the bill for " + poLabel(like) + "?", "Same vendor and same amount. The order already counts this money.", [{value:"yes", label:"Yes, count it once", primary:true}, {value:"no", label:"No, it is something else"}], "Cancel");
+      const a = await askWhich("Is this the bill for " + poLabel(like) + "?", "Same vendor and same amount. " + (poSpent(like).length ? "The order already counts this money." : "Nothing on it has arrived yet, so the bill is counted now and the parts are not counted again when they come."), [{value:"yes", label:"Yes, count it once", primary:true}, {value:"no", label:"No, it is something else"}], "Cancel");
       if (!a) return; if (a === "yes") v.poId = like.id;
     }
   }

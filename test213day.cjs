@@ -153,22 +153,22 @@ const book = () => ({ settings: { shopName: 'Werksform', addr: '15117 Main St, M
        parts: 66.00 pads (cost 40, 65% tier) + 168.00 rotors + 18.00 + 4.50 + 5.00 marker + 200.00 tire = 461.50, oil included
        supplies 5% of labor = 24.75; tire fee 5.00, no tax; 10% off 956.50 = 95.65
        subtotal 495 + 461.50 + 24.75 + 5 - 95.65 = 890.60
-       taxed: 981.25 of 986.25, less the same share of the discount (95.165...) = 886.08; 9% = 79.75 (79.7472)
-       total 970.35 */
+       taxed: the 981.25 of work and supplies less the 95.65, which comes off the work and never off the tire fee = 885.60; 9% = 79.70 (79.704)
+       total 970.30 */
     r = await w.rows();
-    check('1m. the ticket adds up as it does by hand', r.labor === '$495.00' && r.parts === '$461.50' && r.sub === '$890.60' && r.tax === '$79.75' && r.total === '$970.35', r);
+    check('1m. the ticket adds up as it does by hand', r.labor === '$495.00' && r.parts === '$461.50' && r.sub === '$890.60' && r.tax === '$79.70' && r.total === '$970.30', r);
     await w.hit2('#woSheet .wo-top', 'Save'); await w.reload(); await w.openTicket('Erin Walsh');
-    check('1n. and after a restart', (await w.total()) === '$970.35');
+    check('1n. and after a restart', (await w.total()) === '$970.30');
 
     /* the customer's yes, and a deposit */
     await page.selectOption('#o_status', 'Awaiting Approval'); await w.rest();
     await w.hit2('#woSheet', 'Print Estimate');
     r = await w.paper();
-    check('1o. the estimate prints the same figures and no cost', /Estimate total\s*\$970\.35/i.test(r) && /\$79\.75/.test(r) && !/\$60\.00|\$40\.00|margin/i.test(r) && await ev(() => window.printed) === 1, [r.slice(0, 900), await ev(() => window.printed)]);
+    check('1o. the estimate prints the same figures and no cost', /Estimate total\s*\$970\.30/i.test(r) && /\$79\.70/.test(r) && !/\$60\.00|\$40\.00|margin/i.test(r) && await ev(() => window.printed) === 1, [r.slice(0, 900), await ev(() => window.printed)]);
     await w.hit('#authWrap', 'Record approval…'); await w.form({ method: 'Phone' }, 'twice');
     await w.hit('#payWrap', 'Take a deposit or payment…'); await w.form({ kind: 'deposit', amount: '300', method: 'Card' }, 'twice');
     r = await ev(() => { const o = Object.values(db.orders)[0]; return { a: o.auth.entries.map(e => e.amount), p: o.payments.map(p => p.amount + p.type), st: o.status, inv: o.invoiceNo, open: !!cur, asks: document.querySelectorAll('.askform').length }; });
-    check('1p. one approval for $970.35 and one $300.00 deposit, and it is still not an invoice', r.a.join() === '970.35' && r.p.join() === '300deposit' && r.st === 'Approved' && !r.inv && r.open && !r.asks, r);
+    check('1p. one approval for $970.30 and one $300.00 deposit, and it is still not an invoice', r.a.join() === '970.3' && r.p.join() === '300deposit' && r.st === 'Approved' && !r.inv && r.open && !r.asks, r);
 
     /* the parts come */
     await w.partRow('Brake rotor').locator('.clk', { hasText: 'PO-' }).click(); await w.rest();
@@ -207,15 +207,15 @@ const book = () => ({ settings: { shopName: 'Werksform', addr: '15117 Main St, M
     await page.fill('#o_mOut', '98004');
     await w.hit('#woSheet', 'Print Invoice'); const ask = await w.form({}, 'twice'); await w.rest(200);
     r = await w.paper();
-    check('1u. making the invoice says the total, prints it once with the deposit, and holds the figures', /\$970\.35/.test(ask) && /Total labor\s*\$495\.00/.test(r) && /Total parts\s*\$461\.50/.test(r) && /Fees\s*\$29\.75/.test(r) && /Discounts\s*-\$95\.65/.test(r) && /Subtotal\s*\$890\.60/.test(r) && /Sales tax \(9%\)\s*\$79\.75/.test(r) && /Balance due\s*\$670\.35/i.test(r) && /Replaced front pads and rotors/.test(r), [ask, r]);
+    check('1u. making the invoice says the total, prints it once with the deposit, and holds the figures', /\$970\.30/.test(ask) && /Total labor\s*\$495\.00/.test(r) && /Total parts\s*\$461\.50/.test(r) && /Fees\s*\$29\.75/.test(r) && /Discounts\s*-\$95\.65/.test(r) && /Subtotal\s*\$890\.60/.test(r) && /Sales tax \(9%\)\s*\$79\.70/.test(r) && /Balance due\s*\$670\.30/i.test(r) && /Replaced front pads and rotors/.test(r), [ask, r]);
     await w.hit('#payWrap', 'Record payment…'); await w.form({ amount: '400', method: 'Cash' }, 'twice');
     await w.hit('#woSheet .wo-top', 'Close'); await w.go('dash'); r = await page.locator('#app').innerText();
-    /* 970.35 - 300 - 400 = 270.35 still owed; sales are before tax */
-    check('1v. the dashboard: $270.35 unpaid, $890.60 sold this month', /\$270\.35\s*Unpaid balance/.test(r) && /\$890\.60\s*Sales this month/.test(r), r.slice(0, 900));
+    /* 970.30 - 300 - 400 = 270.30 still owed; sales are before tax */
+    check('1v. the dashboard: $270.30 unpaid, $890.60 sold this month', /\$270\.30\s*Unpaid balance/.test(r) && /\$890\.60\s*Sales this month/.test(r), r.slice(0, 900));
     await w.openTicket('Erin Walsh');
     await w.hit('#payWrap', 'Record payment…'); await w.form({ method: 'Check' }, 'twice');
     r = await ev(() => { const o = Object.values(db.orders)[0]; return { p: o.payments.map(p => p.amount + p.method), st: o.status }; });
-    check('1w. the last payment offers exactly what is left, and is taken once', r.p.join() === '300Card,400Cash,270.35Check', r);
+    check('1w. the last payment offers exactly what is left, and is taken once', r.p.join() === '300Card,400Cash,270.3Check', r);
     await w.hit2('#payWrap', 'Mark Paid / Closed'); await w.hit('#wos-floor', 'Mark delivered');
     const last = await w.form({ by: 'Marco' }, 'twice');
     r = await ev(() => { const o = Object.values(db.orders)[0]; return { st: o.status, d: !!o.deliveredAt, inv: o.invoiceNo, next: db.settings.nextInvoice, hist: o.history.filter(h => /delivered/.test(h.note)).length }; });
@@ -225,9 +225,9 @@ const book = () => ({ settings: { shopName: 'Werksform', addr: '15117 Main St, M
     await w.reload(); await w.go('reports'); r = await page.locator('#app').innerText();
     await w.hit('#app', 'Sales tax'); const tax = await page.locator('#app').innerText();
     await w.hit('#app', 'Payments'); const pays = await page.locator('#app').innerText();
-    check('1y. reports: $890.60 sold, $886.08 taxed at 9% is $79.75, $970.35 taken in by three methods', /\$890\.60/.test(r) && /9%\s+1\s+\$890\.60\s+\$886\.08\s+\$4\.52\s+\$79\.75/.test(tax) && /\$300\.00/.test(pays) && /\$400\.00/.test(pays) && /\$270\.35/.test(pays) && /\$970\.35/.test(pays), [r.slice(0, 500), tax.slice(0, 900), pays.slice(0, 700)]);
+    check('1y. reports: $890.60 sold, $885.60 taxed at 9% is $79.70, $970.30 taken in by three methods', /\$890\.60/.test(r) && /9%\s+1\s+\$890\.60\s+\$885\.60\s+\$5\.00\s+\$79\.70/.test(tax) && /\$300\.00/.test(pays) && /\$400\.00/.test(pays) && /\$270\.30/.test(pays) && /\$970\.30/.test(pays), [r.slice(0, 500), tax.slice(0, 900), pays.slice(0, 700)]);
     await w.go('customers'); await page.locator('#app tbody tr', { hasText: 'Erin Walsh' }).locator('td').first().click(); await w.rest(); r = await page.locator('#app').innerText();
-    check('1z. the customer page: $970.35 billed, nothing owed, one visit', /Lifetime billed\s*\$970\.35/i.test(r) && /Open balance\s*\$0\.00/i.test(r) && /1 visit/.test(r), r.slice(0, 700));
+    check('1z. the customer page: $970.30 billed, nothing owed, one visit', /Lifetime billed\s*\$970\.30/i.test(r) && /Open balance\s*\$0\.00/i.test(r) && /1 visit/.test(r), r.slice(0, 700));
     check('1-end. no page errors', w.errs.length === 0, w.errs);
     await w.page.context().close();
   }]);

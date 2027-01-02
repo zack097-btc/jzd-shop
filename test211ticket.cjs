@@ -25,11 +25,13 @@ function exact(o, cfg){
   if (cfg.taxLabor) taxable += labor;
   o.parts.forEach(p => { const c = roundCents(mul(frac(p.qty), frac(p.price))); parts += c; if (p.taxable == null ? cfg.taxParts : p.taxable) taxable += c; });
   o.extras.filter(x => x.type === 'sublet').forEach(x => { const c = roundCents(frac(x.price)); sub += c; if (x.taxable == null ? cfg.taxParts : x.taxable) taxable += c; });
+  const work = taxable;
   const amount = (x, base) => x.mode === 'percent' ? roundCents(mul(C(base), pct(x.value))) : roundCents(frac(x.value));
   o.extras.filter(x => x.type === 'fee').forEach(x => { const c = amount(x, x.base === 'parts' ? parts : x.base === 'laborparts' ? labor + parts : labor); fees += c; if (x.taxable == null ? cfg.taxFees : x.taxable) taxable += c; });
-  o.extras.filter(x => x.type === 'discount').forEach(x => { disc -= amount(x, labor + parts + sub); });
+  let pc = 0n; const base = labor + parts + sub;      /* a percentage off comes off the work, so off the taxed share of the work alone */
+  o.extras.filter(x => x.type === 'discount').forEach(x => { const a = amount(x, base); disc -= a; if (x.mode === 'percent') pc -= a; });
   const pre = labor + parts + sub + fees; if (disc < -pre) disc = -pre;
-  const t = disc && pre > 0n ? roundCents([taxable * (pre + disc), pre * 100n]) : taxable;
+  const t = disc && pre > 0n ? disc === -pre || !base ? roundCents([taxable * (pre + disc), pre * 100n]) : roundCents([(taxable * (pre + disc - pc) * base) + pc * work * pre, pre * base * 100n]) : taxable;
   const tax = roundCents(mul(C(t), pct(cfg.taxRate)));
   return { subtotal: pre + disc, taxable: t, tax, total: pre + disc + tax };
 }
