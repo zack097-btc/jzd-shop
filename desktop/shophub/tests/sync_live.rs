@@ -39,6 +39,7 @@ fn node_at(dir: PathBuf) -> (Arc<ShopSync>, PathBuf, Events) {
         discovery: false,
         assets: None,
         https_port: None,
+        version: "2.11.0".into(),
     })
     .unwrap();
     (s, dir, events)
@@ -138,6 +139,16 @@ fn a_shop_on_three_computers() {
     let lap_book: Value = serde_json::from_str(&lap.load_book().unwrap().unwrap()).unwrap();
     assert_eq!(lap_book["vehicles"]["v1"]["vin"], "19XFA1F57AE000001");
     assert!(lap_events.lock().unwrap().iter().any(|(n, _)| n == "reload"));
+
+    // ---------------- each knows what the other runs
+    wait("the laptop learns the hub's version", 5, || lap.status()["client"]["hubVersion"] == "2.11.0");
+    wait("the hub lists the laptop's version", 5, || {
+        desk.status()["hub"]["devices"].as_array().unwrap().iter().any(|d| d["name"] == "Shop Laptop" && d["version"] == "2.11.0")
+    });
+    // names that are not one of this program's own backups go nowhere
+    for bad in ["C:evil", "../x", "a.b", ""] {
+        assert!(desk.verify_backup(bad).unwrap_err().contains("bad backup name"), "{bad}");
+    }
 
     // ---------------- 1-2. laptop changes an inspection status; the desktop sees it
     wait("laptop online", 10, || lap.status()["client"]["online"] == true);
@@ -260,7 +271,11 @@ fn a_shop_on_three_computers() {
     // ---------------- backup, verify, restore
     let b = desk.backup_now().unwrap();
     assert_eq!(b["verify"]["verified"], true);
-    edit(&lap, |b| b["customers"]["c1"]["phone"] = json!("509-555-9999"));
+    apply_patches(&lap);
+    edit(&lap, |b| {
+        b["customers"]["c1"]["phone"] = json!("509-555-9999");
+        b["settings"]["nextInvoice"] = json!(7654);
+    });
     wait("phone synced", 5, || lap.status()["client"]["pending"] == 0);
     let name = b["backup"]["name"].as_str().unwrap().to_string();
     let r = desk.restore_backup(&name).unwrap();
@@ -270,5 +285,46 @@ fn a_shop_on_three_computers() {
         let (b, _) = apply_patches(&lap);
         b["customers"]["c1"]["phone"] == "509-555-0142"
     });
+    wait("invoice numbers do not go back", 10, || apply_patches(&desk).0["settings"]["nextInvoice"].as_u64().unwrap_or(0) >= 7654);
+    // the very first backup was taken before any computer was registered
+    let first = desk.backups().unwrap().as_array().unwrap().iter().filter(|b| b["reason"] == "pre-first-use").last().unwrap()["name"].as_str().unwrap().to_string();
+    desk.restore_backup(&first).unwrap();
+    wait("host back up after restoring the first backup", 15, || desk.status()["client"]["online"] == true);
+    wait("laptop still belongs to the shop", 20, || lap.status()["client"]["online"] == true);
+    assert!(desk.status()["hub"]["devices"].as_array().unwrap().iter().any(|d| d["id"] == tab_id.as_str() && d["revoked"] == true), "a revoked device stays revoked");
     println!("LIVE: whole scenario in {:?}", t0.elapsed());
+}
+
+#[test]
+fn the_hubs_disk_fails_and_works_again() {
+    let (desk, _, _) = node("full-desk");
+    let port = free_port();
+    desk.host_enable(&book_v282().to_string(), "JZD Inc.", "Office Desktop", port).unwrap();
+    wait("host online", 10, || desk.status()["client"]["online"] == true);
+    let (lap, _, _) = node("full-lap");
+    let code = desk.pairing_open().unwrap()["raw"].as_str().unwrap().to_string();
+    lap.join_begin(&format!("127.0.0.1:{port}"), &code, "Laptop").unwrap();
+    wait("request", 10, || !desk.status()["hub"]["pairRequests"].as_array().unwrap().is_empty());
+    let rid = desk.status()["hub"]["pairRequests"][0]["id"].as_str().unwrap().to_string();
+    desk.pairing_decide(&rid, true).unwrap();
+    wait("laptop has the shop", 15, || lap.status()["client"]["online"] == true && lap.load_book().ok().flatten().map(|t| t.contains("Hansen")).unwrap_or(false));
+    // a computer that can be away keeps plenty of numbers; the hub's own follow on
+    wait("numbers in hand", 10, || ["nextEstimate", "nextRO", "nextInvoice", "nextInspection", "nextPO"].iter().all(|k| lap.numbers()[*k].as_array().map(|a| a.len() >= 50).unwrap_or(false)));
+    wait("desk numbers in hand", 10, || desk.numbers()["nextInvoice"].as_array().map(|a| a.len() >= 25).unwrap_or(false));
+    assert_eq!(desk.numbers()["nextInvoice"][0], 1009);
+    wait("all quiet", 10, || lap.status()["client"]["pending"] == 0 && desk.status()["client"]["pending"] == 0);
+
+    desk.debug_disk_full(true, false);
+    edit(&lap, |b| b["customers"]["c1"]["phone"] = json!("509-555-7777"));
+    wait("the laptop is told why", 15, || lap.status()["client"]["hubDisk"].as_str().map(|s| !s.is_empty()).unwrap_or(false));
+    wait("so is the hub's own computer", 15, || desk.status()["hub"]["diskError"].as_str().map(|s| !s.is_empty()).unwrap_or(false));
+    assert!(lap.status()["client"]["pending"].as_u64().unwrap() > 0, "the change still waits on the laptop");
+    desk.debug_disk_full(false, false);
+    wait("the change arrives without a restart", 30, || apply_patches(&desk).0["customers"]["c1"]["phone"] == "509-555-7777" && lap.status()["client"]["pending"] == 0);
+    wait("the notice goes away by itself", 60, || lap.status()["client"]["hubDisk"] == "" && desk.status()["hub"]["diskError"] == "");
+    // and the other way, everything still flows
+    edit(&desk, |b| b["customers"]["c1"]["first"] = json!("Dora"));
+    wait("the laptop follows", 15, || apply_patches(&lap).0["customers"]["c1"]["first"] == "Dora");
+    lap.shutdown();
+    desk.shutdown();
 }

@@ -52,7 +52,7 @@ function check(name, cond, detail){
     check('2a. adding the job brings its parts onto the ticket, tied to that job, with no price and no part number', added.parts.length === 6 &&
       added.parts.every(p => p.price === '' && p.partNo === '' && p.seed && p.job) && added.parts.some(p => p.desc === 'Brake rotor' && p.qty === '2'), JSON.stringify(added.parts));
     check('2b. the ticket says the parts are not priced yet, and the total does not pretend they are free', added.unpriced === 6 && added.partsTotal === 0 &&
-      /6 PARTS NOT PRICED YET/.test(added.banner) && /PRICE NEEDED/.test(added.rows) && /SHOP SEED — VERIFY FITMENT/.test(added.rows), added.banner);
+      /6 parts not priced yet/.test(added.banner) && /Price needed, verify fitment/.test(added.rows), added.banner);
 
     /* the customer's estimate */
     const est = await page.evaluate(() => { saveOrder(); const o = Object.values(db.orders)[0]; editOrder(o.id); return docEstimate(cur); });
@@ -71,6 +71,7 @@ function check(name, cond, detail){
       const c = canonStatus(cur.status);
       return { before, a, b, c, inv: cur.invoiceNo || null };
     });
+    dialogs.push(...await page.$$eval('.askform.au-tell, .toast', els => els.map(e => e.innerText))); await page.evaluate(() => document.querySelectorAll('.askform').forEach(f => f.querySelector('.afok').click()));
     check('4a. it cannot be invoiced, printed as an invoice or closed as paid while a part has no price — and it says which', blocked.a === 'Estimate' && blocked.b === 'Estimate' && blocked.c === 'Estimate' &&
       !blocked.inv && dialogs.length >= 3 && /Brake rotor/.test(dialogs[0]) && /0 if it is free/.test(dialogs[0]), JSON.stringify([blocked, dialogs[0]]));
 
@@ -87,7 +88,7 @@ function check(name, cond, detail){
       return { status: canonStatus(cur.status), inv: cur.invoiceNo, parts: t.parts, banner: $('#partsWrap').innerText };
     });
     check('4b. once every part used has a price and the rest are removed, it invoices', priced.status === 'Invoiced' && !!priced.inv && priced.parts === 42 + 129 + 42 &&
-      !/NOT PRICED/.test(priced.banner), JSON.stringify(priced));
+      !/not priced/i.test(priced.banner), JSON.stringify(priced));
 
     /* ---------- a package: the oil is included ---------- */
     const pkg = await page.evaluate(() => {
@@ -98,20 +99,21 @@ function check(name, cond, detail){
         banner: $('#partsWrap').innerText, rows: document.getElementById('partsRows').innerText };
     });
     check('5a. an oil-change package lists its oil and filter as INCLUDED, off the shelf, not waiting and not unpriced', pkg.parts.length === 3 && pkg.parts.every(p => p[1] && p[2] === '0' && p[3] === 'Received') &&
-      pkg.unpriced === 0 && !/WAITING ON PARTS|NOT PRICED/.test(pkg.banner) && /INCLUDED IN THE JOB'S PRICE/.test(pkg.rows), JSON.stringify(pkg).slice(0, 500));
+      pkg.unpriced === 0 && !/Waiting on parts|not priced/i.test(pkg.banner) && /Included in the job's price/.test(pkg.rows), JSON.stringify(pkg).slice(0, 500));
     check('5b. and the package costs what the menu says, no more', pkg.total === pkg.labor && pkg.total === 105, JSON.stringify([pkg.total, pkg.labor]));
 
     /* ---------- removing a job ---------- */
     answer = true; dialogs = [];
-    const removed = await page.evaluate(() => {
+    const removed = await page.evaluate(async () => { const dialogs = [];
       addJob('GEN-SUS-011');                   /* CV axle: axle, nut, fluid */
       const cv = cur.labor.length - 1;
       const cvParts = cur.parts.filter(p => p.jobLine === cur.labor[cv].id);
       cvParts[0].price = '189.00'; cvParts[0].procurement = 'Ordered';   /* the axle is on order */
       delLine('labor', cv);
-      return { left: cur.parts.filter(p => cvParts.indexOf(p) >= 0).map(p => p.desc), total: cur.parts.length };
+      dialogs.push(document.querySelector('.askform').innerText); document.querySelector('.askform .afok').click(); await new Promise(r => setTimeout(r, 30));
+      return { dialogs, left: cur.parts.filter(p => cvParts.indexOf(p) >= 0).map(p => p.desc), total: cur.parts.length };
     });
-    check('6. removing a job offers to remove its parts, and keeps any part already priced or on order', dialogs.some(m => /Also remove the 2 parts/.test(m)) &&
+    check('6. removing a job offers to remove its parts, and keeps any part already priced or on order', removed.dialogs.some(m => /2 parts came with this job/.test(m) && /Remove the parts/.test(m)) &&
       removed.left.join() === 'CV axle assembly', JSON.stringify([removed, dialogs]));
 
     /* ---------- the shop's own list ---------- */

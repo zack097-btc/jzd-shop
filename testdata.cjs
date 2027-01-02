@@ -197,7 +197,7 @@ function check(name, cond, detail){
     /overheating/.test(Rc.first.consequence) && /replace/.test(Rc.first.remedy) && Rc.first.reportReceivedDate === '2019-02-21' && /contact BMW/.test(Rc.first.notes) &&
     Rc.emptyN === 0 && Rc.emptyFail === 0, JSON.stringify(Rc).slice(0, 800));
   check('3. recall results are labelled as year/make/model matches — POTENTIALLY APPLICABLE',
-    Rc.applic.every(a => a === 'YMM') && Rc.warnings.every(w => /POTENTIALLY APPLICABLE/.test(w)) && /POTENTIALLY APPLICABLE RECALLS/.test(Rc.text), JSON.stringify(Rc.warnings));
+    Rc.applic.every(a => a === 'YMM') && Rc.warnings.every(w => /POTENTIALLY APPLICABLE/.test(w)) && /Potentially applicable recalls/.test(Rc.text), JSON.stringify(Rc.warnings));
   check('4. no recall is presented as open on this VIN',
     !Rc.applic.some(a => a === 'VIN') && Rc.warnings.every(w => /Not verified as open/.test(w)) && !/\bOPEN RECALL\b/i.test(Rc.text) &&
     /not confirmed as open/i.test(Rc.text), Rc.text.slice(0, 600));
@@ -215,7 +215,7 @@ function check(name, cond, detail){
   });
   const Cp = results.complaints;
   check('5. NHTSA complaint lookup lists complaints and counts them by component',
-    Cp.n === 3 && Cp.counts[0].component === 'ENGINE AND ENGINE COOLING' && Cp.counts[0].count === 2 && /NHTSA CONSUMER COMPLAINTS — INFORMATIONAL/.test(Cp.text), JSON.stringify(Cp.counts));
+    Cp.n === 3 && Cp.counts[0].component === 'ENGINE AND ENGINE COOLING' && Cp.counts[0].count === 2 && /NHTSA consumer complaints — informational/.test(Cp.text), JSON.stringify(Cp.counts));
   check('6. complaints are informational and create no diagnosis, recommendation or estimate line',
     JSON.stringify(Cp.before) === JSON.stringify(Cp.after) && /Informational only/.test(Cp.text) && /not a diagnosis/i.test(Cp.warn), JSON.stringify([Cp.before, Cp.after]));
 
@@ -475,7 +475,7 @@ function check(name, cond, detail){
     Mo.minutes && Mo.minutes.baseHours === 0.1 && Mo.minutes.originalUnit === 'Minutes', JSON.stringify(Mo.minutes));
   check('M5. sandbox results carry the watermark everywhere they appear',
     Mo.x.prov.sandbox === true && Mo.x.prov.licensed === false && Mo.label === 'MOTOR DaaS SANDBOX — TEST DATA — NOT FOR PRODUCTION' &&
-    /MOTOR DaaS SANDBOX — TEST DATA — NOT FOR PRODUCTION/.test(Mo.text) && /SANDBOX — NOT FOR CUSTOMERS/.test(Mo.text) && Mo.status === 'SANDBOX', Mo.text.slice(0, 500));
+    /MOTOR DaaS SANDBOX — TEST DATA — NOT FOR PRODUCTION/.test(Mo.text) && /SANDBOX — NOT FOR CUSTOMERS/i.test(Mo.text) && Mo.status === 'SANDBOX', Mo.text.slice(0, 500));
   check('19. sandbox data cannot become a customer estimate — not by choosing it, saving it or printing it',
     /SANDBOX DATA CANNOT BE USED/.test(Mo.blocked) && Mo.linesAfterRefusal === 0 && Mo.savedSandbox === false && !Mo.printed, JSON.stringify([Mo.blocked, Mo.linesAfterRefusal, Mo.savedSandbox, Mo.printed]));
 
@@ -632,9 +632,8 @@ function check(name, cond, detail){
     await openProviderPortal('mitchell_prodemand');
     await openProviderPortal('partstech');
     let refused = false;
-    const was = window.alert; window.alert = () => { refused = true; };
     await openOfficialUrl('https://evil.example/phish');
-    window.alert = was;
+    refused = Array.from(document.querySelectorAll('.toast')).some(t => /not an official source/.test(t.textContent));
     await openOfficialUrl('https://static.nhtsa.gov/odi/tsbs/2025/MC-11011501-0001.pdf');
     const v = db.vehicles.m3;
     return { opened: window.__hubOpened.slice(), refused, ctx: vehicleContextText(v),
@@ -757,7 +756,7 @@ function check(name, cond, detail){
     window.__hubTestSecretStore = { 'motor_daas/publicKey': 'p', 'motor_daas/privateKey': 'k' };
     ['tecrmi', 'dataone', 'autodata'].forEach(id => { providerConfig(id).credentialsConfigured = {}; providerConfig(id).lastTest = null; });   /* a machine that never had them */
     const m = providerConfig('motor_daas'); m.environment = 'sandbox'; m.enabled = true; m.lastTest = null;
-    go('providers'); await new Promise(r => setTimeout(r, 900));
+    go('providers'); document.querySelectorAll('#app details').forEach(d => { d.open = true; }); await new Promise(r => setTimeout(r, 900));
     const rows = {};
     document.querySelectorAll('#capMatrix tr[data-row]').forEach(tr => { const c = {}; tr.querySelectorAll('td.cm').forEach(td => c[td.getAttribute('data-cap')] = td.textContent); rows[tr.getAttribute('data-row')] = { cells: c, text: tr.innerText }; });
     return rows;
@@ -765,10 +764,10 @@ function check(name, cond, detail){
   const Mx = results.matrix;
   check('X1. the capability matrix shows what works today: NHTSA public data, MOTOR sandbox, MOTOR production NOT LICENSED, TecRMI and Autodata waiting',
     Mx['NHTSA (public data)'] && Mx['NHTSA (public data)'].cells.RECALLS === '✓' && Mx['NHTSA (public data)'].cells.COMPLAINTS === '✓' && Mx['NHTSA (public data)'].cells.LABOR_TIMES === '—' &&
-    Mx['MOTOR DaaS — Sandbox'] && Mx['MOTOR DaaS — Sandbox'].cells.LABOR_TIMES === '✓' && Mx['MOTOR DaaS — Sandbox'].cells.SPECIFICATIONS === '✓' && /SANDBOX/.test(Mx['MOTOR DaaS — Sandbox'].text) &&
-    Mx['MOTOR DaaS — Production'] && /NOT LICENSED/.test(Mx['MOTOR DaaS — Production'].text) && Mx['MOTOR DaaS — Production'].cells.LABOR_TIMES === '○' &&
-    /READY FOR LICENSE \/ CREDENTIALS/.test(Mx['TecAlliance TecRMI'].text) && /READY FOR LICENSE \/ API KEY/.test(Mx['Autodata API'].text) &&
-    /READY FOR CREDENTIALS/.test(Mx['DataOne VIN Decoder API'].text), JSON.stringify(Object.fromEntries(Object.entries(Mx).filter(([k]) => /MOTOR|TecRMI|Autodata|DataOne/.test(k)).map(([k, v]) => [k, v.text]))));
+    Mx['MOTOR DaaS — Sandbox'] && Mx['MOTOR DaaS — Sandbox'].cells.LABOR_TIMES === '✓' && Mx['MOTOR DaaS — Sandbox'].cells.SPECIFICATIONS === '✓' && /Sandbox/.test(Mx['MOTOR DaaS — Sandbox'].text.replace('MOTOR DaaS — Sandbox', '')) &&
+    Mx['MOTOR DaaS — Production'] && /Not licensed/.test(Mx['MOTOR DaaS — Production'].text) && Mx['MOTOR DaaS — Production'].cells.LABOR_TIMES === '○' &&
+    /Ready for license \/ credentials/.test(Mx['TecAlliance TecRMI'].text) && /Ready for license \/ API key/i.test(Mx['Autodata API'].text) &&
+    /Ready for credentials/.test(Mx['DataOne VIN Decoder API'].text), JSON.stringify(Object.fromEntries(Object.entries(Mx).filter(([k]) => /MOTOR|TecRMI|Autodata|DataOne/.test(k)).map(([k, v]) => [k, v.text]))));
 
   results.oem = await page.evaluate(async () => {
     window.__copied = []; const realCopy = copyText; copyText = async t => { window.__copied.push(t); return true; };
@@ -785,12 +784,12 @@ function check(name, cond, detail){
   });
   const Oe = results.oem;
   check('O1. OEM PORTALS: open the official portal, copy VIN / year-make-model / engine / RO, and record an external reference',
-    /BMW TechInfo/.test(Oe.text) && Oe.buttons.filter(b => b === 'OPEN OFFICIAL PORTAL').length >= 5 && Oe.copied.indexOf('WBS8M9C55J5J78069') >= 0 &&
+    /BMW TechInfo/.test(Oe.text) && Oe.buttons.filter(b => b === 'Open official portal').length >= 5 && Oe.copied.indexOf('WBS8M9C55J5J78069') >= 0 &&
     Oe.copied.some(t => /^2018 BMW M3/.test(t)) && Oe.copied.length >= 3 && Oe.refs && Oe.refs[0].reference === 'SIB 11 07 25' && Oe.refs[0].providerId === 'bmw_techinfo', JSON.stringify(Oe).slice(0, 900));
 
   results.screens = await page.evaluate(async () => {
     const seen = {};
-    go('providers'); await new Promise(r => setTimeout(r, 300));
+    go('providers'); document.querySelectorAll('#app details').forEach(d => { d.open = true; }); await new Promise(r => setTimeout(r, 300));
     seen.providers = document.getElementById('app').innerText;
     for (const id of ['motor_daas', 'mitchell_api', 'bmw_techinfo', 'dataone', 'tecrmi', 'autodata', 'partstech', 'nhtsa_mfrcomms']){
       if (!PROVIDER_BY_ID[id].blocked){ await configureProvider(id); seen['cfg_' + id] = document.getElementById('recSheet').innerText.length; closeRec(); }
@@ -805,7 +804,7 @@ function check(name, cond, detail){
   });
   const Sc = results.screens;
   check('UI. Data Providers, every technical-data tab, the job lookup and the entry points all draw',
-    /MOTOR DaaS/.test(Sc.providers) && /COMMERCIAL APPROVAL REQUIRED/.test(Sc.providers) && /\$2,700/.test(Sc.providers) &&
+    /MOTOR DaaS/.test(Sc.providers) && /Commercial approval required/i.test(Sc.providers) && /\$2,700/.test(Sc.providers) &&
     TECH_TABS_OK(Sc) && /LOOK UP LABOR/.test(Sc.jobTech) && /PROCEDURE · SPECS · TORQUE · WIRING/.test(Sc.jobTech) && Sc.vehicle && Sc.settings,
     JSON.stringify(Object.fromEntries(Object.entries(Sc).map(([k, v]) => [k, typeof v === 'string' ? v.length : v]))));
 

@@ -118,6 +118,12 @@ struct Conn {
     tx: Sender<String>,
     open: Option<String>,
     addr: String,
+    /// What it said it runs. None: it has not said, which a build from before
+    /// 2.11 never does.
+    ver: Option<String>,
+    /// It sends a change again by itself when the hub could not store it. A
+    /// build from before 2.13.1 only does that after connecting again.
+    resends: bool,
 }
 
 #[derive(Clone)]
@@ -130,6 +136,7 @@ pub struct PairRequest {
     decision: Option<bool>,
     secret: [u8; 32],
     kind: String,
+    version: String,
 }
 
 struct PairWindow {
@@ -151,10 +158,17 @@ pub struct HubInner {
     seats: Mutex<HashMap<String, Arc<crate::phone::Seat>>>,
     pub tls: Mutex<Option<TlsInfo>>,
     state: Mutex<State>,
-    apply_lock: Mutex<()>,
+    /// Held while changes are stored. After a failed write: the last change
+    /// every computer had been told about, so none is skipped when it works.
+    apply_lock: Mutex<Option<u64>>,
+    /// The last backup this hub could not make, and why.
+    backup_error: Mutex<String>,
+    /// What the other computers were last told about this one's disk.
+    told: Mutex<(String, String)>,
     stop: AtomicBool,
     next_conn: AtomicU64,
     pub addr: Mutex<Option<SocketAddr>>,
+    version: Mutex<String>,
 }
 
 #[derive(Clone)]
@@ -183,12 +197,25 @@ impl Hub {
                 seats: Mutex::new(HashMap::new()),
                 tls: Mutex::new(None),
                 state: Mutex::new(State { conns: HashMap::new(), pairing: None, requests: HashMap::new() }),
-                apply_lock: Mutex::new(()),
+                apply_lock: Mutex::new(None),
+                backup_error: Mutex::new(String::new()),
+                told: Mutex::new((String::new(), String::new())),
                 stop: AtomicBool::new(false),
                 next_conn: AtomicU64::new(1),
                 addr: Mutex::new(None),
+                version: Mutex::new(String::new()),
             }),
         })
+    }
+
+    /// The version of the program this hub runs in, told to every computer
+    /// that connects.
+    pub fn set_version(&self, v: &str) {
+        *self.inner.version.lock().unwrap() = util::clean_version(v);
+    }
+
+    pub fn version(&self) -> String {
+        self.inner.version.lock().unwrap().clone()
     }
 
     pub fn store(&self) -> &HubStore {
@@ -318,7 +345,7 @@ impl Hub {
         st.requests
             .values()
             .filter(|r| r.decision.is_none())
-            .map(|r| json!({"id": r.id, "name": r.name, "verify": r.verify, "peer": r.peer, "created": r.created_ms, "kind": r.kind}))
+            .map(|r| json!({"id": r.id, "name": r.name, "verify": r.verify, "peer": r.peer, "created": r.created_ms, "kind": r.kind, "version": r.version}))
             .collect()
     }
 
@@ -335,7 +362,7 @@ impl Hub {
         let id = format!("dev-{}", util::rand_hex(8));
         let secret: [u8; 32] = util::rand_bytes(32).try_into().unwrap();
         self.inner.secrets.put(&format!("device/{id}"), &secret)?;
-        self.inner.store.put_device(&Device { id: id.clone(), name: name.into(), created: now_iso(), revoked: false, last_seen: String::new(), host: true, kind: String::new() })?;
+        self.inner.store.put_device(&Device { id: id.clone(), name: name.into(), created: now_iso(), revoked: false, last_seen: String::new(), host: true, kind: String::new(), version: self.version() })?;
         Ok((id, secret))
     }
 
@@ -360,7 +387,7 @@ impl Hub {
 
     pub fn devices(&self) -> Vec<Value> {
         let st = self.inner.state.lock().unwrap();
-        let online: HashMap<String, (String, Option<String>)> = st.conns.values().map(|c| (c.device_id.clone(), (c.addr.clone(), c.open.clone()))).collect();
+        let online: HashMap<String, (String, Option<String>, Option<String>)> = st.conns.values().map(|c| (c.device_id.clone(), (c.addr.clone(), c.open.clone(), c.ver.clone()))).collect();
         drop(st);
         let mut out: Vec<Value> = self
             .inner
@@ -372,7 +399,8 @@ impl Hub {
                 let on = online.get(&d.id);
                 json!({"id": d.id, "name": d.name, "host": d.host, "revoked": d.revoked, "online": on.is_some(),
                        "lastSeen": if on.is_some() { now_iso() } else { d.last_seen.clone() },
-                       "address": on.map(|x| x.0.clone()).unwrap_or_default(), "open": on.and_then(|x| x.1.clone())})
+                       "address": on.map(|x| x.0.clone()).unwrap_or_default(), "open": on.and_then(|x| x.1.clone()), "kind": d.kind,
+                       "version": on.map(|x| x.2.clone().unwrap_or_default()).unwrap_or(d.version.clone())})
             })
             .collect();
         out.sort_by(|a, b| a["name"].as_str().cmp(&b["name"].as_str()));
@@ -380,10 +408,56 @@ impl Hub {
     }
 
     fn broadcast_presence(&self) {
-        let msg = json!({"t": "presence", "devices": self.devices()}).to_string();
+        let told = self.troubles();
+        let msg = json!({"t": "presence", "devices": self.devices(), "disk": told.0, "backup": told.1}).to_string();
+        *self.inner.told.lock().unwrap() = told;
         let st = self.inner.state.lock().unwrap();
         for c in st.conns.values() {
             let _ = c.tx.send(msg.clone());
+        }
+    }
+
+    /// This computer's disk, and its daily backup: what is wrong, or "".
+    pub fn troubles(&self) -> (String, String) {
+        (self.inner.store.trouble().unwrap_or_default(), self.inner.backup_error.lock().unwrap().clone())
+    }
+
+    pub fn set_backup_error(&self, why: &str) {
+        *self.inner.backup_error.lock().unwrap() = why.to_string();
+    }
+
+    /// Tell every computer when this one's disk starts or stops failing.
+    pub fn tell_troubles(&self) {
+        self.inner.store.check_disk();
+        if *self.inner.told.lock().unwrap() != self.troubles() {
+            self.broadcast_presence();
+        }
+    }
+
+    /// Store something for a computer and tell the others. When storing failed
+    /// before, the others get everything since the last change they know of: a
+    /// write reported as failed can still have reached the disk.
+    fn store_and_tell<T>(&self, except: Option<u64>, work: impl FnOnce(&HubStore) -> Result<(T, Vec<Change>), String>) -> Result<T, String> {
+        let store = &self.inner.store;
+        let mut missed = self.inner.apply_lock.lock().unwrap();
+        let before = match *missed {
+            Some(n) => n,
+            None => store.seq().unwrap_or(0),
+        };
+        match work(store) {
+            Ok((out, changes)) => {
+                if missed.is_some() {
+                    self.broadcast_changes(&store.changes_since(before.max(1))?.2, None);
+                    *missed = None;
+                } else {
+                    self.broadcast_changes(&changes, except);
+                }
+                Ok(out)
+            }
+            Err(why) => {
+                *missed = Some(before);
+                Err(why)
+            }
         }
     }
 
@@ -502,10 +576,11 @@ impl Hub {
         self.inner.state.lock().unwrap().requests.insert(
             req_id.clone(),
             PairRequest { id: req_id.clone(), name: if name.is_empty() { "Unnamed computer".into() } else { name.clone() }, verify: paired.verify.clone(), peer: peer.clone(), created_ms: util::now_ms(), decision: None, secret: paired.device_secret,
-                kind: if msg["kind"] == "phone" { "phone".into() } else { String::new() } },
+                kind: if msg["kind"] == "phone" { "phone".into() } else { String::new() },
+                version: util::clean_version(msg["ver"].as_str().unwrap_or("")) },
         );
         let shop = self.inner.store.shop_id();
-        if ws.send(Message::Text(json!({"t": "pair2", "pk": b64(&host_pub), "shop": shop, "shopName": self.shop_name(), "request": req_id}).to_string())).is_err() {
+        if ws.send(Message::Text(json!({"t": "pair2", "pk": b64(&host_pub), "shop": shop, "shopName": self.shop_name(), "request": req_id, "ver": self.version()}).to_string())).is_err() {
             self.inner.state.lock().unwrap().requests.remove(&req_id);
             return;
         }
@@ -518,7 +593,7 @@ impl Hub {
                 if approve {
                     let id = format!("dev-{}", util::rand_hex(8));
                     let ok = self.inner.secrets.put(&format!("device/{id}"), &req.secret).is_ok()
-                        && self.inner.store.put_device(&Device { id: id.clone(), name: req.name.clone(), created: now_iso(), revoked: false, last_seen: String::new(), host: false, kind: req.kind.clone() }).is_ok();
+                        && self.inner.store.put_device(&Device { id: id.clone(), name: req.name.clone(), created: now_iso(), revoked: false, last_seen: String::new(), host: false, kind: req.kind.clone(), version: req.version.clone() }).is_ok();
                     if ok {
                         let mac = crypto::hmac(&req.secret, &[b"paired", id.as_bytes(), shop.as_bytes()]);
                         let _ = ws.send(Message::Text(json!({"t": "pair-ok", "device": id, "mac": b64(&mac)}).to_string()));
@@ -562,7 +637,9 @@ impl Hub {
         let device = match self.inner.store.device(&device_id) {
             Ok(Some(d)) if !d.revoked => d,
             Ok(Some(_)) => return deny(&mut ws, "This computer's access to the Shop Hub has been revoked. Pair it again from the host."),
-            _ => return deny(&mut ws, "This computer is not paired with this Shop Hub."),
+            Ok(None) => return deny(&mut ws, "This computer is not paired with this Shop Hub."),
+            // never "not paired": a phone told that forgets its pairing
+            Err(_) => return deny(&mut ws, "The Shop Hub cannot read its disk right now."),
         };
         let Ok(Some(secret)) = self.inner.secrets.get(&format!("device/{device_id}")) else {
             return deny(&mut ws, "This computer is not paired with this Shop Hub.");
@@ -572,8 +649,12 @@ impl Hub {
         }
         let nonce_s = crypto::new_nonce();
         let shop = self.inner.store.shop_id();
+        let epoch = self.inner.store.epoch();
+        if shop.is_empty() || epoch.is_empty() {
+            return deny(&mut ws, "The Shop Hub cannot read its disk right now.");
+        }
         let welcome_mac = crypto::hmac(&secret, &[b"welcome", &nonce_c, &nonce_s, shop.as_bytes()]);
-        let welcome = json!({"t": "welcome", "shop": shop, "shopName": self.shop_name(), "epoch": self.inner.store.epoch(),
+        let welcome = json!({"t": "welcome", "shop": shop, "shopName": self.shop_name(), "epoch": epoch,
                              "nonce": b64(&nonce_s), "mac": b64(&welcome_mac), "seq": self.inner.store.seq().unwrap_or(0), "device": device.name});
         let cipher = match crypto::Cipher::parse(hello["cipher"].as_str().unwrap_or("")) {
             Ok(c) => c,
@@ -592,7 +673,7 @@ impl Hub {
         }
         let (tx, rx): (Sender<String>, Receiver<String>) = channel();
         let conn_id = self.inner.next_conn.fetch_add(1, Ordering::Relaxed);
-        self.inner.state.lock().unwrap().conns.insert(conn_id, Conn { device_id: device_id.clone(), name: device.name.clone(), tx, open: None, addr: peer });
+        self.inner.state.lock().unwrap().conns.insert(conn_id, Conn { device_id: device_id.clone(), name: device.name.clone(), tx, open: None, addr: peer, ver: None, resends: false });
         self.broadcast_presence();
         let _ = ws.get_ref().tcp().set_read_timeout(Some(Duration::from_millis(20)));
         let mut last_heard = Instant::now();
@@ -619,9 +700,17 @@ impl Hub {
                     let Ok(plain) = sess.open(&frame) else { break };
                     let Ok(msg) = serde_json::from_slice::<Value>(&plain) else { break };
                     let replies = self.dispatch(conn_id, &device_id, &msg, &mut uploads);
+                    let failed = replies.iter().any(|r| r["t"] == "error");
                     for r in replies {
                         if ws.send(Message::Binary(sess.seal(r.to_string().as_bytes()))).is_err() {
                             break 'outer;
+                        }
+                    }
+                    if failed {
+                        self.tell_troubles();
+                        // an older build sends its changes again only when it reconnects
+                        if !self.inner.state.lock().unwrap().conns.get(&conn_id).map(|c| c.resends).unwrap_or(false) {
+                            break;
                         }
                     }
                 }
@@ -635,12 +724,14 @@ impl Hub {
                 break;
             }
         }
-        let removed = self.inner.state.lock().unwrap().conns.remove(&conn_id).is_some();
+        let gone = self.inner.state.lock().unwrap().conns.remove(&conn_id);
         if let Ok(Some(mut d)) = self.inner.store.device(&device_id) {
             d.last_seen = now_iso();
+            if let Some(c) = &gone {
+                d.version = c.ver.clone().unwrap_or_default();
+            }
             let _ = self.inner.store.put_device(&d);
         }
-        let _ = removed;
         self.broadcast_presence();
     }
 
@@ -667,10 +758,8 @@ impl Hub {
             }
             "ops" => {
                 let ops: Vec<Op> = serde_json::from_value(msg["ops"].clone()).unwrap_or_default();
-                let _g = self.inner.apply_lock.lock().unwrap();
-                match store.apply(device_id, &ops) {
-                    Ok((results, changes)) => {
-                        self.broadcast_changes(&changes, Some(conn_id));
+                match self.store_and_tell(Some(conn_id), |s| s.apply(device_id, &ops)) {
+                    Ok(results) => {
                         vec![json!({"t": "acks", "res": results, "to": store.seq().unwrap_or(0)})]
                     }
                     Err(e) => vec![json!({"t": "error", "why": e, "batch": msg["batch"]})],
@@ -679,13 +768,11 @@ impl Hub {
             "reserve" => {
                 let key = msg["key"].as_str().unwrap_or("");
                 let count = msg["count"].as_u64().unwrap_or(25);
-                let _g = self.inner.apply_lock.lock().unwrap();
-                match store.reserve_numbers(device_id, key, count) {
-                    Ok((start, changes)) => {
-                        self.broadcast_changes(&changes, None);
+                match self.store_and_tell(None, |s| s.reserve_numbers(device_id, key, count)) {
+                    Ok(start) => {
                         vec![json!({"t": "reserved", "key": key, "start": start, "count": count})]
                     }
-                    Err(e) => vec![json!({"t": "error", "why": e})],
+                    Err(e) => vec![json!({"t": "error", "why": e, "key": key})],
                 }
             }
             "presence" => {
@@ -696,7 +783,21 @@ impl Hub {
                 self.broadcast_presence();
                 vec![]
             }
-            "devices" => vec![json!({"t": "presence", "devices": self.devices()})],
+            "devices" => {
+                let (disk, backup) = self.troubles();
+                vec![json!({"t": "presence", "devices": self.devices(), "disk": disk, "backup": backup})]
+            }
+            // Versions are exchanged inside the sealed connection. A build from
+            // before 2.11 ignores a message it does not know, and never sends
+            // this one, so it still works and is shown as "version unknown".
+            "about" => {
+                if let Some(c) = self.inner.state.lock().unwrap().conns.get_mut(&conn_id) {
+                    c.ver = Some(util::clean_version(msg["ver"].as_str().unwrap_or("")));
+                    c.resends = msg["resends"] == true;
+                }
+                self.broadcast_presence();
+                vec![json!({"t": "about", "ver": self.version()})]
+            }
             "attStat" => {
                 let id = msg["id"].as_str().unwrap_or("");
                 if !safe_id(id) {
@@ -745,10 +846,12 @@ impl Hub {
             uploads.remove(&id);
             return reply(false, 0, false, "too much data; restarting");
         }
-        let entry = uploads.entry(id.clone()).or_insert_with(|| {
-            let f = std::fs::OpenOptions::new().create(true).append(true).open(&part).expect("attachment part file");
-            (f, have)
-        });
+        if !uploads.contains_key(&id) {
+            // a full disk refuses one photo; it must not stop the whole program
+            let Ok(f) = std::fs::OpenOptions::new().create(true).append(true).open(&part) else { return reply(false, have, false, "write failed") };
+            uploads.insert(id.clone(), (f, have));
+        }
+        let Some(entry) = uploads.get_mut(&id) else { return reply(false, have, false, "write failed") };
         if entry.0.write_all(&data).is_err() {
             uploads.remove(&id);
             return reply(false, have, false, "write failed");
@@ -771,7 +874,11 @@ impl Hub {
         if std::fs::rename(&part, &fin).is_err() {
             return reply(false, 0, false, "could not store the photo");
         }
-        let _ = store.put_att_meta(&id, &json!({"id": id, "ext": ext, "sha": sha, "size": size, "state": "stored", "by": device_id, "at": now_iso()}));
+        // not noted: say so, and the photo is sent again, rather than lose track of it
+        let noted = store.put_att_meta(&id, &json!({"id": id, "ext": ext, "sha": sha, "size": size, "state": "stored", "by": device_id, "at": now_iso()}));
+        if noted.is_err() {
+            return reply(false, 0, false, "could not store the photo");
+        }
         reply(true, size, true, "")
     }
 
@@ -841,6 +948,7 @@ impl Hub {
             device_name: device.name.clone(),
         };
         let seat = crate::phone::Seat::open(hub_dir.join("phones").join(&device.id), store.att_dir(), self.inner.secrets.clone(), device, link)?;
+        seat.client.set_version(&self.version());
         seats.insert(device.id.clone(), seat.clone());
         Ok(seat)
     }
@@ -868,6 +976,7 @@ impl Hub {
                 last_check = Instant::now();
                 match self.inner.store.device(&device.id) {
                     Ok(Some(d)) if !d.revoked => {}
+                    Err(_) => {} // the disk, not a decision; asked again in a second
                     _ => {
                         let _ = ws.send(Message::Binary(sess.seal(json!({"t": "denied", "why": "This phone's access to the Shop Hub has been revoked."}).to_string().as_bytes())));
                         break;

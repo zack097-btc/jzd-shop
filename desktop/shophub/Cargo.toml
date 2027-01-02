@@ -19,7 +19,9 @@ path = "src/bin/shophub-sim.rs"
 
 [dependencies]
 serde = { version = "1", features = ["derive"] }
-serde_json = "1"
+# float_roundtrip: a number read back from text is exactly the number written;
+# without it about one long decimal in ten comes back a hair different.
+serde_json = { version = "1", features = ["float_roundtrip"] }
 # Embedded, transactional, crash-safe storage owned by the hub process alone.
 redb = "2"
 # WebSocket framing for the one connection each computer holds to the hub.

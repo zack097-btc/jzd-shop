@@ -145,7 +145,7 @@ const EURO = 'WVWZZZ1JZ3W386752';          /* built for Europe: position 9 is no
     await page.evaluate(() => {
       saveCustomer({ id: 'c1', first: 'Dana', last: 'Reyes', phone: '5095550100' });
       db.vehicles.v1 = { id: 'v1', customerId: 'c1', year: '', make: '', model: '', vin: '', mileage: '90000' };
-      db.orders.o1 = shapeOrder({ id: 'o1', customerId: 'c1', vehicleId: 'v1', date: '2026-09-24', status: 'In Progress', estimateNo: 5, labor: [], parts: [], extras: [], payments: [], history: [] });
+      db.orders.o1 = shapeOrder({ id: 'o1', customerId: 'c1', vehicleId: 'v1', date: '2026-09-24', status: 'In Progress', estimateNo: 5, complaint: 'Check engine light', labor: [], parts: [], extras: [], payments: [], history: [] });
       save(); render();
       vinScanOpen({ purpose: 'vehicle', vehicleId: 'v1' });
     });
@@ -165,6 +165,7 @@ const EURO = 'WVWZZZ1JZ3W386752';          /* built for Europe: position 9 is no
     const dialogs = [];
     page.removeAllListeners('dialog'); page.on('dialog', d => { dialogs.push(d.message()); d.dismiss(); });
     await page.$eval('.vincand button', b => b.click());
+    dialogs.push(await page.innerText('.askform')); await page.click('.askform .afcancel');
     const kept = await page.evaluate(() => db.vehicles.v1.vin);
     check('3d. a scan that differs from the VIN on record asks before replacing it, and No keeps the old one', kept === GOOD && dialogs.some(m => /on record with VIN 1HGCM82633A004352/.test(m)), JSON.stringify(dialogs));
     page.removeAllListeners('dialog'); page.on('dialog', d => d.accept());

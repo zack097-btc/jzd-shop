@@ -15,7 +15,6 @@ use sha2::{Digest, Sha256};
 use std::path::PathBuf;
 use std::sync::Arc;
 use tauri::Emitter;
-use tauri::Manager;
 
 /// Pairing secrets in Windows Credential Manager, under the same prefix as the
 /// provider credentials. The credential's name is a hash of the device and
@@ -62,6 +61,7 @@ impl SyncState {
             }),
             bind_ip: "0.0.0.0".into(),
             https_port: Some(shophub::server::HTTPS_PORT),
+            version: env!("CARGO_PKG_VERSION").into(),
             discovery: true,
             // A phone on the shop Wi-Fi is handed the same page this program
             // shows, straight from the copy built into this program.

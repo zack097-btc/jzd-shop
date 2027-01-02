@@ -45,7 +45,7 @@ const F = f => '[data-f="' + f.replace(/"/g, '\\"') + '"]';
     const got = await op.evaluate(() => {
       saveCustomer({ id: 'c1', first: 'Old', last: 'Book', phone: '509-555-0100' });
       db.vehicles.v1 = { id: 'v1', customerId: 'c1', year: '2016', make: 'BMW', model: '328i', vin: 'WBA8E9G50GNT12345', mileage: '98000' };
-      const mk = (id, status) => shapeOrder({ id, customerId: 'c1', vehicleId: 'v1', date: '2026-09-01', status, estimateNo: id === 'o1' ? 1 : 2, labor: [], parts: [], extras: [], payments: [], history: [] });
+      const mk = (id, status) => shapeOrder({ id, customerId: 'c1', vehicleId: 'v1', date: '2026-09-01', status, estimateNo: id === 'o1' ? 1 : 2, complaint: 'Multi-point inspection', labor: [], parts: [], extras: [], payments: [], history: [] });
       db.orders.o1 = mk('o1', 'In Progress'); db.orders.o2 = mk('o2', 'In Progress');
       /* in progress, typed the 2.8.1 way */
       const a = newInspection('o1', 'v1'); a.tech = 'Zack';
@@ -103,7 +103,7 @@ const F = f => '[data-f="' + f.replace(/"/g, '\\"') + '"]';
   /* ---- a new inspection on a new vehicle starts empty ---- */
   await page.evaluate(() => {
     db.vehicles.v2 = { id: 'v2', customerId: 'c1', year: '2019', make: 'Honda', model: 'Accord', vin: '1HGCV1F30KA000001', mileage: '64000' };
-    db.orders.o3 = shapeOrder({ id: 'o3', customerId: 'c1', vehicleId: 'v2', date: '2026-09-13', status: 'In Progress', estimateNo: 3, labor: [], parts: [], extras: [], payments: [], history: [] });
+    db.orders.o3 = shapeOrder({ id: 'o3', customerId: 'c1', vehicleId: 'v2', date: '2026-09-13', status: 'In Progress', estimateNo: 3, complaint: 'Multi-point inspection', labor: [], parts: [], extras: [], payments: [], history: [] });
     save(); openInspection('o3');
   });
   await wait(200);
@@ -205,7 +205,7 @@ const F = f => '[data-f="' + f.replace(/"/g, '\\"') + '"]';
     pr: inspProgress(inspectionFor(db.orders.o3)) }));
   let c1 = await counter();
   check('18. the counter shows completed / total and UNINSPECTED, and they agree with the record',
-    c1.text === c1.pr.done + ' / 129 completed | UNINSPECTED: ' + c1.pr.uninspected && c1.pr.total === 129 && c1.pr.uninspected === 129 - c1.pr.done, c1.text);
+    c1.text === c1.pr.done + ' / 129 completed | Uninspected: ' + c1.pr.uninspected && c1.pr.total === 129 && c1.pr.uninspected === 129 - c1.pr.done, c1.text);
 
   /* 16,17 Mark group Good */
   const markBefore = await I();
@@ -216,7 +216,7 @@ const F = f => '[data-f="' + f.replace(/"/g, '\\"') + '"]';
     changed.length === 15 && changed.every(k => /^lighting\./.test(k)) && markAfter.items['lighting.plate'].state === 'Inoperative' && markAfter.items['lighting.drl'].state !== 'Good' ||
     (changed.length > 0 && changed.every(k => /^lighting\./.test(k)) && markAfter.items['lighting.plate'].state === 'Inoperative'), JSON.stringify(changed));
   const hasGG = await page.evaluate(() => ({ tires: !!document.querySelector('[data-f="gg|tires"]'), brakesys: document.querySelector('[data-f="gg|brakesys"]') && document.querySelector('[data-f="gg|brakesys"]').textContent }));
-  await page.evaluate(() => { window.confirm = () => true; markRestGood(); });
+  await page.evaluate(() => { markRestGood(); }); await page.click('.askform .afok'); await page.waitForTimeout(60);
   const rest = await I();
   const measuredUntouched = ['tires.tire.LR', 'tires.tire.RR', 'brakes.pads.RR', 'brakes.rotor.LR', 'battery.battery', 'safety.roadtest']
     .every(k => !rest.items[k] || (rest.items[k].state === 'Not Inspected' && Object.keys(rest.items[k].meas || {}).length === 0));
@@ -225,7 +225,7 @@ const F = f => '[data-f="' + f.replace(/"/g, '\\"') + '"]';
     rest.items['brakesys.fluid'].meas.moisture === '3', JSON.stringify(hasGG));
   const c2 = await counter();
   check('18b. the counter moves as items are answered and still counts every measured item left', c2.pr.uninspected > 0 && c2.pr.uninspected < c1.pr.uninspected &&
-    c2.text === c2.pr.done + ' / 129 completed | UNINSPECTED: ' + c2.pr.uninspected, c2.text);
+    c2.text === c2.pr.done + ' / 129 completed | Uninspected: ' + c2.pr.uninspected, c2.text);
 
   /* filters */
   await page.click('[data-filter="uninspected"]');
@@ -269,7 +269,7 @@ const F = f => '[data-f="' + f.replace(/"/g, '\\"') + '"]';
   await page.click('#so_complete');
   const completed = await I();
   check('19. completing with items skipped warns N ITEMS HAVE NOT BEEN INSPECTED; RETURN goes back to the unfinished list; COMPLETE WITH UNINSPECTED completes without inventing Good',
-    new RegExp(pr3.uninspected + ' ITEMS? HA(VE|S) NOT BEEN INSPECTED').test(sheet1) && /RETURN TO INSPECTION/.test(sheet1) && /COMPLETE WITH UNINSPECTED ITEMS/.test(sheet1) &&
+    new RegExp(pr3.uninspected + ' items? ha(ve|s) not been inspected').test(sheet1) && /Return to inspection/.test(sheet1) && /Complete with uninspected items/.test(sheet1) &&
     afterReturn.state === 'In Progress' && afterReturn.filter === 'uninspected' && !afterReturn.overlay &&
     completed.state === 'Completed' && completed.tech === 'Marco' && completed.uninspectedAtCompletion === pr3.uninspected &&
     inspProgressCount(completed) === pr3.uninspected, JSON.stringify([sheet1.slice(0, 200), afterReturn, completed.state, completed.uninspectedAtCompletion, pr3]));

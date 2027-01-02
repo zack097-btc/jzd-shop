@@ -170,6 +170,7 @@ function shim(port){
     await host.fill('#ss_shop', 'JZAC Designs');
     await host.fill('#ss_hostname', 'Office Desktop');
     await host.click('text=HOST THIS SHOP');
+    await host.click('.askform .afok');
     const hosted = await until(async () => (await ctl(HOST_CTL, 'sync_status')).mode === 'host', 20000, 100);
     if (!hosted) throw new Error('hosting did not finish: ' + await host.evaluate(() => shopSyncMsg + ' | ' + ((document.getElementById('shopSyncBody') || {}).textContent || '')).catch(e => String(e)));
     await until(() => host.evaluate(() => typeof syncMode === 'string' && syncMode === 'host'), 10000);
@@ -185,7 +186,7 @@ function shim(port){
     const hostBook = await host.evaluate(() => ({ orders: Object.keys(db.orders).length, insp: Object.keys(db.inspections).length, att: Object.keys(db.attachments).length, tread: Object.values(db.inspections)[0].items['tires.tire.LF'].meas.tread, name: db.customers.c1.first }));
     check('1f. after the move the screen shows the same shop (ticket, inspection, photo record, LF 6/32)',
       hostBook.orders === 1 && hostBook.insp === 1 && hostBook.att === 1 && hostBook.tread === '6' && hostBook.name === 'Dana', JSON.stringify(hostBook));
-    check('1g. the page says SYNCED on the host', !!(await until(async () => (await saveState(host)) === 'SYNCED', 6000)), await saveState(host));
+    check('1g. the page says SYNCED on the host', !!(await until(async () => (await saveState(host)) === 'Synced', 6000)), await saveState(host));
     check('1h. a first hub backup was taken and verified before first use', !!(migration.firstHubBackup && migration.firstHubBackup.path && fs.existsSync(path.join(migration.firstHubBackup.path, 'manifest.json'))));
     void oldBookSha;
 
@@ -246,10 +247,10 @@ function shim(port){
     const replicaText = fs.readdirSync(path.join(laptopDir, 'shophub')).join(',');
     check('2g. the laptop keeps a durable device credential in its secret store (not in the book)', /shop\//.test(secrets) &&
       !(await laptop.evaluate(() => JSON.stringify(db))).includes(JSON.parse(secrets)[Object.keys(JSON.parse(secrets)).find(k => /shop\//.test(k))] || '@@none'), replicaText);
-    check('2h. the laptop says SYNCED', !!(await until(async () => (await saveState(laptop)) === 'SYNCED', 6000)), await saveState(laptop));
+    check('2h. the laptop says SYNCED', !!(await until(async () => (await saveState(laptop)) === 'Synced', 6000)), await saveState(laptop));
     const devs = await until(async () => { const s = await ctl(HOST_CTL, 'sync_status'); const d = (s.hub.devices || []).find(x => x.name === 'Shop Laptop'); return d && d.online ? s.hub.devices : null; }, 6000);
     check('2i. the host lists Shop Laptop as ONLINE', !!devs, JSON.stringify(devs));
-    const onlineOnScreen = await until(async () => { await host.evaluate(() => syncRefresh()); return /Shop Laptop[\s\S]*ONLINE/.test(await host.textContent('#shopSyncBody')); }, 8000, 200);
+    const onlineOnScreen = await until(async () => { await host.evaluate(() => syncRefresh()); return /Shop Laptop[\s\S]*Online/.test(await host.textContent('#shopSyncBody')); }, 8000, 200);
     check('2j. the host device list shows ONLINE on screen', !!onlineOnScreen, await host.textContent('#shopSyncBody'));
 
     /* ================= 3. live on the same inspection ================= */
@@ -265,7 +266,7 @@ function shim(port){
     if (noteSel){ await host.focus(noteSel); }
     const t0 = Date.now();
     await laptop.selectOption(F('mp|tires.tire.LF|tread'), '4');
-    const ackAt = await until(() => laptop.evaluate(() => { const c = (syncStatus && syncStatus.client) || {}; return c.pending === 0 && document.getElementById('saveState').textContent === 'SYNCED'; }), 3000, 5);
+    const ackAt = await until(() => laptop.evaluate(() => { const c = (syncStatus && syncStatus.client) || {}; return c.pending === 0 && document.getElementById('saveState').textContent === 'Synced'; }), 3000, 5);
     const tAck = Date.now() - t0;
     const seen = await until(() => host.evaluate(() => { const e = document.querySelector('[data-f="mp|tires.tire.LF|tread"]'); return e && e.value === '4'; }), 3000, 5);
     const tSeen = Date.now() - t0;
@@ -301,7 +302,7 @@ function shim(port){
       await until(async () => (await ctl(HOST_CTL, 'sync_status')).client.pending === 0, 3000);
     }
     await laptop.evaluate(() => syncRefresh());
-    const offl1 = await until(async () => { const t = await saveState(laptop); return /^OFFLINE — 1 CHANGE WAITING TO SYNC$/.test(t) ? t : null; }, 4000);
+    const offl1 = await until(async () => { const t = await saveState(laptop); return /^Offline — 1 change waiting to sync$/.test(t) ? t : null; }, 4000);
     check('4a. with the network gone the laptop says OFFLINE — 1 CHANGE WAITING TO SYNC', !!offl1, await saveState(laptop));
     await ctl(LAPTOP_CTL, 'sync_debug_pause', { on: false });
     const dlg = await until(async () => { const el = await laptop.$('#syncConflict.on'); return el ? await el.textContent() : null; }, 8000);
@@ -368,11 +369,11 @@ function shim(port){
       await idle(laptop);
     }
     await laptop.evaluate(() => syncRefresh());
-    const offl7 = await until(async () => { const t = await saveState(laptop); return t === 'OFFLINE — 7 CHANGES WAITING TO SYNC' ? t : null; }, 4000);
+    const offl7 = await until(async () => { const t = await saveState(laptop); return t === 'Offline — 7 changes waiting to sync' ? t : null; }, 4000);
     check('5a. seven changes made offline: "OFFLINE — 7 CHANGES WAITING TO SYNC"', !!offl7, await saveState(laptop) + ' pending=' + (await ctl(LAPTOP_CTL, 'sync_status')).client.pending);
     const tr = Date.now();
     await ctl(LAPTOP_CTL, 'sync_debug_pause', { on: false });
-    const synced7 = await until(async () => (await saveState(laptop)) === 'SYNCED', 8000, 20);
+    const synced7 = await until(async () => (await saveState(laptop)) === 'Synced', 8000, 20);
     results.reconnectMs = Date.now() - tr;
     const hostGot7 = await until(() => host.evaluate(s => s.every(([k, m, v]) => (db.inspections[inspId].items[k] || { meas: {} }).meas[m] === v), seven), 4000);
     check('5b. back on the network: SYNCED, and the host has all seven', !!synced7 && !!hostGot7, results.reconnectMs + ' ms');
@@ -430,17 +431,17 @@ function shim(port){
 
     /* ================= 9. the host restarts ================= */
     await stopSim('host');
-    const hubOffline = await until(async () => /SHOP HUB OFFLINE/.test(await saveState(laptop)) ? await saveState(laptop) : null, 20000, 100);
+    const hubOffline = await until(async () => /Shop Hub offline/.test(await saveState(laptop)) ? await saveState(laptop) : null, 20000, 100);
     check('9a. host shut down: the laptop says SHOP HUB OFFLINE', !!hubOffline, await saveState(laptop));
     await laptop.evaluate(() => { db.customers.c1.phone = '509-555-0199'; save(); });
     await idle(laptop);
     await laptop.evaluate(() => syncRefresh());
-    const q1 = await until(async () => { const t = await saveState(laptop); return /^OFFLINE — 1 CHANGE WAITING TO SYNC$/.test(t) ? t : null; }, 5000);
+    const q1 = await until(async () => { const t = await saveState(laptop); return /^Offline — 1 change waiting to sync$/.test(t) ? t : null; }, 5000);
     check('9b. a change made while the host is down waits on the laptop', !!q1, await saveState(laptop));
     await startSim('host', hostDir, HOST_CTL, ['--hub-port', String(HUB_PORT)]);
     await host.reload({ waitUntil: 'load' });
     await until(() => host.evaluate(() => typeof syncMode === 'string' && syncMode === 'host'), 10000);
-    const back = await until(async () => (await saveState(laptop)) === 'SYNCED', 20000, 100);
+    const back = await until(async () => (await saveState(laptop)) === 'Synced', 20000, 100);
     const hostPhone = await until(() => host.evaluate(() => db.customers.c1.phone === '509-555-0199'), 8000, 100);
     check('9c. the host comes back: the laptop reconnects by itself, sends the change, SYNCED', !!back && !!hostPhone);
     const hostKept = await host.evaluate(() => ({ lf: db.inspections[Object.keys(db.inspections)[0]].items['tires.tire.LF'].meas.tread, atts: Object.keys(db.attachments).length, orders: Object.keys(db.orders).length }));
@@ -458,13 +459,14 @@ function shim(port){
     await laptop.reload({ waitUntil: 'load' });
     const lapBack = await until(() => laptop.evaluate(() => typeof syncMode === 'string' && syncMode === 'client' && db.inspections[Object.keys(db.inspections)[0]].items['tires.tire.RF'].meas.tread === '3' && db.customers.c1.phone === '509-555-0199'), 15000, 100);
     check('10b. the laptop restarts still paired and catches up on what changed while it was off', !!lapBack);
-    check('10c. the laptop says SYNCED after its restart', !!(await until(async () => (await saveState(laptop)) === 'SYNCED', 8000)), await saveState(laptop));
+    check('10c. the laptop says SYNCED after its restart', !!(await until(async () => (await saveState(laptop)) === 'Synced', 8000)), await saveState(laptop));
 
     /* ================= 11. revoke ================= */
     const lapId = (await ctl(LAPTOP_CTL, 'sync_status')).client.deviceId;
     await host.evaluate(() => go('shopsync'));
     await host.waitForSelector('text=REVOKE DEVICE');
     await host.click('text=REVOKE DEVICE');
+    await host.click('.askform .afok');
     const revoked = await until(async () => { const s = await ctl(LAPTOP_CTL, 'sync_status'); return !s.client.online && /revoked|not paired|refused/i.test(s.client.lastError) ? s.client.lastError : null; }, 10000, 100);
     check('11. REVOKE DEVICE disconnects the laptop and it cannot reconnect', !!revoked && (await ctl(HOST_CTL, 'sync_status')).hub.devices.find(d => d.id === lapId).revoked, revoked);
 
