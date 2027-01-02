@@ -217,6 +217,35 @@ subscription. Settings ▸ **Where is my data?** shows the folder.
   backup…**: the app keeps the last 60 copies of your book automatically, one
   taken before every single change.
 
+## New in 2.13
+
+- **Guides** — the shop's repair guides inside the program. Type a car, a code or
+  a symptom; on a ticket, guides that match its codes and complaint show up by
+  themselves. They are loaded from a file (Guides, Add guides file) and are never
+  part of this repository.
+- **Bring in tickets from a backup** — pick tickets from another computer's
+  backup and add them here with their inspection, readings and photographs. A
+  single ticket can be saved to a file the same way. Duplicate cars can be merged.
+- **Signatures** on the screen for approvals, check-in and pickup. They stop
+  counting when the lines or the total change. An approval by phone keeps who
+  took it, who gave it and the number called.
+- **Finished invoices are locked.** A mistake is put right with a correction that
+  has its own number; the invoice stays as printed. A returned part comes off an
+  open ticket's total.
+- **Money** — named labor rates, tax certificates, standing discounts and terms,
+  statements, expenses, money in and out, closing the day, and files for
+  QuickBooks Online (never tried against a live account).
+- **The floor** — a time clock (off until switched on), loaner cars, oil stickers
+  and key, part and bin tags that scan back to their ticket or part, and how long
+  a finished car has been waiting. Scan files can be dropped onto a ticket.
+- **Calmer screens** — one next step on each ticket, sections that fold when they
+  do not matter yet, grouped Settings with a search box, and the program's own
+  questions instead of browser pop-ups.
+- **Update every computer.** One still on 2.12 keeps the new data, but does not
+  know about exemptions, returns or corrections and can show or bill a wrong total.
+- A brand-new book starts at $125 an hour, 9.0% and labor taxed. Books that exist
+  keep their own figures.
+
 ## New in 2.12.3
 
 - **An open inspection takes the mileage and VIN from the ticket** when they are
@@ -511,6 +540,14 @@ node test212packages.cjs  # 2.12: packages, counts, freight, reorder
 node test212review.cjs    # 2.12: what the final review found
 node test213day.cjs       # 2.12.1: whole working days through the screens
 node test213scan.cjs      # 2.12.2: scan files and readings on the diagnosis
+node test213guides.cjs    # 2.13: repair guides, matching, use on a ticket
+node test213records.cjs   # 2.13: tickets from a backup, merging cars, mixed versions
+node test213docs.cjs      # 2.13: signatures, corrections, returns, warranty
+node test213money.cjs     # 2.13: accounts, statements, expenses, closing, QuickBooks
+node test213join.cjs      # 2.13: corrections in every money screen
+node test213floor.cjs     # 2.13: time clock, loaners, labels, scan drop
+node test213audit.cjs     # 2.13: what the walk through every screen found
+node walk213.cjs <folder> # pictures of every screen on a made-up book
 node desktop/testwindow.cjs <exe>  # build machine only: the X closes the real program
 node test213smooth.cjs    # 2.12.1: places, folds and focus kept; no jumps
 node testmotorlive.cjs # LIVE MOTOR sandbox through the page (needs MOTOR_SANDBOX_PUBLIC/PRIVATE)

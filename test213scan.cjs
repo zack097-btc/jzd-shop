@@ -43,6 +43,8 @@ const scan = o => JSON.stringify(Object.assign({ format: 'werksform-ts-scan/1', 
   check('7. a scan after the repair is kept beside the first', d.dtcs.length === 6 && d.dtcs.filter(c => c.phase === 'After repair').length === 3, d.dtcs.length);
   await openDx(); await read(scan({ vin: 'WBSWL93568P000002' })); form = await p.locator('.askform').innerText(); await p.click('.askform .afcancel');
   check('8. a scan from another car is called out', /different car/.test(form), form);
+  await openDx(); await read(scan({ when: '2026-12-31 11:00:00', modules: [], codes: [{ code: 'P0420', text: '', kind: 'stored' }], errors: { modules: 'Only the engine computer was read, through the adapter.' } })); form = await p.locator('.askform').innerText(); await p.click('.askform .afcancel');
+  check('8b. a scan of the engine computer alone says the other modules were not read', /Not read: Every module but the engine/.test(form) && /1 code/.test(form), form);
   const bad = [];
   for (const t of ['not json', '{}', 'null', JSON.stringify({ format: 'werksform-ts-scan/1', modules: 'x', codes: [null, 5] })]){ await p.waitForTimeout(100); await openDx(); await read(t); if (await p.locator('.askform').count()){ bad.push('form'); await p.click('.askform .afcancel'); } else bad.push('no'); }
   check('9. a file that is not a scan is refused, and a broken one does no harm', bad.join() === 'no,no,no,form' && (await dx())[0].dtcs.length === 6, bad);

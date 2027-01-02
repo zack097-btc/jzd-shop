@@ -80,7 +80,7 @@ const BOOK = { settings: { shopName: 'Werksform', addr: '1 Main St', laborRate: 
   await fill({ when: '2026-12-20T09:30' }); await ok();
   r = await ev(() => db.orders.o.auth.entries[2]); check('it keeps who, number, employee, time, amount and what was added', r.phone === '509-555-0188' && r.by === 'Sam' && r.at === '2026-12-20T17:30:00.000Z' && /Dana/.test(r.who) && r.amount > 0 && (r.added || []).length === 1 && r.added[0].desc === 'Bleed brakes' && r.added[0].amount === 150, r);
   check('the ticket and the estimate both say it', /509-555-0188.*taken by Sam/s.test(await sheet()) && /509-555-0188/.test(await doc('est', 'o')) && /taken by Sam/.test(await doc('est', 'o')));
-  await page.click('text=Record approval…'); await wait(); await fill({ method: 'In Person' }); check('face to face asks for no number', !await page.locator('.askform #af_phone').isVisible()); await page.click('.askform .afcancel');
+  await page.click('.auth-more > summary'); await page.click('text=Record approval…'); await wait(); await fill({ method: 'In Person' }); check('face to face asks for no number', !await page.locator('.askform #af_phone').isVisible()); await page.click('.askform .afcancel');
 
   /* ---- check-in ---- */
   await ev(() => { document.querySelector('#ci_condition').value = 'Clean'; docSign('checkin'); }); await wait(); await ok(); await page.waitForSelector('#sgOv'); t = await page.innerText('#sgOv').catch(() => ''); check('check-in shows the condition and no money', /85,000/.test(t) && /Clean/.test(t) && /Damage\s*None recorded/.test(t) && !/\$/.test(t), t);

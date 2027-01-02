@@ -6726,6 +6726,8 @@ function readScan(text){
   const code = (c, module) => ({module, code:str(c.code).toUpperCase(), description:/meaning is not in the app/i.test(str(c.text)) ? "" : str(c.text), pending:/pending/i.test(str(c.kind)), permanent:/permanent/i.test(str(c.kind))});
   const modules = list(s.modules).map(m => ({name:str(m.name) || "Module " + str(m.address), error:str(m.error), codes:list(m.codes).map(c => code(c, str(m.name) || "Module " + str(m.address))).filter(c => c.code)}));
   const codes = list(s.codes).map(c => code(c, "Engine")).filter(c => c.code).concat(...modules.map(m => m.codes));
+  /* Through an OBD adapter only the engine computer is read. The rest of the car was not asked, and the ticket must say so. */
+  if (!modules.length && /only the engine computer/i.test(str(s.errors && s.errors.modules))) modules.push({name:"Every module but the engine", error:"this adapter reads only the engine computer", codes:[]});
   return {car:str(s.car), when:str(s.when), vin:str(s.vin).toUpperCase(), modules, codes};
 }
 /* Codes on the ticket for this phase already, one mark per code and module. */
@@ -15618,6 +15620,13 @@ async function changeStatus(next){
   drawWO();
 }
 /* What the customer agreed to, and whether the work has since grown past it. */
+/* Once the whole total is approved there is nothing to ask for, so the buttons wait behind "More". */
+function authButtons(o,t,a,approved){
+  const h=(isFinal(o)||isDead(o)?"":`<button class="sm" onclick="docSign('estimate')">Customer signs here…</button> `)+
+    (isFinal(o)||canonStatus(o.status)==="Cancelled"?"":`<button class="sm" onclick="askAuthorization('Approved')">Record approval…</button>
+      <button class="sm" onclick="askAuthorization('Declined')">Record decline…</button>`);
+  return h&&a.state==="Approved"&&t.total>0&&approved>=t.total-0.004?`<details class="auth-more"><summary class="muted">More</summary>${h}</details>`:h;
+}
 function authPanel(o,t){
   const a=o.auth||{state:"Not Requested",entries:[]};
   const need=needsAdditionalAuth(o);
@@ -15630,9 +15639,7 @@ function authPanel(o,t){
       <b>Customer authorization:</b> <span>${esc(a.state)}</span>
       ${approved?`<span class="muted">approved to ${money(approved)}</span>`:""}
       <div class="grow"></div>
-      ${isFinal(o)||isDead(o)?"":`<button class="sm" onclick="docSign('estimate')">Customer signs here…</button>`}
-      ${isFinal(o)||canonStatus(o.status)==="Cancelled"?"":`<button class="sm" onclick="askAuthorization('Approved')">Record approval…</button>
-      <button class="sm" onclick="askAuthorization('Declined')">Record decline…</button>`}
+      ${authButtons(o,t,a,approved)}
     </div>
     <div class="authline" ${!o.estChoice&&(isFinal(o)||isDead(o))?"hidden":""}>${estChoiceText(o)} <button class="sm" onclick="askEstChoice()">${o.estChoice?"Change…":"Record their choice…"}</button></div>
     ${need?`<div style="margin-top:8px;color:var(--bad-ink);font-weight:700">Additional authorization required</div>
@@ -15966,7 +15973,7 @@ function lineMeta(l,i,o){
     ${JOB_STATES.map(x=>`<option value="${x}" ${x===js?"selected":""}>${x}</option>`).join("")}</select>`);
   bits.push(`<input value="${esc(l.tech||"")}" list="techlist" placeholder="tech" style="max-width:110px;height:26px;font-size:11.5px" onchange="setJobTech(${i},this.value)">`);
   later.push(`<span class="jobctl">${jobControls(o,l)}</span>`);
-  if(!plan){ bits.push(clockLine(o,l)); bits.push(psBadge(jobPartsState(o,l))); }
+  if(!plan){ bits.push(clockLine(o,l)); if(JOB_CLOSED.indexOf(jobState(l))<0) bits.push(psBadge(jobPartsState(o,l))); }
   if(l.hold) bits.push(`<span class="badge b-verify">Hold — ${esc(l.hold.reason)}</span><button class="sm" onclick="floorAct('${o.id}','${l.id}','release')">Release hold</button>`);
   else if(JOB_DONE.indexOf(js)<0&&JOB_CLOSED.indexOf(js)<0) later.push(`<button class="sm" onclick="floorAct('${o.id}','${l.id}','hold')">Hold…</button>`);
   if(l.provenance&&l.provenance.providerId&&l.provenance.providerId!=="shop_seed") bits.push(sourceBadge(Object.assign({},l.provenance,{providerName:l.provenance.provider})));
@@ -22337,13 +22344,19 @@ function gdShape(g){
     steps:some(g.steps,["group","text","photo"],"text"),photos:some(g.photos,["file","key","caption","credit"],"file"),photos_wanted:strs(g.photos_wanted),
     links:some(g.links,["title","url"],"url"),unverified:strs(g.unverified),sources:some(g.sources,["id","title","publisher","url","read","grade"],"title")};
 }
+/* The library's format has no place for Audi's own five digit codes, so they are
+   taken from the guide's tests, where they are written as "code 00600 (...)". */
+function gdVagCodes(g){
+  if(g.fits.some(f=>/^(audi|volkswagen|vw)$/i.test(f.make))) g.causes.concat(g.confirm).forEach(x=>{ for(const m of x.text.matchAll(/\bcode (\d{5})\b(?: \(([^)]*)\))?/gi)) if(!g.codes.some(c=>c.code===m[1])) g.codes.push({address:"",code:m[1],meaning:m[2]||"",role:"main",points_to:"",src:x.src}); });
+  return g;
+}
 function gdRead(text){
   let p; try{ p=JSON.parse(text); }catch(e){ throw new Error("That file is not a guides file this program can read."); }
   if(!p||typeof p!=="object"||gdStr(p.format).indexOf(GD_FORMAT)!==0) throw new Error("That file is not a Werksform guides file.");
   if(gdStr(p.format)!==GD_FORMAT+"1") throw new Error("That guides file was made for a newer version of this program.");
   const built=new Date(gdStr(p.built)), seen=new Set();
   if(isNaN(built)) throw new Error("That guides file does not say when it was made.");
-  const guides=gdRows(p.guides).map(gdShape).filter(g=>/^[A-Za-z0-9_-]{1,80}$/.test(g.id)&&g.answer&&!seen.has(g.id)&&seen.add(g.id));
+  const guides=gdRows(p.guides).map(gdShape).map(gdVagCodes).filter(g=>/^[A-Za-z0-9_-]{1,80}$/.test(g.id)&&g.answer&&!seen.has(g.id)&&seen.add(g.id));
   if(!guides.length) throw new Error("There are no guides in that file.");
   const photos={}; Object.entries(p.photos&&typeof p.photos==="object"?p.photos:{}).forEach(([k,x])=>{ if(x&&/^image\/(jpeg|png|webp)$/.test(x.mime)&&/^[A-Za-z0-9+\/=]+$/.test(x.b64||"")) photos[k]=`data:${x.mime};base64,${x.b64}`; });
   const count=new Map(); guides.forEach(g=>new Set(g.symptoms.flatMap(s=>[...gdWords(s)])).forEach(w=>count.set(w,(count.get(w)||0)+1)));
@@ -22424,6 +22437,8 @@ function gdFit(g,car){
   return best;
 }
 const gdOr=l=>l.length>1?l.slice(0,-1).join(", ")+" or "+l[l.length-1]:l[0];
+/* One word is enough on a ticket when few guides use it: "no heat" on a car with a heater guide. */
+function gdRare(said){ return [...gdWords(said)].every(w=>(gdPack.count.get(w)||99)<=4); }
 function gdFind(codes,symptoms,car,strict){
   const out=[];
   gdPack.guides.forEach(g=>{
@@ -22434,8 +22449,10 @@ function gdFind(codes,symptoms,car,strict){
       why.push({main,text:`${main?"Matches code":"Often stored with code"} ${c.code}${mod?" in the "+mod:""}`,more:c.meaning,points:main?c.points_to:"",ask:mod&&x.addr==null&&x.module?`The ticket says the code is from “${x.module}”.`:""}); });
     symptoms.forEach(said=>{
       let best="", top=0; g.symptoms.forEach(s=>{ const a=gdOverlap(said,s), b=strict?gdOverlap(s,said):null; let hit=a.part>=.45?a.part:0;
-        if(strict){ if(b.part>=.75) hit=Math.max(hit,b.part); if(a.n<2&&!(a.part===1&&b.part===1)) hit=0; } if(hit>top){ top=hit; best=s; } });
+        if(strict){ if(b.part>=.75) hit=Math.max(hit,b.part); if(a.n<2&&!(a.part===1&&(b.part===1||(car&&g.fits.length&&gdRare(said))))) hit=0; } if(hit>top){ top=hit; best=s; } });
+      if(!strict){ const all=gdOverlap(said,g.title+" "+g.symptoms.join(" ")).part; if(!top&&all>=.6){ best=g.title; top=.45; } if(top) top+=all*.6; }   /* typed words spread over the title and several complaints */
       if(top){ score+=8*top; strong=true; if(!why.some(w=>w.sym===best)) why.push({main:true,sym:best,text:`Sounds like “${best}”`,more:""}); } });
+    if(score&&car&&car.models.length&&g.fits.some(f=>{ const m=gdModel(f); return car.models.some(w=>m.words.has(w)); })) score+=5;      /* a guide that names this model before one for "and others" */
     if(score) out.push({g,score,strong,why,check:fit.check});
   });
   out.sort((a,b)=>(b.strong-a.strong)||(b.score-a.score)||a.g.title.localeCompare(b.g.title));
@@ -22447,7 +22464,7 @@ function gdAsk(q){
   q=q.replace(/\b(\d)[ -]series\b/gi,(m,d)=>{ c.series=d; any=true; return " "; });
   (q.match(/[^\s,;]+/g)||[]).forEach(t=>{
     const u=t.toUpperCase().replace(/^[^A-Z0-9]+|[^A-Z0-9]+$/g,""), w=u.toLowerCase(), m=/^(\d{1,3}):([0-9A-F]{4}|[0-9A-F]{6}|[PCBU][0-9A-F]{4})$/.exec(u); if(!u) return;
-    const code=m?m[2]:/^([PCBU][0-9A-F]{4}|[0-9A-F]{4}|[0-9A-F]{6})$/.test(u)&&/\d/.test(u)?u:"";
+    const code=m?m[2]:/^([PCBU][0-9A-F]{4}|[0-9A-F]{4}|[0-9A-F]{6})$/.test(u)&&/\d/.test(u)||(/^\d{5}$/.test(u)&&gdPack.codes.has(u))?u:"";
     if(m||(code&&(gdPack.codes.has(code)||!(/^(19|20)\d\d$/.test(u)||/^\d{3}D$/.test(u))))){ r.codes.push({code,addr:m?Number(m[1]):null}); return; }
     if(/^(19|20)\d\d$/.test(u)){ c.year=Number(u); any=true; }
     else if(gdPack.chassis.has(u)||/^[EFG]\d\d$|^B\d$/.test(u)){ c.chassis.push(u); any=true; }
